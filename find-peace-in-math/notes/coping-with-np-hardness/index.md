@@ -24,7 +24,7 @@ tags: []
 <!-- recovered:start -->
 ### What it is
 
-[VERTEX-COVER](../classic-np-complete-problems/index.md#vertex-cover), [HAMILTONIAN-CYCLE](../classic-np-complete-problems/index.md#hamiltonian-cycle) and [TSP](../classic-np-complete-problems/index.md#tsp) are NP-complete. Their optimization versions are then hard too: an algorithm that found the optimum in polynomial time would decide the decision version by comparing the optimum with $k$, and by the [reduction lemma](../polynomial-time-reductions/index.md#reduction-lemma) that would give $\mathsf{P} = \mathsf{NP}$. Unless $\mathsf{P} = \mathsf{NP}$, something has to give: optimality, polynomial time in the worst case, or generality. This chapter gives up optimality, with a guarantee.
+[VERTEX-COVER](../classic-np-complete-problems/index.md#vertex-cover), [HAMILTONIAN-CYCLE](../classic-np-complete-problems/index.md#hamiltonian-cycle) and [TSP](../classic-np-complete-problems/index.md#tsp) are NP-complete. The optimization versions of VERTEX-COVER and TSP are then hard too: an algorithm that found a smallest cover or a cheapest tour in polynomial time would decide the decision version by comparing the optimum with the bound $k$, and by the [reduction lemma](../polynomial-time-reductions/index.md#reduction-lemma) that would give $\mathsf{P} = \mathsf{NP}$. Unless $\mathsf{P} = \mathsf{NP}$, something has to give: optimality, polynomial time in the worst case, or generality. This chapter gives up optimality, with a guarantee.
 
 A **minimization problem** assigns to each instance $x$ a nonempty set $F(x)$ of feasible solutions and to each $y \in F(x)$ a cost $c(y) \ge 0$. The optimum is
 
@@ -33,7 +33,7 @@ $$
 $$
 
 <a id="approximation-ratio"></a>
-**Approximation ratio:** let $\alpha \ge 1$, a constant or a function $\alpha(n)$ of the instance size. An **$\alpha$-approximation algorithm** is a polynomial-time algorithm $A$ that, on every instance $x$, returns a feasible solution $A(x) \in F(x)$ with
+**Approximation ratio:** let $\alpha \ge 1$, a constant or a function $\alpha(n)$ of a size $n$ of the instance (in this chapter, its number of vertices or cities). An **$\alpha$-approximation algorithm** is a polynomial-time algorithm $A$ that, on every instance $x$, returns a feasible solution $A(x) \in F(x)$ with
 
 $$
 c(A(x)) \le \alpha \cdot \mathrm{OPT}(x)
@@ -205,7 +205,7 @@ A tour with one edge removed is a spanning tree, so the cheapest spanning tree i
 
 **So** the triangle inequality is used once, in step 7, and the factor 2 is lost only by travelling each tree edge twice. Christofides' algorithm (1976) reaches $\frac{3}{2}$ by adding to $T$ a cheapest perfect matching on its odd-degree vertices instead of a second copy of $T$.
 
-In the picture the cities are points in the plane and $w$ is the straight-line distance, which is metric. The tree weighs $9.81$, the walk $2 \times 9.81 = 19.62$, and the tour, $r, a, b, c, e, f, d, g, r$, weighs $14.22$. The cheapest tour, found by trying all of them, weighs $11.81$: the ratio on this instance is about $1.20$, well inside the guarantee.
+In the picture the cities are points in the plane and $w$ is the straight-line distance, which is metric. The tree weighs $9.81$, the walk $2 \times 9.81 = 19.62$, and the tour, $r, a, b, c, e, f, d, g, r$, weighs $14.22$. The cheapest tour, found by trying all of them, weighs $11.81$: the ratio on this instance is about $1.20$, well inside the guarantee. These weights are real numbers rather than integers; the algorithm and the proof use only that the weights are nonnegative and metric, so they hold for real weights too.
 
 ### General TSP: no factor at all
 
@@ -224,7 +224,7 @@ Let $A$ be the $\alpha(n)$-approximation algorithm.
 
 **Steps 1 to 3: build a TSP instance from a graph.**
 
-1. Let $G = (V, E)$ be an instance of HAMILTONIAN-CYCLE with $n \ge 3$ vertices (smaller graphs are answered directly). Put $a = \lceil \alpha(n) \rceil$ and give every pair of distinct vertices a weight.
+1. Let $G = (V, E)$ be an instance of HAMILTONIAN-CYCLE with $n \ge 3$ vertices (a graph with fewer than 3 vertices has no Hamiltonian cycle and is rejected). Put $a = \lceil \alpha(n) \rceil$ and give every pair of distinct vertices a weight.
 
    $$
    w(u, v) = \begin{cases} 1 & \{u, v\} \in E \\ an + 1 & \{u, v\} \notin E \end{cases}
@@ -253,7 +253,7 @@ Let $A$ be the $\alpha(n)$-approximation algorithm.
 5. If $G$ has no Hamiltonian cycle, every tour uses at least one pair outside $E$, since a tour using only edges of $G$ would be a Hamiltonian cycle of $G$. Its other $n - 1$ edges weigh at least 1 each.
 
    $$
-   \begin{aligned} w(A(w)) &\ge \mathrm{OPT}(w) \ge (n - 1) + (an + 1) \\ &= an + n > an \end{aligned}
+   \begin{aligned} w(A(w)) &\ge \mathrm{OPT}(w) \\ &\ge (n - 1) + (an + 1) \\ &= an + n > an \end{aligned}
    $$
 
 **Steps 6 to 7: decide HAMILTONIAN-CYCLE.**
@@ -261,7 +261,7 @@ Let $A$ be the $\alpha(n)$-approximation algorithm.
 6. So: build $w$, run $A$, and accept exactly when its tour costs at most $an$. Steps 4 and 5 make the answer right. It runs in polynomial time: $A$ runs in time polynomial in the size of $w$, which is polynomial in $n$, and [polynomials compose](../polynomial-time-and-p/index.md#polynomial-closure).
 
    $$
-   \begin{gathered} G \in \mathrm{HAMILTONIAN\text{-}CYCLE} \iff w(A(w)) \le an \\ \text{so} \quad \mathrm{HAMILTONIAN\text{-}CYCLE} \in \mathsf{P} \end{gathered}
+   \begin{gathered} G \text{ has a Hamiltonian cycle} \\ \iff w(A(w)) \le an \\ \text{so} \quad \mathrm{HAMILTONIAN\text{-}CYCLE} \in \mathsf{P} \end{gathered}
    $$
 
 7. HAMILTONIAN-CYCLE [is NP-complete](../classic-np-complete-problems/index.md#hamiltonian-cycle), so every $L \in \mathsf{NP}$ has $L \le_p \mathrm{HAMILTONIAN\text{-}CYCLE}$ by the [definition](../polynomial-time-reductions/index.md#np-complete), and then $L \in \mathsf{P}$ by the [reduction lemma](../polynomial-time-reductions/index.md#reduction-lemma). With [$\mathsf{P} \subseteq \mathsf{NP}$](../verification-and-np/index.md#p-subset-np):
@@ -270,14 +270,14 @@ Let $A$ be the $\alpha(n)$-approximation algorithm.
    \mathsf{NP} \subseteq \mathsf{P}, \quad \text{so} \quad \textcolor{#2d6a4f}{\mathsf{P} = \mathsf{NP}} \qquad \blacksquare
    $$
 
-**So** the weights of the proof break the triangle inequality: two edges of weight 1 make a detour of 2 around a missing edge of weight $an + 1$. That is exactly what [Theorem 2](#metric-tsp-approximation) forbids. With weights 1 and 2 instead, the instance is metric and $\mathrm{OPT}(w) = n$ exactly when $G$ has a Hamiltonian cycle, so metric TSP is still NP-hard to solve exactly; it is only easy to approximate. The one limit on $\alpha$ is that the weight $an + 1$ must be written down in polynomial time.
+**So** the weights of the proof break the triangle inequality: two edges of weight 1 make a detour of 2 around a missing edge of weight $an + 1$. The hypothesis of [Theorem 2](#metric-tsp-approximation), the triangle inequality, rules such weights out, so the two theorems do not conflict. With weights 1 and 2 instead, the instance is metric and $\mathrm{OPT}(w) = n$ exactly when $G$ has a Hamiltonian cycle, so metric TSP is still NP-hard to solve exactly; it is only easy to approximate. The one limit on $\alpha$ is that the weight $an + 1$ must be written down in polynomial time.
 
 ### Remarks
 
 Giving up optimality is one way out. The others, briefly:
 
-- **Exact exponential algorithms.** Keep the exact answer and lower the base of the exponential. Trying all $(n-1)!/2$ tours is hopeless beyond a dozen or so cities, but the Held–Karp dynamic program, which stores for every set $S$ of cities and every last city $v \in S$ the cheapest path from $r$ through $S$ ending at $v$, solves TSP in time $O(n^2 2^n)$. For 3-SAT, Schöning's random walk finds a satisfying assignment, when there is one, with high probability in time $O((4/3)^n \cdot \mathrm{poly}(n))$ for $n$ variables.
-- **Fixed-parameter tractability.** Measure the input by a second number $k$ as well, and allow time $f(k) \cdot \mathrm{poly}(n)$ for some function $f$. For VERTEX-COVER with $k$ the size of the cover: every cover contains $u$ or $v$ for any edge $\{u, v\}$, so try both and recurse with $k - 1$; the search tree has at most $2^k$ leaves, and the time is $O(2^k (n + m))$. Covers of size 30 in a graph with millions of edges are then within reach; the hardness sits in $k$, not in $n$.
+- **Exact exponential algorithms.** Keep the exact answer and lower the base of the exponential. Trying all $(n-1)!/2$ tours is hopeless already for a few dozen cities, but the Held–Karp dynamic program, which stores for every set $S$ of cities and every last city $v \in S$ the cheapest path from $r$ through $S$ ending at $v$, solves TSP in time $O(n^2 2^n)$. For 3-SAT, Schöning's random walk finds a satisfying assignment, when there is one, with high probability in time $O((4/3)^n \cdot \mathrm{poly}(n))$ for $n$ variables.
+- **Fixed-parameter tractability.** Measure the input by a second number $k$ as well, and allow time $f(k) \cdot \mathrm{poly}(n)$ for some function $f$. For VERTEX-COVER with $k$ the size of the cover: every cover contains $u$ or $v$ for any edge $\{u, v\}$, so try both and recurse with $k - 1$; the search tree has at most $2^k$ leaves, and the time is $O(2^k (n + m))$. Small covers in large graphs are then within reach: the exponential part depends on $k$ alone.
 - **Special cases.** NP-hardness is a statement about all inputs, and the inputs at hand may be special. VERTEX-COVER is solvable in polynomial time on trees (dynamic programming) and on bipartite graphs, where by König's theorem the smallest cover has the size of a largest matching. 2-SAT is solvable in linear time. TSP on points in the plane with straight-line distances has, for every $\varepsilon > 0$, a polynomial-time $(1 + \varepsilon)$-approximation (Arora; Mitchell).
 - **Heuristics and SAT solvers in practice.** Local search for TSP, such as 2-opt (remove two edges of the tour and reconnect it the shorter way) and Lin–Kernighan, usually ends within a few percent of the optimum, with no guarantee. Conflict-driven clause learning (CDCL) SAT solvers decide industrial formulas with millions of variables, which is why reductions *to* SAT are a practical tool in hardware and software verification. None of this contradicts $\mathsf{P} \ne \mathsf{NP}$: a CDCL run on an unsatisfiable formula amounts to a resolution proof, and Haken (1985) showed that the pigeonhole formulas need resolution proofs of exponential size, so the solvers take exponential time on them.
 

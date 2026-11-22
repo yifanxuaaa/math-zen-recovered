@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" width="480" height="236" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A graph with a Hamiltonian path and no Hamiltonian cycle, and the same graph with a new vertex u joined to every vertex, where the path closes into a Hamiltonian cycle through u</title>
+<line x1="185.6" y1="84.8" x2="62.4" y2="84.8" stroke="#5d6b60" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="185.6" y1="84.8" x2="222.0" y2="135.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="124.0" y1="65.2" x2="26.0" y2="135.2" stroke="#5d6b60" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="62.4" y1="84.8" x2="124.0" y2="65.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="62.4" y1="84.8" x2="26.0" y2="135.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="185.6" y1="84.8" x2="124.0" y2="65.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<circle cx="26.0" cy="135.2" r="11" fill="#ffffff"/>
+<circle cx="26.0" cy="135.2" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="26.0" y="139.2" text-anchor="middle" fill="#26392f">a</text>
+<circle cx="62.4" cy="84.8" r="11" fill="#ffffff"/>
+<circle cx="62.4" cy="84.8" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="62.4" y="88.8" text-anchor="middle" fill="#26392f">b</text>
+<circle cx="124.0" cy="65.2" r="11" fill="#ffffff"/>
+<circle cx="124.0" cy="65.2" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="124.0" y="69.2" text-anchor="middle" fill="#26392f">c</text>
+<circle cx="185.6" cy="84.8" r="11" fill="#ffffff"/>
+<circle cx="185.6" cy="84.8" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="185.6" y="88.8" text-anchor="middle" fill="#26392f">d</text>
+<circle cx="222.0" cy="135.2" r="11" fill="#ffffff"/>
+<circle cx="222.0" cy="135.2" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="222.0" y="139.2" text-anchor="middle" fill="#26392f">e</text>
+<line x1="421.6" y1="84.8" x2="298.4" y2="84.8" stroke="#5d6b60" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="421.6" y1="84.8" x2="458.0" y2="135.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="421.6" y1="84.8" x2="360.0" y2="185.6" stroke="#b2573f" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+<line x1="360.0" y1="65.2" x2="262.0" y2="135.2" stroke="#5d6b60" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="298.4" y1="84.8" x2="360.0" y2="65.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="458.0" y1="135.2" x2="360.0" y2="185.6" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="360.0" y1="185.6" x2="298.4" y2="84.8" stroke="#b2573f" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+<line x1="298.4" y1="84.8" x2="262.0" y2="135.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="360.0" y1="185.6" x2="360.0" y2="65.2" stroke="#b2573f" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+<line x1="421.6" y1="84.8" x2="360.0" y2="65.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<line x1="360.0" y1="185.6" x2="262.0" y2="135.2" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<circle cx="262.0" cy="135.2" r="11" fill="#ffffff"/>
+<circle cx="262.0" cy="135.2" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="262.0" y="139.2" text-anchor="middle" fill="#26392f">a</text>
+<circle cx="298.4" cy="84.8" r="11" fill="#ffffff"/>
+<circle cx="298.4" cy="84.8" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="298.4" y="88.8" text-anchor="middle" fill="#26392f">b</text>
+<circle cx="360.0" cy="65.2" r="11" fill="#ffffff"/>
+<circle cx="360.0" cy="65.2" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="360.0" y="69.2" text-anchor="middle" fill="#26392f">c</text>
+<circle cx="421.6" cy="84.8" r="11" fill="#ffffff"/>
+<circle cx="421.6" cy="84.8" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="421.6" y="88.8" text-anchor="middle" fill="#26392f">d</text>
+<circle cx="458.0" cy="135.2" r="11" fill="#ffffff"/>
+<circle cx="458.0" cy="135.2" r="11" fill="#ffffff" fill-opacity="1" stroke="#26392f" stroke-width="1.5"/>
+<text x="458.0" y="139.2" text-anchor="middle" fill="#26392f">e</text>
+<circle cx="360.0" cy="185.6" r="11" fill="#ffffff"/>
+<circle cx="360.0" cy="185.6" r="11" fill="#b2573f" fill-opacity="0.25" stroke="#26392f" stroke-width="1.5"/>
+<text x="360.0" y="189.6" text-anchor="middle" fill="#26392f">u</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">G: a Hamiltonian path</text>
+<text x="250.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">G′: add u, joined to every vertex</text>
+<line x1="20" y1="220" x2="40" y2="220" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+<text x="48.0" y="224.0" text-anchor="start" fill="#5d6b60">the path, and the cycle it becomes</text>
+<line x1="280" y1="220" x2="300" y2="220" stroke="#b2573f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="308.0" y="224.0" text-anchor="start" fill="#5d6b60">new edges at u</text>
+</svg>

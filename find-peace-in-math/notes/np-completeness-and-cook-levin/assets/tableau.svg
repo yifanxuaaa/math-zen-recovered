@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 622 300" width="622" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The tableau of the verifier: one row per step, one column per tape cell</title>
+<text x="12.0" y="18.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">The run of the verifier as a grid</text>
+<text x="135.0" y="45.0" text-anchor="middle" fill="#5d6b60">1</text>
+<text x="173.0" y="45.0" text-anchor="middle" fill="#5d6b60">2</text>
+<text x="211.0" y="45.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<text x="249.0" y="45.0" text-anchor="middle" fill="#5d6b60"></text>
+<text x="287.0" y="45.0" text-anchor="middle" fill="#5d6b60"></text>
+<text x="325.0" y="45.0" text-anchor="middle" fill="#5d6b60"></text>
+<text x="363.0" y="45.0" text-anchor="middle" fill="#5d6b60"></text>
+<text x="401.0" y="45.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<text x="439.0" y="45.0" text-anchor="middle" fill="#5d6b60"></text>
+<text x="477.0" y="45.0" text-anchor="middle" fill="#5d6b60"></text>
+<text x="515.0" y="45.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<text x="553.0" y="45.0" text-anchor="middle" fill="#5d6b60">W</text>
+<text x="97.0" y="45.0" text-anchor="middle" fill="#5d6b60">0</text>
+<text x="591.0" y="45.0" text-anchor="middle" fill="#5d6b60">W+1</text>
+<text x="68.0" y="72.0" text-anchor="end" fill="#26392f">row 0</text>
+<rect x="78" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="97.0" y="72.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="572" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="591.0" y="72.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="116" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="135.0" y="72.0" text-anchor="middle" fill="#26392f" font-size="10.5">q<tspan baseline-shift="sub" font-size="8.5">0</tspan>,u<tspan baseline-shift="sub" font-size="8.5">1</tspan></text>
+<rect x="154" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="173.0" y="72.0" text-anchor="middle" fill="#26392f">u<tspan baseline-shift="sub" font-size="8.5">2</tspan></text>
+<rect x="192" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="211.0" y="72.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="230" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="249.0" y="72.0" text-anchor="middle" fill="#26392f">#</text>
+<rect x="268" y="54" width="38" height="28" fill="#2d6a4f" fill-opacity="0.16" stroke="none"/>
+<rect x="268" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="287.0" y="72.0" text-anchor="middle" fill="#26392f">c<tspan baseline-shift="sub" font-size="8.5">1</tspan></text>
+<rect x="306" y="54" width="38" height="28" fill="#2d6a4f" fill-opacity="0.16" stroke="none"/>
+<rect x="306" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="325.0" y="72.0" text-anchor="middle" fill="#26392f">c<tspan baseline-shift="sub" font-size="8.5">2</tspan></text>
+<rect x="344" y="54" width="38" height="28" fill="#2d6a4f" fill-opacity="0.16" stroke="none"/>
+<rect x="344" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="363.0" y="72.0" text-anchor="middle" fill="#26392f">c<tspan baseline-shift="sub" font-size="8.5">3</tspan></text>
+<rect x="382" y="54" width="38" height="28" fill="#2d6a4f" fill-opacity="0.16" stroke="none"/>
+<rect x="382" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="401.0" y="72.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="420" y="54" width="38" height="28" fill="#2d6a4f" fill-opacity="0.16" stroke="none"/>
+<rect x="420" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="439.0" y="72.0" text-anchor="middle" fill="#26392f">c<tspan baseline-shift="sub" font-size="8.5">q</tspan></text>
+<rect x="458" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="477.0" y="72.0" text-anchor="middle" fill="#26392f">⊔</text>
+<rect x="496" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="515.0" y="72.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="534" y="54" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="553.0" y="72.0" text-anchor="middle" fill="#26392f">⊔</text>
+<path d="M270 87L270 92L456 92L456 87" fill="none" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="363.0" y="106.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">certificate: each cell 0 or 1, free</text>
+<text x="192.0" y="106.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f">x and # fixed</text>
+<text x="135.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="173.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="211.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="249.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="287.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="325.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="363.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="401.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="439.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="477.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="515.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="553.0" y="126.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="68.0" y="150.0" text-anchor="end" fill="#26392f">row i</text>
+<rect x="78" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="97.0" y="150.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="572" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="591.0" y="150.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="116" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="135.0" y="150.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="154" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="173.0" y="150.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="192" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="211.0" y="150.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="230" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="249.0" y="150.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="268" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="287.0" y="150.0" text-anchor="middle" fill="#26392f" font-size="10.5">q,0</text>
+<rect x="306" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="325.0" y="150.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="344" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="363.0" y="150.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="382" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="401.0" y="150.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="420" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="439.0" y="150.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="458" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="477.0" y="150.0" text-anchor="middle" fill="#26392f">⊔</text>
+<rect x="496" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="515.0" y="150.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="534" y="132" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="553.0" y="150.0" text-anchor="middle" fill="#26392f">⊔</text>
+<text x="68.0" y="178.0" text-anchor="end" fill="#26392f">row i+1</text>
+<rect x="78" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="97.0" y="178.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="572" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="591.0" y="178.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="116" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="135.0" y="178.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="154" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="173.0" y="178.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="192" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="211.0" y="178.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="230" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="249.0" y="178.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="268" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="287.0" y="178.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="306" y="160" width="38" height="28" fill="#b2573f" fill-opacity="0.16" stroke="none"/>
+<rect x="306" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="325.0" y="178.0" text-anchor="middle" fill="#26392f" font-size="10.5">q′,1</text>
+<rect x="344" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="363.0" y="178.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="382" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="401.0" y="178.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="420" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="439.0" y="178.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="458" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="477.0" y="178.0" text-anchor="middle" fill="#26392f">⊔</text>
+<rect x="496" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="515.0" y="178.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="534" y="160" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="553.0" y="178.0" text-anchor="middle" fill="#26392f">⊔</text>
+<rect x="268" y="132" width="114" height="28" fill="none" stroke="#b2573f" stroke-width="2.4"/>
+<rect x="306" y="160" width="38" height="28" fill="none" stroke="#b2573f" stroke-width="2.4"/>
+<text x="325.0" y="204.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f" font-weight="600">the three cells above fix the cell below</text>
+<text x="325.0" y="218.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f">here δ(q, 0) = (q′, 1, R): the head moves right</text>
+<text x="135.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="173.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="211.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="249.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="287.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="325.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="363.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="401.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="439.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="477.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="515.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="553.0" y="239.0" text-anchor="middle" fill="#5d6b60">⋮</text>
+<text x="68.0" y="264.0" text-anchor="end" fill="#26392f">row T</text>
+<rect x="78" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="97.0" y="264.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="572" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="591.0" y="264.0" text-anchor="middle" fill="#5d6b60">▷</text>
+<rect x="116" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="135.0" y="264.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="154" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="173.0" y="264.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="192" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="211.0" y="264.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="230" y="246" width="38" height="28" fill="#2d6a4f" fill-opacity="0.16" stroke="none"/>
+<rect x="230" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="249.0" y="264.0" text-anchor="middle" fill="#26392f" font-size="10.5">q<tspan baseline-shift="sub" font-size="8.5">acc</tspan>,1</text>
+<rect x="268" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="287.0" y="264.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="306" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="325.0" y="264.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="344" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="363.0" y="264.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="382" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="401.0" y="264.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="420" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="439.0" y="264.0" text-anchor="middle" fill="#26392f">0</text>
+<rect x="458" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="477.0" y="264.0" text-anchor="middle" fill="#26392f">⊔</text>
+<rect x="496" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="515.0" y="264.0" text-anchor="middle" fill="#5d6b60">⋯</text>
+<rect x="534" y="246" width="38" height="28" fill="none" stroke="#d3d9c6" stroke-width="1"/>
+<text x="553.0" y="264.0" text-anchor="middle" fill="#26392f">⊔</text>
+<text x="116.0" y="291.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">accept: some cell of the last row holds the state q<tspan baseline-shift="sub" font-size="8.5">acc</tspan></text>
+</svg>

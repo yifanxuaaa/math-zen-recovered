@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" width="720" height="470" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The tree of reductions: every problem in NP reduces to SAT, SAT to 3-SAT, and 3-SAT to the six problems of this chapter</title>
+<defs><marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1.5 1L8.5 5L1.5 9" fill="none" stroke="#2d6a4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="al" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1.5 1L8.5 5L1.5 9" fill="none" stroke="#b2573f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="am" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1.5 1L8.5 5L1.5 9" fill="none" stroke="#5d6b60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ai" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1.5 1L8.5 5L1.5 9" fill="none" stroke="#26392f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="305.9" y="35.0" width="168.3" height="30" rx="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="390.0" y="54.5" text-anchor="middle" fill="#5d6b60" font-size="12.5">every problem in NP</text>
+<rect x="367.4" y="105.0" width="45.1" height="30" rx="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="390.0" y="124.5" text-anchor="middle" fill="#5d6b60" font-size="12.5">SAT</text>
+<rect x="359.8" y="175.0" width="60.5" height="30" rx="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="390.0" y="194.5" text-anchor="middle" fill="#5d6b60" font-size="12.5">3-SAT</text>
+<rect x="74.5" y="275.0" width="151.0" height="30" rx="7" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="150.0" y="294.5" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12.5">INDEPENDENT-SET</text>
+<rect x="278.9" y="275.0" width="222.2" height="30" rx="7" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="390.0" y="294.5" text-anchor="middle" fill="#26392f" font-size="12.5">DIRECTED-HAMILTONIAN-CYCLE</text>
+<rect x="564.0" y="275.0" width="108.0" height="30" rx="7" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="618.0" y="294.5" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12.5">SUBSET-SUM</text>
+<rect x="29.2" y="367.0" width="73.6" height="30" rx="7" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="66.0" y="386.5" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12.5">CLIQUE</text>
+<rect x="169.4" y="367.0" width="125.2" height="30" rx="7" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="232.0" y="386.5" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12.5">VERTEX-COVER</text>
+<rect x="305.9" y="367.0" width="168.2" height="30" rx="7" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="390.0" y="386.5" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12.5">HAMILTONIAN-CYCLE</text>
+<rect x="366.1" y="431.0" width="47.8" height="30" rx="7" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="390.0" y="450.5" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12.5">TSP</text>
+<line x1="390.0" y1="65.0" x2="390.0" y2="103.0" stroke="#5d6b60" stroke-width="1.4" marker-end="url(#am)"/>
+<text x="402.0" y="89.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">Cook–Levin</text>
+<line x1="390.0" y1="135.0" x2="390.0" y2="173.0" stroke="#5d6b60" stroke-width="1.4" marker-end="url(#am)"/>
+<text x="402.0" y="159.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">SAT ≤ₚ 3-SAT</text>
+<line x1="390.0" y1="205.0" x2="150.0" y2="273.0" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="232.0" y="222.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">a triangle</text>
+<text x="232.0" y="237.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">per clause</text>
+<line x1="390.0" y1="205.0" x2="390.0" y2="273.0" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="380.0" y="238.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">rows and</text>
+<text x="380.0" y="253.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">detours</text>
+<line x1="390.0" y1="205.0" x2="618.0" y2="273.0" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="548.0" y="222.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">a digit per variable</text>
+<text x="548.0" y="237.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">and per clause</text>
+<line x1="150.0" y1="305.0" x2="66.0" y2="365.0" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="92.0" y="318.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">complement</text>
+<text x="92.0" y="333.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">graph</text>
+<line x1="150.0" y1="305.0" x2="232.0" y2="365.0" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="212.0" y="318.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">complement</text>
+<text x="212.0" y="333.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">set</text>
+<line x1="390.0" y1="305.0" x2="390.0" y2="365.0" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="402.0" y="340.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">split each vertex in three</text>
+<line x1="390.0" y1="397.0" x2="390.0" y2="429.0" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="402.0" y="418.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">weights 1 and 2</text>
+<path d="M554 38H560V202H554" fill="none" stroke="#5d6b60" stroke-width="1.1"/>
+<text x="568.0" y="124.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">chapter 4</text>
+<rect x="520.0" y="384.0" width="26.0" height="16" rx="7" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="554.0" y="396.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">NP-complete here</text>
+<rect x="520.0" y="406.0" width="26.0" height="16" rx="7" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="554.0" y="418.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">a step on the way</text>
+<line x1="520" y1="436" x2="544" y2="436" stroke="#26392f" stroke-width="1.4" marker-end="url(#ai)"/>
+<text x="554.0" y="440.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11.5">A → B means A ≤ₚ B</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Where hardness spreads</text>
+</svg>

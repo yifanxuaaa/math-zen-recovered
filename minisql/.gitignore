@@ -1,0 +1,5 @@
+/minisql
+/minisql-debug
+*.dSYM/
+*.db
+*.db-*

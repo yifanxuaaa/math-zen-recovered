@@ -14,7 +14,7 @@ source_lines: [194, 208]
 
 # Jensen's Inequality
 
-> For a convex function, the value at the average is at most the average of the values: the statement, the concave form, when equality holds, and the supporting-line proof.
+> Weights hung on a bowl-shaped curve balance above it. Read the two coordinates of their centre of mass and you have the inequality: for a convex function, the value at the average is at most the average of the values.
 
 ## Source
 
@@ -27,201 +27,76 @@ This page has no dedicated prerequisite pages linked yet.
 ## Writing
 
 <!-- recovered:start -->
-### What it is
+### The centre of mass floats above the bowl
 
-<a id="convex"></a>
-**Convex function:** a function $\varphi : I \to \mathbb{R}$ on an interval $I$ is convex if for all $x, y \in I$ and $t \in [0, 1]$
+Put a few weights on a bowl-shaped curve and find their centre of mass. However you place them, it lies inside the shape they span, and that shape lies above the curve: the centre is never below the bowl.
 
-$$
-\varphi\big(t x + (1 - t) y\big) \leq t\, \varphi(x) + (1 - t)\, \varphi(y)
-$$
-
-Every chord of the graph lies on or above the graph. $\varphi$ is strictly convex if the inequality is strict whenever $x \neq y$ and $0 < t < 1$, and concave if $-\varphi$ is convex. For example $x^2$ and $-\log x$ are strictly convex, and $\log x$ is strictly concave on $(0, \infty)$.
-
-The definition compares the value at a weighted average of two points with the same average of the values. Jensen's inequality says the same for any random variable $X$ with values in $I$:
+Now read its two coordinates. Let $X$ take the value $x_i$ with probability $w_i$, and hang weight $w_i$ at the point $(x_i, \varphi(x_i))$ of the curve. The centre of mass is $E[X]$ across and $E[\varphi(X)]$ up. Straight under it, the curve has height $\varphi(E[X])$. "The centre is above the curve" says exactly
 
 $$
 \varphi\big(E[X]\big) \leq E\big[\varphi(X)\big]
 $$
 
-For a concave function the inequality is reversed: the logarithm of an average is at least the average of the logarithms.
+![The convex curve x squared with three points on it, at x = -1.5, 0.5 and 2, weighted 1/2, 1/4 and 1/4. Their centre of mass, a ring at E[X] = -0.13 and height E[φ(X)] = 2.19, lies above the curve point φ(E[X]) = 0.02. The dashed tangent at the mean runs below the curve and below every point.](assets/convex.svg)
+![The concave curve log x with three points on it, at x = 0.5, 1.5 and 4, weighted 1/4, 1/4 and 1/2. Their centre of mass, a ring at E[X] = 2.5 and height E[log X] = 0.62, lies below the curve point log E[X] = 0.92. The dashed tangent at the mean runs above the curve.](assets/concave.svg)
 
-![The convex function φ(x) = x squared, and a random variable X that takes the values 0, 1 and 4 with probabilities 1/4, 1/2 and 1/4. The three points of the graph span a shaded triangle that lies above the curve. Its centre, at E[X] = 1.5, has height E[φ(X)] = 4.5, above the point of the curve at height φ(E[X]) = 2.25. The dashed supporting line through that point of the curve lies below the curve, and short segments show the gap between the line and each of the three points.](assets/convex.svg)
-![The concave function log x, and a random variable X that takes the values 1 and 4 with probability 1/2 each. The chord between the two points of the graph passes below the curve. At E[X] = 2.5 the chord has height E[log X] = 0.69, below the curve at log E[X] = 0.92. The dashed tangent at 2.5 lies above the curve.](assets/concave.svg)
+Drag the points along the curve, change their weights, or press Play to let them wander: the ring stays above the curve. The gap closes only when all the weight sits at one place. Switch to $\log x$, a curve that bends the other way, and the ring stays below.
 
-The pictures show both forms. The point $\big(E[X], E[\varphi(X)]\big)$ is the centre of mass of the points $\big(x, \varphi(x)\big)$ weighted by their probabilities, so it lies in their convex hull, which is above the graph of a convex function and below the graph of a concave one. The proof uses the dashed line instead: it lies below the whole graph and touches it at the mean.
-
-### Why it holds
-
-> <a id="supporting-line"></a>
-> **Supporting line:** let $\varphi$ be convex on an open interval $I$, and $\mu \in I$. There is a slope $b$ such that for every $x \in I$
->
-> $$
-> \varphi(x) \geq \varphi(\mu) + b\,(x - \mu)
-> $$
->
-> If $\varphi$ is strictly convex, the inequality is strict for every $x \neq \mu$.
-
-**Idea.** By convexity, every chord from $\mu$ to a point on its left is at most as steep as every chord from $\mu$ to a point on its right. A slope between the two families gives a line through $(\mu, \varphi(\mu))$ that stays below the graph on both sides.
-
-1. Take $x < \mu < y$ in $I$. Then $\mu = t x + (1 - t) y$ with $t = \frac{y - \mu}{y - x} \in (0, 1)$, and convexity gives
-
-   $$
-   \varphi(\mu) \leq t\, \varphi(x) + (1 - t)\, \varphi(y)
-   $$
-
-2. Write the left side as $t\, \varphi(\mu) + (1 - t)\, \varphi(\mu)$ and collect the terms with $t$ on the left.
-
-   $$
-   \begin{aligned}
-   &t\, (\varphi(\mu) - \varphi(x)) \\
-   &\quad \leq (1 - t)\, (\varphi(y) - \varphi(\mu))
-   \end{aligned}
-   $$
-
-3. Put in $t = \frac{y - \mu}{y - x}$ and $1 - t = \frac{\mu - x}{y - x}$, and divide by $\frac{(y - \mu)(\mu - x)}{y - x} > 0$. Both sides are slopes of chords from $\mu$: with $s(x) = \frac{\varphi(x) - \varphi(\mu)}{x - \mu}$ for $x \neq \mu$, this says $s(x) \leq s(y)$.
-
-   $$
-   \frac{\varphi(\mu) - \varphi(x)}{\mu - x} \leq \frac{\varphi(y) - \varphi(\mu)}{y - \mu}
-   $$
-
-4. $I$ is open, so there are points on both sides of $\mu$. Every left slope is at most every right slope, so the infimum of the right slopes is a finite number between them.
-
-   $$
-   \begin{aligned}
-   b &= \inf_{y > \mu} s(y) \\
-   s(x) \leq b &\leq s(y) \quad \text{for all } x < \mu < y
-   \end{aligned}
-   $$
-
-5. For $y > \mu$, multiply $b \leq s(y)$ by $y - \mu > 0$. For $x < \mu$, multiply $s(x) \leq b$ by $x - \mu < 0$, which turns it round. At $x = \mu$ both sides are zero. So for every $x \in I$
-
-   $$
-   \varphi(x) - \varphi(\mu) \geq b\,(x - \mu)
-   $$
-
-6. Strict case: for $x \neq \mu$ let $m = \frac{\mu + x}{2}$. Use step 5 at $m$, then strict convexity at $m$.
-
-   $$
-   \begin{aligned}
-   \varphi(\mu) + \tfrac{b}{2}(x - \mu) &\leq \varphi(m) \\
-   &< \tfrac{1}{2}\varphi(\mu) + \tfrac{1}{2}\varphi(x)
-   \end{aligned}
-   $$
-
-7. Drop the middle, multiply by 2 and subtract $\varphi(\mu)$.
-
-   $$
-   \varphi(x) > \varphi(\mu) + b\,(x - \mu) \qquad \blacksquare
-   $$
+A bowl-shaped curve is a **convex** function: every chord lies on or above the graph, $\varphi(tx + (1 - t)y) \leq t\,\varphi(x) + (1 - t)\,\varphi(y)$ for $t \in [0, 1]$. That is the picture with two weights, $t$ and $1 - t$. Jensen's inequality says the same holds for any number of weights, and for any distribution.
 
 > <a id="jensen"></a>
-> **Jensen's inequality:** let $\varphi$ be convex on an open interval $I$, and $X$ a random variable with values in $I$ and a finite mean $E[X]$. Then $E[X] \in I$, the expectation $E[\varphi(X)]$ exists, possibly $+\infty$, and
+> **Jensen's inequality:** if $\varphi$ is convex on an interval $I$, and $X$ takes values in $I$ and has a finite mean, then
 >
 > $$
 > \varphi\big(E[X]\big) \leq E\big[\varphi(X)\big]
 > $$
 
-**Idea.** Put the supporting line at the mean under the graph. $\varphi(X)$ lies above the line, and the line is linear, so its average is its value at the mean, which is $\varphi(E[X])$.
+**Idea.** Lay a straight line under the curve that touches it at the mean: the dashed tangent in the picture. Every point is above the line, and the average of a straight line is easy.
 
-1. $E[X] \in I$. If $I$ has a finite left end $a$, then $X - a > 0$, so $E[X] - a = E[X - a] > 0$, because a nonnegative random variable with mean zero is zero with probability 1. The same holds at a finite right end.
-
-   $$
-   \mu = E[X] \in I
-   $$
-
-2. Take the [supporting line](#supporting-line) at $\mu$ and put in $x = X$.
+1. Let $\mu = E[X]$. A convex curve bends upwards, so its slope only grows. To the right of $\mu$ its slope is at least the tangent's slope $b$, so it climbs at least as fast as the tangent; to the left its slope is at most $b$, so going leftwards it rises at least as fast. Either way the curve stays on or above the tangent, at every $x$ in $I$.
 
    $$
-   \varphi(X) \geq \varphi(\mu) + b\,(X - \mu)
+   \varphi(x) \geq \varphi(\mu) + b\,(x - \mu)
    $$
 
-3. The right side has a finite mean because $X$ does. So the negative part of $\varphi(X)$ has a finite mean, $E[\varphi(X)]$ exists in $(-\infty, +\infty]$, and taking expectations keeps the inequality.
+2. Every value $\varphi(X)$ is above the line, so their average is above the average of the line. The line is straight, so its average is its value at the average, $E[X] = \mu$, where it touches the curve.
 
    $$
-   E\big[\varphi(X)\big] \geq \varphi(\mu) + b\,\big(E[X] - \mu\big)
+   \begin{aligned}
+   E\big[\varphi(X)\big] &\geq \varphi(\mu) + b\,\big(E[X] - \mu\big) \\
+   &= \varphi\big(E[X]\big) \qquad \blacksquare
+   \end{aligned}
    $$
 
-4. $E[X] = \mu$, so the last term is zero.
+**So.** The gap $E[\varphi(X)] - \varphi(E[X])$ is the average height of the points above the tangent. For $\varphi(x) = x^2$ that height is $(x - \mu)^2$, so the gap is the variance: $E[X^2] - E[X]^2 = \operatorname{Var}(X) \geq 0$.
 
-   $$
-   E\big[\varphi(X)\big] \geq \varphi\big(E[X]\big) \qquad \blacksquare
-   $$
+The slope $b$ is $\varphi'(\mu)$ when the curve is smooth at $\mu$. At a corner, such as $|x|$ at 0, any slope between the slopes on the two sides gives a line that stays below, and the proof is unchanged.
 
-**So.** The average of the values of a convex function is at least its value at the average. With two values, taken with probabilities $t$ and $1 - t$, this is the [definition of convexity](#convex); Jensen's inequality extends it from chords to every distribution with a finite mean.
+> <a id="equality"></a>
+> **Equality:** if $\varphi$ is strictly convex (it has no straight piece), then $\varphi(E[X]) = E[\varphi(X)]$ only when $X$ is constant: $X = E[X]$ with probability 1.
+
+A strictly convex curve touches its tangent at $\mu$ and nowhere else, so every point away from $\mu$ sits strictly above the line. A gap that is never negative and averages to zero must be zero with probability 1, so all the weight is at $\mu$. In the picture: the ring meets the curve only when the weights sit at one place.
+
+### Turned over: concave functions
 
 <a id="concave-form"></a>
-**Concave form:** if $\psi$ is concave on an open interval $I$ and $X$ is as above, then $E[\psi(X)]$ exists, possibly $-\infty$, and
+**Concave form:** for a concave $\psi$, one that bends down like $\log x$, the inequality turns round:
 
 $$
 \psi\big(E[X]\big) \geq E\big[\psi(X)\big]
 $$
 
-Apply [Jensen's inequality](#jensen) to the convex function $-\psi$ and multiply by $-1$. $X$ may be any function of another random variable: for $z \sim q$ and $w(z) > 0$ with a finite mean, $\psi = \log$ and $X = w(z)$ give
+Turn the picture upside down: $-\psi$ is convex, so Jensen's inequality for $-\psi$, multiplied by $-1$, gives this. The weights now hang below the curve. For the logarithm it reads: **the log of an average is at least the average of the logs**. $X$ can be any function of another random variable: for $z \sim q$ and $w(z) > 0$,
 
 $$
 \log E_{z \sim q}\big[w(z)\big] \geq E_{z \sim q}\big[\log w(z)\big]
 $$
 
-<a id="finite-form"></a>
-**Finite form:** for points $x_1, \dots, x_n \in I$ and weights $w_i \geq 0$ with $\sum_i w_i = 1$, a convex $\varphi$ satisfies
+Equality again needs $w(z)$ to be constant, since $\log$ is strictly concave.
 
-$$
-\varphi\Big(\sum_{i=1}^{n} w_i x_i\Big) \leq \sum_{i=1}^{n} w_i\, \varphi(x_i)
-$$
+**Arithmetic and geometric means.** Take positive $x_i$ with weights $w_i$, apply the log form and exponentiate both sides: $\sum_i w_i x_i \geq \prod_i x_i^{w_i}$. For 1 and 4 with weight $\frac{1}{2}$ each, $2.5 \geq \sqrt{1 \cdot 4} = 2$.
 
-This is Jensen's inequality for the $X$ that takes the value $x_i$ with probability $w_i$.
-
-> <a id="equality"></a>
-> **Equality:** if $\varphi$ is strictly convex and $\varphi(E[X]) = E[\varphi(X)]$, then $X = E[X]$ with probability 1. The same holds for a strictly concave $\psi$.
-
-**Idea.** The gap between $\varphi(X)$ and the supporting line is never negative and has mean zero, so it is zero with probability 1. For a strictly convex $\varphi$ the gap is zero only at the mean.
-
-1. Let $\mu = E[X]$, and $b$ the slope of the [supporting line](#supporting-line) at $\mu$. The gap is a nonnegative random variable.
-
-   $$
-   G = \varphi(X) - \varphi(\mu) - b\,(X - \mu) \geq 0
-   $$
-
-2. Its mean is zero: $E[\varphi(X)] = \varphi(\mu)$ by assumption, and $E[X - \mu] = 0$.
-
-   $$
-   \begin{aligned}
-   E[G] &= E\big[\varphi(X)\big] - \varphi(\mu) \\
-   &\quad - b\,\big(E[X] - \mu\big) = 0
-   \end{aligned}
-   $$
-
-3. A nonnegative random variable with mean zero is zero with probability 1. By the strict case of the supporting line, $G > 0$ whenever $X \neq \mu$.
-
-   $$
-   P(X \neq \mu) = P(G > 0) = 0 \qquad \blacksquare
-   $$
-
-**So.** For a strictly convex or strictly concave function, the inequality is strict unless $X$ is constant. A constant $X$ gives equality for every $\varphi$.
-
-### Example
-
-**Arithmetic and geometric means.** Take the [concave form](#concave-form) with $\log$ and the $X$ that takes the value $x_i > 0$ with probability $w_i$, then take the exponential of both sides:
-
-$$
-\begin{aligned}
-\log \sum_i w_i x_i &\geq \sum_i w_i \log x_i \\
-\sum_i w_i x_i &\geq \prod_i x_i^{w_i}
-\end{aligned}
-$$
-
-In the second picture $x = 1, 4$ with weights $\frac{1}{2}$: the arithmetic mean is $2.5$ and the geometric mean $\sqrt{1 \cdot 4} = 2$. On the log scale, $\log 2.5 \approx 0.92$ is above $\frac{1}{2}(\log 1 + \log 4) = \log 2 \approx 0.69$. $\log$ is strictly concave, so by [equality](#equality) the two means are equal only when all the $x_i$ with $w_i > 0$ are the same.
-
-**Variance.** For $\varphi(x) = x^2$ the supporting line at $\mu$ is the tangent $\mu^2 + 2\mu(x - \mu)$, and the gap is $x^2 - \mu^2 - 2\mu(x - \mu) = (x - \mu)^2$. So $E[X^2] - (E[X])^2 = E[(X - \mu)^2] = \operatorname{Var}(X) \geq 0$. In the first picture $X = 0, 1, 4$ with probabilities $\frac{1}{4}, \frac{1}{2}, \frac{1}{4}$, $E[X] = 1.5$ and $E[X^2] = 4.5$; the gaps are $2.25, 0.25, 6.25$, and their mean $2.25 = 4.5 - 1.5^2$ is the variance.
-
-### Remarks
-
-**Differentiable functions.** If $\varphi$ is differentiable at $\mu$, the supporting line is the tangent, $b = \varphi'(\mu)$: dividing the line inequality by $x - \mu$ gives $s(x) \leq b$ for $x < \mu$ and $b \leq s(y)$ for $y > \mu$, and both slopes tend to $\varphi'(\mu)$. At a corner, such as $\lvert x \rvert$ at 0, any slope between the left and right derivatives gives a supporting line.
-
-**Infinite values at an end of $I$.** $-\log$ is convex on $(0, \infty)$ and is $+\infty$ at 0. If $X = 0$ with positive probability, then $E[-\log X] = +\infty$ and the inequality holds trivially. The same goes for $\log$ with $-\infty$ at 0 in the concave form.
-
-**The direction.** For a convex function the value at the average is the smaller side; for a concave one it is the larger. A function that is neither, such as $x^3$ on $\mathbb{R}$, gives no inequality either way.
+A function may be infinite at an end of its interval, as $-\log x$ is at 0. If $X$ lands there with positive probability, the right side of Jensen's inequality is $+\infty$, and the inequality holds trivially.
 
 ### Where it is used
 
@@ -231,11 +106,12 @@ In the second picture $x = 1, 4$ with weights $\frac{1}{2}$: the arithmetic mean
 
 ## Items to Recheck
 
-- Rewritten; the author has not reviewed this version yet. The status is still "formula" (Formula only); the note now has a full statement and proof, so the author may want to change it.
-- The original was the single line $\mathbb{E}[f(x)] \geq f(\mathbb{E}[x])$, with no conditions. This answers the earlier recheck item: the statement now asks for $\varphi$ convex on an open interval $I$ and $X$ with values in $I$ and a finite mean, and shows that $E[\varphi(X)]$ then exists (possibly $+\infty$), so $\varphi(X)$ need not be integrable.
+- Rewritten twice; the author has not reviewed either version. The second rewrite (23 November 2026) follows rule 6: the centre-of-mass picture first, with a moving version (`assets/convex.js`), and the tangent-line argument as the proof. The status is Draft, as the author set it.
+- The original was the single line $\mathbb{E}[f(x)] \geq f(\mathbb{E}[x])$, with no conditions. The statement now asks for $\varphi$ convex on an interval $I$ and $X$ with values in $I$ and a finite mean.
 - Notation: $f$ is now $\varphi$ (and $\psi$ for a concave function), the random variable is $X$ rather than $x$, and $E$ is written as on the KL Divergence and AEVB pages, not $\mathbb{E}$.
-- Added: the definition of a convex, strictly convex and concave function; the supporting line with its proof by chord slopes (for any convex function, not only differentiable ones); the proof of Jensen's inequality; the concave form (used at AEVB step 5), the finite form and the equality case (used by the KL Divergence note) with proofs; the AM–GM and variance examples; the two figures (`tools/figures/jensens-inequality.py`); and the remarks.
-- The remark on infinite values covers the case in the KL and AEVB steps where the ratio is 0 with positive probability; the KL Divergence note's own argument relies on it.
+- The proof is the tangent-line picture in two steps. Step 1 (a convex curve lies above its tangent) is argued from growing slopes, not proved; the first rewrite proved it for any convex function by comparing chord slopes (seven steps), and also proved that $E[X] \in I$ and that $E[\varphi(X)]$ exists, possibly $+\infty$. Those details were cut as more than a reader needs; check that this is the right trade.
+- The equality case is argued in a paragraph instead of three numbered steps. The KL Divergence note and AEVB step 5 rely on it.
+- Removed in the second rewrite: the finite form as its own statement (it is the picture itself), the remark on the direction of the inequality, and the separate "Remarks" section; the corner and infinite-value remarks are now one sentence each.
 - The original line sat in the Statistics section of `note.md`, after KL and JS divergence, with no proof or use; the uses listed here are those on the published pages.
 
 ## Used in / Applications

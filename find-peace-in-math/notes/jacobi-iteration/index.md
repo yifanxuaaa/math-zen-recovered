@@ -14,7 +14,7 @@ source_lines: [185, 304]
 
 # Jacobi Iteration
 
-> The Jacobi method for Ax = b: split off the diagonal of A, iterate the fixed-point equation, and converge exactly when the iteration matrix has spectral radius below 1, as it does for a strictly diagonally dominant A.
+> Solve each equation for its own unknown, using the old values of the others, and repeat. It converges exactly when the iteration matrix has spectral radius below 1, which a heavy diagonal guarantees.
 
 ## Source
 
@@ -27,214 +27,137 @@ source_lines: [185, 304]
 ## Writing
 
 <!-- recovered:start -->
-### What it is
+### The idea
 
-Let $A \in \mathbb{R}^{n \times n}$ have no zero on its diagonal, and $b \in \mathbb{R}^n$. Split $A$ into its diagonal part and the rest:
-
-$$
-\begin{aligned}
-A &= D + E \\
-D &= \operatorname{diag}(a_{11}, \dots, a_{nn}), \quad E = A - D
-\end{aligned}
-$$
-
-$D$ is invertible, since its diagonal entries are not zero, and $E$ has zeros on its diagonal. Moving $Ex$ to the right side turns the equation into a fixed-point equation:
-
-$$
-\begin{aligned}
-Ax = b &\iff Dx = b - Ex \\
-&\iff x = -D^{-1}E\,x + D^{-1} b
-\end{aligned}
-$$
-
-Write $B = -D^{-1}E$ and $z = D^{-1}b$. The solutions of $Ax = b$ are exactly the fixed points of $x \mapsto Bx + z$. The Jacobi method iterates that map. The splitting is chosen so that $D$ is trivial to invert and, for the matrices the method is used on, $B$ has a small [spectral radius](../spectral-radius/index.md).
-
-<a id="iteration"></a>
-**Jacobi iteration:** from a starting point $x_0$, repeat
-
-$$
-x_{k+1} = B x_k + z, \qquad B = -D^{-1}E, \quad z = D^{-1}b
-$$
-
-Coordinate by coordinate, $x_{k+1}$ solves row $i$ of $Ax = b$ for its own unknown, with the other unknowns kept at their old values:
+Row $i$ of $Ax = b$ could be solved for its own unknown $x_i$ if the others were known. Jacobi uses their old values instead: it solves every row for its own unknown, all at once, and repeats.
 
 $$
 (x_{k+1})_i = \frac{1}{a_{ii}} \Big( b_i - \sum_{j \neq i} a_{ij}\, (x_k)_j \Big)
 $$
 
-![The Jacobi iterates of the example in the plane, with coordinates u and v. The two rust lines are the rows of Ax = b, 3u + 2v = 2 and 2u + 6v = −8, and they cross at the solution x* = (2, −2). From x₀ = (−2, −2), a dashed line goes across to row 1 and another goes up to row 2; x₁ = (2, −2/3) takes its first coordinate from the first and its second from the second. The green arrows then jump between the horizontal and the vertical line through x*, x₂ = (10/9, −2), x₃ = (2, −46/27), closing in on x*.](assets/iterates.svg)
+In the plane this is a walk between two lines. Take the example of these notes,
 
-### Why it converges
+$$
+3u + 2v = 2, \qquad 2u + 6v = -8
+$$
 
-![The error ‖e_k‖ of the example against the step k from 0 to 12, on a log scale. The dots fall from 4 to about 0.0005. The even steps lie exactly on the green dashed line 4 ρ(B)ᵏ with ρ(B) = √2/3; the odd steps lie a little below it. The rust dashed line 4 (2/3)ᵏ, the bound from diagonal dominance, stays above all the dots and falls more slowly.](assets/error.svg)
+two lines that cross at the solution $x^* = (2, -2)$. From $x_k$, the first row gives the new $u$: go across, keeping $v$, to its line. The second gives the new $v$: go up or down, keeping $u$, to its line. $x_{k+1}$ takes its $u$ from the first move and its $v$ from the second.
 
-The error of each iterate is the error of the one before, multiplied by $B$. So the error goes to zero exactly when the powers of $B$ do, and the speed is set by $\rho(B)$: in the picture the error falls along the line $\rho(B)^k \lVert e_0 \rVert$.
+![The two lines 3u + 2v = 2 (rust, solved for u) and 2u + 6v = −8 (blue, solved for v), crossing at x* = (2, −2). From x₀ = (−2, −3.5) a dashed move goes across to the rust line and another up to the blue line; x₁ = (3, −2/3) takes u from the first and v from the second. The iterates x₂, x₃, … close in on x*. Below, their distance to x* on a log scale falls along the dashed line ρ(B)ᵏ|e₀| with ρ(B) ≈ 0.47.](assets/hop.svg)
 
-> <a id="error-recursion"></a>
-> **Error recursion:** let $Ax^* = b$ and $e_k = x_k - x^*$. Then the Jacobi iterates satisfy
->
-> $$
-> e_{k+1} = B e_k, \qquad e_k = B^k e_0
-> $$
+Press Play to watch the hops and, below them, the distance to $x^*$. From $x_0 = (-2, -3.5)$: $x_1 = (3, -\tfrac{2}{3})$, $x_2 = (\tfrac{10}{9}, -\tfrac{7}{3})$, $x_3 = (\tfrac{20}{9}, -\tfrac{46}{27})$, closer each time.
 
-**Idea.** $x^*$ is a fixed point of the map, so subtracting the fixed-point equation from a step leaves $B$ applied to the error.
+<a id="iteration"></a>
+**Jacobi iteration:** split $A = D + E$ into its diagonal $D$, with no zero on it, and the rest $E$. Then $Ax = b$ reads $Dx = b - Ex$, and Jacobi iterates
 
-1. $x^*$ solves $Ax = b$, so it is a fixed point, by the equivalence above.
+$$
+x_{k+1} = B x_k + z, \qquad B = -D^{-1}E, \quad z = D^{-1}b
+$$
 
-   $$
-   x^* = Bx^* + z
-   $$
+In the example $D = \operatorname{diag}(3, 6)$, so $B = \begin{pmatrix} 0 & -\frac{2}{3} \\ -\frac{1}{3} & 0 \end{pmatrix}$ and $z = (\frac{2}{3}, -\frac{4}{3})$.
 
-2. Subtract this from the step $x_{k+1} = Bx_k + z$; the $z$ cancels.
+<a id="cost"></a>
+**Cost per step.** One product of $E$ with a vector and one division per row, $O(m + n)$ for $m$ nonzero entries, with the rows solved in parallel.
 
-   $$
-   x_{k+1} - x^* = Bx_k + \textcolor{#b2573f}{z} - Bx^* - \textcolor{#b2573f}{z}
-   $$
+### When it converges
 
-3. $B$ is linear.
+Now swap the rows (the "swapped" switch in the moving picture). The two lines and $x^*$ are the same, but now $2u + 6v = -8$ is solved for $u$ and $3u + 2v = 2$ for $v$, and the hops fly away:
 
-   $$
-   e_{k+1} = B(x_k - x^*) = B e_k
-   $$
+![The same two lines with the rows swapped: 2u + 6v = −8 (rust) is solved for u and 3u + 2v = 2 (blue) for v. From x₀ = (2.3, −1.75), next to x*, the iterates x₁, x₂, x₃ land farther and farther away; the dashed moves of the third step are drawn. The distance to x* grows by about 2.12 per step.](assets/swapped.svg)
 
-4. Apply step 3 $k$ times, from $e_0$.
+Watch how far each move misses. Across to the line solved for $u$, the new miss in $u$ is the old miss in $v$ times $-\frac{a_{12}}{a_{11}}$: small when that line is steep. Up or down to the line solved for $v$, the new miss in $v$ is the old miss in $u$ times $-\frac{a_{21}}{a_{22}}$: small when that line is flat. After two hops each miss comes back multiplied by
 
-   $$
-   e_k = B^k e_0 \qquad \blacksquare
-   $$
+$$
+\frac{a_{12}\, a_{21}}{a_{11}\, a_{22}} = \rho(B)^2
+$$
+
+since the eigenvalues of $B$ are $\pm \sqrt{a_{12} a_{21} / (a_{11} a_{22})}$. As given, that is $\frac{2 \cdot 2}{3 \cdot 6} = \frac{2}{9}$, so $\rho(B) = \frac{\sqrt{2}}{3} \approx 0.47$; swapped, $\frac{6 \cdot 3}{2 \cdot 2} = 4.5$ and $\rho(B) \approx 2.12$. In more dimensions the misses mix and there is no such simple product, but $\rho(B)$ still says how much they shrink per step.
+
+<a id="error-recursion"></a>
+**Error recursion:** each step multiplies the error $e_k = x_k - x^*$ by $B$. The solution is a fixed point of the step, $x^* = Bx^* + z$, and subtracting it from $x_{k+1} = Bx_k + z$ cancels $z$:
+
+$$
+e_{k+1} = B e_k, \qquad e_k = B^k e_0
+$$
 
 > <a id="convergence"></a>
-> **Convergence:** let $A$ be invertible, with no zero on its diagonal, and $x^* = A^{-1}b$. The Jacobi iterates converge to $x^*$ from every starting point $x_0$ if and only if
+> **Convergence:** let $A$ be invertible, with no zero on its diagonal, and $x^* = A^{-1}b$. The Jacobi iterates converge to $x^*$ from every starting point if and only if
 >
 > $$
 > \rho(B) < 1
 > $$
 
-**Idea.** By the error recursion this is a question about the powers of $B$ alone, which the Spectral Radius note answers.
-
-1. By the [error recursion](#error-recursion), $x_k \to x^*$ exactly when $e_k = B^k e_0 \to 0$.
+1. By the [error recursion](#error-recursion), $x_k \to x^*$ exactly when $B^k e_0 \to 0$, and $e_0$ runs over every vector as $x_0$ runs over every point.
 
    $$
-   x_k \to x^* \iff B^k e_0 \to 0
+   x_k \to x^* \text{ from every } x_0 \iff B^k e_0 \to 0 \text{ for every } e_0
    $$
 
-2. As $x_0$ runs over $\mathbb{R}^n$, so does $e_0 = x_0 - x^*$.
+2. That happens exactly when $\rho(B) < 1$, by the [convergence criterion](../spectral-radius/index.md#convergence-criterion).
 
    $$
-   \text{every } x_0 \iff \text{every } e_0 \in \mathbb{R}^n
+   \iff \rho(B) < 1 \qquad \blacksquare
    $$
 
-3. By the [convergence criterion](../spectral-radius/index.md#convergence-criterion) of the Spectral Radius note, $B^k v \to 0$ for every vector $v$ if and only if $\rho(B) < 1$.
-
-   $$
-   \begin{aligned}
-   & B^k e_0 \to 0 \ \text{for every } e_0 \\
-   \iff\ & \rho(B) < 1 \qquad \blacksquare
-   \end{aligned}
-   $$
-
-**So.** Whether the method works depends only on $B$, not on $b$ or $x_0$. The condition also makes the system solvable: $I - B = D^{-1}(D + E) = D^{-1}A$, and if $\rho(B) < 1$ then $1$ is not an eigenvalue of $B$, so $I - B$ and $A$ are invertible. How fast it converges is set by $\rho(B)$ as well: from a typical start the error shrinks by about the factor $\rho(B)$ per step in the long run (stated here without proof; in the example it is exact over every two steps).
+**So.** Whether Jacobi works depends only on $B$, not on $b$ or the start. The error then shrinks by [about $\rho(B)$ per step](../spectral-radius/index.md#rate-per-step) in the long run.
 
 ### A test on the entries
 
-Computing $\rho(B)$ means finding eigenvalues, which is harder than solving $Ax = b$. A condition on the entries of $A$ is enough. Write $\lVert v \rVert_\infty = \max_i |v_i|$ for the largest coordinate of a vector and $\lVert B \rVert_\infty = \max_i \sum_j |b_{ij}|$ for the largest absolute row sum of a matrix. $A$ is **strictly diagonally dominant** if in every row the diagonal entry outweighs the rest of the row: $|a_{ii}| > \sum_{j \neq i} |a_{ij}|$ for every $i$.
+Finding $\rho(B)$ is harder than solving $Ax = b$. The picture suggests a test on the entries: steep lines for $u$ and flat ones for $v$ mean large diagonal entries. $A$ is **strictly diagonally dominant** if in every row the diagonal entry outweighs the rest:
+
+$$
+|a_{ii}| > \sum_{j \neq i} |a_{ij}| \quad \text{for every } i
+$$
+
+The example as given is ($3 > 2$, $6 > 2$); swapped it is not ($2 < 6$).
 
 > <a id="diagonal-dominance"></a>
-> **Diagonal dominance:** if $A$ is strictly diagonally dominant, then $A$ is invertible, $q = \lVert B \rVert_\infty < 1$, and from every $x_0$ the Jacobi iterates converge to $x^* = A^{-1}b$, with
+> **Diagonal dominance:** if $A$ is strictly diagonally dominant, then $A$ is invertible and, from every $x_0$, the Jacobi iterates converge to $x^* = A^{-1}b$, with
 >
 > $$
-> \lVert e_k \rVert_\infty \leq q^k \lVert e_0 \rVert_\infty
+> \lVert e_k \rVert_\infty \leq q^k \lVert e_0 \rVert_\infty, \qquad q = \max_i \sum_{j \neq i} \frac{|a_{ij}|}{|a_{ii}|} < 1
 > $$
+>
+> where $\lVert v \rVert_\infty = \max_i |v_i|$ is the largest coordinate of $v$.
 
-**Idea.** Every row of $B$ has absolute sum below $1$, so $B$ shrinks the largest coordinate of every vector by at least the factor $q$.
+**Idea.** Each new coordinate is a weighted sum of the old ones, with weights $-\frac{a_{ij}}{a_{ii}}$ whose sizes add up to less than $1$, so it is smaller than the largest old one.
 
-1. $|a_{ii}| > \sum_{j \neq i} |a_{ij}| \geq 0$, so the diagonal has no zero and $B = -D^{-1}E$ is defined. Its entries are $E$'s, row $i$ divided by $-a_{ii}$.
-
-   $$
-   b_{ii} = 0, \qquad b_{ij} = -\frac{a_{ij}}{a_{ii}} \quad (j \neq i)
-   $$
-
-2. Each absolute row sum of $B$, for every $i$, is below $1$ by dominance. The largest of these $n$ numbers is then below $1$ too.
+1. Row $i$ of $Bv$ is $-\sum_{j \neq i} \frac{a_{ij}}{a_{ii}} v_j$. Bound each $|v_j|$ by the largest, and take the largest row.
 
    $$
-   \begin{aligned}
-   \sum_j |b_{ij}| &= \frac{\sum_{j \neq i} |a_{ij}|}{|a_{ii}|} < 1 \\
-   q &= \max_i \sum_j |b_{ij}| < 1
-   \end{aligned}
+   |(Bv)_i| \leq \sum_{j \neq i} \frac{|a_{ij}|}{|a_{ii}|}\, |v_j| \leq q\, \lVert v \rVert_\infty, \qquad \lVert Bv \rVert_\infty \leq q\, \lVert v \rVert_\infty
    $$
 
-3. For any vector $v$, bound coordinate $i$ of $Bv$ by the triangle inequality and $|v_j| \leq \lVert v \rVert_\infty$. Take the largest over $i$.
+2. $A$ is invertible: if $Av = 0$, then $Dv = -Ev$, so $v = Bv$, and step 1 with $q < 1$ leaves only $v = 0$.
 
    $$
-   \begin{aligned}
-   |(Bv)_i| &\leq \sum_j |b_{ij}|\, |v_j| \\
-   &\leq \Big( \sum_j |b_{ij}| \Big) \lVert v \rVert_\infty \leq q \lVert v \rVert_\infty \\
-   \lVert Bv \rVert_\infty &\leq q \lVert v \rVert_\infty
-   \end{aligned}
+   \lVert v \rVert_\infty = \lVert Bv \rVert_\infty \leq q\, \lVert v \rVert_\infty \implies v = 0
    $$
 
-4. $A$ is invertible. If $Av = 0$, then $Dv = -Ev$, so $v = Bv$, and step 3 with $q < 1$ leaves only $v = 0$.
+3. Each step applies $B$ to the error ([error recursion](#error-recursion)), and step 1 shrinks it by $q$.
 
    $$
-   \begin{aligned}
-   \lVert v \rVert_\infty = \lVert Bv \rVert_\infty &\leq q \lVert v \rVert_\infty \\
-   (1 - q) \lVert v \rVert_\infty &\leq 0 \implies v = 0
-   \end{aligned}
+   \lVert e_k \rVert_\infty \leq q^k \lVert e_0 \rVert_\infty \to 0 \qquad \blacksquare
    $$
 
-5. So $x^*$ exists. By the [error recursion](#error-recursion) and step 3, each step shrinks the error by at least $q$; apply this $k$ times. Since $0 \leq q < 1$, $q^k \to 0$.
-
-   $$
-   \begin{aligned}
-   \lVert e_{k+1} \rVert_\infty &= \lVert B e_k \rVert_\infty \leq q \lVert e_k \rVert_\infty \\
-   \lVert e_k \rVert_\infty &\leq q^k \lVert e_0 \rVert_\infty \to 0 \qquad \blacksquare
-   \end{aligned}
-   $$
-
-**So.** The test reads the entries of $A$ and needs no eigenvalue. It also bounds the spectral radius: for an eigenvector $v$ of $B$ with eigenvalue $\lambda$, step 3 gives $|\lambda| \lVert v \rVert_\infty = \lVert Bv \rVert_\infty \leq q \lVert v \rVert_\infty$, so $\rho(B) \leq q$. The bound can be loose: in the example $q = \frac{2}{3}$ and $\rho(B) \approx 0.471$. The condition is sufficient, not necessary.
-
-### Example
-
-Take the system of the pictures, the one of the [Steepest Descent](../steepest-descent/index.md) note,
-
-$$
-A = \begin{pmatrix} 3 & 2 \\ 2 & 6 \end{pmatrix}, \qquad b = \begin{pmatrix} 2 \\ -8 \end{pmatrix}, \qquad x^* = \begin{pmatrix} 2 \\ -2 \end{pmatrix}
-$$
-
-- **The splitting.** $D = \operatorname{diag}(3, 6)$, $D^{-1} = \operatorname{diag}(\frac{1}{3}, \frac{1}{6})$ and $E = \begin{pmatrix} 0 & 2 \\ 2 & 0 \end{pmatrix}$, so $B = -D^{-1}E$ and $z = D^{-1}b$ are
-  $$
-  B = \begin{pmatrix} 0 & -\frac{2}{3} \\ -\frac{1}{3} & 0 \end{pmatrix}, \qquad z = \begin{pmatrix} \frac{2}{3} \\ -\frac{4}{3} \end{pmatrix}
-  $$
-- **The spectral radius.** $\det(B - \lambda I) = \lambda^2 - \frac{2}{9}$, so the eigenvalues of $B$ are $\pm \frac{\sqrt{2}}{3}$ and $\rho(B) = \frac{\sqrt{2}}{3} \approx 0.471 < 1$: the method converges. $A$ is also strictly diagonally dominant, $3 > 2$ and $6 > 2$, with $q = \max(\frac{2}{3}, \frac{1}{3}) = \frac{2}{3}$.
-- **The steps.** From $x_0 = (-2, -2)$: $x_1 = \big(\frac{2 - 2 \cdot (-2)}{3}, \frac{-8 - 2 \cdot (-2)}{6}\big) = (2, -\frac{2}{3})$, then $x_2 = (\frac{10}{9}, -2)$ and $x_3 = (2, -\frac{46}{27})$.
-- **The errors.** $e_0 = (-4, 0)$, $e_1 = (0, \frac{4}{3})$, $e_2 = (-\frac{8}{9}, 0)$. Here $B^2 = \frac{2}{9} I$, so $e_{k+2} = \frac{2}{9} e_k$: every two steps the error shrinks by exactly $\rho(B)^2 = \frac{2}{9}$, and the single steps alternate between the factors $\frac{1}{3}$ and $\frac{2}{3}$. After six steps $\lVert e_6 \rVert = 4 \cdot (\frac{2}{9})^3 \approx 0.044$. One coordinate of each $e_k$ is zero, so its Euclidean length is also $\lVert e_k \rVert_\infty$, and the bound $4 \cdot (\frac{2}{3})^k$ of diagonal dominance applies to the dots of the second picture.
-
-### Remarks
-
-<a id="cost"></a>
-**Cost per step.** A step is one product of $E$ with $x_k$, $n$ subtractions from $b$ and $n$ divisions by the diagonal. If $A$ has $m$ nonzero entries, a step costs $O(m + n)$, the same order as one product $Av$. It needs no inner products, only two vectors, $x_k$ and $x_{k+1}$, are stored, and the $n$ coordinates of $x_{k+1}$ can be computed independently, in parallel.
-
-**Why split off the diagonal.** Any splitting $A = M + N$ with $M$ easy to invert gives an iteration $x_{k+1} = -M^{-1}N x_k + M^{-1}b$, and everything above holds with $B = -M^{-1}N$. The simplest choice, $M = I$, gives $x_{k+1} = (I - A)x_k + b$. In the example $I - A$ has the eigenvalues $1 - 7 = -6$ and $1 - 2 = -1$, so $\rho(I - A) = 6$ and that iteration converges from no start but $x^*$ itself. Dividing each row by its own diagonal entry instead brings the spectral radius down to $\frac{\sqrt{2}}{3}$.
-
-**Compared with steepest descent and conjugate gradient.** On the example, from the same $x_0$, steepest descent shrinks the error in the $A$-norm by $0.499$ per step and reaches $\lVert e_6 \rVert_A \approx 0.107$; Jacobi reaches $\lVert e_6 \rVert_A = \sqrt{48} \cdot (\frac{2}{9})^3 \approx 0.076$; [conjugate gradient](../conjugate-gradient/index.md) reaches $x^*$ in $n = 2$ steps. Jacobi needs neither symmetry nor positive definiteness, only a nonzero diagonal and $\rho(B) < 1$. Positive definiteness alone does not ensure it: the symmetric positive definite matrix with $1$ on the diagonal and $0.8$ everywhere else in $\mathbb{R}^{3 \times 3}$ has $B = -(A - I)$ with eigenvalues $-1.6, 0.8, 0.8$, so Jacobi diverges there, while steepest descent and conjugate gradient converge on every symmetric positive definite matrix.
+**So.** Step 1 on an eigenvector of $B$ gives $\rho(B) \leq q$. The bound can be loose ($q = \frac{2}{3}$ against $\rho(B) \approx 0.47$ in the example), and the test is sufficient, not necessary.
 
 ### Where it is used
 
-No published page uses Jacobi iteration yet.
+- [Spectral Radius](../spectral-radius/index.md): its worked example is this note's $B$, with $\rho(B) = \frac{\sqrt{2}}{3} < 1$.
 <!-- recovered:end -->
 
 ## Items to Recheck
 
-- Rewritten; the author has not reviewed this version yet.
-- Fixed: the original called $E$ "a strict upper triangular matrix". For Jacobi, $E = A - D$ is everything off the diagonal (both triangles); with only the upper triangle, $D + E \neq A$. In the example the original wrote $E = \begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}$; the lower entry is $+2$. The eigenvalues it gave for $B$, $\pm\frac{\sqrt{2}}{3}$, are those of the correct $E$; the eigenvalues $7$ and $2$ of $A$ are right.
-- Changed: the original's closing line said the method reduces the spectral radius "from 7 to $\frac{\sqrt{2}}{3}$". $\rho(A) = 7$ is not the spectral radius of any iteration, so the remark "Why split off the diagonal" now compares with the iteration matrix $I - A$ of the splitting $M = I$, $\rho = 6$. Please check this is the comparison you meant.
-- Notation: the original wrote $x_{(k)}$, $e_{(i)}$ and $x$ for the solution; the note writes $x_k$, $e_k$ and $x^*$, as in the Steepest Descent note. The original's error derivation is kept as the proof of "Error recursion".
-- The original said the number of iterations "is dependent on the spectral radius of $B$". It is now the statement "Convergence" ($\rho(B) < 1$ if and only if convergence from every start), proved by citing the Spectral Radius note's theorem ($B^k v \to 0$ for every $v$ iff $\rho(B) < 1$), linked to the page without an anchor because that note was being rewritten at the same time. Please add the anchor once its theorem has one, and check that its statement matches step 3.
-- The claim that the error shrinks by about $\rho(B)$ per step in the long run (Gelfand's formula) is stated without proof.
-- Added, with a proof: strict diagonal dominance implies $A$ invertible, $\lVert B \rVert_\infty < 1$ and convergence; and $\rho(B) \leq \lVert B \rVert_\infty$ in its "So" line.
-- Added: the coordinate form, the start $x_0 = (-2, -2)$ for the example (the one of the Steepest Descent note), its steps and errors, $B^2 = \frac{2}{9}I$, and the remarks (cost per step, other splittings, the comparison with steepest descent and conjugate gradient, the positive definite matrix on which Jacobi diverges). Numbers checked by `math-zen/tools/figures/jacobi-iteration.py`; the steepest descent figures $0.499$ and $0.107$ are from that note.
-- New pictures: `assets/iterates.svg` and `assets/error.svg`, drawn by `math-zen/tools/figures/jacobi-iteration.py`.
-- No published page uses Jacobi iteration; "Where it is used" says so.
+- Rewritten a second time (23 November) in the intuitive register of rule 6; the author has not reviewed either version yet.
+- Fixed in the first rewrite: the original called $E$ "a strict upper triangular matrix". For Jacobi, $E = A - D$ is everything off the diagonal (both triangles). In the example the original wrote $E = \begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}$; the lower entry is $+2$. The eigenvalues it gave for $B$, $\pm\frac{\sqrt{2}}{3}$, are those of the correct $E$.
+- The original's closing line said the method reduces the spectral radius "from 7 to $\frac{\sqrt{2}}{3}$". $\rho(A) = 7$ is not the spectral radius of any iteration. The first rewrite compared it with the splitting $M = I$ ($\rho(I - A) = 6$); this version drops that remark and shows instead what the choice of diagonal does: the same two equations with the rows swapped, $\rho(B) = \sqrt{4.5} \approx 2.12$, diverge. Please check this is the point you meant.
+- Notation: the original wrote $x_{(k)}$, $e_{(i)}$ and $x$ for the solution; the note writes $x_k$, $e_k$ and $x^*$. The original's error derivation is kept, in two lines, as "Error recursion" (no longer a boxed statement with a proof).
+- New in this version: the picture of the iteration as hops between the two lines of the equations, and the two-hop factor $\frac{a_{12}a_{21}}{a_{11}a_{22}} = \rho(B)^2$ in two dimensions. The start is now $x_0 = (-2, -3.5)$ instead of the steepest descent note's $(-2, -2)$: from $(-2, -2)$ the first move across lands exactly on $x^*$'s height, which hides the construction.
+- Cut in this version: the comparison with steepest descent and conjugate gradient on the example, the positive definite matrix on which Jacobi diverges (1 on the diagonal, 0.8 elsewhere, $B$ with eigenvalue $-1.6$), and the remark on other splittings $A = M + N$.
+- The convergence statement cites the Spectral Radius note's convergence criterion; the long-run rate $\rho(B)$ per step (Gelfand's formula) is cited, not proved here.
+- Pictures, drawn by `math-zen/tools/figures/jacobi-iteration.py`: `hop.svg` (with the moving version `hop.js`: Play, a switch to swapped rows, a draggable start) and `swapped.svg`. Removed: `iterates.svg` and `error.svg`, replaced by these.
+- "Where it is used" names the Spectral Radius note, whose example is this note's $B$; no paper uses Jacobi iteration yet.
 
 ## Topic
 

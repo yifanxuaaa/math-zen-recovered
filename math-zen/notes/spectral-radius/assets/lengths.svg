@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="340" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The length of x_k on a log scale for k from 0 to 30, for two matrices with spectral radius 0.9. The turning matrix shrinks with a small wobble along the dashed line 0.9 to the k. The skewed matrix first grows to more than four times its start, then falls along a line parallel to the dashed one.</title>
+<line x1="46" y1="252.0" x2="326" y2="252.0" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<text x="40.0" y="256.0" text-anchor="end" fill="#5d6b60" font-size="11">0.001</text>
+<line x1="46" y1="209.6" x2="326" y2="209.6" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<text x="40.0" y="213.6" text-anchor="end" fill="#5d6b60" font-size="11">0.01</text>
+<line x1="46" y1="167.2" x2="326" y2="167.2" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<text x="40.0" y="171.2" text-anchor="end" fill="#5d6b60" font-size="11">0.1</text>
+<line x1="46" y1="124.8" x2="326" y2="124.8" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<text x="40.0" y="128.8" text-anchor="end" fill="#5d6b60" font-size="11">1</text>
+<line x1="46" y1="82.4" x2="326" y2="82.4" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<text x="40.0" y="86.4" text-anchor="end" fill="#5d6b60" font-size="11">10</text>
+<line x1="46" y1="40.0" x2="326" y2="40.0" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<text x="40.0" y="44.0" text-anchor="end" fill="#5d6b60" font-size="11">100</text>
+<line x1="46" y1="252.0" x2="326" y2="252.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="46.0" y1="252.0" x2="46.0" y2="256.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="46.0" y="268.0" text-anchor="middle" fill="#5d6b60">0</text>
+<line x1="139.3" y1="252.0" x2="139.3" y2="256.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="139.3" y="268.0" text-anchor="middle" fill="#5d6b60">10</text>
+<line x1="232.7" y1="252.0" x2="232.7" y2="256.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="232.7" y="268.0" text-anchor="middle" fill="#5d6b60">20</text>
+<line x1="326.0" y1="252.0" x2="326.0" y2="256.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="326.0" y="268.0" text-anchor="middle" fill="#5d6b60">30</text>
+<text x="326.0" y="282.0" text-anchor="end" fill="#5d6b60">step k</text>
+<path d="M46.0 112.0L326.0 170.2" fill="none" stroke="#5d6b60" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M46.0 134.2L326.0 192.4" fill="none" stroke="#5d6b60" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M46.0 112.0L55.3 116.4L64.7 124.6L74.0 127.4L83.3 122.9L92.7 121.8L102.0 125.4L111.3 133.3L120.7 137.8L130.0 133.4L139.3 131.6L148.7 134.6L158.0 142.0L167.3 147.9L176.7 144.0L186.0 141.6L195.3 143.9L204.7 150.8L214.0 157.8L223.3 154.6L232.7 151.6L242.0 153.2L251.3 159.5L260.7 167.3L270.0 165.3L279.3 161.8L288.7 162.7L298.0 168.3L307.3 176.6L316.7 176.0L326.0 172.0" fill="none" stroke="#2d6a4f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M46.0 134.2L55.3 112.6L64.7 107.2L74.0 106.3L83.3 107.0L92.7 108.4L102.0 110.0L111.3 111.8L120.7 113.7L130.0 115.6L139.3 117.5L148.7 119.4L158.0 121.4L167.3 123.3L176.7 125.2L186.0 127.2L195.3 129.1L204.7 131.1L214.0 133.0L223.3 134.9L232.7 136.9L242.0 138.8L251.3 140.8L260.7 142.7L270.0 144.6L279.3 146.6L288.7 148.5L298.0 150.5L307.3 152.4L316.7 154.3L326.0 156.3" fill="none" stroke="#b2573f" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="74.0" cy="106.3" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<text x="82.0" y="98.3" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f" font-weight="600">skewed</text>
+<text x="158.0" y="164.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">turning</text>
+<text x="322.0" y="208.4" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">0.9ᵏ</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Length of xₖ, ρ = 0.9 for both</text>
+<text x="46.0" y="292.0" text-anchor="start" fill="#5d6b60" font-size="11">dashed: the start shrunk by ρ = 0.9 per step</text>
+</svg>

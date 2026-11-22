@@ -1,88 +1,126 @@
 # Figures for the Jacobi iteration note. The example is the author's:
 # A = [[3, 2], [2, 6]], b = (2, -8), so x* = (2, -2), split as A = D + E with
 # D = diag(3, 6). Then B = -D^-1 E = [[0, -2/3], [-1/3, 0]], z = D^-1 b = (2/3, -4/3),
-# rho(B) = sqrt(2)/3 and ||B||_inf = 2/3. The start x_0 = (-2, -2) is the one of
-# the steepest descent note.
-#   iterates.svg  the iterates in the plane, with the two lines of Ax = b; the
-#                 first step is built from both lines
-#   error.svg     the error ||e_k|| against k on a log scale, with the lines
-#                 rho(B)^k ||e_0|| and the bound ||B||_inf^k ||e_0||_inf
+# rho(B) = sqrt(2)/3 and ||B||_inf = 2/3. The start x_0 = (-2, -3.5) is off both
+# lines and off the level of x*, so that the first hop shows both moves.
+#   hop.svg      the iterates hopping between the two lines of Ax = b, and below
+#                their distance to x* on a log scale against the line rho(B)^k |e_0|
+#                (the plain version of hop.js, which draws the same frame)
+#   swapped.svg  the same two lines with the rows swapped, each now solved for the
+#                other unknown: rho(B) = sqrt(4.5) > 1 and the iterates fly away
+#                (the plane only, so that it stays large as a plain picture)
 import math, sys
 from plot import *
+BLUE='#3d6fa8'
 
-A=((3.0,2.0),(2.0,6.0)); B=(2.0,-8.0); XS=(2.0,-2.0); X0=(-2.0,-2.0)
-RHO=math.sqrt(2)/3; Q=2/3
+ROWS={'given':((3.0,2.0,2.0),(2.0,6.0,-8.0)),'swapped':((2.0,6.0,-8.0),(3.0,2.0,2.0))}  # (a_i1, a_i2, b_i)
+STARTS={'given':(-2.0,-3.5),'swapped':(2.3,-1.75)}
+XS=(2.0,-2.0)
 
-def step(x):
-    """one Jacobi step: each coordinate solves its own row with the other coordinate kept"""
-    return ((B[0]-A[0][1]*x[1])/A[0][0],(B[1]-A[1][0]*x[0])/A[1][1])
-def err(x): return (x[0]-XS[0],x[1]-XS[1])
-xs=[X0]
-for _ in range(14): xs.append(step(xs[-1]))
-for k in range(7):
-    e=err(xs[k]); print(f'x_{k} = ({xs[k][0]:.4f}, {xs[k][1]:.4f})  e_{k} = ({e[0]:.4f}, {e[1]:.4f})  |e| = {math.hypot(*e):.5f}')
-print(f'rho(B) = {RHO:.4f}  ||B||_inf = {Q:.4f}')
+def step(rows,x):
+    """one Jacobi step: row 1 solved for u, row 2 for v, each with the other coordinate kept"""
+    (a11,a12,b1),(a21,a22,b2)=rows
+    return ((b1-a12*x[1])/a11,(b2-a21*x[0])/a22)
+def rho(rows):
+    (a11,a12,_),(a21,a22,_)=rows
+    return math.sqrt(abs(a12*a21/(a11*a22)))
+def iterates(name,n):
+    xs=[STARTS[name]]
+    for _ in range(n): xs.append(step(ROWS[name],xs[-1]))
+    return xs
+for name in ROWS:
+    xs=iterates(name,10)
+    print(name,'rho',round(rho(ROWS[name]),4),' '.join(f'({x[0]:.3f}, {x[1]:.3f})' for x in xs[:5]))
+    print('   |e|',' '.join(f'{math.hypot(x[0]-XS[0],x[1]-XS[1]):.4g}' for x in xs))
+
+# The frame, shared with hop.js: the plane above, equal scales; the error below.
+PBOX=(12,34,328,226); UR=(-3.2,5.2)
+SC=(PBOX[2]-PBOX[0])/(UR[1]-UR[0]); VR=(-4.2,-4.2+(PBOX[3]-PBOX[1])/SC)
+EBOX=(52,266,322,344); KMAX=10; LOG=(-3.0,2.0)
 
 def markers(fig):
-    m=''.join(f'<marker id="a{k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="{c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' for k,c in (('g',GOAL),('m',MUTED)))
+    m=''.join(f'<marker id="a{k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="{c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' for k,c in (('i',INK),('m',MUTED)))
     fig.o.append(f'<defs>{m}</defs>')
-def arrow(fig,p,a,b,col,k,width=1.8,shorten=7):
-    x1,y1,x2,y2=p.X(a[0]),p.Y(a[1]),p.X(b[0]),p.Y(b[1])
-    d=math.hypot(x2-x1,y2-y1); s=max(d-shorten,0)/d
-    fig.o.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x1+s*(x2-x1):.1f}" y2="{y1+s*(y2-y1):.1f}" stroke="{col}" stroke-width="{width}" stroke-linecap="round" marker-end="url(#a{k})"/>')
 
-# --- iterates.svg -------------------------------------------------------------
-XR=(-3.0,4.0); BOX=(12,34,328,250)                    # 316 x 216 pixels, equal scales
-YR=(-3.55,-3.55+(BOX[3]-BOX[1])*(XR[1]-XR[0])/(BOX[2]-BOX[0]))
-fig=Figure(340,300,'The Jacobi iterates of the example in the plane, converging to the solution where the lines of the two equations cross')
-markers(fig)
-p=Plot(fig,BOX,XR,YR)
-fig.o.append(f'<clipPath id="c"><rect x="{BOX[0]}" y="{BOX[1]}" width="{BOX[2]-BOX[0]}" height="{BOX[3]-BOX[1]}"/></clipPath><g clip-path="url(#c)">')
-fig.o.append(f'<rect x="{BOX[0]}" y="{BOX[1]}" width="{BOX[2]-BOX[0]}" height="{BOX[3]-BOX[1]}" fill="none" stroke="{RULE}" stroke-width="1"/>')
-row1=lambda v: (B[0]-A[0][1]*v)/A[0][0]               # the first coordinate on row 1 at height v
-row2=lambda u: (B[1]-A[1][0]*u)/A[1][1]               # the second coordinate on row 2 at abscissa u
-p.curve([(row1(v),v) for v in (YR[0]-1,YR[1]+1)],LINE,width=1.6)
-p.curve([(u,row2(u)) for u in (XR[0]-1,XR[1]+1)],LINE,width=1.6)
-x0,x1=xs[0],xs[1]
-p.curve([x0,(row1(x0[1]),x0[1])],MUTED,width=1.2,dash='4 4')     # along the first axis to row 1
-p.curve([x0,(x0[0],row2(x0[0]))],MUTED,width=1.2,dash='4 4')     # along the second axis to row 2
-p.curve([(x0[0],x1[1]),x1],RULE,width=1.2,dash='2 3')
-p.curve([(x1[0],x0[1]),x1],RULE,width=1.2,dash='2 3')
-for k in range(8): arrow(fig,p,xs[k],xs[k+1],GOAL,'g',width=1.8 if k<3 else 1.3,shorten=7 if k<3 else 4)
-fig.o.append('</g>')
-for k in range(1,9): p.dot(*xs[k],col=GOAL,r=4 if k<4 else 2.5)
-p.dot(*X0,col=PAPER); p.dot(*XS,col=INK,r=3.5)
-p.label(*X0,'x₀',dx=-8,dy=18,anchor='end',fill=INK,weight=600)
-p.label(*xs[1],'x₁',dx=8,dy=-6,fill=GOAL,weight=600)
-p.label(*xs[2],'x₂',dx=-8,dy=18,anchor='end',fill=GOAL,weight=600)
-p.label(*xs[3],'x₃',dx=10,dy=4,fill=GOAL,weight=600)
-p.label(*XS,'x*',dx=10,dy=18,fill=INK,weight=600)
-p.label(row1(0.2),0.2,'row 1: 3u + 2v = 2',dx=8,dy=4,fill=LINE,weight=600)
-p.label(-2.9,row2(-2.9),'row 2: 2u + 6v = −8',dx=2,dy=-10,fill=LINE,weight=600)
-fig.title('Jacobi iterates from x₀ = (−2, −2)')
-fig.text(12,272,'x₁ takes u from row 1 at the height of x₀,',halo=False)
-fig.text(12,290,'and v from row 2 above x₀',halo=False)
-fig.save(sys.argv[1]+'/iterates.svg')
+def draw(name,title,shown,built,height=380):
+    rows=ROWS[name]; (a11,a12,b1),(a21,a22,b2)=rows
+    xs=iterates(name,KMAX)
+    fig=Figure(340,height,title)
+    markers(fig)
+    p=Plot(fig,PBOX,UR,VR)
+    fig.o.append(f'<rect x="{PBOX[0]}" y="{PBOX[1]}" width="{PBOX[2]-PBOX[0]}" height="{PBOX[3]-PBOX[1]}" fill="none" stroke="{RULE}" stroke-width="1"/>')
+    fig.o.append(f'<clipPath id="c"><rect x="{PBOX[0]}" y="{PBOX[1]}" width="{PBOX[2]-PBOX[0]}" height="{PBOX[3]-PBOX[1]}"/></clipPath><g clip-path="url(#c)">')
+    ulin=lambda v: (b1-a12*v)/a11                 # the line of row 1, as u at height v
+    vlin=lambda u: (b2-a21*u)/a22                 # the line of row 2, as v at abscissa u
+    if abs(a12/a11)<1: p.curve([(ulin(v),v) for v in (VR[0]-1,VR[1]+1)],LINE,width=1.8)
+    else: p.curve([(u,(b1-a11*u)/a12) for u in (UR[0]-1,UR[1]+1)],LINE,width=1.8)
+    if abs(a21/a22)<1: p.curve([(u,vlin(u)) for u in (UR[0]-1,UR[1]+1)],BLUE,width=1.8)
+    else: p.curve([((b2-a22*v)/a21,v) for v in (VR[0]-1,VR[1]+1)],BLUE,width=1.8)
+    # One step built from both lines: across to the rust line, up or down to the blue one.
+    x0,x1=xs[built],xs[built+1]
+    hu=(x1[0],x0[1]); hv=(x0[0],x1[1])
+    p.curve([x0,hu],MUTED,width=1.2,dash='4 4'); p.curve([x0,hv],MUTED,width=1.2,dash='4 4')
+    p.curve([hu,x1],RULE,width=1.2,dash='2 3'); p.curve([hv,x1],RULE,width=1.2,dash='2 3')
+    p.dot(*hu,col=PAPER,r=3); p.dot(*hv,col=PAPER,r=3)
+    for k in range(shown):
+        p.curve([xs[k],xs[k+1]],INK,width=1.1)
+    fig.o.append('</g>')
+    for k in range(1,shown+1):
+        x=xs[k]
+        if PBOX[0]<p.X(x[0])<PBOX[2] and PBOX[1]<p.Y(x[1])<PBOX[3]: p.dot(*x,col=INK,r=3.5 if k<4 else 2.5)
+    p.dot(*xs[0],col=PAPER,r=5); p.dot(*XS,col=GOAL,r=3.5)
+    return fig,p,xs
 
-# --- error.svg ----------------------------------------------------------------
-K=12; FLOOR=-4.2; TOP=1.0
-e=[math.hypot(*err(x)) for x in xs[:K+1]]
-fig=Figure(340,300,'The error of the Jacobi iterates against the step on a log scale, with the line of slope rho(B) and the bound from diagonal dominance')
-p=Plot(fig,(52,40,322,240),(0,K),(FLOOR,TOP))
-for t in (-4,-3,-2,-1,0): p.hline(t,col=RULE,dash=None,width=1)
-SUP=str.maketrans('-0123456789','⁻⁰¹²³⁴⁵⁶⁷⁸⁹')
-p.axis(at=FLOOR,xticks=(0,2,4,6,8,10,12),yaxis=0)
-for t in (1,0,-1,-2,-3,-4):
-    fig.o.append(f'<line x1="{p.x0-4}" y1="{p.Y(t):.1f}" x2="{p.x0}" y2="{p.Y(t):.1f}" stroke="{MUTED}" stroke-width="1"/>')
-    fig.text(p.x0-7,p.Y(t)+4,{1:'10',0:'1'}.get(t,'10'+str(t).translate(SUP)),anchor='end',halo=False)
-L=lambda r: [(k,math.log10(e[0]*r**k)) for k in (0,K)]
-p.curve(L(Q),LINE,width=1.4,dash='5 4')
-p.curve(L(RHO),GOAL,width=1.4,dash='5 4')
-p.curve([(k,math.log10(v)) for k,v in enumerate(e)],INK,width=1.4)
-for k,v in enumerate(e): p.dot(k,math.log10(v),col=GOAL if k%2==0 else PAPER,r=3.5)
-p.label(K,math.log10(e[0]*Q**K),'bound (2/3)ᵏ · 4',dx=-2,dy=-10,anchor='end',fill=LINE,weight=600)
-p.label(0.4,-2.6,'ρ(B)ᵏ · 4, with ρ(B) = √2/3',fill=GOAL,weight=600)
-p.label(0.4,-2.6,'filled dots: even k',dy=18,halo=False)
-p.label(K/2,FLOOR,'step k',dy=34,anchor='middle',halo=False)
-fig.title('‖e<tspan baseline-shift="sub" font-size="9">k</tspan>‖ for the example, log scale')
-fig.save(sys.argv[1]+'/error.svg')
+def labels(fig,p,name,xs):
+    rows=ROWS[name]; (a11,a12,b1),(a21,a22,b2)=rows
+    eq=lambda a,b,c: f'{a:g}u + {b:g}v = {c:g}'.replace('-','−')
+    if name=='given':
+        p.label(0.32,0.45,eq(a11,a12,b1)+', for u',dx=4,dy=4,fill=LINE,weight=600)
+        p.label(-3.1,(b2-a21*-3.1)/a22,eq(a21,a22,b2)+', for v',dx=0,dy=-9,fill=BLUE,weight=600)
+        p.label(*xs[0],'x₀',dx=-9,dy=5,anchor='end',fill=INK,weight=600)
+        p.label(*xs[1],'x₁',dx=9,dy=-5,fill=INK,weight=600)
+        p.label(*xs[2],'x₂',dx=-8,dy=16,anchor='end',fill=INK,weight=600)
+        p.label(*XS,'x*',dx=10,dy=16,fill=INK,weight=600)
+    else:
+        p.label(-3.1,(b1-a11*-3.1)/a12,eq(a11,a12,b1)+', for u',dx=0,dy=-9,fill=LINE,weight=600)
+        p.label(0.32,0.45,eq(a21,a22,b2)+', for v',dx=4,dy=4,fill=BLUE,weight=600)
+        p.label(*xs[0],'x₀',dx=9,dy=-5,fill=INK,weight=600)
+        p.label(*xs[1],'x₁',dx=-8,dy=15,anchor='end',fill=INK,weight=600)
+        p.label(*xs[2],'x₂',dx=9,dy=-5,fill=INK,weight=600)
+        p.label(*xs[3],'x₃',dx=-9,dy=5,anchor='end',fill=INK,weight=600)     # left of x3, off the dotted move along the bottom
+        p.label(*XS,'x*',dx=10,dy=15,fill=INK,weight=600)
+
+def errors(fig,name,xs):
+    """the distance to x* against the step, on a log scale, with the line rho(B)^k |e_0|"""
+    e=[math.hypot(x[0]-XS[0],x[1]-XS[1]) for x in xs]
+    q=Plot(fig,EBOX,(0,KMAX),LOG)
+    for t in range(int(LOG[0]),int(LOG[1])+1): q.hline(t,col=RULE,dash=None,width=1)
+    SUP=str.maketrans('-0123456789','⁻⁰¹²³⁴⁵⁶⁷⁸⁹')
+    for t in (2,0,-2):
+        fig.text(EBOX[0]-7,q.Y(t)+4,{0:'1'}.get(t,'10'+str(t).translate(SUP)),anchor='end',halo=False)
+    for k in range(0,KMAX+1,2): fig.text(q.X(k),EBOX[3]+15,str(k),anchor='middle',halo=False)
+    fig.text(EBOX[2],EBOX[3]+30,'step k',anchor='end',halo=False)
+    fig.text(12,EBOX[1]-12,'distance to x*, log scale',fill=INK,weight=600,halo=False)
+    r=rho(ROWS[name])
+    top=LOG[1]
+    ref=[(k,min(top,math.log10(e[0]*r**k))) for k in range(KMAX+1) if math.log10(e[0]*r**k)<=top+0.5]
+    fig.o.append(f'<clipPath id="ce"><rect x="{EBOX[0]}" y="{EBOX[1]}" width="{EBOX[2]-EBOX[0]}" height="{EBOX[3]-EBOX[1]}"/></clipPath><g clip-path="url(#ce)">')
+    q.curve([(k,math.log10(e[0]*r**k)) for k in (0,KMAX)],GOAL,width=1.3,dash='5 4')
+    pts=[(k,math.log10(v)) for k,v in enumerate(e)]
+    q.curve(pts,INK,width=1.2)
+    fig.o.append('</g>')
+    for k,v in pts:
+        if v<=top: q.dot(k,v,col=INK,r=3)
+    fig.text(EBOX[2]-4,EBOX[1]+14 if name=='given' else EBOX[3]-8,f'dashed: ρ(B)ᵏ |e₀|, ρ(B) = {r:.2f}',anchor='end',fill=GOAL,weight=600)
+
+fig,p,xs=draw('given','Jacobi iterates of the example hopping between the two lines of Ax = b, with their distance to the solution on a log scale',10,0)
+labels(fig,p,'given',xs)
+errors(fig,'given',xs)
+fig.title('Rows as given: ρ(B) ≈ 0.47')
+fig.save(sys.argv[1]+'/hop.svg')
+
+fig,p,xs=draw('swapped','The same two lines with the rows swapped: the Jacobi iterates fly away from the solution and the distance grows',3,2,height=262)
+labels(fig,p,'swapped',xs)
+fig.text(12,248,'The distance to x* grows: 0.39, 0.87, 1.76, 3.94, …',halo=False)
+fig.title('Rows swapped: ρ(B) ≈ 2.12')
+fig.save(sys.argv[1]+'/swapped.svg')

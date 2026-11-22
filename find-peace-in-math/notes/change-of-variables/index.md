@@ -14,7 +14,7 @@ source_lines: [43, 78]
 
 # Change of Variables
 
-> How the density of a random variable changes under an invertible map, and why the factor is the derivative of the inverse, or in several variables a Jacobian determinant.
+> A map moves probability around without making or losing any. Where it squeezes, the density rises; where it stretches, the density falls, by exactly the stretch.
 
 ## Source
 
@@ -27,97 +27,51 @@ source_lines: [43, 78]
 ## Writing
 
 <!-- recovered:start -->
-### What it is
+### Mass is moved, not made
 
-Let $X$ be a random variable with a continuous density $p_X$ on an open interval $I$, and let $g: I \to J$ be a differentiable bijection onto an open interval $J$ with $g'(x) \neq 0$ for every $x$. Then $g^{-1}$ is differentiable, and $Y = g(X)$ is a random variable on $J$. The question is what the density of $Y$ is.
+Think of the probability of $X$ as sand spread along a line, piled up to the height of its density $p_X$. A map $y = g(x)$ carries every grain from $x$ to $g(x)$. No sand is made or lost on the way. Where $g$ squeezes a stretch of the line into a shorter one, the same sand piles up higher; where it stretches the line, the pile flattens.
+
+![Above, the standard normal density of X cut into eight bands of equal probability. Below, the density of Y = e^X with the same bands carried over: lines join each band edge x to e^x. Bands on the left are squeezed towards 0 and rise; bands on the right are stretched and sink. Each band keeps its probability, 1/8.](assets/mass.svg)
+
+Press Play to carry $X \sim N(0, 1)$, cut into eight bands of $\frac{1}{8}$ each, through the map; tap a band to follow it. Under $e^x$ the bands left of 0 are squeezed together near $y = 0$ and grow tall, and those on the right are stretched and sink. Each keeps its area.
 
 > <a id="density-formula"></a>
-> **Change of variables for densities:** the density of $Y = g(X)$ is
+> **Change of variables for densities:** if $g$ is differentiable and strictly increasing or strictly decreasing, with $g'(x) \neq 0$, then $Y = g(X)$ has the density
 >
 > $$
-> p_Y(y) = p_X(g^{-1}(y)) \left| \frac{d g^{-1}(y)}{dy} \right|
+> p_Y(y) = \frac{p_X(x)}{|g'(x)|}, \qquad x = g^{-1}(y)
 > $$
 
-Written at the point $x = g^{-1}(y)$, where $\frac{d g^{-1}(y)}{dy} = \frac{1}{g'(x)}$, the same formula reads
+**Idea.** Follow one thin strip through the picture: the same mass on a new width.
 
-$$
-p_Y(y) = \frac{p_X(x)}{|g'(x)|}
-$$
-
-that is, $p_Y(y)\,|dy| = p_X(x)\,|dx|$: the probability of a small interval around $x$ equals that of its image around $y$.
-
-### Why it holds
-
-![Three linked plots. In the middle, the curve y = e^x. Below it, the standard normal density of X with two shaded strips of equal width: x from -1 to -0.7 with probability 0.083, and x from 0.6 to 0.9 with probability 0.090. Bands carry each strip up to the curve and across to the left, where the density of Y is drawn sideways. The first strip becomes a thin, tall strip of Y between 0.37 and 0.50; the second becomes a wide, low strip between 1.82 and 2.46. Each keeps its probability.](assets/mass.svg)
-
-An interval $[x, x + dx]$ holds probability about $p_X(x)\,dx$. The map carries it onto an interval of length $|dy| \approx |g'(x)|\,dx$, and $Y$ lands in that interval exactly when $X$ lands in $[x, x + dx]$, so the probability is the same. Spread over a length $|g'(x)|$ times as large, it has density $p_X(x) / |g'(x)|$.
-
-In the picture $X \sim N(0, 1)$ and $g(x) = e^x$. The green interval is squeezed by $g' \approx 0.43$, so the density of $Y$ there is higher than that of $X$; the rust interval is stretched by $g' \approx 2.12$, so it is lower. Each strip keeps its area, which is its probability.
-
-**Idea.** Write the distribution function of $Y$ through that of $X$, then differentiate.
-
-**Steps 1 to 2: $g$ increasing.**
-
-1. A continuous bijection of an interval is strictly monotone. If $g$ is increasing, $g(X) \leq y$ exactly when $X \leq g^{-1}(y)$.
+1. $Y$ lands in the image strip exactly when $X$ lands in the strip $[x, x + dx]$, so the two hold the same mass. A decreasing $g$ turns the strip round, but it is still the same strip.
 
    $$
-   F_Y(y) = P(g(X) \leq y) = P(X \leq g^{-1}(y)) = F_X(g^{-1}(y))
+   p_Y(y)\,|dy| = p_X(x)\,dx
    $$
 
-2. Differentiate by the chain rule. $F_X' = p_X$ because $p_X$ is continuous.
+2. As the strip gets thin, its new width over its old width is the slope of $g$, $\frac{|dy|}{dx} \to |g'(x)|$. Divide by it.
 
    $$
-   p_Y(y) = F_Y'(y) = p_X(g^{-1}(y))\,\frac{d g^{-1}(y)}{dy}
+   p_Y(y) = \frac{p_X(x)}{|g'(x)|} \qquad \blacksquare
    $$
 
-**Steps 3 to 5: $g$ decreasing.**
+**So.** The density is divided by the stretch of $g$ at $x$, taken positive because a width is never negative. In $y$ alone, since the inverse map stretches by $\frac{1}{|g'(x)|}$: $p_Y(y) = p_X(g^{-1}(y)) \left| \frac{d}{dy} g^{-1}(y) \right|$.
 
-3. If $g$ is decreasing, $g(X) \leq y$ exactly when $X \geq g^{-1}(y)$, and $P(X = g^{-1}(y)) = 0$.
-
-   $$
-   F_Y(y) = P(X \geq g^{-1}(y)) = 1 - F_X(g^{-1}(y))
-   $$
-
-4. Differentiate as in step 2.
-
-   $$
-   p_Y(y) = -p_X(g^{-1}(y))\,\frac{d g^{-1}(y)}{dy}
-   $$
-
-5. $\frac{d g^{-1}}{dy}$ is positive in step 2 and negative in step 4, so both cases are one formula.
-
-   $$
-   p_Y(y) = p_X(g^{-1}(y)) \left| \frac{d g^{-1}(y)}{dy} \right| \qquad \blacksquare
-   $$
-
-**So.** The factor is how much $g$ stretches length near $x$: where $|g'| > 1$ the density of $Y$ is lower than that of $X$, where $|g'| < 1$ it is higher.
-
-### Examples
-
-**A log-normal variable.** For $X \sim N(0, 1)$ and $Y = e^X$, the inverse is $g^{-1}(y) = \log y$ with derivative $\frac{1}{y}$, so for $y > 0$
-
-$$
-p_Y(y) = \frac{1}{y\sqrt{2\pi}}\, e^{-\frac{(\log y)^2}{2}}
-$$
-
-At $x = 0.5$: $y = e^{0.5} \approx 1.649$, $p_X(0.5) \approx 0.352$, and $p_Y(1.649) \approx 0.352 / 1.649 \approx 0.214$.
+**The two maps in the picture.** For $Y = e^X$ the stretch is $e^x = y$, so $p_Y(y) = \frac{p_X(\log y)}{y}$, the log-normal density: squeezed and taller below $y = 1$, stretched and lower above.
 
 <a id="affine-example"></a>
-**An affine map.** For $\epsilon \sim N(0, 1)$ and $Z = \mu + \sigma\epsilon$ with $\sigma > 0$, the inverse is $\frac{z - \mu}{\sigma}$ with derivative $\frac{1}{\sigma}$, so
+**An affine map:** for $\epsilon \sim N(0, 1)$ and $z = \mu + \sigma\epsilon$ with $\sigma > 0$, the stretch is $\sigma$ everywhere, so every band is $\sigma$ times as wide and its height is divided by $\sigma$:
 
 $$
 p_Z(z) = \frac{1}{\sigma}\, N\!\left(\tfrac{z - \mu}{\sigma}; 0, 1\right) = N(z; \mu, \sigma^2)
 $$
 
-Put $z = \mu + \sigma\epsilon$ and multiply by $\sigma$ for the same fact read backwards:
+The second map in the picture, $1 + \frac{x}{2}$, has $\sigma = \frac{1}{2}$: every band half as wide, twice as tall.
 
-$$
-p_Z(\mu + \sigma\epsilon)\,\sigma = N(\epsilon; 0, 1)
-$$
+### Inside an integral: the substitution rule
 
-### Integrals and expectations
-
-The same change written for integrals is the substitution rule.
+Without probability, the same bookkeeping changes the variable of an integral: a piece $dx$ becomes a piece $du = g'(x)\,dx$, and $f$ is read where it lands.
 
 > <a id="substitution-rule"></a>
 > **Substitution rule:** for $g$ continuously differentiable on $[a, b]$ and $f$ continuous on $g([a, b])$,
@@ -126,138 +80,80 @@ The same change written for integrals is the substitution rule.
 > \int_{g(a)}^{g(b)} f(u)\,du = \int_{a}^{b} f(g(x))\,g'(x)\,dx
 > $$
 
-**Idea.** Both sides are the change of one function, $F(g(x))$, from $x = a$ to $x = b$.
+**Idea.** Both sides are how much an antiderivative $F$ of $f$ changes while $u = g(x)$ runs from $g(a)$ to $g(b)$.
 
-1. Let $F$ be an antiderivative of $f$, which exists because $f$ is continuous, and let $L(x) = F(g(x))$. By the chain rule,
-
-   $$
-   L'(x) = f(g(x))\,g'(x)
-   $$
-
-2. $L'$ is continuous, so the fundamental theorem of calculus applies to $L$.
+1. By the chain rule, $F(g(x))$ changes at the rate $f(g(x))\,g'(x)$.
 
    $$
-   \int_{a}^{b} f(g(x))\,g'(x)\,dx = L(b) - L(a) = F(g(b)) - F(g(a))
+   \frac{d}{dx}\, F(g(x)) = f(g(x))\,g'(x)
    $$
 
-3. The fundamental theorem of calculus applied to $F$.
+2. Add up the changes from $a$ to $b$ by the fundamental theorem of calculus. The total is the change of $F$ from $g(a)$ to $g(b)$, which is the left side.
 
    $$
-   = \int_{g(a)}^{g(b)} f(u)\,du \qquad \blacksquare
+   \begin{aligned}
+   &\int_{a}^{b} f(g(x))\,g'(x)\,dx \\
+   &\quad = F(g(b)) - F(g(a)) \\
+   &\quad = \int_{g(a)}^{g(b)} f(u)\,du \qquad \blacksquare
+   \end{aligned}
    $$
 
-**So.** Here the factor is $g'(x)$, not $|g'(x)|$. When $g$ decreases, $g(b) < g(a)$ and the left integral runs backwards, which supplies the sign. A probability is an integral over a set, which has no direction, so the density formula needs the absolute value.
+**So.** This is the density formula without the absolute value: an integral from $g(a)$ to $g(b)$ has a direction, and when $g$ decreases the swapped bounds supply the sign. Mass on a set has no direction.
+
+### Averages: move the samples, not the density
 
 > <a id="expectations"></a>
-> **Expectations:** for $Y = g(X)$ as above and a continuous function $h$ whose expectations exist,
+> **Expectations:** for $Y = g(X)$ and a function $h$ whose expectation exists,
 >
 > $$
 > E[h(Y)] = E[h(g(X))]
 > $$
 
-**Idea.** Substitute $y = g(x)$ in the integral for $E[h(Y)]$; the factor it brings turns $p_Y$ into $p_X$. Take $g$ increasing; when it decreases the bounds swap, and the sign cancels as in step 5 above.
+Every grain carries its value of $h$ along when it moves, so the average over the moved sand is the average over the sand where it started, read at $g(x)$: drawing $Y$ *is* drawing $X$ and applying $g$. This needs neither the density of $Y$ nor an invertible $g$, which is why it suits a generator that turns noise into samples without ever writing down their density. When $g$ is invertible, the two integrals agree strip by strip, since $p_Y(y)\,|dy| = p_X(x)\,dx$.
 
-1. Write the expectation over $Y$ as an integral over $J = (g(a), g(b))$, where $I = (a, b)$.
+For the [affine map](#affine-example) this is the reparameterization trick: $E_{z \sim N(\mu, \sigma^2)}[f(z)] = E_{\epsilon \sim N(0, 1)}[f(\mu + \sigma\epsilon)]$.
 
-   $$
-   E[h(Y)] = \int_{g(a)}^{g(b)} h(y)\,p_Y(y)\,dy
-   $$
+### In several variables: area instead of length
 
-2. Substitute $y = g(x)$ by the [substitution rule](#substitution-rule), on closed subintervals and then in the limit if the ends are infinite.
-
-   $$
-   = \int_{a}^{b} h(g(x))\,\textcolor{#2d6a4f}{p_Y(g(x))\,g'(x)}\,dx
-   $$
-
-3. By the [density formula](#density-formula) at $y = g(x)$, $p_Y(g(x)) = \frac{p_X(x)}{g'(x)}$.
-
-   $$
-   = \int_{a}^{b} h(g(x))\,\textcolor{#2d6a4f}{p_X(x)}\,dx = E[h(g(X))] \qquad \blacksquare
-   $$
-
-**So.** An average over $Y$ can be computed from $X$ alone, without the density of $Y$. The equality does not need $g$ to be invertible: for any $g$, the distribution of $Y = g(X)$ is defined by $P(Y \in B) = P(X \in g^{-1}(B))$, and the equality follows from that definition. Invertibility is what the density formula needs.
-
-### In several variables
-
-Let $X$ be a random vector with a continuous density $p_X$ on an open set $U \subseteq \mathbb{R}^n$, and let $g: U \to V$ be a bijection onto an open set $V$, with $g$ and $g^{-1}$ continuously differentiable. The Jacobian $J_g(x)$ is the $n \times n$ matrix of partial derivatives $\frac{\partial g_i}{\partial x_j}(x)$.
+On a plane the sand moves in small squares instead of strips. Close up, a smooth map is nearly linear, $g(x + h) \approx g(x) + J_g(x)\,h$ (its [first-order Taylor expansion](../taylor-series/index.md#first-order)), so a small square becomes a small parallelogram, and the stretch is a ratio of areas: the absolute value of the determinant of the Jacobian matrix $J_g(x)$.
 
 > <a id="jacobian-formula"></a>
-> **Change of variables in several variables:** the density of $Y = g(X)$ is
+> **Change of variables in several variables:** for a bijection $g$ between open sets of $\mathbb{R}^n$, with $g$ and $g^{-1}$ continuously differentiable and $J_g(x) = \left(\frac{\partial g_i}{\partial x_j}(x)\right)$, the density of $Y = g(X)$ is
 >
 > $$
-> \begin{align*}
-> p_Y(y) &= p_X(g^{-1}(y))\, \left| \det J_{g^{-1}}(y) \right| \\
-> &= \frac{p_X(x)}{\left| \det J_g(x) \right|}, \qquad x = g^{-1}(y)
-> \end{align*}
+> p_Y(y) = \frac{p_X(x)}{\left| \det J_g(x) \right|}, \qquad x = g^{-1}(y)
 > $$
 
-The absolute value of the derivative becomes the absolute value of a determinant, because $|\det|$ is how a linear map scales volume.
+The proof is the strip argument with small boxes: a box keeps its mass, and its volume is multiplied by $|\det J_g(x)|$.
 
-![Left: the unit square spanned by e1 and e2, area 1. Right: its image under the linear map A, the parallelogram spanned by Ae1 = (1.5, 0.3) and Ae2 = (0.5, 1.0), with area det A = 1.35.](assets/linear.svg)
+![Left: a grid of equal cells in the r, θ plane, two of them marked, each of area dr dθ. Right: the grid under polar coordinates, a quarter disc of rings and rays. The inner cell becomes a small piece of ring of area 0.5 dr dθ, the outer one a piece three times larger, 1.5 dr dθ.](assets/polar.svg)
 
-A linear map $A$ sends the unit cube to the parallelepiped spanned by its columns $Ae_1, \dots, Ae_n$, whose volume is $|\det A|$. It sends every small cube, wherever it sits, to a translate of the same shape scaled alike, so it scales the volume of every set by $|\det A|$.
-
-Near a point $x$, a differentiable map is close to linear: to first order, $g(x + h) \approx g(x) + J_g(x)\,h$, the first-order term of its [Taylor expansion](../taylor-series/index.md#first-order). So a small box of volume $\Delta$ around $x$ is carried onto a region of volume about $|\det J_g(x)|\,\Delta$. $Y$ lands in that region exactly when $X$ lands in the box, so the probability $p_X(x)\,\Delta$ is the same, spread over a volume $|\det J_g(x)|$ times as large.
-
-![Left: a grid of equal cells in the r, θ plane, with two cells marked, each of area dr dθ, one at r from 0.4 to 0.6 and one at r from 1.4 to 1.6. Right: their images under polar coordinates, a quarter disc whose grid is made of rings and rays. The inner cell becomes a small sector of area 0.5 dr dθ, the outer one a sector three times larger, 1.5 dr dθ.](assets/polar.svg)
-
-For polar coordinates $g(r, \theta) = (r\cos\theta, r\sin\theta)$,
+Polar coordinates, $g(r, \theta) = (r\cos\theta, r\sin\theta)$, show the factor without algebra; press Play to bend the grid. A cell $dr$ by $d\theta$ becomes a piece of ring $dr$ thick and about $r\,d\theta$ long, of area about $r\,dr\,d\theta$. The determinant agrees:
 
 $$
-J_g(r, \theta) = \begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix}
+\begin{aligned}
+\det J_g(r, \theta) &= \det \begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix} \\
+&= r\cos^2\theta + r\sin^2\theta = r
+\end{aligned}
 $$
 
-$$
-\det J_g(r, \theta) = r\cos^2\theta + r\sin^2\theta = r
-$$
-
-so equal cells in $(r, \theta)$ become sectors whose area grows with $r$. The cell from $r$ to $r + dr$ has area exactly $\left(r + \frac{dr}{2}\right) dr\, d\theta$: $0.5\,dr\,d\theta$ and $1.5\,dr\,d\theta$ in the picture.
-
-**Idea.** Ordering is not available in several variables, so there is no distribution function to differentiate. Instead check that the formula gives every set its right probability, using the multivariable substitution theorem: $\int_{g(A)} f(y)\,dy = \int_A f(g(x))\,|\det J_g(x)|\,dx$ for integrable $f$.
-
-1. Let $q(y)$ be the right side of the formula. A density of $Y$ is a function whose integral over every set $B \subseteq V$ is $P(Y \in B)$. Let $A = g^{-1}(B)$; then $Y \in B$ exactly when $X \in A$.
-
-   $$
-   P(Y \in B) = P(X \in A) = \int_A p_X(x)\,dx
-   $$
-
-2. Integrate $q$ over $B = g(A)$ and substitute $y = g(x)$ by the substitution theorem.
-
-   $$
-   \int_B q(y)\,dy = \int_A p_X(x)\, \textcolor{#2d6a4f}{\left| \det J_{g^{-1}}(g(x)) \right| \left| \det J_g(x) \right|}\, dx
-   $$
-
-3. The chain rule applied to $g^{-1}(g(x)) = x$ gives $J_{g^{-1}}(g(x))\,J_g(x) = I$, and the determinant of a product is the product of the determinants, so the coloured factor is $1$.
-
-   $$
-   = \int_A p_X(x)\,dx = P(Y \in B) \qquad \blacksquare
-   $$
-
-**So.** $|\det J_g(x)|$ is the factor by which $g$ stretches volume near $x$, and the density divides by it. For $n = 1$ the Jacobian is $g'(x)$ and the formula is the one-variable one.
-
-### Remarks
-
-**Maps that are not one-to-one.** If several points $x$ map to the same $y$, their contributions add: $p_Y(y) = \sum_{x:\, g(x) = y} \frac{p_X(x)}{|g'(x)|}$, for example $x = \pm\sqrt{y}$ when $Y = X^2$. If $g$ maps into a space of higher dimension, $Y$ has no density at all, but the [expectation](#expectations) form still holds.
-
-**The reparameterization trick is a different idea.** Change of variables computes the density of a transformed variable. The VAE's trick is about sampling: draw $\epsilon \sim N(0, 1)$ and set $z = \mu + \sigma\epsilon$, so that $\mu$ and $\sigma$ leave the distribution that is sampled and the gradient can pass through $z$. The identity behind it, $E_{z \sim N(\mu, \sigma^2)}[f(z)] = E_{\epsilon \sim N(0, 1)}[f(\mu + \sigma\epsilon)]$, is the [expectation](#expectations) form for the [affine map](#affine-example).
-
-**Chains of invertible maps.** For $g = g_K \circ \dots \circ g_1$ with $x_k = g_k(x_{k-1})$, the Jacobian of the chain is the product of the Jacobians, so the log-density changes by a sum: $\log p_Y(x_K) = \log p_X(x_0) - \sum_{k=1}^{K} \log \left| \det J_{g_k}(x_{k-1}) \right|$. This is how normalizing flows build a density from simple invertible steps.
+**Maps in a chain.** When maps are applied one after another, $x_k = g_k(x_{k-1})$, the stretches multiply, so the log-density loses one term per map: $\log p(x_K) = \log p(x_0) - \sum_{k=1}^{K} \log \left| \det J_{g_k}(x_{k-1}) \right|$. Normalizing flows build a density this way from simple invertible steps.
 
 ### Where it is used
 
-- [Auto-Encoding Variational Bayes, reparameterization trick, step 2](../../papers/auto-encoding-variational-bayes/index.md#reparameterization-trick-step-2): the integral over $z$ becomes one over $\epsilon$ by the [substitution rule](#substitution-rule) with $z = \mu + \sigma\epsilon$, $dz = \sigma\,d\epsilon$. Steps 3 to 5 then show that $N(\mu + \sigma\epsilon; \mu, \sigma^2)\,\sigma = N(\epsilon; 0, 1)$, which is the [affine example](#affine-example) of the density formula.
-- [Generative Adversarial Nets, Theorem 1, step 3](../../papers/generative-adversarial-networks/index.md#theorem-1-step-3): the average of $\log(1 - D(G(z)))$ over $z$ becomes an average over $x \sim p_g$. This is the [expectation](#expectations) form; the generator need not be invertible, so it holds by the definition of $p_g$, not by the density formula.
+- [Auto-Encoding Variational Bayes, reparameterization trick, step 2](../../papers/auto-encoding-variational-bayes/index.md#reparameterization-trick-step-2): the integral over $z$ becomes one over $\epsilon$ by the [substitution rule](#substitution-rule) with $z = \mu + \sigma\epsilon$, $dz = \sigma\,d\epsilon$. Steps 3 to 5 then find $N(\mu + \sigma\epsilon; \mu, \sigma^2)\,\sigma = N(\epsilon; 0, 1)$, the [affine map](#affine-example) read backwards.
+- [Generative Adversarial Nets, Theorem 1, step 3](../../papers/generative-adversarial-networks/index.md#theorem-1-step-3): the average of $\log(1 - D(G(z)))$ over $z$ becomes an average over $x \sim p_g$. This is the [expectation](#expectations) form; the generator need not be invertible.
 <!-- recovered:end -->
 
 ## Items to Recheck
 
-- Rewritten; the author has not reviewed this version yet.
-- The original was only the substitution rule for integrals, proved through $L(x) = F(g(x))$, the chain rule and the fundamental theorem of calculus. It is kept as "Substitution rule" with the same proof in numbered steps; its hypotheses ($g$ continuously differentiable, $f$ continuous) were added, since the original left them implicit.
-- New, not in the original: the density formula as the main fact, with a proof through the distribution function; the expectation form; the two examples; the remarks; the three figures.
-- The "Multivariate" subsection was an empty heading in the source. It is now written: the Jacobian formula, why $|\det|$ is the volume factor, polar coordinates, and a proof that takes the multivariable substitution theorem as known (not proved here).
-- The one-variable proof assumes a continuous $p_X$ so that $F_X' = p_X$ everywhere; the formula holds without it, up to values on a set of measure zero.
-- Prerequisite Taylor Series added for the linearization $g(x + h) \approx g(x) + J_g(x)\,h$; check that the Taylor note covers the first-order term in several variables.
-- "Where it is used" links two places that do not link here yet: GAN Theorem 1 step 3 and the VAE's reparameterization trick (the VAE links this note at step 2 already).
+- Rewritten twice; the author has not reviewed either version. The second rewrite (23 November 2026) follows rule 6: the idea and a moving picture first, the strip argument as the proof.
+- The original was only the substitution rule for integrals, proved through $L(x) = F(g(x))$, the chain rule and the fundamental theorem of calculus. It is kept as "Substitution rule" with the same proof in two steps; its hypotheses ($g$ continuously differentiable, $f$ continuous) were added, since the original left them implicit.
+- New, not in the original: the density formula as the main fact, proved by following a thin strip (a limit argument, not the distribution-function proof of the first rewrite); the expectation form; the two examples; the several-variable formula with polar coordinates; the remark on chains of maps; the two moving pictures (`assets/mass.js`, `assets/polar.js`) and their plain versions (`tools/figures/change-of-variables.py`).
+- The "Multivariate" subsection was an empty heading in the source. The several-variable formula is now stated with a one-sentence proof by small boxes; the multivariable substitution theorem behind it is not proved here.
+- Removed in the second rewrite: the distribution-function proof, the proof of the expectation form by substitution, the linear-map picture `linear.svg`, the several-variable proof through the substitution theorem, and the remarks on maps that are not one-to-one and on the reparameterization trick as "a different idea".
+- The in-between frames of the polar animation are a straight-line blend of the grid and its image, not polar coordinates; only the two ends are the real maps.
+- Prerequisite Taylor Series is linked for the linearization $g(x + h) \approx g(x) + J_g(x)\,h$; check that the Taylor note covers the first-order term in several variables.
 
 ## Used in / Applications
 

@@ -1,0 +1,78 @@
+# Math Zen
+
+The site for **mathzen.me**: a main page with five topics, and a trial of the inner pages for Generative Models (one topic page, one paper reading, two notes).
+
+## Run it
+
+Install the tools once, then start local dev mode:
+
+```sh
+npm --prefix tools install
+node tools/dev.mjs
+```
+
+Open http://127.0.0.1:8765/. Dev mode serves the site, rebuilds an article when its wiki page is saved, and reloads the browser.
+
+To rebuild the articles without the server, run `node tools/build.mjs`. After changing anything in `tools/`, restart dev mode: it keeps running the build it started with.
+
+**Publishing.** The site is plain static files. Upload everything in this folder except `tools/` and `archive/`. Nothing in dev mode is part of the published site.
+
+## Where pages come from
+
+- **Written by hand**: `index.html` (main page) and the topic pages, `topics/generative-models/index.html` and `topics/mathematics/index.html`. A topic page lists every page of its topic; the ones not published yet are plain, muted rows. When you publish a page, turn its row into a link. The build fills in one thing on a topic page: the tags on each row.
+- **Built from the wiki**: every page listed in `tools/pages.json`, from the Markdown in `../find-peace-in-math/`. To publish another paper or note, add its wiki path to that list. Links to wiki pages that are not published yet are shown as plain text.
+
+## Writing an article in the wiki
+
+| You want | Write this in the wiki page |
+| --- | --- |
+| A link to a note or another paper | An ordinary Markdown link to its `index.md`. Note links get a green tint and open in a side panel. |
+| A link to another spot on the same page | `[ELBO](#elbo)` |
+| A named point to link to | A heading, or `<a id="elbo"></a>` on the line before a bold lead-in line. It is listed by the words before its colon: `**Theorem 1: For any generator ...**` appears as "Theorem 1" |
+| "Read first" papers | Links to papers under `## Prerequisites` (notes listed there are not shown) |
+| The page's status | `status: "draft"` in the front matter: `reading`, `draft`, `formula` (the note is only its formula, shown as "Formula only") or `complete`. It shows as a tag under the title and on the topic page. A page that a topic page names but that is not published yet shows as Planned. |
+| Your own tags for a page | `tags: ["Adversarial", "Minimax game", "Deep fake"]` in the front matter, written as they should read. They show under the title and on the topic page. |
+| Authors under the title | `paper_authors: ["First Author", "Second Author"]` in the front matter |
+| A picture | An ordinary Markdown image, PNG or SVG, kept in the page's `assets/` folder. Write a real description as the alt text. |
+| Two pictures to compare | Two Markdown images on consecutive lines. They sit side by side when there is room and stack when there is not. |
+| A theorem or other statement in a box | A Markdown quote (`> ` at the start of each line), with the `<a id>` line and the bold lead-in inside it. |
+| A theorem and its proof as one block | Nothing more to write. A statement box followed by its Idea, its proofs and a line that starts with a bold **So** is drawn as one bounded block. The block ends after the So line, or at the next statement or heading. |
+| A proof in steps | An ordinary numbered list. Each item is a one-line reason, a blank line, then the formula as an indented `$$` block. Write one move per step and start a continuing line with `=`. A second list that starts at `5.` carries on the numbering. Colour only what a step changes or cancels: `\textcolor{#2d6a4f}{...}` for what is new, `\textcolor{#b2573f}{...}` for terms that cancel. End the last formula with `\qquad \blacksquare`. |
+| A proof the reader can fold or read step by step | Nothing more to write. Step lists that follow one another are the parts of one proof. A bold line that starts with "Steps" before a list is that part's title (`**Steps 5 to 9: solve it.**`); a short proof is one list with no such line. A bold line with the word "proof" before the first part titles the proof itself (`**Second proof: by Lagrange multipliers.**`); without one it is titled "Proof". Anything after the bold words on that line stays as a sentence inside the proof. The build makes the proof and each titled part foldable, open by default, and gives every step a link target such as `#theorem-2-step-4` (`#theorem-2-proof-2-step-3` in a second proof of the same statement). `assets/proof.js` adds a bar with "Step by step": the proof is then uncovered in order, one step at a time, with the next step's reason shown as a hint. |
+| An optional part, folded | `<details>` and `<summary>A longer example</summary>` on their own lines, a blank line, the text, a blank line, `</details>`. Use it only for what a reader may skip. Proofs fold by themselves; do not wrap them. |
+| A picture the reader can move | Put a script with the same name beside the picture: `assets/walk.svg` and `assets/walk.js`. The page loads the script, which replaces `img[data-live="walk"]` (and the paragraph it is in, so a pair of pictures is replaced together) with its own figure. The figure can animate; give it a Play button and never start it by itself. The plain picture stays as the version without JavaScript, in the side panel, and in your editor. |
+
+### The layout of a paper reading
+
+A paper reading has up to five sections, in this order. The last is left out when a paper has nothing for it.
+
+1. **What it does**: the idea in a few plain sentences, then one friendly picture of it, then what was new in the paper. No formulas yet.
+2. **What I think**: the author's own take, in the first person. Only the author writes this; it stays empty until they do.
+3. **The method**: the setup, the objective and the algorithm. Each formula is explained once, right beside it.
+4. **Why it works**: the paper's results, each with the same four parts. A named, linkable statement in a box; the **Idea** of the proof in a sentence or two; the **Proof** in full, as numbered steps with one move per step and a reason on each; and **So**, what the result means for the method. Do not shorten a proof: a step done in a sentence is a step the reader cannot check. A technical picture or animation of a result belongs with the result or in the last section, not in the opening.
+5. **Problems and limitations**: what the theory promises in the ideal case (a picture or computed run of it goes here), then where training or the theory falls short, each as one short item (the problem, one formula for why, what was done about it), and a closing line on what came next. What to try in a movable picture is listed directly under it. Keep it to one section; tricks from practice go here too.
+
+The whole proof stays in the paper. A note supplies only the definition or standard fact a step uses: the paper states the fact in a line and links to the note at that step. Lead with the shortest complete proof. A second proof is shown in full after the first, not folded, and should be complete by itself too.
+
+The article text is whatever sits between `<!-- recovered:start -->` and `<!-- recovered:end -->`, whether it was recovered or newly written. Nothing else in the wiki file is published as text: `## Items to Recheck` stays in the wiki as your own list.
+
+Every note ends with a **Where it is used** section. Write it in the wiki as the note's last section (`### Where it is used`): one bullet per use, starting with a link to the exact place, such as `[Generative Adversarial Nets, Theorem 2, step 4](../../papers/generative-adversarial-networks/index.md#theorem-2-step-4)`, then a line on how the note is used there. The build completes the section with a row for every published page that links to the note and that the section does not name, down to the section the link sits in, and for the pages listed under `## Used in / Applications` in the wiki that are not published yet. A note without a written section gets one made of rows only.
+
+## The look
+
+- **Topics** each have their own sign: ∑ for Math & Statistics and a small line icon for the other four.
+- **The mascot** appears once per page, never more. The nine gestures from the 3×3 illustration (`assets/zen-grid.png`) are cut into `assets/tiles/`. The main page uses the meditating one, the topic page the meadow, paper pages the tea, and note pages the bamboo. The small face in the header is the logo.
+
+## Files
+
+- `index.html`, `topics/`: hand-written pages.
+- `papers/`, `notes/`: built pages, with their figures.
+- `styles.css`, `tokens.css`: the layout and design tokens.
+- `assets/zen.js`: the Music button in the header and the music itself, which is made in the browser (a drone, slow bell notes, a singing bowl) rather than played from a file. Every page loads it. It stays silent until the button is pressed, and the choice lasts for the visit.
+- `assets/peek.js`: opens a linked note in a side panel. Every published article loads it; a page with a movable picture also loads that picture's own script (see `notes/lagrange-multipliers/assets/walk.js` for the pattern, and the `.live` styles in `styles.css`; the GAN page has two, `duel.js` built from HTML and small SVGs, and `run.js`, a computed plot whose two switches rerun it with another start or loss; its second plain picture, `stall.svg`, sits in the same paragraph so the script replaces both).
+- `assets/proof.js`: the reading aids for proofs in steps. The build adds it to pages that have one.
+- `assets/katex/`, `assets/fonts/`: math and text fonts, hosted locally with their licenses.
+- `tools/build.mjs`, `tools/dev.mjs`, `tools/pages.json`: the build, the dev server, and the list of published pages.
+- `tools/figures/`: the scripts that drew the notes' static pictures, one per note, named after the note. The plotted ones share `plot.py`. Each takes the wiki note's `assets/` folder as its argument. `python3 tools/figures/lagrange-multipliers.py ../find-peace-in-math/notes/lagrange-multipliers/assets` redraws that note's four SVGs.
+- `archive/landing-v1/`: the earlier preview, kept for reference.
+- `archive/thoughts-v1/`: the removed thought editor and "edit in Typora" buttons, with the build, dev server and styles as they were with them.

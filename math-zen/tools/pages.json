@@ -1,0 +1,13 @@
+{
+  "wiki": "../find-peace-in-math",
+  "editor": "Typora",
+  "pages": [
+    "papers/auto-encoding-variational-bayes",
+    "notes/kl-divergence",
+    "notes/jensens-inequality",
+    "papers/generative-adversarial-networks",
+    "notes/jensen-shannon-divergence",
+    "notes/lagrange-multipliers",
+    "notes/bernoulli-likelihood"
+  ]
+}

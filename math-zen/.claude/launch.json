@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "math-zen",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev.mjs"],
+      "port": 8765,
+      "autoPort": true
+    }
+  ]
+}

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f9f8f1">
-    <meta name="description" content="Databases on Math Zen: How is data stored, found, and kept safe when machines fail? Coming soon.">
+    <meta name="description" content="Databases on Math Zen: How is data stored, found, and kept safe when machines fail? Starting with building a SQLite in C, one lesson at a time.">
     <title>Databases — Math Zen</title>
     <link rel="icon" href="../../assets/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
@@ -41,7 +41,41 @@
       </header>
 
       <div class="topic-body container">
-        <p class="topic-empty">This corner is newly planted. Its first pages are on the way.</p>
+        <section class="group language" aria-labelledby="g-sqlite">
+          <h2 id="g-sqlite">Building a SQLite</h2>
+          <h3>Reading a database file</h3>
+          <ul class="rows">
+            <li><span class="row-title">The Database File: Header and Pages</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Varints and the Record Format</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">B-Tree Pages: Cells, Leaves and Interior Pages</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">The Schema Table</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">A Full Table Scan</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Queries</h3>
+          <ul class="rows">
+            <li><span class="row-title">Tokenizing and Parsing a Little SQL</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Filtering, Choosing Columns and Counting</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Looking Up Rows with an Index</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Writing</h3>
+          <ul class="rows">
+            <li><span class="row-title">The Pager and the Page Cache</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Inserting into a Leaf Page and the Freelist</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Splitting Pages</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Creating Tables</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Keeping data safe</h3>
+          <ul class="rows">
+            <li><span class="row-title">The Rollback Journal and Atomic Commit</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Locking</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">The Write-Ahead Log</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Going further</h3>
+          <ul class="rows">
+            <li><span class="row-title">Compiling Queries to Bytecode</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">A Simple Query Planner</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+        </section>
         <section class="group" aria-labelledby="g-todo">
           <h2 id="g-todo">Still to write</h2>
           <ul class="todo">

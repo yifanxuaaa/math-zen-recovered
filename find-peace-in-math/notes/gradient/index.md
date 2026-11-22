@@ -139,13 +139,13 @@ $$
 
 ### Remarks
 
-**When the gradient is zero.** If $\nabla f(x) = 0$, every directional derivative is zero and no direction is steepest. Such a point is a critical point, and the level set through it need not be a curve: for $f = xy$ the level set $f = 0$ is the two axes, which cross at the origin.
+**When the gradient is zero.** If $\nabla f(x) = 0$, every directional derivative is zero and no direction is steepest. Such a point is a [critical point](../local-minima-and-saddle-points/index.md#what-it-is), and the level set through it need not be a curve: for $f = xy$ the level set $f = 0$ is the two axes, which cross at the origin.
 
 **Every perpendicular direction is tangent.** If $\nabla f(x) \neq 0$ and $f$ is continuously differentiable near $x$, the implicit function theorem makes the level set near $x$ a smooth curve (a smooth hypersurface for $n > 2$), and its tangent vectors are exactly the vectors $v$ with $\nabla f(x) \cdot v = 0$. So two level sets whose nonzero gradients lie on one line at a common point share one tangent line there.
 
 **Steepest for which length.** Steepest ascent compares directions of equal Euclidean length. If the length of a step $v$ is measured as $\sqrt{v^\top A v}$ for a positive definite matrix $A$, the steepest direction becomes $A^{-1} \nabla f(x)$.
 
-**First order only.** The rates are derivatives at $x$. A long step along $-\nabla f$ can overshoot a minimum; how far to step is the subject of steepest descent, a planned note.
+**First order only.** The rates are derivatives at $x$. A long step along $-\nabla f$ can overshoot a minimum; how far to step is the subject of [steepest descent](../steepest-descent/index.md#exact-line-search).
 
 ### Where it is used
 

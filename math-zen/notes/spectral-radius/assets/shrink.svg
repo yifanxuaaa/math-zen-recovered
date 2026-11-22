@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 304" width="340" height="304" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The iterates of a matrix with complex eigenvalues of modulus 0.9 spiral in to 0</title>
+<clipPath id="clip-shrink"><rect x="30" y="34" width="246" height="246"/></clipPath><g clip-path="url(#clip-shrink)">
+<line x1="30.0" y1="157.0" x2="276.0" y2="157.0" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="153.0" y1="280.0" x2="153.0" y2="34.0" stroke="#d3d9c6" stroke-width="1"/>
+<path d="M255.5 157.0L228.6 127.6L181.4 113.7L133.7 116.9L101.5 133.0L92.7 154.1L105.8 172.1L132.3 181.7L160.7 181.1L181.1 172.6L188.2 160.4L182.2 149.4L167.5 143.1L150.7 142.6L137.9 147.0L132.6 154.0L135.2 160.6L143.2 164.8L153.0 165.5L160.9 163.3L164.7 159.4L163.8 155.4L159.5 152.7L153.8 152.0L148.9 153.1L146.3 155.3L146.5 157.6L148.8 159.3L152.1 159.9L155.0 159.4L156.8 158.2L156.9 156.8L155.7 155.7L153.8 155.3L152.0 155.5L150.9 156.2L150.7 157.0L151.3 157.7L152.4 158.0L153.4 157.9L154.2 157.5" fill="none" stroke="#2d6a4f" stroke-width="1.6" stroke-linejoin="round" opacity="0.85"/>
+</g>
+<circle cx="255.5" cy="157.0" r="4.5" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="228.6" cy="127.6" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="181.4" cy="113.7" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="133.7" cy="116.9" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="101.5" cy="133.0" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="92.7" cy="154.1" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="105.8" cy="172.1" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="132.3" cy="181.7" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="160.7" cy="181.1" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="181.1" cy="172.6" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="188.2" cy="160.4" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="182.2" cy="149.4" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="167.5" cy="143.1" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="150.7" cy="142.6" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="137.9" cy="147.0" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="132.6" cy="154.0" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="135.2" cy="160.6" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="143.2" cy="164.8" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="153.0" cy="165.5" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="160.9" cy="163.3" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="164.7" cy="159.4" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="163.8" cy="155.4" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="159.5" cy="152.7" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="153.8" cy="152.0" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="148.9" cy="153.1" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="146.3" cy="155.3" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="146.5" cy="157.6" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="148.8" cy="159.3" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="152.1" cy="159.9" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="155.0" cy="159.4" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="156.8" cy="158.2" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="156.9" cy="156.8" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="155.7" cy="155.7" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="153.8" cy="155.3" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="152.0" cy="155.5" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="150.9" cy="156.2" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="150.7" cy="157.0" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="151.3" cy="157.7" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="152.4" cy="158.0" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="153.4" cy="157.9" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="154.2" cy="157.5" r="2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="153.0" cy="157.0" r="3" fill="#26392f" stroke="#26392f" stroke-width="1.5"/>
+<text x="255.5" y="179.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">x₀</text>
+<text x="236.6" y="121.6" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">x₁</text>
+<text x="181.4" y="103.7" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">x₂</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">ρ(B) = 0.9 &lt; 1</text>
+<text x="12.0" y="298.0" text-anchor="start" fill="#5d6b60">eigenvalues of modulus 0.9 at angles ±35°: turn and shrink</text>
+</svg>

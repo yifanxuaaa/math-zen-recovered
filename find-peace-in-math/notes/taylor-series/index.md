@@ -214,7 +214,7 @@ $$
 
 For any other $y \in U$, take $h = y - x^*$. The segment from $x^*$ to $y$ lies in $U$ because $U$ is convex, so the formula above holds, and for a negative definite Hessian its last term is negative: $f(y) < f(x^*)$. The positive definite case is the same with the sign reversed.
 
-If the Hessian is known only at $x^*$, the $o(\lVert h \rVert^2)$ form gives the local version: positive definite makes $x^*$ a strict local minimum, negative definite a strict local maximum, and eigenvalues of both signs a saddle point.
+If the Hessian is known only at $x^*$, the $o(\lVert h \rVert^2)$ form gives the [local version](../local-minima-and-saddle-points/index.md#classification): positive definite makes $x^*$ a strict local minimum, negative definite a strict local maximum, and eigenvalues of both signs a saddle point.
 
 ### Example
 
@@ -253,7 +253,7 @@ and the equality holds exactly when $R_n(x) \to 0$. For $\ln x$ at 1 the series 
 - [Generative Adversarial Nets, Theorem 2, second proof, step 8](../../papers/generative-adversarial-networks/index.md#theorem-2-proof-2-step-8): the Lagrange condition gives $\frac{\partial C}{\partial b_i} = \mu$ for every $i$, so in the [exact second-order form](#second-order) at $b^*$ the linear term $\mu \sum_i h_i$ is zero for every step $h$ that keeps $\sum_i b_i = 1$. The Hessian of $C$ is diagonal with positive entries, so the Hessian term is positive and $C(b) > C(b^*)$ for every other feasible $b$.
 - [Bernoulli Likelihood and Binary Cross-Entropy, why the maximum is at $a/(a+b)$](../bernoulli-likelihood/index.md#why-the-maximum-is-at-a-a-b): $h' = 0$ at $\frac{a}{a+b}$ and $h'' < 0$ on $(0, 1)$, the [second-derivative test](#second-derivative-test) in one variable.
 - [Change of Variables, the Jacobian formula](../change-of-variables/index.md#jacobian-formula): near $x$ the map $g$ is replaced by its [first-order expansion](#first-order) $g(x) + J_g(x)\, h$, a linear map, so a small box around $x$ is carried onto a region whose volume is about $|\det J_g(x)|$ times as large.
-- [Local Minima and Saddle Points](../local-minima-and-saddle-points/index.md) (planned): classifies a critical point by the signs of the eigenvalues of the Hessian, the local version of the [second-derivative test](#second-derivative-test).
+- [Local Minima and Saddle Points](../local-minima-and-saddle-points/index.md#classification): classifies a critical point by the signs of the eigenvalues of the Hessian, the local version of the [second-derivative test](#second-derivative-test).
 - [Trust Region Policy Optimization](../../papers/trust-region-policy-optimization/index.md) (planned): the KL divergence between the old and the new policy is zero with zero gradient at the old parameters, so its [second-order expansion](#second-order) there is the Hessian term alone.
 - Newton-type methods (planned): each step moves to the stationary point of the second-order expansion, $h = -\nabla^2 f(x)^{-1} \nabla f(x)$.
 <!-- recovered:end -->

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 304" width="340" height="304" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The iterates of a matrix with eigenvalues 1.2 and 0.5 turn onto the eigenvector of 1.2 and grow along it</title>
+<clipPath id="clip-grow"><rect x="30" y="34" width="246" height="246"/></clipPath><g clip-path="url(#clip-grow)">
+<line x1="30.0" y1="157.0" x2="276.0" y2="157.0" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="153.0" y1="280.0" x2="153.0" y2="34.0" stroke="#d3d9c6" stroke-width="1"/>
+<path d="M-32.8 243.6L338.8 70.4" fill="none" stroke="#5d6b60" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M223.1 349.6L82.9 -35.6" fill="none" stroke="#5d6b60" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M119.9 54.1L139.1 104.4L149.1 129.2L154.8 141.4L158.4 147.1L161.1 149.5L163.5 150.2L166.0 150.0L168.8 149.2L172.1 147.9L176.0 146.2L180.6 144.1L186.1 141.5L192.8 138.4L200.7 134.7L210.2 130.3L221.7 125.0L235.4 118.6L251.9 110.9L271.7 101.6L295.5 90.6L323.9 77.3L358.1 61.3" fill="none" stroke="#b2573f" stroke-width="1.6" stroke-linejoin="round" opacity="0.85"/>
+</g>
+<circle cx="119.9" cy="54.1" r="4.5" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="139.1" cy="104.4" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="149.1" cy="129.2" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="154.8" cy="141.4" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="158.4" cy="147.1" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="161.1" cy="149.5" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="163.5" cy="150.2" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="166.0" cy="150.0" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="168.8" cy="149.2" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="172.1" cy="147.9" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="176.0" cy="146.2" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="180.6" cy="144.1" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="186.1" cy="141.5" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="192.8" cy="138.4" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="200.7" cy="134.7" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="210.2" cy="130.3" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="221.7" cy="125.0" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="235.4" cy="118.6" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="251.9" cy="110.9" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="271.7" cy="101.6" r="3.5" fill="#b2573f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="153.0" cy="157.0" r="3" fill="#26392f" stroke="#26392f" stroke-width="1.5"/>
+<text x="127.9" y="58.1" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">x₀</text>
+<text x="147.1" y="108.4" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">x₁</text>
+<text x="147.0" y="171.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">0</text>
+<text x="57.8" y="191.4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">λ = 1.2</text>
+<text x="197.8" y="258.1" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">λ = 0.5</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">ρ(B) = 1.2 &gt; 1</text>
+<text x="12.0" y="298.0" text-anchor="start" fill="#5d6b60">the part along λ = 1.2 is multiplied by 1.2 each step</text>
+</svg>

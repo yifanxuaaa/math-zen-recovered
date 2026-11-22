@@ -120,7 +120,7 @@ Substituting the first equation into the second gives $x = 4\lambda^2 x$. Here $
 
 ### Remarks
 
-- **Necessary, not sufficient.** The equations find the points where $f$ is stationary along the constraint. Every constrained maximum and minimum is among them, but a solution can also be neither. Compare the candidates, as in the example.
+- **Necessary, not sufficient.** The equations find the points where $f$ is stationary along the constraint. Every constrained maximum and minimum is among them, but a solution can also be [neither](../local-minima-and-saddle-points/index.md#classification). Compare the candidates, as in the example.
 - **Regularity.** The argument needs $\nabla g(x^*) \neq 0$. Otherwise the constraint has no well-defined tangent direction at $x^*$ and the condition can fail.
 - **Several constraints.** For $g_1, \dots, g_m$ with linearly independent gradients, $L = f - \sum_i \lambda_i g_i$, and $\nabla_x L = 0$ reads $\nabla f = \sum_i \lambda_i \nabla g_i$.
 - **What $\lambda$ measures.** If the constraint is $g(x) = c$, the optimal value $p^*(c)$ satisfies $\frac{dp^*}{dc} = \lambda$. In the example with $x^2 + y^2 = c$, the maximum is $p^*(c) = \frac{c}{2} + 1$, and $\frac{dp^*}{dc} = \frac{1}{2}$ is the $\lambda$ found at the maxima.

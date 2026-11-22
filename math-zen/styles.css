@@ -566,6 +566,10 @@ rect.hourglass-decoder { fill: var(--color-plot-orange); }
   .hero-description { max-width: 36ch; margin-top: var(--space-md); }
   .button { margin-top: var(--space-lg); }
   .topics { padding-block: var(--space-lg) var(--space-2xl); }
+  /* A note's "Where it is used" rows carry long "in Section › Statement" meta:
+     on a phone it goes under the title instead of squeezing it. */
+  .prose ul.rows li { grid-template-columns: minmax(0, 1fr); }
+  .prose ul.rows .row-meta { white-space: normal; }
   .section-heading { margin-bottom: var(--space-lg); }
   .topic-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .topic-grid-five > *, .topic-grid-five > :nth-child(4), .topic-grid-five > :nth-child(5) { grid-column: auto; }

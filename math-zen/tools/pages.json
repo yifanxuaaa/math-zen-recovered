@@ -18,6 +18,24 @@
     "notes/np-completeness-and-cook-levin",
     "notes/classic-np-complete-problems",
     "notes/np-intermediate-problems",
-    "notes/coping-with-np-hardness"
+    "notes/coping-with-np-hardness",
+    "notes/building-sqlite-01-file-and-pages",
+    "notes/building-sqlite-02-varints-and-records",
+    "notes/building-sqlite-03-b-tree-pages",
+    "notes/building-sqlite-04-schema-table",
+    "notes/building-sqlite-05-full-table-scan",
+    "notes/building-sqlite-06-tokenizing-and-parsing",
+    "notes/building-sqlite-07-filtering-and-counting",
+    "notes/building-sqlite-08-index-lookup",
+    "notes/building-sqlite-09-pager-and-page-cache",
+    "notes/building-sqlite-10-inserting-into-a-leaf",
+    "notes/building-sqlite-11-splitting-pages",
+    "notes/building-sqlite-12-deleting-and-merging",
+    "notes/building-sqlite-13-creating-tables",
+    "notes/building-sqlite-14-rollback-journal",
+    "notes/building-sqlite-15-locking",
+    "notes/building-sqlite-16-write-ahead-log",
+    "notes/building-sqlite-17-compiling-to-bytecode",
+    "notes/building-sqlite-18-query-planner"
   ]
 }

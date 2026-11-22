@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f1">
+    <meta name="description" content="Note on Math Zen: Compiling Queries to Bytecode.">
+    <title>Compiling Queries to Bytecode — Math Zen</title>
+    <link rel="icon" href="../../assets/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+    <link rel="preload" href="../../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../assets/peek.js" defer></script>
+    <script src="../../assets/zen.js" defer></script>
+  </head>
+  <body class="language">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="brand" href="../../" aria-label="Math Zen home">
+        <img class="brand-mark" src="../../assets/avatar.png" alt="" width="40" height="40">
+        <span>Math Zen<span class="brand-dot">.</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="../../#topics" aria-current="true">Topics</a>
+        <a href="../../#about">About</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <nav class="crumbs container" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../topics/databases/">Databases</a><span aria-hidden="true">/</span><span aria-current="page">Compiling Queries to Bytecode</span></nav>
+
+      <header class="paper-hero container">
+        <div>
+          <p class="eyebrow">Note</p>
+          <h1>Compiling Queries to Bytecode</h1>
+          <p class="page-tags"><span class="tag tag-planned">Planned</span></p>
+          <p class="paper-meta"><span>Databases</span></p>
+          <p class="draft-note">Building a SQLite, lesson 17 of 18 (Going further). A placeholder: what the lesson will cover.</p>
+        </div>
+        <!-- This page's one mascot gesture. -->
+        <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
+      </header>
+
+      <div class="paper-layout container">
+        <article class="prose">
+          <h2 id="goal">Goal</h2>
+          <p><code>EXPLAIN</code> prints a small program for each query, and running it gives the same rows as before.</p>
+          <h2 id="the-idea">The idea</h2>
+          <ul>
+          <li>Opcodes, registers and cursors.</li>
+          <li>Compiling the parse tree into a program.</li>
+          </ul>
+          <h2 id="the-code">The code</h2>
+          <p>Adds <code>src/vm.c</code>, <code>src/compile.c</code>. Shown as the change from the tag <code>minisql-16</code>; the finished lesson is the tag <code>minisql-17</code>.</p>
+          <h2 id="how-sqlite-does-it">How SQLite does it</h2>
+          <p><code>vdbe.c</code>, <code>select.c</code>.</p>
+          <p>Reading: SQLite docs: &quot;The SQLite Bytecode Engine&quot;.</p>
+          <h2 id="checks">Checks</h2>
+          <ul>
+          <li>Tests: <code>tests/lesson-17.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
+          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file.</li>
+          </ul>
+        </article>
+
+        <aside class="paper-side">
+          <nav aria-labelledby="on-this-page">
+            <h2 id="on-this-page">On this page</h2>
+            <ol>
+              <li><a href="#goal">Goal</a></li>
+              <li><a href="#the-idea">The idea</a></li>
+              <li><a href="#the-code">The code</a></li>
+              <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
+              <li><a href="#checks">Checks</a></li>
+            </ol>
+          </nav>
+        </aside>
+      </div>
+
+      <section class="paper-after container">
+        <a class="back" href="../../topics/databases/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All of Databases</a>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <a class="footer-brand" href="../../">Math Zen<span class="brand-dot">.</span></a>
+      <p>Made for the joy of figuring it out.</p>
+      <div class="footer-links"><span>mathzen.me</span><a href="https://github.com/yifanxuaaa/ai-study-note" target="_blank" rel="noopener noreferrer">Original notes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+    </footer>
+  </body>
+</html>

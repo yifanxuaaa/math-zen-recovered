@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" width="400" height="404" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Page 1 of vet.db: the file header, then a b-tree page that holds the schema</title>
+<desc>Page 1 of vet.db drawn as 8 rows of 512 bytes: the 100-byte file header, the 8-byte page header at byte 100, 7 cell pointers (14 bytes), 3,287 free bytes, then 7 cells from byte 3,409 to the end of the usable space, one per schema row, and 12 reserved bytes.</desc>
+<defs><pattern id="p1-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#9aa59b" stroke-width="2"/></pattern></defs>
+<text x="20.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">Page 1 of vet.db: 4,096 bytes, 512 per row</text>
+<rect x="20.0" y="32.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="51.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="70.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="89.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="108.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="127.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="146.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="165.0" width="360.0" height="14.0" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<rect x="20.0" y="32.0" width="70.3" height="14.0" fill="#e6dca2" stroke="none"/>
+<rect x="90.3" y="32.0" width="5.6" height="14.0" fill="#2d6a4f" stroke="none"/>
+<rect x="95.9" y="32.0" width="9.8" height="14.0" fill="#8fa8d6" stroke="none"/>
+<rect x="257.0" y="146.0" width="90.0" height="14.0" fill="#d9bfd2" stroke="none"/>
+<rect x="347.0" y="146.0" width="33.0" height="14.0" fill="#efe2ec" stroke="none"/>
+<rect x="20.0" y="165.0" width="40.8" height="14.0" fill="#efe2ec" stroke="none"/>
+<rect x="60.8" y="165.0" width="47.8" height="14.0" fill="#d9bfd2" stroke="none"/>
+<rect x="108.6" y="165.0" width="57.7" height="14.0" fill="#efe2ec" stroke="none"/>
+<rect x="166.2" y="165.0" width="95.6" height="14.0" fill="#d9bfd2" stroke="none"/>
+<rect x="261.9" y="165.0" width="65.4" height="14.0" fill="#efe2ec" stroke="none"/>
+<rect x="327.3" y="165.0" width="44.3" height="14.0" fill="#d9bfd2" stroke="none"/>
+<rect x="371.6" y="165.0" width="8.4" height="14.0" fill="url(#p1-hatch)" stroke="none"/>
+<g id="p1-mark" fill="none" stroke="#26392f" stroke-width="1.6" opacity="0"></g>
+<path id="p1-arrow" d="" fill="none" stroke="#b2573f" stroke-width="1.6" opacity="0"/>
+<rect x="20.0" y="190.0" width="11.0" height="11.0" fill="#e6dca2" stroke="#5d6b60" stroke-width="0.6"/>
+<text x="35.0" y="200.0" text-anchor="start" fill="#26392f" font-size="13">file header 100 B</text>
+<rect x="150.0" y="190.0" width="11.0" height="11.0" fill="#2d6a4f" stroke="#5d6b60" stroke-width="0.6"/>
+<text x="165.0" y="200.0" text-anchor="start" fill="#26392f" font-size="13">page header 8 B</text>
+<rect x="270.0" y="190.0" width="11.0" height="11.0" fill="#8fa8d6" stroke="#5d6b60" stroke-width="0.6"/>
+<text x="285.0" y="200.0" text-anchor="start" fill="#26392f" font-size="13">pointers 14 B</text>
+<rect x="20.0" y="210.0" width="11.0" height="11.0" fill="#d9bfd2" stroke="#5d6b60" stroke-width="0.6"/>
+<text x="35.0" y="220.0" text-anchor="start" fill="#26392f" font-size="13">7 cells 675 B</text>
+<rect x="150.0" y="210.0" width="11.0" height="11.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.6"/>
+<text x="165.0" y="220.0" text-anchor="start" fill="#26392f" font-size="13">free 3,287 B</text>
+<rect x="270.0" y="210.0" width="11.0" height="11.0" fill="url(#p1-hatch)" stroke="#5d6b60" stroke-width="0.6"/>
+<text x="285.0" y="220.0" text-anchor="start" fill="#26392f" font-size="13">reserved 12 B</text>
+<text x="20.0" y="246.0" text-anchor="start" fill="#26392f" id="p1-what" font-size="13">Step reads page 1 from the top, then one row.</text>
+<rect x="20.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b0" stroke="none" rx="3"/>
+<text x="34.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt0" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="50.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b1" stroke="none" rx="3"/>
+<text x="64.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt1" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="80.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b2" stroke="none" rx="3"/>
+<text x="94.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt2" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="110.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b3" stroke="none" rx="3"/>
+<text x="124.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt3" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="140.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b4" stroke="none" rx="3"/>
+<text x="154.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt4" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="170.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b5" stroke="none" rx="3"/>
+<text x="184.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt5" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="200.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b6" stroke="none" rx="3"/>
+<text x="214.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt6" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="230.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b7" stroke="none" rx="3"/>
+<text x="244.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt7" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="260.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b8" stroke="none" rx="3"/>
+<text x="274.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt8" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="290.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b9" stroke="none" rx="3"/>
+<text x="304.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt9" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="320.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b10" stroke="none" rx="3"/>
+<text x="334.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt10" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<rect x="350.0" y="254.0" width="28.0" height="22.0" fill="none" id="p1-b11" stroke="none" rx="3"/>
+<text x="364.0" y="270.0" text-anchor="middle" fill="#26392f" id="p1-bt11" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="296.0" text-anchor="start" fill="#26392f" id="p1-line" font-size="13"></text>
+<text x="20.0" y="322.0" text-anchor="start" fill="#26392f" id="p1-c0" font-size="13" font-weight="600" opacity="0.35">type</text>
+<text x="96.0" y="322.0" text-anchor="start" fill="#2d6a4f" id="p1-v0" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="341.0" text-anchor="start" fill="#26392f" id="p1-c1" font-size="13" font-weight="600" opacity="0.35">name</text>
+<text x="96.0" y="341.0" text-anchor="start" fill="#2d6a4f" id="p1-v1" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="360.0" text-anchor="start" fill="#26392f" id="p1-c2" font-size="13" font-weight="600" opacity="0.35">tbl_name</text>
+<text x="96.0" y="360.0" text-anchor="start" fill="#2d6a4f" id="p1-v2" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="379.0" text-anchor="start" fill="#26392f" id="p1-c3" font-size="13" font-weight="600" opacity="0.35">rootpage</text>
+<text x="96.0" y="379.0" text-anchor="start" fill="#2d6a4f" id="p1-v3" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="398.0" text-anchor="start" fill="#26392f" id="p1-c4" font-size="13" font-weight="600" opacity="0.35">sql</text>
+<text x="96.0" y="398.0" text-anchor="start" fill="#2d6a4f" id="p1-v4" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+</svg>

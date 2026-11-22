@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The schema of many.db as tables are added: page 1 alone, then page 1 above its leaves</title>
+<desc>Replays the CREATE TABLE statements of many.db with sqlite3, 1 to 501 tables. Up to 42 tables the schema fits on page 1. At 43, page 1 becomes an interior page with no cells and one child; at 44, two children; with all 501, 31 leaves and one overflow page.</desc>
+<defs><marker id="grow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5d6b60"/></marker></defs>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">many.db: the schema as tables are added</text>
+<text x="8.0" y="44.0" text-anchor="start" fill="#26392f" id="grow-n" font-size="13" font-weight="600">tables: 1</text>
+<text x="392.0" y="44.0" text-anchor="end" fill="#26392f" id="grow-s" font-size="13" font-weight="600">schema pages: 1</text>
+<g id="grow-tree"></g>
+<text x="8.0" y="290.0" text-anchor="start" fill="#5d6b60" id="grow-foot" font-size="13"></text>
+</svg>

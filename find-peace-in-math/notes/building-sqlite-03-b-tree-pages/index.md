@@ -190,7 +190,7 @@ cd minisql && make && make test
 
 ### Cost
 
-With N rows, M pages in the file, page size P, usable size U, r rows per leaf, fan-out f (children per interior page), height h (pages on a path from the root to a leaf), c cells on a page and L payload bytes:
+In the table, "exact" means the count is the true number, not a bound ([Big-O and Cost, exact counts](../big-o-and-cost/index.md#exact)). With N rows, M pages in the file, page size P, usable size U, r rows per leaf, fan-out f (children per interior page), height h (pages on a path from the root to a leaf), c cells on a page and L payload bytes:
 
 | Operation · case | Page reads | Page writes | CPU time | RAM |
 | --- | --- | --- | --- | --- |

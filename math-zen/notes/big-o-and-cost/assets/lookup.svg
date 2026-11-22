@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" width="360" height="318" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Looking up each of 16 names, then one missing name. Top: the names in a list; linear search compares them in order. Middle: the same names in 16 buckets of a hash table, with chains of at most 2. Bottom: comparisons per lookup as pairs of bars: the list climbs from 1 to 16, and 16 again for the missing name; the hash table stays at 1 to 2. Averages over the names found: 8.5 against 1.25.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Find a name: a list or a hash table</text>
+<text x="12.0" y="40.0" text-anchor="start" fill="#26392f" font-size="12">looking up “vendors”: not there</text>
+<text x="12.0" y="62.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">List: compare the 16 names in order</text>
+<rect x="12.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="33.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="54.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="75.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="96.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="117.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="138.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="159.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="180.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="201.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="222.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="243.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="264.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="285.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="306.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="327.5" y="68.0" width="20.0" height="18.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<text x="12.0" y="108.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">Hash table: 16 buckets, compare one chain</text>
+<rect x="12.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#f4e1d9" stroke="none" stroke-width="0"/>
+<rect x="12.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="12.5" y="139.0" width="20.0" height="12.0" rx="2" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<rect x="33.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="33.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="33.5" y="139.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="54.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="54.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="75.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="75.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="96.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="117.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="117.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="138.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="138.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="159.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="159.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="159.5" y="139.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="180.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="180.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="201.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="222.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="222.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="243.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="264.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="264.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="285.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="285.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="306.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="327.5" y="114.0" width="20.0" height="6.0" rx="1" fill="#d3d9c6" stroke="none" stroke-width="0"/>
+<rect x="327.5" y="124.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="327.5" y="139.0" width="20.0" height="12.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<text x="12.0" y="206.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">Comparisons for each lookup</text>
+<line x1="12.0" y1="278.0" x2="348.0" y2="278.0" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="13.6" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="21.9" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="33.3" y="270.0" width="7.9" height="8.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="41.6" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="53.1" y="266.0" width="7.9" height="12.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="61.4" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="72.9" y="262.0" width="7.9" height="16.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="81.2" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="92.6" y="258.0" width="7.9" height="20.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="100.9" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="112.4" y="254.0" width="7.9" height="24.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="120.7" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="132.2" y="250.0" width="7.9" height="28.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="140.5" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="151.9" y="246.0" width="7.9" height="32.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="160.2" y="270.0" width="7.9" height="8.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="171.7" y="242.0" width="7.9" height="36.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="180.0" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="191.5" y="238.0" width="7.9" height="40.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="199.8" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="211.2" y="234.0" width="7.9" height="44.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="219.5" y="270.0" width="7.9" height="8.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="231.0" y="230.0" width="7.9" height="48.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="239.3" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="250.8" y="226.0" width="7.9" height="52.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="259.1" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="270.5" y="222.0" width="7.9" height="56.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="278.8" y="270.0" width="7.9" height="8.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="290.3" y="218.0" width="7.9" height="60.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="298.6" y="270.0" width="7.9" height="8.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="310.1" y="214.0" width="7.9" height="64.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="318.4" y="274.0" width="7.9" height="4.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="329.8" y="214.0" width="7.9" height="64.0" rx="0.5" fill="#b2573f" stroke="none" stroke-width="0"/>
+<rect x="338.1" y="270.0" width="7.9" height="8.0" rx="0.5" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<rect x="12.0" y="297.0" width="12.0" height="10.0" rx="2" fill="#b2573f" stroke="none" stroke-width="0"/>
+<text x="28.0" y="306.0" text-anchor="start" fill="#5d6b60" font-size="12">list: average 8.5, worst 16</text>
+<rect x="190.0" y="297.0" width="12.0" height="10.0" rx="2" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<text x="206.0" y="306.0" text-anchor="start" fill="#5d6b60" font-size="12">hash: average 1.25, worst 2</text>
+</svg>

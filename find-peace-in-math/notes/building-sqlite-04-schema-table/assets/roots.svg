@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" width="400" height="296" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The seven rows of vet.db's schema, and the trees their root pages point to</title>
+<desc>Left, the rows of sqlite_schema on page 1, in rowid order: type, name and root page. Right, the b-trees of pets (page 2 above 8 leaves), owners (page 13), visits (page 14), sqlite_sequence (page 15) and the index visits_pet (page 16). The view and the trigger have root page 0.</desc>
+<defs><marker id="roots-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#2d6a4f"/></marker></defs>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">sqlite_schema on page 1</text>
+<text x="232.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">b-trees</text>
+<rect x="8.0" y="44.0" width="176.0" height="28.0" fill="#ffffff" id="roots-r0" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="63.0" text-anchor="start" fill="#26392f" font-size="13">table pets</text>
+<text x="178.0" y="63.0" text-anchor="end" fill="#2d6a4f" font-size="13" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">2</text>
+<rect x="8.0" y="78.0" width="176.0" height="28.0" fill="#ffffff" id="roots-r1" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="97.0" text-anchor="start" fill="#26392f" font-size="13">table owners</text>
+<text x="178.0" y="97.0" text-anchor="end" fill="#2d6a4f" font-size="13" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">13</text>
+<rect x="8.0" y="112.0" width="176.0" height="28.0" fill="#ffffff" id="roots-r2" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="131.0" text-anchor="start" fill="#26392f" font-size="13">table visits</text>
+<text x="178.0" y="131.0" text-anchor="end" fill="#2d6a4f" font-size="13" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">14</text>
+<rect x="8.0" y="146.0" width="176.0" height="28.0" fill="#ffffff" id="roots-r3" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="165.0" text-anchor="start" fill="#26392f" font-size="13">table sqlite_sequence</text>
+<text x="178.0" y="165.0" text-anchor="end" fill="#2d6a4f" font-size="13" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">15</text>
+<rect x="8.0" y="180.0" width="176.0" height="28.0" fill="#ffffff" id="roots-r4" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="199.0" text-anchor="start" fill="#26392f" font-size="13">index visits_pet</text>
+<text x="178.0" y="199.0" text-anchor="end" fill="#2d6a4f" font-size="13" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">16</text>
+<rect x="8.0" y="214.0" width="176.0" height="28.0" fill="#ffffff" id="roots-r5" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="233.0" text-anchor="start" fill="#26392f" font-size="13">view checkups</text>
+<text x="178.0" y="233.0" text-anchor="end" fill="#b2573f" font-size="13" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0</text>
+<rect x="8.0" y="248.0" width="176.0" height="28.0" fill="#ffffff" id="roots-r6" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="267.0" text-anchor="start" fill="#26392f" font-size="13">trigger forget_pet</text>
+<text x="178.0" y="267.0" text-anchor="end" fill="#b2573f" font-size="13" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0</text>
+<rect x="232.0" y="44.0" width="160.0" height="24.0" fill="#e2e8f3" id="roots-t2" stroke="#5d6b60" stroke-width="1" rx="3" opacity="0.45"/>
+<text x="312.0" y="61.0" text-anchor="middle" fill="#26392f" font-size="13">page 2 · interior</text>
+<rect x="232.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf0" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="252.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf1" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="272.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf2" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="292.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf3" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="312.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf4" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="332.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf5" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="352.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf6" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="372.0" y="72.0" width="17.0" height="17.0" fill="#e2e8f3" id="roots-leaf7" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0.45"/>
+<rect x="232.0" y="96.0" width="160.0" height="24.0" fill="#e2e8f3" id="roots-t13" stroke="#5d6b60" stroke-width="1" rx="3" opacity="0.45"/>
+<text x="312.0" y="113.0" text-anchor="middle" fill="#26392f" font-size="13">page 13 · leaf</text>
+<rect x="232.0" y="128.0" width="160.0" height="24.0" fill="#e2e8f3" id="roots-t14" stroke="#5d6b60" stroke-width="1" rx="3" opacity="0.45"/>
+<text x="312.0" y="145.0" text-anchor="middle" fill="#26392f" font-size="13">page 14 · leaf</text>
+<rect x="232.0" y="160.0" width="160.0" height="24.0" fill="#e2e8f3" id="roots-t15" stroke="#5d6b60" stroke-width="1" rx="3" opacity="0.45"/>
+<text x="312.0" y="177.0" text-anchor="middle" fill="#26392f" font-size="13">page 15 · leaf</text>
+<rect x="232.0" y="192.0" width="160.0" height="24.0" fill="#efe2ec" id="roots-t16" stroke="#5d6b60" stroke-width="1" rx="3" opacity="0.45"/>
+<text x="312.0" y="209.0" text-anchor="middle" fill="#26392f" font-size="13">page 16 · index leaf</text>
+<g id="roots-arrows" fill="none" stroke="#2d6a4f" stroke-width="1.8"></g>
+<text x="8.0" y="290.0" text-anchor="start" fill="#5d6b60" id="roots-foot" font-size="13">Step through the rows.</text>
+</svg>

@@ -94,7 +94,8 @@ the Algorithms corner; link to them instead of explaining them.
 - **Symbols**, the same in every lesson: N rows, M pages in the file, P page size, U usable
   bytes, k columns, L payload bytes, r rows per leaf, f fan-out (children per interior page),
   h height (pages on a root-to-leaf path), B cached pages, D pages a transaction changes,
-  W and W′ frames and distinct pages in the WAL. RAM is in bytes: O(h·P), not O(h).
+  W and W′ frames and distinct pages in the WAL, E schema entries (tables, indexes, views
+  and triggers). RAM is in bytes: O(h·P), not O(h).
 - **Checks** lists the tests and whether the predicted page reads matched the measured ones.
 - Movable pictures replay a real minisql run or a real database made by `sqlite3`.
 

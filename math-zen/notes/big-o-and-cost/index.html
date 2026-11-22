@@ -14,6 +14,10 @@
     <link rel="stylesheet" href="../../styles.css">
     <script src="../../assets/peek.js" defer></script>
     <script src="../../assets/zen.js" defer></script>
+    <script type="module" src="assets/growth.js"></script>
+    <script type="module" src="assets/lookup.js"></script>
+    <script type="module" src="assets/doubling.js"></script>
+    <script type="module" src="assets/cursor.js"></script>
   </head>
   <body class="math">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,9 +39,9 @@
         <div>
           <p class="eyebrow">Note</p>
           <h1>Big-O and Cost: Worst, Expected and Amortized</h1>
-          <p class="page-tags"><span class="tag tag-planned">Planned</span></p>
+          <p class="page-tags"><span class="tag tag-draft">Draft</span></p>
           <p class="paper-meta"><span>Algorithms &amp; Data Structures</span></p>
-          <p class="draft-note">Foundations, Algorithms corner. A placeholder: what the note will cover.</p>
+          <p class="draft-note">How to say what an operation costs: O, Θ and Ω over sizes with names, how fast the common counts grow at real sizes, and the four cases a Cost table names: worst, expected, amortized and exact.</p>
         </div>
         <!-- This page's one mascot gesture. -->
         <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
@@ -45,11 +49,181 @@
 
       <div class="paper-layout container">
         <article class="prose">
-          <h2 id="what-it-is">What it is</h2>
-          <p>How to state a cost: O, Θ and Ω over named sizes, and the three cases, worst, expected and amortized. Amortized cost as a running balance: cheap steps pay for the rare expensive one.</p>
-          <h2 id="picture">Picture</h2>
-          <p>Play a run of operations as bars, with a running balance that never goes below zero. It moves only when you press Play.</p>
+          <h2 id="the-idea">The idea</h2>
+          <p>Every lesson of &quot;Building a SQLite&quot; ends with a Cost table, and its rows read like &quot;find a table, linear search · worst: O(E)&quot; or &quot;move to the next row · amortized: about 1/r page reads&quot;. Each row answers one question: when the data grows, how does the work grow? The answer comes in a small vocabulary: an O(·) over sizes with names, and one word for the case, worst, expected, amortized or exact. This note explains that vocabulary with pictures, so the lessons can link here.</p>
+          <p>The habit under all of it: count steps, not seconds, and watch how the count grows with the input. Seconds depend on the machine; the count does not.</p>
+          <h2 id="upper-tight-and-lower-bounds">Upper, tight and lower bounds</h2>
+          <p>Say an operation takes f(n) steps on an input of size n. Big-O does not give f exactly. It names a simple function that f grows like, and it ignores constant factors and small n.</p>
+          <p><img src="assets/bounds.svg" alt="The cost of an algorithm, a wavy curve, against n. From n0 = 4 on it stays between two straight lines, 1 times n below and 3 times n above, drawn as a shaded band. Staying under 3n is f = O(n); staying over 1n is f = Ω(n); both together is f = Θ(n). Before n0 the cost is above 3n, which does not matter." width="360" height="262" loading="lazy" decoding="async"></p>
+          <section class="result" aria-labelledby="o-theta-omega">
+          <blockquote>
+          <p id="o-theta-omega" class="point"><strong>O, Θ and Ω:</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>O</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n) = O(g(n))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">))</span></span></span></span> when there are a constant <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> and a size <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">n_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> such that <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≤</mo><mi>c</mi><mtext> </mtext><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n) \le c\,g(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> for every <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">n \ge n_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>: g is an <strong>upper bound</strong>, and f grows no faster than g. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n) = \Omega(g(n))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Ω</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">))</span></span></span></span> when instead <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≥</mo><mi>c</mi><mtext> </mtext><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n) \ge c\,g(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> for some <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c &gt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and every <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">n \ge n_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>: a <strong>lower bound</strong>, f grows at least as fast. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(n) = \Theta(g(n))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">))</span></span></span></span> when both hold: a <strong>tight bound</strong>, f grows like g.</p>
+          </blockquote>
+          <p>In the picture the cost wobbles, but from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>0</mn></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n_0 = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> on it stays between <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">3n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mord mathnormal">n</span></span></span></span>, so it is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>; before <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">n_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> it pokes above <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">3n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mord mathnormal">n</span></span></span></span>, and that does not count.</p>
+          <ul>
+          <li><strong>O is only an upper bound.</strong> Linear search over E names is O(E), and also, truthfully but uselessly, O(E²). A Cost table gives the smallest bound it can, so its O is almost always tight too; the <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/#scan">External-Memory Model</a> writes Θ to say so.</li>
+          <li><strong>The constant is free.</strong> 3n and 1,000n are both O(n). That is why one formula holds on every machine, and it is also <a class="self-link" href="#what-o-hides">what O hides</a>.</li>
+          <li><strong>Smaller terms vanish.</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>100</mn><mi>n</mi><mo>+</mo><mn>7</mn><mo>=</mo><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">n^2 + 100n + 7 = \Theta(n^2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">100</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>. For the same reason the base of a logarithm does not matter inside O: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>n</mi><mo>=</mo><mn>3.32</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi>n</mi></mrow><annotation encoding="application/x-tex">\log_2 n = 3.32 \log_{10} n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mord">3.32</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span></span></span></span>.</li>
+          </ul>
+          <p>Ω is the word for what no method can beat: every sort that compares items needs Ω(n log n) comparisons in the worst case (Cormen et al., Theorem 8.1), and reading every row of a table stored r to a page needs Ω(N/r) page reads.</p>
+          </section>
+          <h2 id="sizes-with-names">Sizes with names</h2>
+          <p>A textbook writes O(n), with one n for the size of the input. A database has several sizes that move independently: a table gets more rows without its pages getting bigger. So the lessons give each size its own letter, the same in every lesson. The last column is big.db, the test file of Lesson 3:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Letter</th>
+          <th>Size</th>
+          <th>big.db</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>N</td>
+          <td>rows in a table</td>
+          <td>400,000</td>
+          </tr>
+          <tr>
+          <td>M</td>
+          <td>pages in the file</td>
+          <td>11,141</td>
+          </tr>
+          <tr>
+          <td>P</td>
+          <td>page size, bytes</td>
+          <td>4,096</td>
+          </tr>
+          <tr>
+          <td>r</td>
+          <td>rows in a leaf page</td>
+          <td>about 36</td>
+          </tr>
+          <tr>
+          <td>f</td>
+          <td>fan-out: children of an interior page</td>
+          <td>about 384</td>
+          </tr>
+          <tr>
+          <td>h</td>
+          <td>height: pages on a path from the root to a leaf</td>
+          <td>3</td>
+          </tr>
+          <tr>
+          <td>E</td>
+          <td>schema entries: tables, indexes, views and triggers</td>
+          <td>1</td>
+          </tr>
+          </tbody>
+          </table>
+          <section class="result" aria-labelledby="named-sizes">
+          <blockquote>
+          <p id="named-sizes" class="point"><strong>Named sizes:</strong> a cost is written over the sizes that change it, each with its own letter, and one formula may use several. A scan reads O(N/r) pages for N rows stored r to a leaf; holding a root-to-leaf path takes O(h·P) bytes of RAM, h pages of P bytes.</p>
+          </blockquote>
+          <p>O(N) would be just as true for the scan, but it would hide the factor that makes the scan cheap: it reads 36 times fewer pages than there are rows, and r depends on the size of a row and on P, not on N. O(h·P) says the same about memory: h grows with N, very slowly, while P is fixed when the file is created, and &quot;O(h)&quot; would hide that each of the h is 4 KiB.</p>
+          </section>
+          <h2 id="how-fast-the-counts-grow">How fast the counts grow</h2>
+          <p>Four counts make up most of the costs in the lessons: log n (a search that halves the range, or a walk down a B-tree), n (a scan), n log n (a sort) and n² (comparing every pair). Press Play to move n up one power of ten at a time, or drag the slider; then switch the time per step from 1 ns, about one simple operation, to 86 µs, one random page read from the SSD (<a class="note-link" href="../../notes/external-memory-model/#latency-numbers">latency numbers</a>).</p>
+          <p><img src="assets/growth.svg" alt="Four counts of steps against n, both on log scales: log n stays near the bottom, n and n log n climb together, n² climbs twice as steeply and reaches 10 to the 18 at n = 10 to the 9. Dashed lines mark how many steps fit in 1 ms, 1 s, 1 day and 1 year at 1 ns a step. At n = 10 to the 9: log n is 30 ns, n is 1 s, n log n is 30 s and n² is 32 years." width="360" height="314" data-live="growth" decoding="async"></p>
+          <p id="growth-table" class="point"><strong>The growth table:</strong> the time each count takes at 1 ns a step, with logarithms to base 2.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>n</th>
+          <th>log n</th>
+          <th>n</th>
+          <th>n log n</th>
+          <th>n²</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>10</td>
+          <td>3 ns</td>
+          <td>10 ns</td>
+          <td>33 ns</td>
+          <td>100 ns</td>
+          </tr>
+          <tr>
+          <td>10³</td>
+          <td>10 ns</td>
+          <td>1 µs</td>
+          <td>10 µs</td>
+          <td>1 ms</td>
+          </tr>
+          <tr>
+          <td>10⁶</td>
+          <td>20 ns</td>
+          <td>1 ms</td>
+          <td>20 ms</td>
+          <td>17 min</td>
+          </tr>
+          <tr>
+          <td>10⁹</td>
+          <td>30 ns</td>
+          <td>1 s</td>
+          <td>30 s</td>
+          <td>32 years</td>
+          </tr>
+          </tbody>
+          </table>
+          <ul>
+          <li><strong>log n is almost free at any size</strong>: 30 steps for a billion items, which is why a lookup through an index stays fast however big the table gets.</li>
+          <li><strong>n is fine in memory and costly on disk</strong>: a billion steps take a second, but a million random page reads take 86 s. A scan survives because it reads N/r pages, in order.</li>
+          <li><strong>n log n is close to n</strong>: the extra factor is about 30 even at 10⁹.</li>
+          <li><strong>n² is fine at a thousand and hopeless at a million</strong>, so the lessons never do anything n² over the rows of a table.</li>
+          </ul>
+          <h2 id="worst-case-and-expected-cost">Worst case and expected cost</h2>
+          <p>The same size of input can cost very different amounts. To find a name among E names, a linear search compares from the front: the first name costs 1 comparison, the last one, or a name that is not there, costs E. Which number goes in the table? The case says.</p>
+          <p>The picture keeps the same names twice: in a list, and in a <a class="note-link" id="uses-hash-tables-and-universal-hashing" href="../../notes/hash-tables-and-universal-hashing/">hash table</a> with as many buckets as names, numbered from 0, where a name's hash picks one bucket and only that bucket's short chain is compared. Press Play to look up every name, then one that is missing; move E to change the number of names. A fixed hash function, 32-bit FNV-1a, stands in for a random one.</p>
+          <p><img src="assets/lookup.svg" alt="Looking up each of 16 names, then one missing name. Top: the names in a list; linear search compares them in order. Middle: the same names in 16 buckets of a hash table, with chains of at most 2. Bottom: comparisons per lookup as pairs of bars: the list climbs from 1 to 16, and 16 again for the missing name; the hash table stays at 1 to 2. Averages over the names found: 8.5 against 1.25." width="360" height="318" data-live="lookup" decoding="async"></p>
+          <section class="result" aria-labelledby="worst">
+          <blockquote>
+          <p id="worst" class="point"><strong>Worst case:</strong> the most steps an operation takes over every input of the given sizes. Linear search over E names is O(E) in the worst case: a name that is last, or missing, makes it compare all E. No input does worse, so the worst case is a promise that needs no assumption about the data.</p>
+          </blockquote>
+          <p>The lessons give the worst case unless they say otherwise: a B-tree lookup reads h pages, and binary search makes at most ⌊log₂ n⌋ + 1 probes. An average needs something random to average over, and a row marked &quot;expected&quot; says what it is.</p>
+          </section>
+          <section class="result" aria-labelledby="expected">
+          <blockquote>
+          <p id="expected" class="point"><strong>Expected cost:</strong> the average number of steps over random choices that are stated: either the algorithm's own random choices, such as a hash function or a pivot drawn at random, for every input; or inputs drawn at random from a stated distribution.</p>
+          </blockquote>
+          <ul>
+          <li><strong>Over the algorithm's own random choices.</strong> A hash table whose hash function is drawn from a universal family looks up a key in O(1) expected time, whatever keys it holds (<a class="note-link" href="../../notes/hash-tables-and-universal-hashing/#expected-lookup">Hash Tables, expected lookup</a>). Quicksort with random pivots is the same kind: O(n log n) expected on every input, O(n²) in the worst case.</li>
+          <li><strong>Over the inputs.</strong> Linear search for a name that is there, every name equally likely, compares (E + 1)/2 names on average. If a program always looks up the last table, it pays E every time.</li>
+          </ul>
+          <p>With 16 names the list averages 8.5 comparisons and its worst is 16; the hash table averages 1.25 and never needs more than 2. With 32 names the list doubles, to 16.5 and 32, and the hash table stays at 1.34 and 3. That is the difference between O(E) and O(1). <a class="note-link" id="uses-building-sqlite-04-schema-table" href="../../notes/building-sqlite-04-schema-table/#cost">Lesson 4</a> finds a table by name with a hash table of its own, linear probing in slots kept at most half full: O(1) expected, assuming its hash spreads names as a random one would; a linear search there would be O(E) worst.</p>
+          <p><strong>Expected is not typical.</strong> An average says nothing certain about one call: one hash lookup can still walk a long chain, and if every name lands in one bucket, it costs E. When the randomness is in the inputs, the promise holds only for those inputs, and someone who knows a fixed hash function can pick keys that all collide.</p>
+          </section>
+          <h2 id="amortized-cost">Amortized cost</h2>
+          <p>Some operations are cheap nearly every time and expensive now and then, on a schedule the data structure sets itself. One append to a growing array can copy the whole array, O(n), yet n appends never cost more than 3n in all. Nothing is random here, so expected is the wrong word too.</p>
+          <p>When the array is full, the next append makes a new array twice the size and copies every element across. Count 1 for writing an element and 1 for each element copied. Press Play to append 33 elements: the row on top is the array, the bars are the cost of each append, and the line is a bank.</p>
+          <p><img src="assets/doubling.svg" alt="33 appends to an array that starts with 1 slot and doubles when full. Bars show the cost of each append: 1 to write, and at appends 2, 3, 5, 9, 17 and 33 also a copy of every element, 2, 3, 5, 9, 17 and 33 in all. A line shows the bank: each append pays 3, so the bank climbs between copies and each copy spends it, down to 3, never below zero. The array ends with 33 of 64 slots used; total cost 96, 2.9 per append." width="360" height="304" data-live="doubling" decoding="async"></p>
+          <section class="result" aria-labelledby="amortized">
+          <blockquote>
+          <p id="amortized" class="point"><strong>Amortized cost:</strong> an operation costs O(g) amortized when every sequence of m operations, starting from empty, costs O(m·g) in total, though one operation alone may cost more. Picture a running balance: every operation pays the same fixed price; a cheap step puts the change into a bank, and a rare expensive step spends the bank. If the balance never goes below zero, the fixed price pays for everything.</p>
+          </blockquote>
+          <p>For the array the price is 3. An append that finds room costs 1 and saves 2. When an array of m slots fills up, the m/2 appends since the last doubling have saved m, enough to copy m elements: the bank holds 33 just before append 33 copies 32 elements and writes one. So 33 appends cost 96, 2.91 each: O(1) amortized, though one append is O(n) (Cormen et al., Section 17.4; Tarjan 1985). Growing by a fixed number of slots instead makes n appends cost Θ(n²), as the <a class="note-link" href="../../notes/hash-tables-and-universal-hashing/#amortized-resize">hash tables note</a> shows.</p>
+          <p>Amortized is a guarantee about totals, with no probability in it. When a single slow step hurts, such as one request that waits for a big copy, the worst case is the number to look at.</p>
+          </section>
+          <h2 id="the-b-tree-cursor">The B-tree cursor</h2>
+          <p>Lessons 3 and 5 walk a table's rows in order with a cursor that keeps the pages on its path, from the root to the current leaf. The next row is usually the next cell of the leaf it holds: no page read. At the end of a leaf it goes back to the parent it still holds and reads the next leaf, 1 read; at the end of a parent it climbs higher and comes down again, one read per level, up to h − 1. Press Play to walk a small tree:</p>
+          <p><img src="assets/cursor.svg" alt="A B-tree of height 3: a root, 3 interior pages and 9 leaves of 3 rows, 27 rows. A cursor visits the rows in order. Bars show the page reads at each step: 3 at the first row (root, interior page and leaf), 0 for a row in the same leaf, 1 when it moves to the next leaf, 2 when it also moves to the next interior page. 13 reads for 27 rows: every page once, 0.48 per row." width="360" height="284" data-live="cursor" decoding="async"></p>
+          <p>So one step costs O(h) reads in the worst case. But over a full scan the cursor reads every page of the tree once, as <a class="note-link" id="uses-building-sqlite-03-b-tree-pages" href="../../notes/building-sqlite-03-b-tree-pages/#walk">Lesson 3's walk</a> shows: about (1 + 1/(f − 1))/r reads a row, 1/r for the leaves plus one interior page for every f − 1 leaves, and O(1) amortized work a step. In the small tree f = 3, so the interior share is large: 13 reads for 27 rows, 0.48 a row, against 1/r = 0.33. In big.db it nearly vanishes: 11,140 reads for 400,000 rows, 0.028 a row, about 1/36.</p>
+          <h2 id="exact-counts">Exact counts</h2>
+          <section class="result" aria-labelledby="exact">
+          <blockquote>
+          <p id="exact" class="point"><strong>Exact:</strong> a row marked &quot;exact&quot; gives the count itself, not a bound, the same for every input with the sizes named, so a test can check it to the unit. Counting big.db's rows reads every page of its tree once: 11,140 page reads, plus the 100-byte header, predicted and then measured in <a class="note-link" href="../../notes/building-sqlite-03-b-tree-pages/#cost">Lesson 3</a>.</p>
+          </blockquote>
+          </section>
+          <h2 id="what-o-hides">What O hides</h2>
+          <p>O drops constant factors, and on a real machine the constants are large and uneven.</p>
+          <ul>
+          <li><strong>The constant per step.</strong> Two programs both read all 10⁶ rows of a table, so both are O(N). One spends 7 ns on a row, the other 9 ns: 7 ms against 9 ms. O calls them equal, and for how the time grows they are. When the O is the same, or n is small, the constant is all that is left to choose by, and it is measured, not derived: the lessons give measured times beside every table. Across different growths it stops mattering: at n = 10⁶ an n² method a hundred times cheaper per step still takes 10 s, against 20 ms for n log₂ n.</li>
+          <li><strong>What a step is.</strong> A step may be an addition, under a nanosecond, or a page read from an SSD, 86 µs. For data on disk the <a class="note-link" href="../../notes/external-memory-model/#io-cost">External-Memory Model</a> counts block reads, not instructions, which is why the lessons have a column for page reads and another for CPU time.</li>
+          <li><strong>Caches.</strong> A load from the L1 cache took 1.55 ns on the Mac of the External-Memory Model note, a load from a random place in RAM about 190 ns. Two O(n) loops over the same data, one in order and one jumping around, can differ a hundredfold; for a handful of names, a list read in order can beat a hash table.</li>
+          </ul>
+          <p>So read a cost in two parts: the O(·) says how it grows and which sizes drive it; the measured times and each lesson's sentence on what dominates say what the constant turned out to be.</p>
           <h2 id="cost">Cost</h2>
+          <p>Sizes: n elements of an array or items to search or sort; E names; N rows, r rows in a leaf, f fan-out, h height, P page size. Time is counted in steps (comparisons, elements written or copied) unless page reads are named. Space is the memory the structure holds, or the extra memory an operation needs.</p>
           <table>
           <thead>
           <tr>
@@ -61,31 +235,102 @@
           </thead>
           <tbody>
           <tr>
-          <td>Append to a growing array</td>
-          <td>O(1)</td>
+          <td>Append to a growing array that doubles</td>
+          <td>O(1) amortized; O(n) worst for one append</td>
           <td>O(n)</td>
-          <td>amortized; O(n) worst</td>
+          <td>amortized</td>
           </tr>
           <tr>
-          <td>Cursor to the next row of a B-tree</td>
-          <td>O(1)</td>
-          <td>O(h)</td>
-          <td>amortized; O(h) worst</td>
+          <td>Read element i of an array</td>
+          <td>1 step, O(1)</td>
+          <td>O(1) extra</td>
+          <td>exact</td>
+          </tr>
+          <tr>
+          <td>Linear search over E names</td>
+          <td>O(E): E comparisons for a missing name</td>
+          <td>O(1) extra</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Linear search for a name that is there, all equally likely</td>
+          <td>(E + 1)/2 comparisons on average, O(E)</td>
+          <td>O(1) extra</td>
+          <td>expected, over inputs</td>
+          </tr>
+          <tr>
+          <td>Hash lookup, E names, random hash function</td>
+          <td>O(1) expected; O(E) worst</td>
+          <td>O(E) for the table</td>
+          <td>expected, over the hash function</td>
+          </tr>
+          <tr>
+          <td>Hash insert, table doubles when full</td>
+          <td>O(1) amortized expected; O(E) worst for one insert</td>
+          <td>O(E)</td>
+          <td>amortized</td>
+          </tr>
+          <tr>
+          <td><a class="note-link" id="uses-binary-search" href="../../notes/binary-search/">Binary search</a> over n sorted items</td>
+          <td>O(log n): at most ⌊log₂ n⌋ + 1 probes</td>
+          <td>O(1) extra</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Sort n items, merge sort</td>
+          <td>O(n log n)</td>
+          <td>O(n) extra</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Sort n items, quicksort with random pivots</td>
+          <td>O(n log n) expected; O(n²) worst</td>
+          <td>O(log n) expected, the stack</td>
+          <td>expected, over the pivots</td>
+          </tr>
+          <tr>
+          <td>Any sort by comparisons</td>
+          <td>Ω(n log n) comparisons</td>
+          <td>–</td>
+          <td>worst, lower bound</td>
+          </tr>
+          <tr>
+          <td>B-tree cursor: next row</td>
+          <td>O(1) amortized over a scan, about (1 + 1/(f − 1))/r page reads; O(h) worst</td>
+          <td>O(h·P)</td>
+          <td>amortized</td>
+          </tr>
+          <tr>
+          <td>Walk all N rows of a B-tree table</td>
+          <td>(N/r)(1 + 1/(f − 1)) page reads, every page once</td>
+          <td>O(h·P)</td>
+          <td>exact</td>
           </tr>
           </tbody>
           </table>
+          <p>All but the last two rows run in memory, where what dominates in practice is how many cache lines they touch; the last two read pages, and there the page reads dominate.</p>
+          <h2 id="references">References</h2>
+          <ol>
+          <li>Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford Stein. <em>Introduction to Algorithms</em>, 3rd edition. MIT Press, 2009. Chapter 3, &quot;Growth of Functions&quot; (O, Θ and Ω); Chapter 5 (probabilistic analysis); Sections 7.3–7.4 (randomized quicksort); Theorem 8.1 (the lower bound for comparison sorts); Chapter 11 (hash tables); Chapter 17, &quot;Amortized Analysis&quot; (dynamic tables in Section 17.4).</li>
+          <li>Robert Endre Tarjan. &quot;Amortized Computational Complexity.&quot; <em>SIAM Journal on Algebraic and Discrete Methods</em> 6(2), 1985, pp. 306–318. <a href="https://doi.org/10.1137/0606031" target="_blank" rel="noopener noreferrer">doi:10.1137/0606031</a></li>
+          <li>Donald E. Knuth. &quot;Big Omicron and Big Omega and Big Theta.&quot; <em>ACM SIGACT News</em> 8(2), 1976, pp. 18–24. <a href="https://doi.org/10.1145/1008328.1008329" target="_blank" rel="noopener noreferrer">doi:10.1145/1008328.1008329</a></li>
+          </ol>
           <h2 id="where-it-is-used">Where it is used</h2>
           <ul>
-          <li><a class="note-link" href="../../notes/building-sqlite-01-file-and-pages/">The Database File</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-05-full-table-scan/">A Full Table Scan</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-10-inserting-into-a-leaf/">Inserting into a Leaf Page</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-11-splitting-pages/">Splitting Pages</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-12-deleting-and-merging/">Deleting Rows and Merging Pages</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-16-write-ahead-log/">The Write-Ahead Log</a></li>
+          <li><a class="note-link" href="../../notes/building-sqlite-01-file-and-pages/#cost">The Database File, Cost</a>: every row is <a class="self-link" href="#exact">exact</a> and O(1); opening reads 100 bytes whatever the file's size.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-03-b-tree-pages/#cost">B-Tree Pages, Cost</a>: costs over <a class="self-link" href="#named-sizes">named sizes</a>; walking the rows is <a class="self-link" href="#exact">exact</a>, 11,140 page reads on big.db.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-04-schema-table/#cost">The Schema Table, Cost</a>: a linear search over E entries, O(E) <a class="self-link" href="#worst">worst</a>, against its hash table's O(1) <a class="self-link" href="#expected">expected</a> lookup and O(1) <a class="self-link" href="#amortized">amortized</a> insert.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-05-full-table-scan/#cost">A Full Table Scan, Cost</a>: plans the cursor's next row as about 1/r reads <a class="self-link" href="#amortized">amortized</a>, up to h − 1 <a class="self-link" href="#worst">worst</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-10-inserting-into-a-leaf/#cost">Inserting into a Leaf Page, Cost</a>: plans an <a class="self-link" href="#exact">exact</a> insert of h reads and 2 writes, and a <a class="self-link" href="#worst">worst case</a> that defragments the page.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-11-splitting-pages/#cost">Splitting Pages, Cost</a>: plans splits as rare, O(1/r) extra writes per insert <a class="self-link" href="#amortized">amortized</a>, every level in the <a class="self-link" href="#worst">worst case</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-12-deleting-and-merging/#cost">Deleting Rows and Merging Pages, Cost</a>: plans rebalancing as O(1) <a class="self-link" href="#amortized">amortized</a>, every level in the <a class="self-link" href="#worst">worst case</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-16-write-ahead-log/#cost">The Write-Ahead Log, Cost</a>: plans an O(1) <a class="self-link" href="#expected">expected</a> wal-index lookup and an <a class="self-link" href="#exact">exact</a> commit of D frames.</li>
+          <li><a class="note-link" href="../../notes/hash-tables-and-universal-hashing/#expected-lookup">Hash Tables and Universal Hashing</a>: the details behind the <a class="self-link" href="#expected">expected</a> lookup and the <a class="self-link" href="#amortized">amortized</a> resize.</li>
+          <li><a class="note-link" href="../../notes/b-trees/#cost">B-Trees, Cost</a>: <a class="self-link" href="#worst">worst-case</a> search and insert bounds over the minimum degree t.</li>
+          <li><a class="note-link" href="../../notes/external-memory-model/#io-cost">The External-Memory Model</a>: counts block reads, the change of unit in <a class="self-link" href="#what-o-hides">what O hides</a>, and writes tight bounds, <a class="self-link" href="#o-theta-omega">Θ</a>.</li>
           </ul>
           <ul class="rows">
             <li><a class="row-title" href="../../notes/building-sqlite-02-varints-and-records/#uses-big-o-and-cost">Varints and the Record Format</a><span class="row-meta">Note · in Cost</span></li>
-            <li><a class="row-title" href="../../notes/building-sqlite-03-b-tree-pages/#uses-big-o-and-cost">B-Tree Pages: Cells, Leaves and Interior Pages</a><span class="row-meta">Note · in Cost</span></li>
           </ul>
         </article>
 
@@ -93,9 +338,42 @@
           <nav aria-labelledby="on-this-page">
             <h2 id="on-this-page">On this page</h2>
             <ol>
-              <li><a href="#what-it-is">What it is</a></li>
-              <li><a href="#picture">Picture</a></li>
+              <li><a href="#the-idea">The idea</a></li>
+              <li><a href="#upper-tight-and-lower-bounds">Upper, tight and lower bounds</a>
+                <ol>
+                  <li><a href="#o-theta-omega">O, Θ and Ω</a></li>
+                </ol>
+              </li>
+              <li><a href="#sizes-with-names">Sizes with names</a>
+                <ol>
+                  <li><a href="#named-sizes">Named sizes</a></li>
+                </ol>
+              </li>
+              <li><a href="#how-fast-the-counts-grow">How fast the counts grow</a>
+                <ol>
+                  <li><a href="#growth-table">The growth table</a></li>
+                </ol>
+              </li>
+              <li><a href="#worst-case-and-expected-cost">Worst case and expected cost</a>
+                <ol>
+                  <li><a href="#worst">Worst case</a></li>
+                  <li><a href="#expected">Expected cost</a></li>
+                </ol>
+              </li>
+              <li><a href="#amortized-cost">Amortized cost</a>
+                <ol>
+                  <li><a href="#amortized">Amortized cost</a></li>
+                </ol>
+              </li>
+              <li><a href="#the-b-tree-cursor">The B-tree cursor</a></li>
+              <li><a href="#exact-counts">Exact counts</a>
+                <ol>
+                  <li><a href="#exact">Exact</a></li>
+                </ol>
+              </li>
+              <li><a href="#what-o-hides">What O hides</a></li>
               <li><a href="#cost">Cost</a></li>
+              <li><a href="#references">References</a></li>
               <li><a href="#where-it-is-used">Where it is used</a></li>
             </ol>
           </nav>

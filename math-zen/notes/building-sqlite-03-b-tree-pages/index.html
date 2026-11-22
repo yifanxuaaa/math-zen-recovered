@@ -161,7 +161,7 @@
           <p>Everything else (the guards on a root that is not a table, <code>.tree</code>'s printing, the cursor structures in <code>src/btree.h</code>) is in the tag <code>minisql-03</code>:</p>
           <figure class="code" data-lang="sh"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">git checkout minisql-03</span></span><span class="code-line"><span class="code-text">cd minisql &amp;&amp; make &amp;&amp; make test</span></span><span class="code-line"><span class="code-text">./minisql <span class="c-str">&quot;$TMPDIR/minisql/fixtures/pets.db&quot;</span> .tree <span class="c-num">2</span></span></span></code></pre></figure>
           <h2 id="cost">Cost</h2>
-          <p>With N rows, M pages in the file, page size P, usable size U, r rows per leaf, fan-out f (children per interior page), height h (pages on a path from the root to a leaf), c cells on a page and L payload bytes:</p>
+          <p>In the table, &quot;exact&quot; means the count is the true number, not a bound (<a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/#exact">Big-O and Cost, exact counts</a>). With N rows, M pages in the file, page size P, usable size U, r rows per leaf, fan-out f (children per interior page), height h (pages on a path from the root to a leaf), c cells on a page and L payload bytes:</p>
           <table>
           <thead>
           <tr>
@@ -203,7 +203,7 @@
           </tr>
           </tbody>
           </table>
-          <p>Both walks read each page of the tree once, in tree order, which is close to file order in a file <code>sqlite3</code> has just built (pets.db's leaves are pages 3 to 6 and 9 to 12, with the photo's pages 7 and 8 between them). So they cost about a scan of the table's pages (<a class="note-link" href="../../notes/external-memory-model/#scan">The External-Memory Model, scan</a>): on a cold disk the page reads dominate. With the file in the operating system's cache, as below, what dominates is the work per row, which <code>.count</code> does not do (<a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/">Big-O and Cost</a>).</p>
+          <p>Both walks read each page of the tree once, in tree order, which is close to file order in a file <code>sqlite3</code> has just built (pets.db's leaves are pages 3 to 6 and 9 to 12, with the photo's pages 7 and 8 between them). So they cost about a scan of the table's pages (<a class="note-link" href="../../notes/external-memory-model/#scan">The External-Memory Model, scan</a>): on a cold disk the page reads dominate. With the file in the operating system's cache, as below, what dominates is the work per row, which <code>.count</code> does not do (<a class="note-link" href="../../notes/big-o-and-cost/">Big-O and Cost</a>).</p>
           <p><img src="assets/bigtree.svg" alt="big.db as a tree: the root, page 2, with 28 children; 28 interior pages with 11,111 children in all; 11,111 leaves holding 400,000 rows, about 36 each. 11,140 tree pages in all." width="400" height="214" loading="lazy" decoding="async"></p>
           <p><strong>Measured</strong>, from <code>make bench</code>:</p>
           <table>
@@ -311,6 +311,7 @@
           <ul class="rows">
             <li><a class="row-title" href="../../notes/b-trees/#uses-building-sqlite-03-b-tree-pages">B-Trees</a><span class="row-meta">Note · in B+ trees and SQLite › B+ tree</span></li>
             <li><a class="row-title" href="../../notes/building-sqlite-02-varints-and-records/#uses-building-sqlite-03-b-tree-pages">Varints and the Record Format</a><span class="row-meta">Note · in The idea › Finding the cells on page 2</span></li>
+            <li><a class="row-title" href="../../notes/big-o-and-cost/#uses-building-sqlite-03-b-tree-pages">Big-O and Cost: Worst, Expected and Amortized</a><span class="row-meta">Note · in The B-tree cursor</span></li>
           </ul>
         </article>
 

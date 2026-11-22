@@ -60,6 +60,8 @@ Restart dev mode after any change in `tools/`: a running server keeps the build 
 Newest first. Each is something the author chose or turned down.
 
 **23 November 2026**
+- The LayerFS corner is organized by the parts of LayerFS, not by ideas: Storage (content, packs, persistence), History, Overlay, FUSE, Workspaces. Turned down: chapters by a write's path (naming, splitting, shrinking, layering, durability, cleanup). Each part holds general notes, "in LayerFS" pages written from the LayerFS docs, and classic papers. All 38 rows start as Planned.
+- The Deep Learning page opens with the five subject cards from the old main page; each card jumps to its section.
 - The site is no longer math only. Four corners on the main page, two by two: Deep Learning (everything that existed: math & statistics, machine learning, neural networks, language models, reinforcement learning, generative models), Algorithms & Data Structures, Databases, LayerFS. Turned down: eight separate topic tiles.
 - The name Math Zen and mathzen.me stay. The hero now reads "Find your calm. Follow the idea."
 - The three new corners start as placeholder pages with a "Still to write" list. No pages are written for them until the author picks the first one.

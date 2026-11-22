@@ -11,6 +11,13 @@
     "notes/bernoulli-likelihood",
     "notes/taylor-series",
     "notes/change-of-variables",
-    "notes/gradient"
+    "notes/gradient",
+    "notes/polynomial-time-and-p",
+    "notes/verification-and-np",
+    "notes/polynomial-time-reductions",
+    "notes/np-completeness-and-cook-levin",
+    "notes/classic-np-complete-problems",
+    "notes/np-intermediate-problems",
+    "notes/coping-with-np-hardness"
   ]
 }

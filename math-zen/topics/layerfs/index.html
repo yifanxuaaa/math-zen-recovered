@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f9f8f1">
-    <meta name="description" content="LayerFS on Math Zen: What ideas does a real file system stand on? Coming soon.">
+    <meta name="description" content="LayerFS on Math Zen: what ideas does a real file system stand on? Storage, History, Overlay, FUSE and Workspaces, taken apart.">
     <title>LayerFS — Math Zen</title>
     <link rel="icon" href="../../assets/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
@@ -34,14 +34,136 @@
           <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></span>
           <h1>LayerFS</h1>
           <p class="topic-question">What ideas does a real file system stand on?</p>
-          <p class="topic-scope">LayerFS taken apart: the algorithms and data structures underneath it, and how they fit together.</p>
+          <p class="topic-scope">LayerFS in five parts: Storage, History, Overlay, FUSE and Workspaces. For each part, the ideas it stands on, how LayerFS does it, and the classic papers behind it.</p>
         </div>
         <!-- This page's one mascot gesture. -->
         <img class="mascot" src="../../assets/tiles/hug.webp" alt="A boy hugging his panda, both smiling with their eyes closed." width="324" height="324" fetchpriority="high">
       </header>
 
       <div class="topic-body container">
-        <p class="topic-empty">This corner is newly planted. Its first pages are on the way.</p>
+        <nav class="topic-grid topic-grid-five" aria-label="Parts of LayerFS">
+          <a class="topic math" href="#g-storage">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+            <h3>Storage</h3>
+            <p>Naming bytes by their content, and keeping them safe.</p>
+          </a>
+          <a class="topic machine" href="#g-history">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></span>
+            <h3>History</h3>
+            <p>Snapshots, branches and commits that never copy data.</p>
+          </a>
+          <a class="topic language" href="#g-overlay">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="13" rx="2"/><rect x="8" y="8" width="13" height="13" rx="2"/></svg></span>
+            <h3>Overlay</h3>
+            <p>A writable view laid over a shared, read-only base.</p>
+          </a>
+          <a class="topic reinforcement" href="#g-fuse">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8Z"/><path d="M12 18v4"/></svg></span>
+            <h3>FUSE</h3>
+            <p>A file system that lives in user space.</p>
+          </a>
+          <a class="topic generative" href="#g-workspaces">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></span>
+            <h3>Workspaces</h3>
+            <p>Short-lived, isolated places where tools run.</p>
+          </a>
+        </nav>
+
+        <div class="path">
+          <span class="path-label">Reading path</span>
+          <strong>A File’s Life in LayerFS</strong>
+          <span class="path-meta">5 steps</span>
+        </div>
+
+        <section class="group math" aria-labelledby="g-storage">
+          <h2 id="g-storage">Storage</h2>
+          <h3>Content</h3>
+          <ul class="rows">
+            <li><span class="row-title">Cryptographic Hashes and Content Addressing</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Content-Defined Chunking</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Delta Encoding</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Canonical Identity and Physical Representation in LayerFS</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Files as Ropes and Trees in LayerFS</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">CAS, CDC and Delta Encoding Together in LayerFS</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">A Low-Bandwidth Network File System</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2001</span></li>
+            <li><span class="row-title">Venti: A New Approach to Archival Storage</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2002</span></li>
+            <li><span class="row-title">FastCDC: A Fast and Efficient Content-Defined Chunking Approach for Data Deduplication</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2016</span></li>
+          </ul>
+          <h3>Packs</h3>
+          <ul class="rows">
+            <li><span class="row-title">Packs, Codecs and Prefetching in LayerFS</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Persistence</h3>
+          <ul class="rows">
+            <li><span class="row-title">Write-Ahead Logging and fsync</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">One SQLite Store, Append-Only Objects</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+        </section>
+
+        <section class="group machine" aria-labelledby="g-history">
+          <h2 id="g-history">History</h2>
+          <h3>The durable model</h3>
+          <ul class="rows">
+            <li><span class="row-title">Persistent Data Structures</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">LayerStacks, Layers, Branches and Commits</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Forking a Branch Without Copying</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Publishing and merging</h3>
+          <ul class="rows">
+            <li><span class="row-title">Compare-and-Swap and Optimistic Concurrency</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Publishing a Commit</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Three-Way Merge and Last-Writer-Wins</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Merging Branches in LayerFS</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Lineage and Ancestry</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Papers</h3>
+          <ul class="rows">
+            <li><span class="row-title">Making Data Structures Persistent</span><span class="row-meta"><span class="tag tag-planned">Planned</span>1989</span></li>
+          </ul>
+        </section>
+
+        <section class="group language" aria-labelledby="g-overlay">
+          <h2 id="g-overlay">Overlay</h2>
+          <ul class="rows">
+            <li><span class="row-title">Union Mounts: Lookup, Whiteouts and Copy-Up</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">The Workspace View: Store Base and Overlay</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Writes and the Dirty Frontier</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Commit: From Overlay to Canonical Objects</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Shared Immutable Bytes, Separate Mutable Views</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Union Mounts in 4.4BSD-Lite</span><span class="row-meta"><span class="tag tag-planned">Planned</span>1995</span></li>
+          </ul>
+        </section>
+
+        <section class="group reinforcement" aria-labelledby="g-fuse">
+          <h2 id="g-fuse">FUSE</h2>
+          <ul class="rows">
+            <li><span class="row-title">How FUSE Works</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Caching and Coherence</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Lazy Access in LayerFS</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">The FUSE Operations in LayerFS</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">FUSE and Materialize: Two Projections</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">To FUSE or Not to FUSE: Performance of User-Space File Systems</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2017</span></li>
+          </ul>
+        </section>
+
+        <section class="group generative" aria-labelledby="g-workspaces">
+          <h2 id="g-workspaces">Workspaces</h2>
+          <ul class="rows">
+            <li><span class="row-title">The Workspace Lifecycle</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Isolation: Daemon, Helper and Process</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Queues and Admission Control</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Scheduling Workspaces</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Admission, Accounting and Failure</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+        </section>
+
+        <section class="group" aria-labelledby="g-todo">
+          <h2 id="g-todo">Still to write</h2>
+          <ul class="todo">
+            <li>Observation: receipts and the Monitor</li>
+            <li>Many writers</li>
+          </ul>
+        </section>
       </div>
     </main>
 

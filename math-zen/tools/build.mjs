@@ -37,6 +37,7 @@ const TOPICS = {
   'generative-models': { corner: 'deep-learning', tone: 'generative' },
   'language-models': { corner: 'deep-learning', tone: 'language' },
   'reinforcement-learning': { corner: 'deep-learning', tone: 'reinforcement' },
+  complexity: { corner: 'algorithms', tone: 'math' },
 };
 // One mascot gesture per page; the gesture depends on the kind of page.
 const MASCOT = {

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 372" width="340" height="372" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The size of the gradient at each layer of a 10-layer network, for sigmoid, tanh and ReLU</title>
+<text x="52.0" y="48.0" text-anchor="start" fill="#2d6a4f" font-weight="600">sigmoid</text>
+<text x="326.0" y="48.0" text-anchor="end" fill="#26392f">at layer 1: 6×10⁻7</text>
+<line x1="52" y1="58.4" x2="326" y2="58.4" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="62.4" text-anchor="end" fill="#5d6b60" font-size="11">1</text>
+<line x1="52" y1="90.2" x2="326" y2="90.2" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="94.2" text-anchor="end" fill="#5d6b60" font-size="11">10⁻⁴</text>
+<line x1="52" y1="122.0" x2="326" y2="122.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="126.0" text-anchor="end" fill="#5d6b60" font-size="11">10⁻⁸</text>
+<rect x="56.7" y="108.0" width="18" height="14.0" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="84.1" y="102.7" width="18" height="19.3" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="111.5" y="97.6" width="18" height="24.4" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="138.9" y="92.6" width="18" height="29.4" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="166.3" y="87.7" width="18" height="34.3" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="193.7" y="82.5" width="18" height="39.5" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="221.1" y="77.6" width="18" height="44.4" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="248.5" y="72.6" width="18" height="49.4" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="275.9" y="67.8" width="18" height="54.2" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<rect x="303.3" y="62.9" width="18" height="59.1" rx="2" fill="#2d6a4f" fill-opacity="0.85"/>
+<text x="52.0" y="148.0" text-anchor="start" fill="#3275b4" font-weight="600">tanh</text>
+<text x="326.0" y="148.0" text-anchor="end" fill="#26392f">at layer 1: 0.3</text>
+<line x1="52" y1="158.4" x2="326" y2="158.4" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="162.4" text-anchor="end" fill="#5d6b60" font-size="11">1</text>
+<line x1="52" y1="190.2" x2="326" y2="190.2" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="194.2" text-anchor="end" fill="#5d6b60" font-size="11">10⁻⁴</text>
+<line x1="52" y1="222.0" x2="326" y2="222.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="226.0" text-anchor="end" fill="#5d6b60" font-size="11">10⁻⁸</text>
+<rect x="56.7" y="162.1" width="18" height="59.9" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="84.1" y="160.9" width="18" height="61.1" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="111.5" y="159.9" width="18" height="62.1" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="138.9" y="159.7" width="18" height="62.3" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="166.3" y="159.3" width="18" height="62.7" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="193.7" y="158.6" width="18" height="63.4" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="221.1" y="158.5" width="18" height="63.5" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="248.5" y="158.2" width="18" height="63.8" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="275.9" y="158.2" width="18" height="63.8" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<rect x="303.3" y="158.1" width="18" height="63.9" rx="2" fill="#3275b4" fill-opacity="0.85"/>
+<text x="52.0" y="248.0" text-anchor="start" fill="#b2573f" font-weight="600">ReLU</text>
+<text x="326.0" y="248.0" text-anchor="end" fill="#26392f">at layer 1: 0.9</text>
+<line x1="52" y1="258.4" x2="326" y2="258.4" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="262.4" text-anchor="end" fill="#5d6b60" font-size="11">1</text>
+<line x1="52" y1="290.2" x2="326" y2="290.2" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="294.2" text-anchor="end" fill="#5d6b60" font-size="11">10⁻⁴</text>
+<line x1="52" y1="322.0" x2="326" y2="322.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="46.0" y="326.0" text-anchor="end" fill="#5d6b60" font-size="11">10⁻⁸</text>
+<rect x="56.7" y="258.8" width="18" height="63.2" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="84.1" y="258.5" width="18" height="63.5" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="111.5" y="257.7" width="18" height="64.3" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="138.9" y="258.2" width="18" height="63.8" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="166.3" y="258.2" width="18" height="63.8" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="193.7" y="258.4" width="18" height="63.6" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="221.1" y="258.6" width="18" height="63.4" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="248.5" y="259.0" width="18" height="63.0" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="275.9" y="258.5" width="18" height="63.5" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<rect x="303.3" y="258.4" width="18" height="63.6" rx="2" fill="#b2573f" fill-opacity="0.85"/>
+<text x="65.7" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">1</text>
+<text x="93.1" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">2</text>
+<text x="120.5" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">3</text>
+<text x="147.9" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">4</text>
+<text x="175.3" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">5</text>
+<text x="202.7" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">6</text>
+<text x="230.1" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">7</text>
+<text x="257.5" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">8</text>
+<text x="284.9" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">9</text>
+<text x="312.3" y="338.0" text-anchor="middle" fill="#5d6b60" font-size="11">10</text>
+<text x="52.0" y="352.0" text-anchor="start" fill="#5d6b60">layer 1 (input side)</text>
+<text x="326.0" y="352.0" text-anchor="end" fill="#5d6b60">layer 10 (output) ←</text>
+<text x="12.0" y="368.0" text-anchor="start" fill="#5d6b60">Bar: the gradient that layer passes down (log scale).</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">A gradient travelling back through 10 layers</text>
+</svg>

@@ -95,7 +95,7 @@ $$
 D_{KL}(P \,\Vert\, Q) = \underbrace{-E_{x \sim P}[\log Q(x)]}_{\text{cross-entropy of } P \text{ and } Q} - \underbrace{\left(-E_{x \sim P}[\log P(x)]\right)}_{\text{entropy of } P}
 $$
 
-When $P$ is the data distribution and $Q$ a model, the entropy of $P$ does not depend on the model. Minimizing the KL divergence over $Q$ is then the same as minimizing the cross-entropy, and the same as maximizing the expected log-likelihood.
+When $P$ is the data distribution and $Q$ a model, the entropy of $P$ does not depend on the model. Minimizing the KL divergence over $Q$ is then the same as minimizing the [cross-entropy](../softmax-and-cross-entropy/index.md#cross-entropy), and the same as maximizing the expected log-likelihood.
 
 ### Where it is used
 

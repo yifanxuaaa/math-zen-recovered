@@ -296,7 +296,7 @@ Three runs to try, with the two switches under the picture:
 
 Real training is not the ideal run. The discriminator is never carried all the way to its optimum, and the stalled run shows two ways in which the generator is left without a gradient.
 
-**The generator's loss saturates early.** At the start the discriminator rejects the generator's samples with confidence, $D(G(z)) \approx 0$. Write $D = \sigma(s)$, where $s$ is the discriminator's output before the sigmoid. The generator's loss is flat there, so the paper replaces it by one that is steep at the same point:
+**The generator's loss saturates early.** At the start the discriminator rejects the generator's samples with confidence, $D(G(z)) \approx 0$. Write $D = \sigma(s)$, a [sigmoid](../../notes/activation-functions/index.md#sigmoid-slope), where $s$ is the discriminator's output before the sigmoid. The generator's loss is flat there, so the paper replaces it by one that is steep at the same point:
 
 $$
 \frac{\partial}{\partial s} \log(1 - \sigma(s)) = -\sigma(s) \approx 0 \qquad \longrightarrow \qquad \frac{\partial}{\partial s} \log \sigma(s) = 1 - \sigma(s) \approx 1

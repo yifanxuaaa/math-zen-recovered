@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" width="340" height="250" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Three scores, cat 2, dog 1 and fox 0.1, drawn as bars from zero, become three probabilities, 0.66, 0.24 and 0.10: each score is exponentiated, then divided by the sum. The largest score gets the largest probability, and the probabilities add up to 1.</title>
+<line x1="20.0" y1="56.0" x2="20.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="16.0" y1="200.0" x2="20.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="13.0" y="204.0" text-anchor="end" fill="#5d6b60">−4</text>
+<line x1="16.0" y1="128.0" x2="20.0" y2="128.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="13.0" y="132.0" text-anchor="end" fill="#5d6b60">0</text>
+<line x1="16.0" y1="56.0" x2="20.0" y2="56.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="13.0" y="60.0" text-anchor="end" fill="#5d6b60">4</text>
+<line x1="24.0" y1="128.0" x2="150.0" y2="128.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="31.0" y="92.0" width="26.0" height="36.0" fill="#2d6a4f" fill-opacity="0.22" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="44.0" y="86.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">2.0</text>
+<text x="44.0" y="218.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">cat</text>
+<rect x="73.0" y="110.0" width="26.0" height="18.0" fill="#2d6a4f" fill-opacity="0.22" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="86.0" y="104.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">1.0</text>
+<text x="86.0" y="218.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">dog</text>
+<rect x="115.0" y="126.2" width="26.0" height="1.8" fill="#2d6a4f" fill-opacity="0.22" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="128.0" y="120.2" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">0.1</text>
+<text x="128.0" y="218.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">fox</text>
+<path d="M156 118L196 118M190 113L196 118L190 123" fill="none" stroke="#5d6b60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="176.0" y="108.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f">exp</text>
+<text x="176.0" y="138.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f">÷ sum</text>
+<line x1="202.0" y1="200.0" x2="328.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="202.0" y1="60.0" x2="328.0" y2="60.0" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="330.0" y="56.0" text-anchor="end" fill="#5d6b60">1</text>
+<rect x="209.0" y="107.7" width="26.0" height="92.3" fill="#2d6a4f" fill-opacity="0.55" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="222.0" y="101.7" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">0.66</text>
+<text x="222.0" y="218.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">cat</text>
+<rect x="251.0" y="166.1" width="26.0" height="33.9" fill="#2d6a4f" fill-opacity="0.55" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="264.0" y="160.1" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">0.24</text>
+<text x="264.0" y="218.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">dog</text>
+<rect x="293.0" y="186.2" width="26.0" height="13.8" fill="#2d6a4f" fill-opacity="0.55" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="306.0" y="180.2" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">0.10</text>
+<text x="306.0" y="218.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">fox</text>
+<text x="86.0" y="238.0" text-anchor="middle" fill="#26392f">scores z</text>
+<text x="264.0" y="238.0" text-anchor="middle" fill="#26392f">probabilities p</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Scores to probabilities, T = 1</text>
+</svg>

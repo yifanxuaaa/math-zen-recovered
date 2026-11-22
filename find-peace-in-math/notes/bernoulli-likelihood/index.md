@@ -58,7 +58,7 @@ A coin lands heads 3 times and tails once, so $a = 3$ and $b = 1$. The log-likel
 
 ### Remarks
 
-**Binary cross-entropy.** For a label $t \in \{0, 1\}$ and a predicted probability $y$, the binary cross-entropy loss is $-[t\log y + (1 - t)\log(1 - y)]$. Averaged over examples that share the same input, it is $-h(y)$ with $a$ the share of labels 1 and $b$ the share of labels 0. Minimizing it therefore drives the prediction to $\frac{a}{a + b}$, the probability that the label is 1.
+**Binary cross-entropy.** For a label $t \in \{0, 1\}$ and a predicted probability $y$, the binary cross-entropy loss, the two-class case of [cross-entropy](../softmax-and-cross-entropy/index.md#two-classes), is $-[t\log y + (1 - t)\log(1 - y)]$. Averaged over examples that share the same input, it is $-h(y)$ with $a$ the share of labels 1 and $b$ the share of labels 0. Minimizing it therefore drives the prediction to $\frac{a}{a + b}$, the probability that the label is 1.
 
 **A zero weight.** If $b = 0$, $h(y) = a\log y$ has no maximum inside $(0, 1)$. It increases all the way to $y = 1$, which is still $\frac{a}{a + b}$. The case $a = 0$ is the mirror image.
 

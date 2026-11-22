@@ -14,12 +14,16 @@ RUNS = 51
 
 # (lesson, workload name, fixture, minisql arguments, sqlite3 arguments)
 WORKLOADS = [
+    (1, '.dbinfo, 8 KB file', 'basic.db', ['.dbinfo'], ['.dbinfo']),
+    (1, '.dbinfo, 45 MB file', 'big.db', ['.dbinfo'], ['.dbinfo']),
 ]
 
 
 def tag():
-    out = subprocess.run(['git', 'describe', '--tags', '--match', 'minisql-*', '--dirty'], cwd=ROOT, capture_output=True, text=True)
-    return out.stdout.strip() or 'untagged'
+    """The minisql tag the code was built from, and "-dirty" if src/ or the Makefile changed since."""
+    out = subprocess.run(['git', 'describe', '--tags', '--match', 'minisql-*'], cwd=ROOT, capture_output=True, text=True)
+    changed = subprocess.run(['git', 'status', '--porcelain', '--', 'src', 'Makefile'], cwd=ROOT, capture_output=True, text=True)
+    return (out.stdout.strip() or 'untagged') + ('-dirty' if changed.stdout.strip() else '')
 
 
 def median_ms(cmd):
@@ -48,22 +52,22 @@ def traced(cmd):
 
 def main():
     path = os.path.join(HERE, 'results.csv')
-    new = not os.path.exists(path)
+    new = not os.path.exists(path) or os.path.getsize(path) == 0
     at = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
     version = tag()
     rows = []
     for lesson, name, fixture, mine, theirs in WORKLOADS:
         db = os.path.join(WORK, fixture)
-        size_mb = os.path.getsize(db) / 1e6
+        size = os.path.getsize(db)
         for program, cmd in (('minisql', [os.path.join(ROOT, 'minisql'), db, *mine]), ('sqlite3', ['sqlite3', db, *theirs])):
             reads, read_bytes = traced(cmd) if program == 'minisql' else ('', '')
-            row = [at, version, lesson, name, f'{size_mb:.1f}', program, f'{median_ms(cmd):.2f}', peak_kb(cmd), reads, read_bytes]
+            row = [at, version, lesson, name, size, program, f'{median_ms(cmd):.2f}', peak_kb(cmd), reads, read_bytes]
             rows.append(row)
             print(f'{name:<28} {program:<8} {row[6]:>8} ms  {row[7]:>7} KB  reads {reads} ({read_bytes} bytes)' if reads != '' else f'{name:<28} {program:<8} {row[6]:>8} ms  {row[7]:>7} KB')
     with open(path, 'a', newline='') as f:
         out = csv.writer(f)
         if new:
-            out.writerow(['date', 'tag', 'lesson', 'workload', 'file_mb', 'program', 'median_ms', 'peak_kb', 'reads', 'read_bytes'])
+            out.writerow(['date', 'tag', 'lesson', 'workload', 'file_bytes', 'program', 'median_ms', 'peak_kb', 'reads', 'read_bytes'])
         out.writerows(rows)
     if not rows:
         print('no workloads yet')

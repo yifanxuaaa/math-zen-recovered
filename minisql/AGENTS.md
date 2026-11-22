@@ -22,7 +22,7 @@ The site's own rules (`../math-zen/AGENTS.md`) apply to the lesson pages.
 
 ```sh
 make              # optimized build: cc -std=c11 -O2
-make debug        # -O0 -g with address and undefined-behaviour checks
+make debug        # -O0 -g with undefined-behaviour checks (SAN=address,undefined adds address checks)
 make test         # every lesson's tests so far, on the debug build
 make bench        # timings against sqlite3, appended to bench/results.csv
 make clean        # also deletes the generated databases

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 300" width="460" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The graph built from a formula with two clauses: a triangle of literal vertices per clause and an edge between every two complementary literals, with an independent set of two vertices</title>
+<line x1="44" y1="76" x2="122" y2="146" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="44" y1="76" x2="44" y2="216" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="44" y1="76" x2="254" y2="76" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="122" y1="146" x2="44" y2="216" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="122" y1="146" x2="176" y2="146" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="44" y1="216" x2="254" y2="216" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="254" y1="76" x2="176" y2="146" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="254" y1="76" x2="254" y2="216" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="176" y1="146" x2="254" y2="216" stroke="#5d6b60" stroke-width="1.3"/>
+<text x="70.0" y="150.0" text-anchor="middle" fill="#5d6b60">C₁</text>
+<text x="228.0" y="150.0" text-anchor="middle" fill="#5d6b60">C₂</text>
+<circle cx="44" cy="76" r="17" fill="#ffffff"/>
+<circle cx="44" cy="76" r="17" fill="#2d6a4f" fill-opacity="0.16" stroke="#2d6a4f" stroke-width="1.8"/>
+<text x="44.0" y="80.5" text-anchor="middle" fill="#2d6a4f" font-weight="600" font-size="13">x₁</text>
+<circle cx="122" cy="146" r="17" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="122.0" y="150.5" text-anchor="middle" fill="#26392f" font-size="13">¬x₂</text>
+<circle cx="44" cy="216" r="17" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="44.0" y="220.5" text-anchor="middle" fill="#26392f" font-size="13">x₃</text>
+<circle cx="254" cy="76" r="17" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="254.0" y="80.5" text-anchor="middle" fill="#26392f" font-size="13">¬x₁</text>
+<circle cx="176" cy="146" r="17" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="176.0" y="150.5" text-anchor="middle" fill="#26392f" font-size="13">x₂</text>
+<circle cx="254" cy="216" r="17" fill="#ffffff"/>
+<circle cx="254" cy="216" r="17" fill="#2d6a4f" fill-opacity="0.16" stroke="#2d6a4f" stroke-width="1.8"/>
+<text x="254.0" y="220.5" text-anchor="middle" fill="#2d6a4f" font-weight="600" font-size="13">¬x₃</text>
+<text x="296.0" y="70.0" text-anchor="start" fill="#26392f" font-weight="600">Build</text>
+<text x="296.0" y="88.0" text-anchor="start" fill="#5d6b60">6 = 3m vertices</text>
+<text x="296.0" y="106.0" text-anchor="start" fill="#5d6b60">9 edges: 6 in triangles,</text>
+<text x="296.0" y="124.0" text-anchor="start" fill="#5d6b60">3 between complements</text>
+<text x="296.0" y="142.0" text-anchor="start" fill="#5d6b60">15 pairs of labels compared</text>
+<text x="296.0" y="176.0" text-anchor="start" fill="#26392f" font-weight="600">α = (1, 1, 0) picks</text>
+<text x="296.0" y="194.0" text-anchor="start" fill="#2d6a4f">S = {x₁, ¬x₃}, size m = 2</text>
+<text x="296.0" y="212.0" text-anchor="start" fill="#5d6b60">no edge inside S</text>
+<text x="296.0" y="246.0" text-anchor="start" fill="#26392f" font-weight="600">S reads back as</text>
+<text x="296.0" y="264.0" text-anchor="start" fill="#5d6b60">α = (1, 0, 0), which</text>
+<text x="296.0" y="282.0" text-anchor="start" fill="#5d6b60">also satisfies φ</text>
+<text x="12.0" y="282.0" text-anchor="start" fill="#5d6b60">Green: the vertices of S.</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">The graph for φ = (x₁ ∨ ¬x₂ ∨ x₃) ∧ (¬x₁ ∨ x₂ ∨ ¬x₃)</text>
+</svg>

@@ -48,7 +48,7 @@ dist=lambda u,v: math.dist(PTS[u],PTS[v])
 def prim(root):
     inT={root}; parent={}
     while len(inT)<len(PTS):
-        u,v=min(((u,v) for u in inT for v in PTS if v not in inT),key=lambda e: dist(*e))
+        u,v=min(((u,v) for u in sorted(inT) for v in PTS if v not in inT),key=lambda e: dist(*e))  # sorted: ties (ef, rg) break the same way every run
         parent[v]=u; inT.add(v)
     return parent
 

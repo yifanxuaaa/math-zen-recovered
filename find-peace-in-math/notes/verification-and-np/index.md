@@ -145,6 +145,8 @@ Let $\ell = |\langle \varphi \rangle|$. The names $x_1, \dots, x_n$ may skip num
 
 **So.** SAT has short certificates checked in time about $\ell^3$. Nobody knows how to find them in polynomial time; [chapter 4](../np-completeness-and-cook-levin/index.md#cook-levin-theorem) shows why that is no accident.
 
+![Finding against checking, on the formula (x₁ ∨ x₂ ∨ ¬x₃) ∧ (x₂ ∨ x₃) ∧ (¬x₂ ∨ x₄) ∧ (¬x₂ ∨ ¬x₄) ∧ (¬x₁ ∨ x₂ ∨ x₄). Left, Search tries the 16 assignments of x₁x₂x₃x₄ in binary order; each of the first 11 fails a clause, and the 12th, 1011, satisfies the formula, after 62 literals read. Right, Check is given 1011 and reads the formula once: every clause has a true literal, found after reading 8 of the 12 literals.](assets/find-vs-check.svg)
+
 ### The P versus NP question
 
 <a id="p-vs-np-question"></a>

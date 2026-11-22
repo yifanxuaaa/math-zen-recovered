@@ -193,6 +193,8 @@ where each literal $\ell_{j,a}$ is a variable $x_i$ or its negation $\lnot x_i$.
 
 **So.** Picking a vertex is picking a literal to make true. The triangles force one pick per clause, and the edges between complementary literals keep the picks consistent. The [example](#example) runs this on a formula with two clauses.
 
+![The graph built from the formula (x1 or not x2 or x3) and (not x1 or x2 or not x3). Clause C1 is a triangle on the vertices x1, not x2 and x3, and clause C2 a triangle on not x1, x2 and not x3. Three more edges join the complementary literals: x1 to not x1 along the top, not x2 to x2 in the middle, and x3 to not x3 along the bottom. The graph has 6 = 3m vertices and 9 edges, 6 in the triangles and 3 between complements, found by comparing 15 pairs of labels. In green, the independent set S = {x1, not x3} picked by the assignment (1, 1, 0); no edge joins its two vertices. Read back, S gives the assignment (1, 0, 0), which also satisfies the formula.](assets/three-sat-to-independent-set.svg)
+
 The complement graph $\bar G = (V, \bar E)$ has an edge exactly where $G$ has none:
 
 $$

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Search tries the assignments of a four-variable formula in binary order until one satisfies it; Check reads the formula once under a given assignment</title>
+<text x="14.0" y="24.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Search</text>
+<text x="64.0" y="24.0" text-anchor="start" fill="#5d6b60">tries them in binary order</text>
+<rect x="14" y="36" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="37.0" y="53.0" text-anchor="middle" fill="#26392f">0000</text>
+<text x="37.0" y="68.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₂</text>
+<rect x="66" y="36" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="89.0" y="53.0" text-anchor="middle" fill="#26392f">0001</text>
+<text x="89.0" y="68.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₂</text>
+<rect x="118" y="36" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="141.0" y="53.0" text-anchor="middle" fill="#26392f">0010</text>
+<text x="141.0" y="68.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₁</text>
+<rect x="170" y="36" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="193.0" y="53.0" text-anchor="middle" fill="#26392f">0011</text>
+<text x="193.0" y="68.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₁</text>
+<rect x="14" y="82" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="37.0" y="99.0" text-anchor="middle" fill="#26392f">0100</text>
+<text x="37.0" y="114.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₃</text>
+<rect x="66" y="82" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="89.0" y="99.0" text-anchor="middle" fill="#26392f">0101</text>
+<text x="89.0" y="114.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₄</text>
+<rect x="118" y="82" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="141.0" y="99.0" text-anchor="middle" fill="#26392f">0110</text>
+<text x="141.0" y="114.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₃</text>
+<rect x="170" y="82" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="193.0" y="99.0" text-anchor="middle" fill="#26392f">0111</text>
+<text x="193.0" y="114.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₄</text>
+<rect x="14" y="128" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="37.0" y="145.0" text-anchor="middle" fill="#26392f">1000</text>
+<text x="37.0" y="160.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₂</text>
+<rect x="66" y="128" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="89.0" y="145.0" text-anchor="middle" fill="#26392f">1001</text>
+<text x="89.0" y="160.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₂</text>
+<rect x="118" y="128" width="46" height="40" rx="5" fill="#b2573f" fill-opacity="0.1" stroke="#b2573f" stroke-width="1.2"/>
+<text x="141.0" y="145.0" text-anchor="middle" fill="#26392f">1010</text>
+<text x="141.0" y="160.0" text-anchor="middle" fill="#b2573f" font-size="10">fails C₅</text>
+<rect x="170" y="128" width="46" height="40" rx="5" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.2"/>
+<text x="193.0" y="145.0" text-anchor="middle" fill="#26392f">1011</text>
+<text x="193.0" y="160.0" text-anchor="middle" fill="#2d6a4f" font-size="10">φ true</text>
+<rect x="14" y="174" width="46" height="40" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.2" opacity="0.5"/>
+<text x="37.0" y="191.0" text-anchor="middle" fill="#5d6b60">1100</text>
+<rect x="66" y="174" width="46" height="40" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.2" opacity="0.5"/>
+<text x="89.0" y="191.0" text-anchor="middle" fill="#5d6b60">1101</text>
+<rect x="118" y="174" width="46" height="40" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.2" opacity="0.5"/>
+<text x="141.0" y="191.0" text-anchor="middle" fill="#5d6b60">1110</text>
+<rect x="170" y="174" width="46" height="40" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.2" opacity="0.5"/>
+<text x="193.0" y="191.0" text-anchor="middle" fill="#5d6b60">1111</text>
+<text x="14.0" y="240.0" text-anchor="start" fill="#26392f">12 of 2⁴ = 16 assignments tried</text>
+<text x="14.0" y="258.0" text-anchor="start" fill="#5d6b60">62 literals read</text>
+<text x="232.0" y="24.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Check</text>
+<text x="278.0" y="24.0" text-anchor="start" fill="#5d6b60">is given a = 1011</text>
+<rect x="232" y="36" width="194" height="30" rx="5" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.2"/>
+<text x="242.0" y="56.0" text-anchor="start" fill="#26392f">C₁</text>
+<text x="282.0" y="56.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">x₁</text>
+<text x="306.0" y="56.0" text-anchor="middle" fill="#5d6b60">∨</text>
+<text x="330" y="56" text-anchor="middle" fill="#5d6b60" fill-opacity="0.5">x₂</text>
+<text x="354.0" y="56.0" text-anchor="middle" fill="#5d6b60">∨</text>
+<text x="378" y="56" text-anchor="middle" fill="#5d6b60" fill-opacity="0.5">¬x₃</text>
+<rect x="232" y="72" width="194" height="30" rx="5" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.2"/>
+<text x="242.0" y="92.0" text-anchor="start" fill="#26392f">C₂</text>
+<text x="282.0" y="92.0" text-anchor="middle" fill="#b2573f">x₂</text>
+<text x="306.0" y="92.0" text-anchor="middle" fill="#5d6b60">∨</text>
+<text x="330.0" y="92.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">x₃</text>
+<rect x="232" y="108" width="194" height="30" rx="5" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.2"/>
+<text x="242.0" y="128.0" text-anchor="start" fill="#26392f">C₃</text>
+<text x="282.0" y="128.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">¬x₂</text>
+<text x="306.0" y="128.0" text-anchor="middle" fill="#5d6b60">∨</text>
+<text x="330" y="128" text-anchor="middle" fill="#5d6b60" fill-opacity="0.5">x₄</text>
+<rect x="232" y="144" width="194" height="30" rx="5" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.2"/>
+<text x="242.0" y="164.0" text-anchor="start" fill="#26392f">C₄</text>
+<text x="282.0" y="164.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">¬x₂</text>
+<text x="306.0" y="164.0" text-anchor="middle" fill="#5d6b60">∨</text>
+<text x="330" y="164" text-anchor="middle" fill="#5d6b60" fill-opacity="0.5">¬x₄</text>
+<rect x="232" y="180" width="194" height="30" rx="5" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-width="1.2"/>
+<text x="242.0" y="200.0" text-anchor="start" fill="#26392f">C₅</text>
+<text x="282.0" y="200.0" text-anchor="middle" fill="#b2573f">¬x₁</text>
+<text x="306.0" y="200.0" text-anchor="middle" fill="#5d6b60">∨</text>
+<text x="330.0" y="200.0" text-anchor="middle" fill="#b2573f">x₂</text>
+<text x="354.0" y="200.0" text-anchor="middle" fill="#5d6b60">∨</text>
+<text x="378.0" y="200.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">x₄</text>
+<text x="232.0" y="240.0" text-anchor="start" fill="#26392f">1 assignment, one pass over φ</text>
+<text x="232.0" y="258.0" text-anchor="start" fill="#5d6b60">8 of its 12 literals read</text>
+<text x="14.0" y="288.0" text-anchor="start" fill="#5d6b60">Green: true or accepted. Rust: false or rejected. Pale: never tried or read.</text>
+</svg>

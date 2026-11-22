@@ -1,0 +1,79 @@
+/* algo-kit.css: the look of the algorithm pictures, loaded by algo-kit.js.
+ * Colours and spacing are tokens from tokens.css; the controls, counters,
+ * caption and key are the .live classes of styles.css. */
+
+/* The three parts: Problem, Algorithm, Cost, divided by hairlines. */
+.algo { padding: var(--space-sm) var(--space-md) var(--space-md); }
+.algo-part + .algo-part { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.prose .algo-label { margin: 0 0 var(--space-xs); color: var(--color-muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.08em; line-height: 1.4; text-transform: uppercase; }
+.algo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin-bottom: var(--space-xs); }
+.prose .algo-head .algo-label { margin: 0; }
+.prose .algo-prose { margin: var(--space-2xs) 0 0; font-size: var(--text-md); line-height: 1.6; }
+.prose .algo-prose:first-of-type { margin-top: 0; }
+.algo-prose.algo-faint { color: var(--color-muted); font-size: var(--text-sm); }
+/* A formula, from math() or svgMath(), in the KaTeX fonts the page already
+   loads: each piece stays on one line, the whole may wrap. */
+.algo-math { font-family: KaTeX_Main, "Times New Roman", serif; font-size: 1.12em; line-height: 1.5; }
+.algo-math i, .algo-math .algo-i { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; }
+.algo-math i { padding-right: 0.06em; }
+.algo-math sub, .algo-math sup { font-family: KaTeX_Main, "Times New Roman", serif; font-size: 0.72em; line-height: 0; }
+.algo-nowrap { white-space: nowrap; }
+.algo svg text.algo-math { font-size: 15px; }
+.algo .live-views { margin-top: var(--space-2xs); }
+.algo .live-say { min-height: 3.4em; }
+.algo .live-controls { margin-top: var(--space-xs); }
+.algo .live-controls button:disabled { color: var(--color-muted); opacity: 0.55; cursor: default; }
+.algo .live-controls button:disabled:hover { border-color: var(--color-rule); }
+.algo-head .live-choice { font-size: var(--text-sm); }
+/* A formula on a choice or toggle button takes the button's colour, pressed
+   or not (styles.css gives every span in .live-choice the muted label colour). */
+.algo .live-choice button span { margin-right: 0; color: inherit; }
+.algo-speed { margin-left: auto; font-size: var(--text-xs); }
+.algo-speed button { min-height: 30px; padding: 0 var(--space-xs); }
+
+/* Cost: counters with the formula each should match, then the size slider. */
+.algo-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 0; }
+.algo-stats dd.algo-of { margin-top: var(--space-2xs); color: var(--color-muted); font-family: var(--font-body); font-size: var(--text-xs); line-height: 1.4; }
+.algo-size { margin-top: var(--space-sm); }
+.algo-size .live-controls { margin-top: 0; }
+.algo-size .live-controls + .live-controls { margin-top: var(--space-2xs); }
+.algo-size label { min-width: 4.2em; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.prose ul.algo-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 var(--space-md); margin: var(--space-2xs) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: 1.5; }
+.prose ul.algo-rows li { margin: var(--space-xs) 0 0; overflow-wrap: anywhere; }
+.algo-row-label { color: var(--color-muted); }
+.algo-row-count { color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.algo-time { display: block; color: var(--color-muted); }
+.prose .algo-note { margin: var(--space-xs) 0 0; color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
+
+/* Shapes and text inside the picture. Global svg rules set fill: none and a
+   stroke, so every class here says both. */
+.algo svg .algo-box { fill: var(--color-figure); stroke: var(--color-rule); stroke-width: 1.2; }
+.algo svg .algo-edge { fill: none; stroke: var(--color-rule); stroke-width: 1.5; }
+.algo svg .algo-yes { fill: var(--color-math-soft); stroke: var(--color-plot-goal); }
+.algo svg .algo-no { fill: var(--color-reinforcement-soft); stroke: var(--color-plot-rule); }
+.algo svg .algo-now { stroke: var(--color-ink); stroke-width: 2; }
+.algo svg .algo-off { opacity: 0.45; }
+.algo svg .algo-edge.algo-yes { fill: none; stroke-width: 2.4; }
+.algo svg .algo-edge.algo-no { fill: none; stroke-dasharray: 4 3; }
+.algo svg text { fill: var(--color-muted); stroke: none; }
+.algo svg .algo-text { fill: var(--color-ink); }
+.algo svg .algo-big { fill: var(--color-ink); font-family: var(--font-display); font-size: 17px; }
+.algo svg .algo-title { fill: var(--color-ink); font-size: 13px; font-weight: 600; }
+.algo svg text.algo-yes, .algo svg text.algo-no, .algo svg text.algo-now { stroke: none; }
+.algo svg text.algo-yes { fill: var(--color-plot-goal); font-weight: 600; }
+.algo svg text.algo-no { fill: var(--color-plot-rule); }
+.algo svg text.algo-faint { fill: var(--color-muted); }
+/* Calm changes of colour; none with reduced motion (the rule below repeats the same selectors so it wins). */
+.algo svg .algo-box, .algo svg .algo-edge, .algo svg text { transition: fill var(--dur-medium) var(--ease-out), stroke var(--dur-medium) var(--ease-out), opacity var(--dur-medium) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .algo svg .algo-box, .algo svg .algo-edge, .algo svg text, .algo svg * { transition: none; } }
+
+/* The key: a small swatch for each state. */
+.live-key i.algo-yes { height: 12px; width: 14px; border: 1.2px solid var(--color-plot-goal); border-radius: 3px; background: var(--color-math-soft); }
+.live-key i.algo-no { height: 12px; width: 14px; border: 1.2px solid var(--color-plot-rule); border-radius: 3px; background: var(--color-reinforcement-soft); }
+.live-key i.algo-now { height: 12px; width: 14px; border: 2px solid var(--color-ink); border-radius: 3px; }
+.live-key i.algo-off { height: 12px; width: 14px; border: 1.2px solid var(--color-rule); border-radius: 3px; }
+
+@media (max-width: 520px) {
+  .algo { padding-inline: var(--space-sm); }
+  .algo-speed { margin-left: 0; }
+}

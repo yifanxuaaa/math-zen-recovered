@@ -170,8 +170,70 @@ def tree(fname):
     fig.title('Where hardness spreads')
     fig.save(fname)
 
+# ---------------------------------------------------------------- 3-SAT to INDEPENDENT-SET
+# The plain version of three-sat-to-independent-set.js: G_phi for the same formula (CLAUSES
+# above), a triangle per clause and an edge between every two complementary literals. The
+# assignment x1 = 1, x2 = 1, x3 = 0 picks x1 in C1 and not x3 in C2 (the chapter's example),
+# and that set reads back as x1 = 1, x2 = 0, x3 = 0. Every number drawn is counted here.
+PICK = {1: 0, 2: 2}              # clause j -> index of the literal picked
+
+def independent_set(fname):
+    W, H = 460, 300
+    lit = lambda l: ('¬' if not l[1] else '') + 'x' + SUB[l[0]]
+    verts = [(j, a, l) for j, c in enumerate(CLAUSES, 1) for a, l in enumerate(c)]
+    pos = {(1, 0): (44, 76), (1, 1): (122, 146), (1, 2): (44, 216),
+           (2, 0): (254, 76), (2, 1): (176, 146), (2, 2): (254, 216)}
+    tri = {((j, a), (j, b)) for j in (1, 2) for a in range(3) for b in range(a + 1, 3)}
+    pairs = [(u, v) for k, u in enumerate(verts) for v in verts[k + 1:]]
+    conflict = {((u[0], u[1]), (v[0], v[1])) for u, v in pairs
+                if u[2][0] == v[2][0] and u[2][1] != v[2][1]} - tri
+    edges = tri | conflict
+    S = [(j, PICK[j]) for j in (1, 2)]
+    label = {(j, a): l for j, a, l in verts}
+    true = lambda l, val: val[l[0]] == l[1]
+    assert all(true(label[s], VALUE) for s in S)
+    assert not any((u in S and v in S) for u, v in edges)
+    back = {i: any(label[s] == (i, True) for s in S) for i in (1, 2, 3)}
+    assert all(any(true(l, back) for l in c) for c in CLAUSES)
+    m = len(CLAUSES)
+    fig = Figure(W, H, 'The graph built from a formula with two clauses: a triangle of literal vertices per clause and an edge between every two complementary literals, with an independent set of two vertices')
+    o = fig.o
+    for u, v in sorted(edges):
+        (x1, y1), (x2, y2) = pos[u], pos[v]
+        o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{MUTED}" stroke-width="1.3"/>')
+    for j in (1, 2):
+        cx = sum(pos[(j, a)][0] for a in range(3)) / 3
+        fig.text(cx, 150, f'C{SUB[j]}', anchor='middle', halo=False)
+    for key, (x, y) in pos.items():
+        picked = key in S
+        fill = f'fill="{GOAL}" fill-opacity="0.16" stroke="{GOAL}" stroke-width="1.8"' if picked else f'fill="{PAPER}" stroke="{INK}" stroke-width="1.2"'
+        if picked: o.append(f'<circle cx="{x}" cy="{y}" r="17" fill="{PAPER}"/>')
+        o.append(f'<circle cx="{x}" cy="{y}" r="17" {fill}/>')
+        fig.text(x, y + 4.5, lit(label[key]), anchor='middle', fill=GOAL if picked else INK, weight=600 if picked else None, halo=False, size=13)
+    val = lambda d: '(' + ', '.join(str(int(d[i])) for i in (1, 2, 3)) + ')'
+    sset = '{' + ', '.join(lit(label[s]) for s in S) + '}'
+    lines = [
+        (70, 'Build', INK, 600),
+        (88, f'{len(verts)} = 3m vertices', None, None),
+        (106, f'{len(edges)} edges: {len(tri)} in triangles,', None, None),
+        (124, f'{len(conflict)} between complements', None, None),
+        (142, f'{len(pairs)} pairs of labels compared', None, None),
+        (176, f'α = {val(VALUE)} picks', INK, 600),
+        (194, f'S = {sset}, size m = {m}', GOAL, None),
+        (212, 'no edge inside S', None, None),
+        (246, 'S reads back as', INK, 600),
+        (264, f'α = {val(back)}, which', None, None),
+        (282, 'also satisfies φ', None, None),
+    ]
+    for y, t, col, weight in lines:
+        fig.text(296, y, t, fill=col or MUTED, weight=weight, halo=False)
+    fig.text(12, 282, 'Green: the vertices of S.', halo=False)
+    fig.title('The graph for φ = (x₁ ∨ ¬x₂ ∨ x₃) ∧ (¬x₁ ∨ x₂ ∨ ¬x₃)')
+    fig.save(fname)
+
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'
     os.makedirs(out, exist_ok=True)
     gadget(os.path.join(out, 'hamiltonian-gadget.svg'))
     tree(os.path.join(out, 'reduction-tree.svg'))
+    independent_set(os.path.join(out, 'three-sat-to-independent-set.svg'))

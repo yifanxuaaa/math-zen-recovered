@@ -15,6 +15,7 @@
     <script src="../../assets/peek.js" defer></script>
     <script src="../../assets/proof.js" defer></script>
     <script src="../../assets/zen.js" defer></script>
+    <script type="module" src="assets/find-vs-check.js"></script>
   </head>
   <body class="math">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -150,6 +151,7 @@
           </details>
           <p><strong>So.</strong> SAT has short certificates checked in time about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">ℓ</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">\ell^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span>. Nobody knows how to find them in polynomial time; <a class="note-link" href="../../notes/np-completeness-and-cook-levin/#cook-levin-theorem">chapter 4</a> shows why that is no accident.</p>
           </section>
+          <p><img src="assets/find-vs-check.svg" alt="Finding against checking, on the formula (x₁ ∨ x₂ ∨ ¬x₃) ∧ (x₂ ∨ x₃) ∧ (¬x₂ ∨ x₄) ∧ (¬x₂ ∨ ¬x₄) ∧ (¬x₁ ∨ x₂ ∨ x₄). Left, Search tries the 16 assignments of x₁x₂x₃x₄ in binary order; each of the first 11 fails a clause, and the 12th, 1011, satisfies the formula, after 62 literals read. Right, Check is given 1011 and reads the formula once: every clause has a true literal, found after reading 8 of the 12 literals." width="440" height="300" data-live="find-vs-check" decoding="async"></p>
           <h2 id="the-p-versus-np-question">The P versus NP question</h2>
           <p id="p-vs-np-question" class="point"><strong>The P versus NP question:</strong> does every language that has a verifier also have a polynomial-time decider?</p>
           <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="sans-serif">P</mi><mo><mover><mo><mo>=</mo></mo><mo stretchy="false" lspace="0em" rspace="0em">?</mo></mover></mo><mrow><mi mathvariant="sans-serif">N</mi><mi mathvariant="sans-serif">P</mi></mrow></mrow><annotation encoding="application/x-tex">\mathsf{P} \overset{?}{=} \mathsf{NP}

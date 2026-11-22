@@ -28,5 +28,25 @@ make_db freelist.db "CREATE TABLE t(a); WITH RECURSIVE c(x) AS (SELECT 1 UNION A
 [ -e short.db ]    || head -c 50 basic.db > short.db
 [ -e badpage.db ]  || { cp basic.db badpage.db; printf '\003\350' | dd of=badpage.db bs=1 seek=16 conv=notrunc 2>/dev/null; }
 
+# Lesson 2: tables that fit on one leaf page, page 2. values.db is the lesson's example.
+make_db values.db   "CREATE TABLE t(a, b, c); INSERT INTO t VALUES (42, 'hello', NULL), (-32769, 'it''s', 1.5); INSERT INTO t(rowid, a, b, c) VALUES (300, 0, x'cafe', 1);"
+# One value per row: every serial type, each integer width at its limits, reals, text and
+# blobs, and rowids that need varints of 2, 6 and 9 bytes.
+make_db kinds.db    "CREATE TABLE t(v); INSERT INTO t VALUES (NULL), (0), (1), (2), (127), (-1), (-128), (128), (-129), (32767), (-32768), (32768), (-32769), (8388607), (-8388608), (8388608), (-8388609), (2147483647), (-2147483648), (2147483648), (-2147483649), (140737488355327), (-140737488355328), (140737488355328), (-140737488355329), (9223372036854775807), (-9223372036854775808), (1.5), (-0.25), (2.0), (-0.0), (0.375), (6.103515625e-05), (1e15), (1e22), (1e999), (-1e999), (''), ('hello'), ('it''s'), ('héllo, π'), ('line one' || char(10) || 'line two'), (x''), (x'00'), (x'cafe'); INSERT INTO t(rowid, v) VALUES (300, 'rowid 300'), (34359738368, 'rowid 2^35'), (-1, 'rowid -1'), (9223372036854775807, 'the largest rowid');"
+# 149 rows of four values fill page 2 to within a few bytes; a 150th row would split it.
+make_db full.db     "CREATE TABLE t(a, b, c, d); WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 149) INSERT INTO t SELECT x, x * x * x - 5000, 'row ' || x, x * 0.25 FROM c;"
+# Refused in lesson 2: a row too big for one page (it spills onto overflow pages).
+make_db overflow.db "CREATE TABLE t(a); INSERT INTO t VALUES (zeroblob(5000));"
+# A one-value record whose serial type, the byte before the last of page 2's usable space,
+# is changed from 1 to the reserved 10. sqlite3 reads it as NULL; minisql refuses it.
+if [ ! -e reserved.db ]; then
+    make_db reserved.tmp.db "CREATE TABLE t(a); INSERT INTO t VALUES (5);"
+    R=$(od -An -tu1 -j20 -N1 reserved.tmp.db | tr -d ' ')
+    at=$((4096 + 4096 - R - 2)) # page 2 starts at 4096; the cell is the last 5 bytes of U
+    [ "$(od -An -tu1 -j$at -N1 reserved.tmp.db | tr -d ' ')" = 1 ] || { echo "reserved.db: serial type not found"; exit 1; }
+    printf '\012' | dd of=reserved.tmp.db bs=1 seek=$at conv=notrunc 2>/dev/null
+    mv reserved.tmp.db reserved.db
+fi
+
 # For timing: about 45 MB.
 make_db big.db "CREATE TABLE t(a, b); WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 400000) INSERT INTO t SELECT x, hex(randomblob(50)) FROM c;"

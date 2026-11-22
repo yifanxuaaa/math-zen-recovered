@@ -22,6 +22,8 @@ WORKLOADS = [
     (1, 'process start only', None, [], ['-version']),
     (1, '.dbinfo, 8 KB file', 'basic.db', ['.dbinfo'], ['.dbinfo']),
     (1, '.dbinfo, 45 MB file', 'big.db', ['.dbinfo'], ['.dbinfo']),
+    (2, '.rows 2, 3 rows', 'values.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM t']),
+    (2, '.rows 2, a full page of 149 rows', 'full.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM t']),
 ]
 
 

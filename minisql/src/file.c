@@ -13,6 +13,11 @@ int file_read(struct db *db, uint64_t offset, void *buf, size_t len) {
     return pread(db->fd, buf, len, (off_t)offset) == (ssize_t)len ? 0 : -1;
 }
 
+int page_read(struct db *db, uint32_t pgno, uint8_t *buf) {
+    uint32_t P = db->header.page_size;
+    return file_read(db, (uint64_t)(pgno - 1) * P, buf, P); /* page p starts at (p - 1) P */
+}
+
 static int power_of_two(uint32_t x) { return x != 0 && (x & (x - 1)) == 0; }
 
 static void decode(struct db_header *x, const uint8_t *h) {

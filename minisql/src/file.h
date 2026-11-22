@@ -44,4 +44,7 @@ void db_close(struct db *db);
 /* Reads len bytes at offset. Every read of the file goes through here. */
 int file_read(struct db *db, uint64_t offset, void *buf, size_t len);
 
+/* Reads page pgno (1 to M), all P bytes of it, into buf. */
+int page_read(struct db *db, uint32_t pgno, uint8_t *buf);
+
 #endif

@@ -7,5 +7,6 @@
 
 void trace_read(uint64_t offset, size_t bytes);
 void trace_open(uint32_t page_size, uint32_t usable_size, uint32_t page_count);
+void trace_cell(uint32_t page, unsigned cell, unsigned offset, uint64_t payload, int64_t rowid);
 
 #endif

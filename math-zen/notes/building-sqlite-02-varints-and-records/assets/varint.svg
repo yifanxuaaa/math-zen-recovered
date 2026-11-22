@@ -3,13 +3,13 @@
 <desc>300 in binary, cut into groups of 7 bits from the right; each group becomes one byte whose top bit says whether another byte follows.</desc>
 <text x="20.0" y="22.0" text-anchor="start" fill="#26392f" id="varint-n" font-size="16" font-weight="600">n = 300</text>
 <text x="20.0" y="42.0" text-anchor="start" fill="#26392f" id="varint-bin" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">in binary: 100101100 · 9 bits → 2 bytes</text>
-<rect x="127.0" y="66.0" width="70.0" height="18.0" fill="#e5efe6" rx="3"/>
+<rect x="127.0" y="66.0" width="70.0" height="18.0" fill="#e5efe6" stroke="none" rx="3"/>
 <text x="162.0" y="79.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0000010</text>
 <text x="162.0" y="96.0" text-anchor="middle" fill="#5d6b60" font-size="10">↓</text>
 <rect x="127.0" y="102.0" width="70.0" height="26.0" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4" rx="3"/>
 <text x="162.0" y="119.0" text-anchor="middle" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#26392f"><tspan fill="#2d6a4f" font-weight="700">1</tspan>0000010</text>
 <text x="162.0" y="142.0" text-anchor="middle" fill="#26392f" font-size="12" font-weight="600" font-family="ui-monospace, 'SF Mono', Menlo, monospace">82</text>
-<rect x="203.0" y="66.0" width="70.0" height="18.0" fill="#f3e6d4" rx="3"/>
+<rect x="203.0" y="66.0" width="70.0" height="18.0" fill="#f3e6d4" stroke="none" rx="3"/>
 <text x="238.0" y="79.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0101100</text>
 <text x="238.0" y="96.0" text-anchor="middle" fill="#5d6b60" font-size="10">↓</text>
 <rect x="203.0" y="102.0" width="70.0" height="26.0" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4" rx="3"/>

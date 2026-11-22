@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The header of Rex’s row with three kinds of length</title>
+<desc>Rex’s row has 7 bytes of values. Its three kind-and-length numbers take 24 bytes as 8-byte fields, 3 bytes as single bytes (but then nothing can be longer than 255 bytes), and 3 bytes as varints, which is what pets.db holds: 13 13 01.</desc>
+<text x="20.0" y="18.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Rex’s row: three numbers in front of 7 bytes of values</text>
+<text x="20.0" y="48.0" text-anchor="start" fill="#26392f" font-size="10.5" font-weight="600">an 8-byte number each</text>
+<rect x="20.0" y="56.0" width="262.0" height="24.0" fill="#f1edd2" stroke="#5d6b60" stroke-width="0.8" rx="3"/>
+<text x="151.0" y="72.0" text-anchor="middle" fill="#26392f" font-size="10">header: 24 bytes</text>
+<rect x="284.0" y="56.0" width="75.0" height="24.0" fill="#e5efe6" stroke="#5d6b60" stroke-width="0.8" rx="3"/>
+<text x="321.5" y="72.0" text-anchor="middle" fill="#26392f" font-size="10">values: 7 B</text>
+<text x="20.0" y="94.0" text-anchor="start" fill="#b2573f" font-size="10.5">the header is three times the size of the values</text>
+<text x="20.0" y="112.0" text-anchor="start" fill="#26392f" font-size="10.5" font-weight="600">one byte each</text>
+<rect x="20.0" y="120.0" width="31.0" height="24.0" fill="#f1edd2" stroke="#5d6b60" stroke-width="0.8" rx="3"/>
+<text x="35.5" y="136.0" text-anchor="middle" fill="#26392f" font-size="10">3 B</text>
+<rect x="53.0" y="120.0" width="75.0" height="24.0" fill="#e5efe6" stroke="#5d6b60" stroke-width="0.8" rx="3"/>
+<text x="90.5" y="136.0" text-anchor="middle" fill="#26392f" font-size="10">values: 7 B</text>
+<text x="20.0" y="158.0" text-anchor="start" fill="#b2573f" font-size="10.5">3 bytes, but then no text could be longer than 255 bytes</text>
+<text x="20.0" y="176.0" text-anchor="start" fill="#26392f" font-size="10.5" font-weight="600">varints, as pets.db stores it</text>
+<rect x="20.0" y="184.0" width="31.0" height="24.0" fill="#f1edd2" stroke="#5d6b60" stroke-width="0.8" rx="3"/>
+<text x="35.5" y="200.0" text-anchor="middle" fill="#26392f" font-size="10">3 B</text>
+<rect x="53.0" y="184.0" width="75.0" height="24.0" fill="#e5efe6" stroke="#5d6b60" stroke-width="0.8" rx="3"/>
+<text x="90.5" y="200.0" text-anchor="middle" fill="#26392f" font-size="10">values: 7 B</text>
+<text x="20.0" y="222.0" text-anchor="start" fill="#2d6a4f" font-size="10.5">3 bytes, 13 13 01, and room for any length</text>
+</svg>

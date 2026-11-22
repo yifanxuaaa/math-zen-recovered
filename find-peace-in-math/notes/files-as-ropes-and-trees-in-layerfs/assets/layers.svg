@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 268" width="340" height="268" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The trees of one LayerFS filesystem: one root, a table of files, and a File tree for each file down to its pieces</title>
+<rect x="105.0" y="4.0" width="130.0" height="34" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="170.0" y="19.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11.5">filesystem root</text>
+<text x="170.0" y="32.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">one name for it all</text>
+<line x1="170" y1="38" x2="170" y2="50" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="85.0" y="50.0" width="170.0" height="34" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="170.0" y="65.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11.5">table of files</text>
+<text x="170.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">a tree, by file number</text>
+<line x1="170" y1="84" x2="170" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="60.0" y="96.0" width="220.0" height="34" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="170.0" y="111.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11.5">one row per file</text>
+<text x="170.0" y="124.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">its kind and its content</text>
+<line x1="110" y1="130" x2="52" y2="150" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="170" y1="130" x2="170" y2="150" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="230" y1="130" x2="288" y2="150" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="6.0" y="150.0" width="96.0" height="34" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="54.0" y="165.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11.5">folder</text>
+<text x="54.0" y="178.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">name → number</text>
+<rect x="116.0" y="150.0" width="108.0" height="34" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="170.0" y="165.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11.5">small file</text>
+<text x="170.0" y="178.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">one piece</text>
+<rect x="238.0" y="150.0" width="96.0" height="34" rx="3" fill="#faeed0" stroke="#61481b" stroke-width="1.6"/>
+<text x="286.0" y="165.0" text-anchor="middle" fill="#61481b" font-weight="600" font-size="11.5">large file</text>
+<text x="286.0" y="178.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">a File tree</text>
+<line x1="286" y1="184" x2="286" y2="200" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="238.0" y="200.0" width="96.0" height="34" rx="3" fill="#faeed0" stroke="#61481b" stroke-width="1.6"/>
+<text x="286.0" y="215.0" text-anchor="middle" fill="#61481b" font-weight="600" font-size="11.5">pages</text>
+<text x="286.0" y="228.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">64–128 entries</text>
+<line x1="286" y1="234" x2="286" y2="244" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="238.0" y="244.0" width="96.0" height="22" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
+<text x="286.0" y="259.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11.5">pieces</text>
+<text x="54.0" y="204.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">a name points at a</text>
+<text x="54.0" y="220.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">file number,</text>
+<text x="54.0" y="236.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">not at its content</text>
+</svg>

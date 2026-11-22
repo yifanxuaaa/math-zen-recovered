@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 262" width="340" height="262" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The bytes a label is computed from</title>
+<defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#26392f"/></marker></defs>
+<text x="0.0" y="12.0" text-anchor="start" fill="#26392f" font-size="12" font-weight="600">what the Namer hashes</text>
+<text x="340.0" y="12.0" text-anchor="end" fill="#5d6b60" font-size="11">18 + 46 bytes</text>
+<rect x="0.0" y="20.0" width="340.0" height="24.0" rx="4" fill="#f7f6ee" stroke="#5d6b60" stroke-width="1.3"/>
+<text x="10.0" y="36.0" text-anchor="start" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">layerfs/object/v2\0</text>
+<text x="330.0" y="36.0" text-anchor="end" fill="#5d6b60" font-size="11">fixed tag, 18 B</text>
+<rect x="0.0" y="56.0" width="59.0" height="24.0" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="29.5" y="72.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">LFSO</text>
+<text x="29.5" y="94.0" text-anchor="middle" fill="#5d6b60" font-size="11">magic</text>
+<rect x="62.0" y="56.0" width="31.0" height="24.0" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="77.5" y="72.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">01</text>
+<text x="77.5" y="94.0" text-anchor="middle" fill="#5d6b60" font-size="11">kind</text>
+<rect x="96.0" y="56.0" width="81.0" height="24.0" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="136.5" y="72.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">37</text>
+<text x="136.5" y="94.0" text-anchor="middle" fill="#5d6b60" font-size="11">bytes after it</text>
+<rect x="180.0" y="56.0" width="81.0" height="24.0" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="220.5" y="72.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">33</text>
+<text x="220.5" y="94.0" text-anchor="middle" fill="#5d6b60" font-size="11">marker + file</text>
+<text x="340.0" y="72.0" text-anchor="end" fill="#5d6b60" font-size="11">header,</text>
+<text x="340.0" y="86.0" text-anchor="end" fill="#5d6b60" font-size="11">13 B</text>
+<rect x="0.0" y="106.0" width="81.0" height="24.0" rx="4" fill="#faeed0" stroke="#61481b" stroke-width="1.3"/>
+<text x="40.5" y="122.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">LFS5SML\0</text>
+<text x="40.5" y="144.0" text-anchor="middle" fill="#61481b" font-size="11">kind: whole file</text>
+<rect x="84.0" y="106.0" width="41.0" height="24.0" rx="4" fill="#faeed0" stroke="#61481b" stroke-width="1.3"/>
+<text x="104.5" y="122.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">0001</text>
+<text x="104.5" y="144.0" text-anchor="middle" fill="#61481b" font-size="11">v1</text>
+<rect x="128.0" y="106.0" width="209.0" height="24.0" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="232.5" y="122.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">layerfs-stage02-fixture</text>
+<text x="232.5" y="144.0" text-anchor="middle" fill="#5d6b60" font-size="11">the file itself, 23 B</text>
+<line x1="170.0" y1="152.0" x2="170.0" y2="171.0" stroke="#26392f" stroke-width="1.2" marker-end="url(#head)"/>
+<text x="178.0" y="165.0" text-anchor="start" fill="#5d6b60" font-size="11">BLAKE3 of all of it</text>
+<rect x="0.0" y="174.0" width="340.0" height="26.0" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.6"/>
+<text x="10.0" y="191.0" text-anchor="start" fill="#5d6b60" font-size="11">label</text>
+<text x="330.0" y="191.0" text-anchor="end" fill="#26392f" font-size="12" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-weight="600">81bb74372b166542…</text>
+<text x="0.0" y="222.0" text-anchor="start" fill="#26392f" font-size="11">Same 23 bytes filed as a chunk:</text>
+<rect x="0.0" y="230.0" width="81.0" height="24.0" rx="4" fill="#faeed0" stroke="#61481b" stroke-width="1.3"/>
+<text x="40.5" y="246.0" text-anchor="middle" fill="#26392f" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">LFS4CHK\0</text>
+<text x="92.0" y="246.0" text-anchor="start" fill="#5d6b60" font-size="11">+ the file →</text>
+<text x="340.0" y="246.0" text-anchor="end" fill="#26392f" font-size="12" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-weight="600">label fe784f6f…</text>
+</svg>

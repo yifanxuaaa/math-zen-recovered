@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 322" width="340" height="322" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Namer, Index, Packs and Reader passing one name; the Reader rebuilds the file and checks its label</title>
+<text x="0.0" y="14.0" text-anchor="start" fill="#26392f" font-size="12" font-weight="600">plan.md, 2,144 B · whole file · kept as changes</text>
+<rect x="14.0" y="41.0" width="74.0" height="44.0" rx="7" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.2"/>
+<text x="51.0" y="67.0" text-anchor="middle" fill="#26392f" font-size="12" font-weight="600">Namer</text>
+<text x="104.0" y="59.5" text-anchor="start" fill="#5d6b60" font-size="12">label 92c94fcb</text>
+<text x="104.0" y="74.5" text-anchor="start" fill="#5d6b60" font-size="12">(18 + 2,167 = 2,185 B hashed)</text>
+<rect x="14.0" y="115.0" width="74.0" height="44.0" rx="7" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.2"/>
+<text x="51.0" y="141.0" text-anchor="middle" fill="#26392f" font-size="12" font-weight="600">Index</text>
+<text x="104.0" y="141.0" text-anchor="start" fill="#5d6b60" font-size="12">92c94fcb → pack 3, record 7</text>
+<rect x="14.0" y="189.0" width="74.0" height="44.0" rx="7" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.2"/>
+<text x="51.0" y="215.0" text-anchor="middle" fill="#26392f" font-size="12" font-weight="600">Packs</text>
+<rect x="104" y="198.5" width="10" height="10" rx="2" fill="#3275b4"/>
+<text x="120.0" y="207.5" text-anchor="start" fill="#5d6b60" font-size="12">record 7 in pack 3, 75 B,</text>
+<text x="120.0" y="222.5" text-anchor="start" fill="#5d6b60" font-size="12">changes against cec1d99a</text>
+<rect x="14.0" y="263.0" width="74.0" height="44.0" rx="7" fill="#faeed0" stroke="#61481b" stroke-width="1.8"/>
+<text x="51.0" y="289.0" text-anchor="middle" fill="#61481b" font-size="12" font-weight="600">Reader</text>
+<path d="M100 280.0L90 285.0L100 290.0" fill="#ffffff" stroke="#61481b" stroke-width="1.2"/>
+<rect x="100.0" y="251.0" width="239.0" height="68.0" rx="7" fill="#ffffff" stroke="#61481b" stroke-width="1.2"/>
+<line x1="100.0" y1="280.8" x2="100.0" y2="289.2" stroke="#ffffff" stroke-width="2.4"/>
+<text x="108.0" y="268.0" text-anchor="start" fill="#26392f" font-size="12">Base: rebuilt, hash cec1d99a ✓.</text>
+<text x="108.0" y="283.0" text-anchor="start" fill="#26392f" font-size="12">Apply the changes, put header and</text>
+<text x="108.0" y="298.0" text-anchor="start" fill="#26392f" font-size="12">marker back: 2,167 B, hash</text>
+<text x="108.0" y="313.0" text-anchor="start" fill="#26392f" font-size="12">92c94fcb ✓ matches.</text>
+</svg>

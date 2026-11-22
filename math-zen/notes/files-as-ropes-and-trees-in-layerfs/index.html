@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f1">
+    <meta name="description" content="Note on Math Zen: Files as Ropes and Trees in LayerFS.">
+    <title>Files as Ropes and Trees in LayerFS — Math Zen</title>
+    <link rel="icon" href="../../assets/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+    <link rel="preload" href="../../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../assets/peek.js" defer></script>
+    <script src="../../assets/zen.js" defer></script>
+    <script type="module" src="assets/edit.js"></script>
+  </head>
+  <body class="math">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="brand" href="../../" aria-label="Math Zen home">
+        <img class="brand-mark" src="../../assets/avatar.png" alt="" width="40" height="40">
+        <span>Math Zen<span class="brand-dot">.</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="../../#topics" aria-current="true">Topics</a>
+        <a href="../../#about">About</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <nav class="crumbs container" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../topics/layerfs/">LayerFS</a><span aria-hidden="true">/</span><span aria-current="page">Files as Ropes and Trees in LayerFS</span></nav>
+
+      <header class="paper-hero container">
+        <div>
+          <p class="eyebrow">Note</p>
+          <h1>Files as Ropes and Trees in LayerFS</h1>
+          <p class="page-tags"><span class="tag tag-draft">Draft</span></p>
+          <p class="paper-meta"><span>LayerFS</span></p>
+          <p class="draft-note">Why changing one sentence in a huge file costs LayerFS a handful of small pages: a file is a list of pieces kept in a tree, and a change rebuilds only the path to it.</p>
+        </div>
+        <!-- This page's one mascot gesture. -->
+        <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
+      </header>
+
+      <div class="paper-layout container">
+        <article class="prose">
+          <h2 id="one-sentence-in-a-big-file">One sentence in a big file</h2>
+          <p>You change one sentence, 40 bytes, in the middle of a 24 MiB file and save. How much does LayerFS touch?</p>
+          <p>Not the whole file. LayerFS never changes anything it has stored. It keeps a large file as many small pieces, and a tree of small pages that lists them in order. A change replaces a few pages on the way down to the edit and one new piece; every other page and piece is shared, unchanged, between the old version and the new one.</p>
+          <p><img src="assets/edit.svg" alt="The 24 MiB file after the 40-byte change, at the last step: the Packs tell the Index that the save is published, with 7 new names and where they live. Below, the File tree after the change: a new file root and root page, 4 new leaf pages in orange, the other 8 faded as shared, and one new 40-byte piece between two slices of the old piece #464, 9,466 and 9,912 bytes." width="340" height="352" data-live="edit" decoding="async"></p>
+          <p>Press Play or Step. Across the top are the parts of LayerFS that take part; each step is a short conversation, who asks whom for what and what comes back. The part speaking is amber and the part spoken to has a dashed dark outline; a solid, thick dark outline means a page is read; new pages and pieces are orange, dashed while built and solid once stored; the 40 edited bytes are hatched; a page that goes over its limit turns red. Pages and pieces are counted from 1, from the left. Then try the other sizes: from 8 MiB to 1 GiB the file grows 128 times, and at the story's place the pages read and written go only from 4 and 5 to 7 and 9.</p>
+          <h2 id="who-does-what">Who does what</h2>
+          <p><img src="assets/map.svg" alt="The eight parts of LayerFS storage as two rows. A save comes in at the File tree and runs right through the Chunker, Namer and Index; a name the Index already knows leaves upward, reused for 0 bytes; a new name turns down to the Base finder and runs left through the Encoder to Packs. Reads go dashed from Packs to the Reader and out as checked bytes. Highlighted here: the File tree." width="362" height="202" loading="lazy" decoding="async"></p>
+          <p>LayerFS storage, 2 of 3. Before: <a class="note-link" id="uses-cas-cdc-and-delta-together-in-layerfs" href="../../notes/cas-cdc-and-delta-together-in-layerfs/">CAS, CDC and Delta Encoding Together in LayerFS</a>. Next: <a class="note-link" id="uses-canonical-identity-in-layerfs" href="../../notes/canonical-identity-in-layerfs/">Canonical Identity and Physical Representation in LayerFS</a>.</p>
+          <p>Eight parts of LayerFS store and read a file, each with one job:</p>
+          <ul>
+          <li><strong>File tree</strong> maps a file to its pieces.</li>
+          <li><strong>Chunker</strong> cuts new bytes where the content says.</li>
+          <li><strong>Namer</strong> names each piece by the hash of its bytes.</li>
+          <li><strong>Index</strong> remembers every name and where it lives.</li>
+          <li><strong>Base finder</strong> suggests an older piece to compare with.</li>
+          <li><strong>Encoder</strong> stores a piece alone or as changes, whichever is smaller.</li>
+          <li><strong>Packs</strong> are append-only files that hold the records.</li>
+          <li><strong>Reader</strong> rebuilds bytes and checks the name.</li>
+          </ul>
+          <p>This page is about the first, the File tree, which hands new bytes on to the others. The overview follows a new piece from the <a class="note-link" id="uses-content-defined-chunking" href="../../notes/content-defined-chunking/">Chunker</a> down to the Packs; the next page shows how the Namer's names stay true however a piece is stored.</p>
+          <h2 id="a-file-is-a-rope-of-pieces">A file is a rope of pieces</h2>
+          <p>A file under 128 KiB is kept as one piece. A larger one is cut by the Chunker into pieces of 8 to 32 KiB, about 16 to 19 KiB on average (19 KiB in LayerFS's test file), and the File tree lists them; an edit's leftover bytes can also make a smaller piece, as the 40 bytes of the story do. Each entry is a <strong>slice</strong>: the name of a piece, where to start in it and how many bytes to take. An entry usually takes a whole piece, but after an edit it may take part of one, as the picture's two slices of the old piece do.</p>
+          <p>Entries sit in pages, and pages are listed by higher pages up to one root page. Next to each child, a page writes how many bytes lie under it, so to find byte <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> the File tree picks the child that holds <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>, subtracts the bytes before it and goes down: <a class="note-link" id="uses-ropes" href="../../notes/ropes/#rope-index">indexing a rope</a>. A file is a rope whose leaves are slices of pieces.</p>
+          <p>A page lists 64 to 128 entries, so the tree is a <a class="note-link" id="uses-b-trees" href="../../notes/b-trees/#b-plus-tree">B+ tree</a> of fan-out 64 to 128, and it gets <a class="note-link" href="../../notes/b-trees/#height-bound">one level taller</a> each time the file grows about 128 times: one level of pages up to about 2.4 MiB, two up to about 300 MiB, three up to about 38 GiB, four up to about 4.7 TiB.</p>
+          <blockquote>
+          <p><strong>LayerFS calls it …</strong> The file root is a <code>FileState</code> (93 bytes: the length, the tree's height, the chunking profile and the root page). Pages are <em>extent pages</em>, at most 8 KiB, with leaf entries of 40 bytes and branch entries of 48. An entry is an <em>extent</em>, a slice of a <em>chunk</em>: chunk ID, offset and length. A file under the cutoff is one <code>WholeFile</code> object.</p>
+          </blockquote>
+          <h2 id="a-filesystem-is-a-tree-of-trees">A filesystem is a tree of trees</h2>
+          <p><img src="assets/layers.svg" alt="The trees of one filesystem: a filesystem root over a table of files; one row per file holds its kind and content; a folder maps names to file numbers, a small file is one piece, a large file is a File tree of pages over pieces." width="340" height="268" loading="lazy" decoding="async"></p>
+          <p>The same shape runs up the whole filesystem. One root names a table of files, itself a tree keyed by file number. Each row says what the file is and names its content: a File tree for a large file, one piece for a small one, and for a folder, a tree of pages mapping names to file numbers.</p>
+          <p>Every page names its children by hash, so the root is a <a class="note-link" id="uses-merkle-trees" href="../../notes/merkle-trees/#update-path">Merkle root</a> for everything. Because a folder maps a name to a file number, not to content, the sentence you changed rebuilds the File tree's path, then the row of the file and the path above it in the table, then the root. No folder page changes. A rename does the opposite: folder pages change, the file's content does not.</p>
+          <blockquote>
+          <p><strong>LayerFS calls it …</strong> The root is the <code>FilesystemRoot</code>; the table of files is the <em>inode table</em>, keyed by <em>serial</em>, with a 73-byte value per inode; a folder's content is a <em>directory tree</em> of name → serial.</p>
+          </blockquote>
+          <h2 id="the-change-step-by-step">The change, step by step</h2>
+          <ol>
+          <li><strong>Compare.</strong> The File tree first reads the old bytes and checks that the new ones differ. Saving a file without changing it writes nothing.</li>
+          <li><strong>Walk down</strong> to the edit: one page per level.</li>
+          <li><strong>Slice.</strong> The pieces at the edges are kept as slices, and the replaced bytes are dropped. Nothing is copied.</li>
+          <li><strong>Cut the new bytes</strong>, and only those: the Chunker returns the new pieces (here one piece of 40 bytes).</li>
+          <li><strong>Join.</strong> One entry has become three (slice, new piece, slice), so the page that held it now lists 130 entries, over the limit of 128. It splits, and its neighbours are read and rebalanced with it, so every page keeps 64 to 128 entries; if the split gives its parent too many children, the parent splits the same way. The pages above point to the new ones. This is <a class="note-link" id="uses-path-copying-and-fat-nodes" href="../../notes/path-copying-and-fat-nodes/#path-copying">path copying</a>: new pages on a few paths, everything else shared by name.</li>
+          <li><strong>Store.</strong> The new pages, the new piece and the new file root (it is stored too, under its own name) go to the Namer, which asks the Index whether it knows any of the names, and then, through the Base finder and Encoder, to the Packs. The Index, a table of where each object lives, records the new names only when the save is published, at its end; a repeat inside the same save is caught by comparing with the save's own batch. The file's row in the table of files and the filesystem root above it get new pages too (next section).</li>
+          </ol>
+          <p><img src="assets/touched.svg" alt="Bars on a log scale for five file sizes from 8 MiB to 64 GiB: pages in the file grow from 5 to 27,867; at the worst of 200 random places, the 40-byte change reads 4 to 10 pages and writes 6 to 13." width="340" height="281" loading="lazy" decoding="async"></p>
+          <p>The bars give the worst of 200 random places for the change, so they sit a little above the animation, which makes the change at one place, 36 % into the file.</p>
+          <p><strong>The file's name depends on its history.</strong> An edited file keeps its old slices, so its root is in general not the root that the same bytes would get if written fresh. LayerFS therefore compares two files by their bytes, skipping slices they share, not by their roots (<a class="note-link" href="../../notes/canonical-identity-in-layerfs/">Canonical Identity and Physical Representation in LayerFS</a>).</p>
+          <p><strong>Saving by rename is not an edit.</strong> Many editors, git and package managers write a whole new file and rename it over the old one. The File tree never sees a change, only a new file, so the Chunker cuts all of it again. Pieces equal to old ones are stored once, and the Base finder offers the old file's pieces to the Encoder for the rest.</p>
+          <h2 id="cost">Cost</h2>
+          <p>Sizes: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> bytes in the file, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span> pieces, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span> entries per page (64 to 128), <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>≈</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>f</mi></msub><mi>E</mi></mrow><annotation encoding="application/x-tex">h \approx \log_f E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0747em;vertical-align:-0.3802em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3802em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span> levels, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> changed bytes.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation</th>
+          <th>Pages read</th>
+          <th>Written</th>
+          <th>Time</th>
+          <th>Case</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Read <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi></mrow><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span> bytes anywhere</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span>, then the pieces under <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">ℓ</mi></mrow><annotation encoding="application/x-tex">\ell</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">ℓ</span></span></span></span></td>
+          <td>nothing</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>f</mi></msub><mi>E</mi><mo>+</mo><mi mathvariant="normal">ℓ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log_f E + \ell)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1302em;vertical-align:-0.3802em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3802em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">ℓ</span><span class="mclose">)</span></span></span></span></td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Change or append <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> bytes</td>
+          <td>the paths and seams: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>f</mi></msub><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log_f E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1302em;vertical-align:-0.3802em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3802em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mclose">)</span></span></span></span></td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>f</mi></msub><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log_f E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1302em;vertical-align:-0.3802em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3802em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mclose">)</span></span></span></span> pages, about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> / (16 to 19 KiB) pieces</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>f</mi></msub><mi>E</mi><mo>+</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log_f E + r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1302em;vertical-align:-0.3802em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3802em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span></td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Save without a change</td>
+          <td>the compared bytes</td>
+          <td>nothing</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span></td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Save by rename</td>
+          <td>the old file's pages, only to suggest bases</td>
+          <td>every piece and page</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Space of the tree</td>
+          <td>—</td>
+          <td>40 bytes per piece, 0.2 % of the file</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mclose">)</span></span></span></span></td>
+          <td>fresh file</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>An edit keeps a few 8 KiB pages per level in memory, never the file. In practice the CPU work is small: what costs is fetching pages from the store, and storing the new pieces; a rename pays to cut and name the whole file again.</p>
+          <h2 id="where-the-numbers-come-from">Where the numbers come from</h2>
+          <p>Everything about LayerFS is from LayerFS 2.0, <code>origin/layerfs_v2_0_0</code> at commit <code>04e55a7f4c</code>.</p>
+          <ul>
+          <li><strong>Constants:</strong> the 128 KiB cutoff (<code>contract/policy.rs</code>), pages of 64 to 128 entries and at most 8,192 bytes (<code>file/mapping/types.rs</code>), chunks of at most 32 KiB, the 93-byte <code>FileState</code>, 40- and 48-byte entries (<code>docs/architecture/core/files/edits.md</code>), the 73-byte inode value (<code>docs/architecture/core/objects/README.md</code>).</li>
+          <li><strong>[measured, test]</strong> <code>core/crates/layerfs-content/tests/edit_localized.rs</code> counts the objects one edit asks for and emits (not time). Random content, 3 whole extents replaced from extent <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">E/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord">/4</span></span></span></span>:</li>
+          </ul>
+          <table>
+          <thead>
+          <tr>
+          <th>File</th>
+          <th style="text-align:right">Pages in the file</th>
+          <th style="text-align:right">Extents</th>
+          <th style="text-align:right">Pages read</th>
+          <th style="text-align:right">Pieces read</th>
+          <th style="text-align:right">Pages written</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>8 MiB</td>
+          <td style="text-align:right">5</td>
+          <td style="text-align:right">432</td>
+          <td style="text-align:right">3</td>
+          <td style="text-align:right">3</td>
+          <td style="text-align:right">4</td>
+          </tr>
+          <tr>
+          <td>24 MiB</td>
+          <td style="text-align:right">12</td>
+          <td style="text-align:right">1,293</td>
+          <td style="text-align:right">4</td>
+          <td style="text-align:right">3</td>
+          <td style="text-align:right">5</td>
+          </tr>
+          </tbody>
+          </table>
+          <ul>
+          <li><strong>Model.</strong> The picture, the bars and the heights come from <code>math-zen/tools/figures/files-as-ropes-and-trees-in-layerfs.py --model</code>, which copies LayerFS's page builder and its split and join (<code>file/mapping/build.rs</code>, <code>file/edit/tree.rs</code>, <code>file/edit/apply.rs</code>) page for page. It gives exactly the test's rows above. Pieces average 19,418 bytes (the test's 8 MiB / 432, about 19 KiB; the Chunker's cuts cluster from 16 KiB, its normalization point). The animation draws every piece at exactly 19,418 bytes, so its slices add up: at byte 9,000,000 of 24 MiB the change falls in piece #464 (counting from 1), which starts at byte 463 × 19,418 = 8,990,534, so 9,466 bytes come before the 40 changed ones and 9,912 after (8 MiB: #155, 9,628 + 40 + 9,750; 1 GiB: #19,776, 9,050 + 40 + 10,328). Real pieces vary in size, so these slice sizes are illustrative. For the 40-byte change at 200 random places (the bars):</li>
+          </ul>
+          <table>
+          <thead>
+          <tr>
+          <th>File</th>
+          <th style="text-align:right">Levels</th>
+          <th style="text-align:right">Pages in the file</th>
+          <th style="text-align:right">Pages read</th>
+          <th style="text-align:right">Pages written</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>8 MiB</td>
+          <td style="text-align:right">2</td>
+          <td style="text-align:right">5</td>
+          <td style="text-align:right">3 to 5</td>
+          <td style="text-align:right">3 to 6</td>
+          </tr>
+          <tr>
+          <td>24 MiB</td>
+          <td style="text-align:right">2</td>
+          <td style="text-align:right">12</td>
+          <td style="text-align:right">3 to 5</td>
+          <td style="text-align:right">3 to 6</td>
+          </tr>
+          <tr>
+          <td>256 MiB</td>
+          <td style="text-align:right">2</td>
+          <td style="text-align:right">109</td>
+          <td style="text-align:right">3 to 4</td>
+          <td style="text-align:right">4 to 6</td>
+          </tr>
+          <tr>
+          <td>1 GiB</td>
+          <td style="text-align:right">3</td>
+          <td style="text-align:right">437</td>
+          <td style="text-align:right">5 to 8</td>
+          <td style="text-align:right">7 to 10</td>
+          </tr>
+          <tr>
+          <td>64 GiB</td>
+          <td style="text-align:right">4</td>
+          <td style="text-align:right">27,867</td>
+          <td style="text-align:right">8 to 10</td>
+          <td style="text-align:right">10 to 13</td>
+          </tr>
+          </tbody>
+          </table>
+          <ul>
+          <li><strong>The animation's place</strong> is 36 % into the file (byte 9,000,000 of 24 MiB): there the page holding the piece (leaf page 4 of 11) is full (128 entries) and becomes 130, and the model reads 4 pages and writes 5 at 8 and 24 MiB, 7 and 9 at 1 GiB.</li>
+          <li><strong>When the Index learns a name:</strong> LayerFS's storage research notes (§3, §7), reading <code>core/crates/layerfs-storage/src/save/wave.rs</code> and <code>save/publication.rs</code>: records are sealed into packs first; the Index, a table of where each object lives, is insert-only and written when the save publishes; and a repeat inside one save is compared with the save's own batch.</li>
+          <li><strong>The new file root is stored</strong> as its own object (a <code>FileState</code>, role 5 in <code>docs/architecture/core/objects/README.md</code>), so it is among the 7 new names; the model's page counts leave it out.</li>
+          <li>The model took 20.5 s of CPU and 126 MiB peak RSS (Python 3.14.3, Apple M3 Max, macOS 26.4.1), mostly building the 64 GiB tree. It times nothing in LayerFS.</li>
+          </ul>
+          <h2 id="where-it-is-used">Where it is used</h2>
+          <ul>
+          <li><a class="note-link" href="../../notes/content-defined-chunking/#in-layerfs">Content-Defined Chunking, In LayerFS</a>: the pieces this page arranges.</li>
+          <li><a class="note-link" href="../../notes/canonical-identity-in-layerfs/">Canonical Identity and Physical Representation in LayerFS</a>: what names each page and piece.</li>
+          <li><a class="note-link" href="../../notes/cas-cdc-and-delta-together-in-layerfs/">CAS, CDC and Delta Encoding Together in LayerFS</a>: how an edit's new pieces and pages are stored.</li>
+          </ul>
+        </article>
+
+        <aside class="paper-side">
+          <nav aria-labelledby="on-this-page">
+            <h2 id="on-this-page">On this page</h2>
+            <ol>
+              <li><a href="#one-sentence-in-a-big-file">One sentence in a big file</a></li>
+              <li><a href="#who-does-what">Who does what</a></li>
+              <li><a href="#a-file-is-a-rope-of-pieces">A file is a rope of pieces</a></li>
+              <li><a href="#a-filesystem-is-a-tree-of-trees">A filesystem is a tree of trees</a></li>
+              <li><a href="#the-change-step-by-step">The change, step by step</a></li>
+              <li><a href="#cost">Cost</a></li>
+              <li><a href="#where-the-numbers-come-from">Where the numbers come from</a></li>
+              <li><a href="#where-it-is-used">Where it is used</a></li>
+            </ol>
+          </nav>
+        </aside>
+      </div>
+
+      <section class="paper-after container">
+        <a class="back" href="../../topics/layerfs/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All of LayerFS</a>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <a class="footer-brand" href="../../">Math Zen<span class="brand-dot">.</span></a>
+      <p>Made for the joy of figuring it out.</p>
+      <div class="footer-links"><span>mathzen.me</span><a href="https://github.com/yifanxuaaa/ai-study-note" target="_blank" rel="noopener noreferrer">Original notes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+    </footer>
+  </body>
+</html>

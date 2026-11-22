@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 352" width="340" height="352" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The text Zoë ✓ 🙂 in UTF-8: 7 characters, 13 bytes, one row per byte. Z, o and the spaces are one byte each, 0 then 7 bits. ë, U+00EB, is two bytes, c3 ab: a lead byte 110 then 5 bits, and a continuation byte 10 then 6 bits. ✓, U+2713, is three bytes, e2 9c 93, with lead 1110. 🙂, U+1F642, is four bytes, f0 9f 99 82, with lead 11110.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">“Zoë ✓ 🙂” in UTF-8</text>
+<text x="24.0" y="42.0" text-anchor="middle" fill="#5d6b60" font-size="9">char</text>
+<text x="44.0" y="42.0" text-anchor="start" fill="#5d6b60" font-size="9">code point</text>
+<text x="178.0" y="42.0" text-anchor="middle" fill="#5d6b60" font-size="9">the byte’s bits</text>
+<text x="262.0" y="42.0" text-anchor="middle" fill="#5d6b60" font-size="9">hex</text>
+<text x="284.0" y="42.0" text-anchor="start" fill="#5d6b60" font-size="9">kind</text>
+<text x="24.0" y="64.0" text-anchor="middle" fill="#26392f" font-size="13">Z</text>
+<text x="44.0" y="64.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">U+005A</text>
+<rect x="118.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="133.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="148.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="163.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="178.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="193.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="52.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="63.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<text x="262.0" y="64.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">5a</text>
+<text x="284.0" y="64.0" text-anchor="start" fill="#5d6b60" font-size="9">ASCII</text>
+<line x1="12.0" y1="70.0" x2="328.0" y2="70.0" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="24.0" y="84.0" text-anchor="middle" fill="#26392f" font-size="13">o</text>
+<text x="44.0" y="84.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">U+006F</text>
+<rect x="118.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="133.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="148.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="163.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="178.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="193.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="208.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="72.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="83.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<text x="262.0" y="84.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">6f</text>
+<text x="284.0" y="84.0" text-anchor="start" fill="#5d6b60" font-size="9">ASCII</text>
+<line x1="12.0" y1="90.0" x2="328.0" y2="90.0" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="24.0" y="104.0" text-anchor="middle" fill="#26392f" font-size="13">ë</text>
+<text x="44.0" y="104.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">U+00EB</text>
+<rect x="118.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="148.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="163.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="178.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="193.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="92.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="103.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<text x="262.0" y="104.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">c3</text>
+<text x="284.0" y="104.0" text-anchor="start" fill="#b2573f" font-size="9">lead, 2</text>
+<rect x="118.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="148.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="163.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="178.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="193.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="112.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="123.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<text x="262.0" y="124.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">ab</text>
+<text x="284.0" y="124.0" text-anchor="start" fill="#3f6aa8" font-size="9">cont.</text>
+<line x1="12.0" y1="130.0" x2="328.0" y2="130.0" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="24.0" y="144.0" text-anchor="middle" fill="#26392f" font-size="9">space</text>
+<text x="44.0" y="144.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">U+0020</text>
+<rect x="118.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="133.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="148.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="163.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="178.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="193.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="223.0" y="132.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="143.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<text x="262.0" y="144.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">20</text>
+<text x="284.0" y="144.0" text-anchor="start" fill="#5d6b60" font-size="9">ASCII</text>
+<line x1="12.0" y1="150.0" x2="328.0" y2="150.0" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="24.0" y="164.0" text-anchor="middle" fill="#26392f" font-size="13">✓</text>
+<text x="44.0" y="164.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">U+2713</text>
+<rect x="118.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="148.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="163.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="178.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="193.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="152.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="163.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<text x="262.0" y="164.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">e2</text>
+<text x="284.0" y="164.0" text-anchor="start" fill="#b2573f" font-size="9">lead, 3</text>
+<rect x="118.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="148.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="163.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="178.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="193.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="208.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="223.0" y="172.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="183.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<text x="262.0" y="184.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">9c</text>
+<text x="284.0" y="184.0" text-anchor="start" fill="#3f6aa8" font-size="9">cont.</text>
+<rect x="118.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="148.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="163.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="178.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="193.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="192.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="203.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<text x="262.0" y="204.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">93</text>
+<text x="284.0" y="204.0" text-anchor="start" fill="#3f6aa8" font-size="9">cont.</text>
+<line x1="12.0" y1="210.0" x2="328.0" y2="210.0" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="24.0" y="224.0" text-anchor="middle" fill="#26392f" font-size="9">space</text>
+<text x="44.0" y="224.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">U+0020</text>
+<rect x="118.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="133.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="148.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="163.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="178.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="193.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="223.0" y="212.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="223.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<text x="262.0" y="224.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">20</text>
+<text x="284.0" y="224.0" text-anchor="start" fill="#5d6b60" font-size="9">ASCII</text>
+<line x1="12.0" y1="230.0" x2="328.0" y2="230.0" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="24.0" y="244.0" text-anchor="middle" fill="#26392f" font-size="13">🙂</text>
+<text x="44.0" y="244.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">U+1F642</text>
+<rect x="118.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="148.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="163.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="178.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="193.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="223.0" y="232.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="243.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<text x="262.0" y="244.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">f0</text>
+<text x="284.0" y="244.0" text-anchor="start" fill="#b2573f" font-size="9">lead, 4</text>
+<rect x="118.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="148.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="163.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="178.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="193.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="208.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="252.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="263.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<text x="262.0" y="264.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">9f</text>
+<text x="284.0" y="264.0" text-anchor="start" fill="#3f6aa8" font-size="9">cont.</text>
+<rect x="118.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="148.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="163.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="178.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="193.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="223.0" y="272.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="283.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<text x="262.0" y="284.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">99</text>
+<text x="284.0" y="284.0" text-anchor="start" fill="#3f6aa8" font-size="9">cont.</text>
+<rect x="118.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="125.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="133.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="140.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">0</text>
+<rect x="148.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="155.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="163.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="170.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="178.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="185.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="193.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="200.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<rect x="208.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="215.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#26392f">1</text>
+<rect x="223.0" y="292.0" width="14.0" height="16.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="230.0" y="303.2" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="9" fill="#5d6b60">0</text>
+<text x="262.0" y="304.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">82</text>
+<text x="284.0" y="304.0" text-anchor="start" fill="#3f6aa8" font-size="9">cont.</text>
+<rect x="12.0" y="322.0" width="10.0" height="10.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="26.0" y="331.0" text-anchor="start" fill="#5d6b60" font-size="9">length marker</text>
+<rect x="114.0" y="322.0" width="10.0" height="10.0" rx="1.5" fill="#dfe6f2" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="128.0" y="331.0" text-anchor="start" fill="#5d6b60" font-size="9">continuation 10</text>
+<rect x="230.0" y="322.0" width="10.0" height="10.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="244.0" y="331.0" text-anchor="start" fill="#5d6b60" font-size="9">code-point bit 1</text>
+<text x="170.0" y="350.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11">7 characters, 13 bytes</text>
+</svg>

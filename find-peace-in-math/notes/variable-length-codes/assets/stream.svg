@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 168" width="340" height="168" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The five bytes 0f 82 2c 02 27 at the start of a cell in a real SQLite file, read from left to right. 0f has its high bit 0, so it is a varint by itself: 15. 82 has its high bit 1, so the next byte belongs to it: 82 2c is 300. Then 02 is 2 and 27 is 39. Bytes whose high bit is 1 are marked "more"; the last byte of each varint is marked "end".</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Reading 0f 82 2c 02 27 from left to right</text>
+<rect x="14.0" y="52.0" width="32.0" height="28.0" rx="3" fill="#dfeadf" stroke="#5d6b60" stroke-width="1"/>
+<text x="30.0" y="71.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#26392f">0f</text>
+<text x="30.0" y="94.0" text-anchor="middle" fill="#2d6a4f" font-size="9">end</text>
+<rect x="49.0" y="52.0" width="32.0" height="28.0" rx="3" fill="#f4e1d9" stroke="#5d6b60" stroke-width="1"/>
+<text x="65.0" y="71.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#26392f">82</text>
+<text x="65.0" y="94.0" text-anchor="middle" fill="#b2573f" font-size="9">more</text>
+<rect x="84.0" y="52.0" width="32.0" height="28.0" rx="3" fill="#dfeadf" stroke="#5d6b60" stroke-width="1"/>
+<text x="100.0" y="71.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#26392f">2c</text>
+<text x="100.0" y="94.0" text-anchor="middle" fill="#2d6a4f" font-size="9">end</text>
+<rect x="119.0" y="52.0" width="32.0" height="28.0" rx="3" fill="#dfeadf" stroke="#5d6b60" stroke-width="1"/>
+<text x="135.0" y="71.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#26392f">02</text>
+<text x="135.0" y="94.0" text-anchor="middle" fill="#2d6a4f" font-size="9">end</text>
+<rect x="154.0" y="52.0" width="32.0" height="28.0" rx="3" fill="#dfeadf" stroke="#5d6b60" stroke-width="1"/>
+<text x="170.0" y="71.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#26392f">27</text>
+<text x="170.0" y="94.0" text-anchor="middle" fill="#2d6a4f" font-size="9">end</text>
+<path d="M14.0 102.0 V107.0 H46.0 V102.0" fill="none" stroke="#26392f" stroke-width="1.2"/>
+<text x="30.0" y="122.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">15</text>
+<path d="M49.0 102.0 V107.0 H116.0 V102.0" fill="none" stroke="#26392f" stroke-width="1.2"/>
+<text x="82.5" y="122.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">300</text>
+<path d="M119.0 102.0 V107.0 H151.0 V102.0" fill="none" stroke="#26392f" stroke-width="1.2"/>
+<text x="135.0" y="122.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">2</text>
+<path d="M154.0 102.0 V107.0 H186.0 V102.0" fill="none" stroke="#26392f" stroke-width="1.2"/>
+<text x="170.0" y="122.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">39</text>
+<text x="193.0" y="71.0" text-anchor="start" fill="#5d6b60" font-size="10">then 13 bytes</text>
+<text x="193.0" y="85.0" text-anchor="start" fill="#5d6b60" font-size="10">of text</text>
+<text x="12.0" y="150.0" text-anchor="start" fill="#5d6b60" font-size="10">payload 15 bytes · row id 300 · header 2 bytes · type 39</text>
+</svg>

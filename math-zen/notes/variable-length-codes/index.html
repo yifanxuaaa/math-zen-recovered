@@ -14,6 +14,10 @@
     <link rel="stylesheet" href="../../styles.css">
     <script src="../../assets/peek.js" defer></script>
     <script src="../../assets/zen.js" defer></script>
+    <script type="module" src="assets/varint.js"></script>
+    <script type="module" src="assets/stream.js"></script>
+    <script type="module" src="assets/utf8.js"></script>
+    <script type="module" src="assets/sorting.js"></script>
   </head>
   <body class="math">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,9 +39,9 @@
         <div>
           <p class="eyebrow">Note</p>
           <h1>Variable-Length Codes: Varints and UTF-8</h1>
-          <p class="page-tags"><span class="tag tag-planned">Planned</span></p>
+          <p class="page-tags"><span class="tag tag-draft">Draft</span></p>
           <p class="paper-meta"><span>Algorithms &amp; Data Structures</span></p>
-          <p class="draft-note">Foundations, Algorithms corner. A placeholder: what the note will cover.</p>
+          <p class="draft-note">Codes that spend few bytes on small values: how a reader finds where a value ends, base-128 varints, SQLite's 9-byte varint, and UTF-8, the same idea for characters.</p>
         </div>
         <!-- This page's one mascot gesture. -->
         <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
@@ -45,11 +49,228 @@
 
       <div class="paper-layout container">
         <article class="prose">
-          <h2 id="what-it-is">What it is</h2>
-          <p>Codes that spend few bytes on small values: why a prefix-free code decodes without ambiguity, base-128 varints and SQLite's 9-byte variant, UTF-8 as the same idea, and why comparing UTF-8 bytes compares characters.</p>
-          <h2 id="picture">Picture</h2>
-          <p>Type a number and see its varint bytes with the continuation bits lit; Play decodes a stream of bytes from left to right. It moves only when you press Play.</p>
+          <h2 id="the-idea">The idea</h2>
+          <p>Most numbers a program stores are small. A table's row ids count 1, 2, 3 and on; a record is a few dozen bytes long; a row has a handful of columns. Kept in a fixed 8-byte field, such a number is mostly <code>00</code> bytes. A <strong>variable-length code</strong> spends few bytes on small values and more only on large ones.</p>
+          <p><img src="assets/sizes.svg" alt="Five numbers, 1, 42, 300, 70,000 and 5,000,000, in fixed 8-byte fields and as varints. The fixed fields are mostly 00 bytes, 40 bytes in all; the varints take 1, 1, 2, 3 and 4 bytes, 11 in all." width="340" height="236" loading="lazy" decoding="async"></p>
+          <p>The price is a new problem. With fixed fields a reader knows that the next number starts 8 bytes later; with variable ones it only learns where a value ends by reading it. This note shows how two codes solve that: the <strong>varint</strong>, which SQLite uses for row ids, record sizes and column types (every row of every table starts with two of them), and <strong>UTF-8</strong>, which stores text the same way. Bytes are written in <a class="note-link" id="uses-numbers-in-bytes" href="../../notes/numbers-in-bytes/#hex">hexadecimal</a> throughout. The database lessons link here instead of explaining varints.</p>
+          <h2 id="where-does-a-value-end">Where does a value end?</h2>
+          <p>Put several values in a row with nothing between them, and a reader needs a rule for where each one stops. There are three common answers: give every value the same width (simple, and wasteful); write each value's length in front of it (the length then needs a width of its own); or let the code itself say where it ends. The third is the one used here, and the property that makes it work has a name.</p>
+          <p><img src="assets/prefix.svg" alt="Top: a code that is not prefix-free, A = 0, B = 1, C = 01. The bits 0 1 can be read as A then B, or as C. Bottom: a prefix-free code, A = 0, B = 10, C = 110, D = 111, drawn as a tree whose leaves are the letters. The bits 110 0 10 111 can only be read as C A B D." width="340" height="356" loading="lazy" decoding="async"></p>
+          <section class="result" aria-labelledby="prefix-free">
+          <blockquote>
+          <p id="prefix-free" class="point"><strong>Prefix-free code:</strong> no code word is the beginning of another code word. A reader takes bits, or bytes, from the left until they form a code word, and cuts there; since no longer word starts the same way, that cut is the only possible one. So a row of code words decodes one way only, from left to right, without looking ahead.</p>
+          </blockquote>
+          <p>The top of the picture shows what goes wrong without it: C = 01 begins with A = 0, so the bits <code>0 1</code> are A then B, or C, and nothing tells which. In the bottom half every letter is a leaf of the tree. Walking down from the top, one branch per bit, the reader reaches a letter and has to stop there, because nothing hangs below a leaf; then it starts again from the top. Huffman codes, used inside ZIP and JPEG files, are prefix-free codes of this kind, which is why the SQLite file format calls its varint &quot;a static Huffman encoding&quot;.</p>
+          <p>Varints and UTF-8 are prefix-free codes over bytes. A varint is any number of bytes whose high bit is 1, then one byte whose high bit is 0: its last byte marks itself. A UTF-8 character's first byte says how many bytes the character has.</p>
+          </section>
+          <h2 id="seven-bits-at-a-time">Seven bits at a time</h2>
+          <section class="result" aria-labelledby="varint">
+          <blockquote>
+          <p id="varint" class="point"><strong>Varint:</strong> a whole number is cut into groups of 7 bits, and each group goes into one byte. The byte's high bit says whether another byte of the same number follows (1) or this is the last (0). A number below <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mn>7</mn><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">2^{7k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span></span> takes at most k bytes.</p>
+          </blockquote>
+          <p>Take 300. In binary it is <code>100101100</code>, 9 bits, so it needs two groups of 7: the high group <code>0000010</code>, which is 2, and the low group <code>0101100</code>, which is 44 (2 × 128 + 44 = 300). The low 7 bits of a byte are <code>b &amp; 0x7f</code> and its high bit is <code>b &amp; 0x80</code>, the <a class="note-link" href="../../notes/numbers-in-bytes/#shifts-and-masks">masks</a> of the bytes note. The two groups can be written in either order, just as the bytes of a fixed field can (see <a class="note-link" href="../../notes/numbers-in-bytes/#byte-order">byte order</a>):</p>
+          <ul>
+          <li><strong>low group first</strong>, as in Protocol Buffers, WebAssembly and DWARF debug data, where it is called <strong>LEB128</strong>, &quot;little-endian base 128&quot;: 300 is <code>ac 02</code>;</li>
+          <li><strong>high group first</strong>, as SQLite does: 300 is <code>82 2c</code>.</li>
+          </ul>
+          <p>Pick or type a number and press Step to write its bytes one at a time. The rust bit is the &quot;more follows&quot; flag; the green bits are the number. Switch the form to see the LEB128 order.</p>
+          <p><img src="assets/varint.svg" alt="300 as a SQLite varint. 300 is 10 0101100 in binary, two groups of 7. Byte 1 holds bits 13 to 7, 0000010, with its high bit 1 because another byte follows: 82. Byte 2 holds bits 6 to 0, 0101100, with its high bit 0 because it is the last: 2c. Two bytes instead of eight." width="340" height="148" data-live="varint" decoding="async"></p>
+          </section>
+          <h2 id="sqlite-s-varint">SQLite's varint</h2>
+          <section class="result" aria-labelledby="sqlite-varint">
+          <blockquote>
+          <p id="sqlite-varint" class="point"><strong>SQLite varint:</strong> 1 to 9 bytes holding a 64-bit two's complement integer, high group first. Each of the first 8 bytes holds 7 bits, and its high bit is 1 when more bytes follow. A 9th byte, if the varint gets that far, holds a full 8 bits and always ends it. So 8 × 7 + 8 = 64 bits fit in 9 bytes.</p>
+          </blockquote>
+          <p>The 9th byte is the one difference from plain varints. With 7 bits in every byte, 64 bits would need ⌈64/7⌉ = 10 bytes. But a SQLite varint is never longer than 9 bytes, so the 9th needs no flag, and its high bit can carry data. A 64-bit value in LEB128 has no such rule and may take 10 bytes.</p>
+          <p>How long a varint is depends only on how many bits the value needs. A value whose highest 1 bit is bit b − 1 needs b bits and takes ⌈b/7⌉ bytes, as long as b ≤ 56; anything longer takes 9:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Bytes</th>
+          <th>Bits of the value</th>
+          <th>Largest value</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>1</td>
+          <td>7</td>
+          <td>127</td>
+          </tr>
+          <tr>
+          <td>2</td>
+          <td>14</td>
+          <td>16,383</td>
+          </tr>
+          <tr>
+          <td>3</td>
+          <td>21</td>
+          <td>2,097,151</td>
+          </tr>
+          <tr>
+          <td>4</td>
+          <td>28</td>
+          <td>268,435,455</td>
+          </tr>
+          <tr>
+          <td>5</td>
+          <td>35</td>
+          <td>34,359,738,367</td>
+          </tr>
+          <tr>
+          <td>6</td>
+          <td>42</td>
+          <td>4,398,046,511,103</td>
+          </tr>
+          <tr>
+          <td>7</td>
+          <td>49</td>
+          <td>562,949,953,421,311</td>
+          </tr>
+          <tr>
+          <td>8</td>
+          <td>56</td>
+          <td>72,057,594,037,927,935</td>
+          </tr>
+          <tr>
+          <td>9</td>
+          <td>64</td>
+          <td>every 64-bit value</td>
+          </tr>
+          </tbody>
+          </table>
+          <p><strong>Negative numbers always take 9 bytes.</strong> The varint holds the number as a 64-bit <a class="note-link" href="../../notes/numbers-in-bytes/#twos-complement">two's complement</a> integer, and a negative number has its top bit, bit 63, set, so all 64 bits count: −1 is <code>ff ff ff ff ff ff ff ff ff</code>. SQLite stores sizes and row ids in varints, which are rarely negative, so this costs little. Protocol Buffers' <code>int64</code> has the same habit (10 bytes for every negative number); its <code>sint64</code> type first maps 0, −1, 1, −2, … to 0, 1, 2, 3, … (&quot;ZigZag&quot; encoding), so that −1 takes one byte.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Value</th>
+          <th>SQLite varint</th>
+          <th>LEB128</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>0</td>
+          <td><code>00</code></td>
+          <td><code>00</code></td>
+          </tr>
+          <tr>
+          <td>127</td>
+          <td><code>7f</code></td>
+          <td><code>7f</code></td>
+          </tr>
+          <tr>
+          <td>128</td>
+          <td><code>81 00</code></td>
+          <td><code>80 01</code></td>
+          </tr>
+          <tr>
+          <td>300</td>
+          <td><code>82 2c</code></td>
+          <td><code>ac 02</code></td>
+          </tr>
+          <tr>
+          <td>16,383</td>
+          <td><code>ff 7f</code></td>
+          <td><code>ff 7f</code></td>
+          </tr>
+          <tr>
+          <td>16,384</td>
+          <td><code>81 80 00</code></td>
+          <td><code>80 80 01</code></td>
+          </tr>
+          <tr>
+          <td>1,000,000</td>
+          <td><code>bd 84 40</code></td>
+          <td><code>c0 84 3d</code></td>
+          </tr>
+          <tr>
+          <td>2⁵⁶ − 1</td>
+          <td><code>ff ff ff ff ff ff ff 7f</code></td>
+          <td><code>ff ff ff ff ff ff ff 7f</code></td>
+          </tr>
+          <tr>
+          <td>−1</td>
+          <td><code>ff</code> × 9</td>
+          <td><code>ff</code> × 9, then <code>01</code></td>
+          </tr>
+          </tbody>
+          </table>
+          </section>
+          <h2 id="a-varint-in-a-real-file">A varint in a real file</h2>
+          <p>Here is a one-row table made by <code>sqlite3</code>, with the row id 300 and some text:</p>
+          <figure class="code" data-lang="text"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">$ sqlite3 v.db &quot;CREATE TABLE t(a); INSERT INTO t(rowid, a) VALUES (300, 'Zoë ✓ 🙂');&quot;</span></span><span class="code-line"><span class="code-text">$ xxd -g 1 -s 0x1fe0 -l 32 v.db</span></span><span class="code-line"><span class="code-text">00001fe0: 00 00 0f 82 2c 02 27 5a 6f c3 ab 20 e2 9c 93 20  ....,.'Zo.. ...</span></span><span class="code-line"><span class="code-text">00001ff0: f0 9f 99 82 00 00 00 00 00 00 00 00 00 00 00 00  ................</span></span></code></pre></figure>
+          <p>The table is page 2, which starts at offset 4,096, and its page header says the one cell starts 4,066 bytes in, at offset <code>0x1fe2</code>. The cell begins <code>0f</code>, a 1-byte varint: the record that follows is 15 bytes long. Next comes <code>82 2c</code>, the row id 300. The record itself starts with its header: <code>02</code>, the header's own size, and <code>27</code> = 39, the column's type, which means text of (39 − 13) / 2 = 13 bytes. Then come the 13 bytes of the text, in UTF-8 (below). The 12 zero bytes at the end are space this build of <code>sqlite3</code> reserves at the end of every page. Inserting the row id −1 instead gives the cell <code>03 ff ff ff ff ff ff ff ff ff 02 0f 78</code>: the same layout, with a 9-byte row id.</p>
+          <h2 id="reading-varints-one-after-another">Reading varints one after another</h2>
+          <p>A cell and a record header are just varints back to back. The reader takes one byte at a time: high bit 1, keep the 7 bits and go on; high bit 0, or the 9th byte, the value is complete and the next byte starts a new one. Press Play to read the start of the cell above, or choose &quot;Longer ones&quot; to see a 3-byte and a 9-byte varint.</p>
+          <p><img src="assets/stream.svg" alt="The five bytes 0f 82 2c 02 27 at the start of the cell, read from left to right. 0f has its high bit 0, so it is a varint by itself: 15. 82 has its high bit 1, so the next byte belongs to it: 82 2c is 300. Then 02 is 2 and 27 is 39." width="340" height="168" data-live="stream" decoding="async"></p>
+          <p>The cost of having no length field shows here as well: there is no way to jump to the fourth value without reading the three before it. Lesson 2 meets this when it looks for column j of a record.</p>
+          <h2 id="the-code">The code</h2>
+          <p>Reading builds the value high group first: shift what you have left by 7 and OR in the next 7 bits. Writing collects the groups low group first, because that is how <code>&amp; 0x7f</code> and <code>&gt;&gt; 7</code> take them off, then writes them out in reverse.</p>
+          <figure class="code" data-lang="c"><pre><code><span class="code-line"><span class="code-text"><span class="c-com">/* Read the SQLite varint at p into *v; return its length, 1 to 9. */</span></span></span><span class="code-line"><span class="code-text"><span class="c-type">int</span> get_varint(<span class="c-key">const</span> <span class="c-type">uint8_t</span> *p, <span class="c-type">uint64_t</span> *v) {</span></span><span class="code-line"><span class="code-text">    <span class="c-type">uint64_t</span> x = <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-text">    <span class="c-key">for</span> (<span class="c-type">int</span> i = <span class="c-num">0</span>; i &lt; <span class="c-num">8</span>; i++) {</span></span><span class="code-line"><span class="code-text">        x = x &lt;&lt; <span class="c-num">7</span> | (p[i] &amp; <span class="c-num">0x7f</span>);      <span class="c-com">/* 7 bits from each byte */</span></span></span><span class="code-line"><span class="code-text">        <span class="c-key">if</span> (p[i] &lt; <span class="c-num">0x80</span>) {               <span class="c-com">/* high bit 0: the last byte */</span></span></span><span class="code-line"><span class="code-text">            *v = x;</span></span><span class="code-line"><span class="code-text">            <span class="c-key">return</span> i + <span class="c-num">1</span>;</span></span><span class="code-line"><span class="code-text">        }</span></span><span class="code-line"><span class="code-text">    }</span></span><span class="code-line"><span class="code-text">    *v = x &lt;&lt; <span class="c-num">8</span> | p[<span class="c-num">8</span>];                  <span class="c-com">/* 9th byte: all 8 bits */</span></span></span><span class="code-line"><span class="code-text">    <span class="c-key">return</span> <span class="c-num">9</span>;</span></span><span class="code-line"><span class="code-text">}</span></span><span class="code-line"><span class="code-text"> </span></span><span class="code-line"><span class="code-text"><span class="c-com">/* Write v as a SQLite varint at p; return its length, 1 to 9. */</span></span></span><span class="code-line"><span class="code-text"><span class="c-type">int</span> put_varint(<span class="c-type">uint8_t</span> *p, <span class="c-type">uint64_t</span> v) {</span></span><span class="code-line"><span class="code-text">    <span class="c-key">if</span> (v &gt;&gt; <span class="c-num">56</span>) {                       <span class="c-com">/* more than 56 bits: 9 bytes */</span></span></span><span class="code-line"><span class="code-text">        p[<span class="c-num">8</span>] = (<span class="c-type">uint8_t</span>)v;</span></span><span class="code-line"><span class="code-text">        v &gt;&gt;= <span class="c-num">8</span>;</span></span><span class="code-line"><span class="code-text">        <span class="c-key">for</span> (<span class="c-type">int</span> i = <span class="c-num">7</span>; i &gt;= <span class="c-num">0</span>; i--) {</span></span><span class="code-line"><span class="code-text">            p[i] = (v &amp; <span class="c-num">0x7f</span>) | <span class="c-num">0x80</span>;</span></span><span class="code-line"><span class="code-text">            v &gt;&gt;= <span class="c-num">7</span>;</span></span><span class="code-line"><span class="code-text">        }</span></span><span class="code-line"><span class="code-text">        <span class="c-key">return</span> <span class="c-num">9</span>;</span></span><span class="code-line"><span class="code-text">    }</span></span><span class="code-line"><span class="code-text">    <span class="c-type">uint8_t</span> g[<span class="c-num">8</span>];</span></span><span class="code-line"><span class="code-text">    <span class="c-type">int</span> n = <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-text">    <span class="c-key">do</span> {                                 <span class="c-com">/* 7-bit groups, low group first */</span></span></span><span class="code-line"><span class="code-text">        g[n++] = v &amp; <span class="c-num">0x7f</span>;</span></span><span class="code-line"><span class="code-text">        v &gt;&gt;= <span class="c-num">7</span>;</span></span><span class="code-line"><span class="code-text">    } <span class="c-key">while</span> (v != <span class="c-num">0</span>);</span></span><span class="code-line"><span class="code-text">    <span class="c-key">for</span> (<span class="c-type">int</span> i = <span class="c-num">0</span>; i &lt; n; i++)          <span class="c-com">/* write them high group first */</span></span></span><span class="code-line"><span class="code-text">        p[i] = g[n - <span class="c-num">1</span> - i] | (i &lt; n - <span class="c-num">1</span> ? <span class="c-num">0x80</span> : <span class="c-num">0</span>);</span></span><span class="code-line"><span class="code-text">    <span class="c-key">return</span> n;</span></span><span class="code-line"><span class="code-text">}</span></span></code></pre></figure>
+          <p>A negative row id goes in and out through a cast: <code>put_varint(p, (uint64_t)rowid)</code>, and <code>(int64_t)v</code> after <code>get_varint</code>. Like SQLite's, <code>get_varint</code> trusts that the whole varint is there; on a page that may be damaged, check first that the 9 bytes after <code>p</code> are still inside the page.</p>
+          <p>SQLite's own <code>sqlite3GetVarint</code> and <code>sqlite3PutVarint</code>, in <code>src/util.c</code>, do the same with the loop unrolled and the 1- and 2-byte cases handled first, since nearly every varint in a file is that short. Run side by side on 2,000,000 values, including every power of two minus one, −1 to −6 and random values of every length, the two functions above give the same bytes and the same values as SQLite's.</p>
+          <h2 id="utf-8-the-same-idea-for-characters">UTF-8: the same idea for characters</h2>
+          <p>Unicode gives every character a number, its <strong>code point</strong>, from 0 to 1,114,111, written U+ and hexadecimal: Z is U+005A, ë is U+00EB, ✓ is U+2713 and 🙂 is U+1F642. Most text uses small code points, so four fixed bytes per character would be mostly zeros again. UTF-8 stores each code point in 1 to 4 bytes.</p>
+          <section class="result" aria-labelledby="utf8">
+          <blockquote>
+          <p id="utf8" class="point"><strong>UTF-8:</strong> a code point below 128 is one byte, <code>0xxxxxxx</code>, the same byte as in ASCII. A larger one is a <strong>lead byte</strong> whose leading 1s count the bytes of the character, <code>110xxxxx</code> for 2, <code>1110xxxx</code> for 3, <code>11110xxx</code> for 4, then <strong>continuation bytes</strong> <code>10xxxxxx</code> with 6 bits each. The bits of the code point fill the x's from the left, high bits first.</p>
+          </blockquote>
+          <table>
+          <thead>
+          <tr>
+          <th>Code points</th>
+          <th>Bytes</th>
+          <th>Lead byte</th>
+          <th>Bits for the code point</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>U+0000 to U+007F</td>
+          <td>1</td>
+          <td><code>0xxxxxxx</code></td>
+          <td>7</td>
+          </tr>
+          <tr>
+          <td>U+0080 to U+07FF</td>
+          <td>2</td>
+          <td><code>110xxxxx</code></td>
+          <td>5 + 6 = 11</td>
+          </tr>
+          <tr>
+          <td>U+0800 to U+FFFF</td>
+          <td>3</td>
+          <td><code>1110xxxx</code></td>
+          <td>4 + 6 + 6 = 16</td>
+          </tr>
+          <tr>
+          <td>U+10000 to U+10FFFF</td>
+          <td>4</td>
+          <td><code>11110xxx</code></td>
+          <td>3 + 6 + 6 + 6 = 21</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Press Step to encode the text from the file above one character at a time, or type your own. Rust bits are the length marker of a lead byte, blue bits the <code>10</code> of a continuation byte, green bits the 1s of the code point.</p>
+          <p><img src="assets/utf8.svg" alt="The text Zoë ✓ 🙂 in UTF-8, one row per byte: 7 characters, 13 bytes. Z, o and the spaces are one byte each. ë, U+00EB, is c3 ab: lead byte 110 then 5 bits, continuation byte 10 then 6 bits. ✓, U+2713, is e2 9c 93, with lead 1110. 🙂, U+1F642, is f0 9f 99 82, with lead 11110." width="340" height="352" data-live="utf8" decoding="async"></p>
+          <p>Valid UTF-8 always uses the shortest form. So <code>c0</code> and <code>c1</code>, which could only start a 2-byte form of a code point below 128, never appear, and neither do <code>f5</code> to <code>ff</code>, which would go past U+10FFFF. The code points U+D800 to U+DFFF, which UTF-16 reserves for its own use, are not encoded either.</p>
+          <p><strong>It finds its own place.</strong> A continuation byte is always <code>80</code> to <code>bf</code>, and a lead or ASCII byte never is. So a reader that lands on any byte, after a seek or in a damaged file, backs up over at most three continuation bytes and is at the start of a character; from there it reads correctly. A broken byte spoils one character, not the rest of the text. This is called <strong>self-synchronizing</strong>. Varints are not: the <code>2c</code> inside <code>82 2c</code> looks just like a 1-byte varint, 44, so a varint reader must start at a known boundary.</p>
+          <p><strong>Counting characters</strong> means counting the bytes that are not continuation bytes, <code>(b &amp; 0xc0) != 0x80</code>. In SQLite, <code>length('Zoë ✓ 🙂')</code> is 7, while the text is 13 bytes long.</p>
+          </section>
+          <h2 id="byte-order-is-character-order">Byte order is character order</h2>
+          <section class="result" aria-labelledby="utf8-order">
+          <blockquote>
+          <p id="utf8-order" class="point"><strong>UTF-8 sorts like its code points:</strong> comparing two UTF-8 strings byte by byte, as <code>memcmp</code> does, puts them in the same order as comparing their code points one by one.</p>
+          </blockquote>
+          <p>The reason is in the picture below. A larger code point needs at least as many bytes, and longer forms start with larger lead bytes: <code>00</code>–<code>7f</code>, then <code>c2</code>–<code>df</code>, <code>e0</code>–<code>ef</code>, <code>f0</code>–<code>f4</code>. Within one length the bits of the code point are laid out high bits first, like a <a class="note-link" href="../../notes/numbers-in-bytes/#byte-order">big-endian</a> number, so the bytes compare as the code points do.</p>
+          <p><img src="assets/ranges.svg" alt="The four lengths of UTF-8 in code-point order. U+0000 to U+007F: 1 byte, first byte 00 to 7f. U+0080 to U+07FF: 2 bytes, first byte c2 to df. U+0800 to U+FFFF: 3 bytes, first byte e0 to ef. U+10000 to U+10FFFF: 4 bytes, first byte f0 to f4. Going down, both the code points and the first bytes grow." width="340" height="276" loading="lazy" decoding="async"></p>
+          <p>Press Step to compare two strings the way <code>memcmp</code> does, from the left until two bytes differ, and see that the code points give the same answer. Try each pair: a short form against a longer one, two 2-byte characters with the same lead byte, and plain ASCII against everything else.</p>
+          <p><img src="assets/sorting.svg" alt="Comparing Zoë and Zo✓ byte by byte. Their bytes are 5a 6f c3 ab and 5a 6f e2 9c 93. The first two bytes are equal; the third differs, c3 against e2, so Zoë comes first. By code point: ë is U+00EB and ✓ is U+2713, the same answer." width="340" height="214" data-live="sorting" decoding="async"></p>
+          <p>Databases rely on this. SQLite's default collation, <code>BINARY</code>, compares text with <code>memcmp</code>, and an index on a text column is kept in that order, so it is code-point order without decoding a single character. <code>sqlite3</code> sorts the five strings of the picture as <code>Zoz Zoé Zoë Zo✓ Zo🙂</code>, exactly as their code points do. Code-point order is not dictionary order, though: <code>Zoz</code> before <code>Zoé</code> is what code points say, not what a dictionary says. Dictionary order needs a collation that knows the language.</p>
+          </section>
           <h2 id="cost">Cost</h2>
+          <p>Sizes: a stream of L bytes holding k varints; a UTF-8 text of L bytes. One shift, mask or comparison on a 64-bit word counts as one step.</p>
           <table>
           <thead>
           <tr>
@@ -61,31 +282,68 @@
           </thead>
           <tbody>
           <tr>
-          <td>Encode or decode one value</td>
+          <td>Encode or decode one SQLite varint</td>
           <td>O(1), at most 9 bytes</td>
           <td>O(1)</td>
           <td>worst</td>
           </tr>
           <tr>
-          <td>Decode k values in L bytes</td>
+          <td>Encode or decode one 64-bit LEB128 varint</td>
+          <td>O(1), at most 10 bytes</td>
+          <td>O(1)</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Length of a value's varint, from its highest 1 bit</td>
+          <td>O(1)</td>
+          <td>O(1)</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Decode k varints in L bytes</td>
           <td>O(L)</td>
           <td>O(k)</td>
           <td>exact</td>
           </tr>
           <tr>
+          <td>Find the i-th varint in a stream</td>
+          <td>O(bytes before it)</td>
+          <td>O(1)</td>
+          <td>exact</td>
+          </tr>
+          <tr>
+          <td>Encode or decode one UTF-8 character</td>
+          <td>O(1), at most 4 bytes</td>
+          <td>O(1)</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Count the characters in L bytes of UTF-8</td>
+          <td>O(L)</td>
+          <td>O(1)</td>
+          <td>exact</td>
+          </tr>
+          <tr>
+          <td>Find the start of the character holding a given byte</td>
+          <td>O(1), at most 3 bytes back</td>
+          <td>O(1)</td>
+          <td>worst</td>
+          </tr>
+          <tr>
           <td>Compare two UTF-8 strings</td>
-          <td>O(shorter length)</td>
+          <td>O(length of the shorter)</td>
           <td>O(1)</td>
           <td>worst</td>
           </tr>
           </tbody>
           </table>
+          <p>The constant cases are a few instructions per byte, and most varints in a file are 1 or 2 bytes, which SQLite's code handles first. What costs is the lack of random access: the i-th varint or the i-th character can only be found by reading everything before it. Decoding is never the slow part of reading a database; getting the page from disk is.</p>
           <h2 id="where-it-is-used">Where it is used</h2>
           <ul>
-          <li><a class="note-link" href="../../notes/building-sqlite-02-varints-and-records/">Varints and the Record Format</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-03-b-tree-pages/">B-Tree Pages</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-07-filtering-and-counting/">Filtering and Counting</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-08-index-lookup/">Looking Up Rows with an Index</a></li>
+          <li><a class="note-link" href="../../notes/building-sqlite-02-varints-and-records/">Varints and the Record Format</a>: reads the payload size and row id at the start of each cell, the record header's size and its serial types as <a class="self-link" href="#sqlite-varint">SQLite varints</a>, one after another as in <a class="self-link" href="#reading-varints-one-after-another">the stream picture</a>; text columns are <a class="self-link" href="#utf8">UTF-8</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-03-b-tree-pages/">B-Tree Pages</a>: a table leaf cell starts with two varints, the payload size and the row id, and an interior cell holds a 4-byte child page number then the key as a varint; walking the cells reads those varints <a class="self-link" href="#prefix-free">from left to right</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-07-filtering-and-counting/">Filtering and Counting</a>: compares text values in a <code>WHERE</code> byte by byte, as SQLite's <code>BINARY</code> collation does, which gives <a class="self-link" href="#utf8-order">code-point order</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-08-index-lookup/">Looking Up Rows with an Index</a>: index cells start with a <a class="self-link" href="#sqlite-varint">varint</a> payload size, and the binary search over text keys compares UTF-8 bytes, which is <a class="self-link" href="#utf8-order">code-point order</a>.</li>
           </ul>
         </article>
 
@@ -93,8 +351,35 @@
           <nav aria-labelledby="on-this-page">
             <h2 id="on-this-page">On this page</h2>
             <ol>
-              <li><a href="#what-it-is">What it is</a></li>
-              <li><a href="#picture">Picture</a></li>
+              <li><a href="#the-idea">The idea</a></li>
+              <li><a href="#where-does-a-value-end">Where does a value end?</a>
+                <ol>
+                  <li><a href="#prefix-free">Prefix-free code</a></li>
+                </ol>
+              </li>
+              <li><a href="#seven-bits-at-a-time">Seven bits at a time</a>
+                <ol>
+                  <li><a href="#varint">Varint</a></li>
+                </ol>
+              </li>
+              <li><a href="#sqlite-s-varint">SQLite's varint</a>
+                <ol>
+                  <li><a href="#sqlite-varint">SQLite varint</a></li>
+                </ol>
+              </li>
+              <li><a href="#a-varint-in-a-real-file">A varint in a real file</a></li>
+              <li><a href="#reading-varints-one-after-another">Reading varints one after another</a></li>
+              <li><a href="#the-code">The code</a></li>
+              <li><a href="#utf-8-the-same-idea-for-characters">UTF-8</a>
+                <ol>
+                  <li><a href="#utf8">UTF-8</a></li>
+                </ol>
+              </li>
+              <li><a href="#byte-order-is-character-order">Byte order is character order</a>
+                <ol>
+                  <li><a href="#utf8-order">UTF-8 sorts like its code points</a></li>
+                </ol>
+              </li>
               <li><a href="#cost">Cost</a></li>
               <li><a href="#where-it-is-used">Where it is used</a></li>
             </ol>

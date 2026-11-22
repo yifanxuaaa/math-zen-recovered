@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 148" width="340" height="148" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>300 as a SQLite varint. 300 is 10 0101100 in binary, 9 bits, so it needs two groups of 7. The first byte holds bits 13 to 7, 0000010, with its high bit set to 1 because another byte follows: 82. The second byte holds bits 6 to 0, 0101100, with its high bit 0 because it is the last: 2c. Two bytes instead of eight.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">300 as a SQLite varint</text>
+<text x="12.0" y="38.0" text-anchor="start" fill="#26392f" font-size="11">300 = 10 0101100 in binary: 9 bits, so 2 groups of 7</text>
+<text x="65.5" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="9">more?</text>
+<text x="136.0" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="9">7 bits of the number</text>
+<text x="214.0" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="9">hex</text>
+<text x="240.0" y="58.0" text-anchor="start" fill="#5d6b60" font-size="9">holds</text>
+<text x="12.0" y="80.0" text-anchor="start" fill="#5d6b60" font-size="10">byte 1</text>
+<rect x="58.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#f4e1d9" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="65.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#26392f">1</text>
+<rect x="80.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="87.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="96.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="103.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="112.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="119.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="128.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="135.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="144.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="151.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="160.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="167.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#26392f">1</text>
+<rect x="176.0" y="66.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="183.5" y="79.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<text x="214.0" y="81.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f" font-weight="600">82</text>
+<text x="240.0" y="80.0" text-anchor="start" fill="#5d6b60" font-size="10">bits 13–7</text>
+<text x="12.0" y="106.0" text-anchor="start" fill="#5d6b60" font-size="10">byte 2</text>
+<rect x="58.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="65.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#26392f">0</text>
+<rect x="80.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="87.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="96.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="103.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#26392f">1</text>
+<rect x="112.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="119.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="128.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="135.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#26392f">1</text>
+<rect x="144.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#dfeadf" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="151.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#26392f">1</text>
+<rect x="160.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="167.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<rect x="176.0" y="92.0" width="15.0" height="20.0" rx="1.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="0.8"/>
+<text x="183.5" y="105.6" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#5d6b60">0</text>
+<text x="214.0" y="107.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f" font-weight="600">2c</text>
+<text x="240.0" y="106.0" text-anchor="start" fill="#5d6b60" font-size="10">bits 6–0</text>
+<text x="170.0" y="134.0" text-anchor="middle" fill="#2d6a4f" font-weight="600" font-size="13">2 bytes instead of 8</text>
+</svg>

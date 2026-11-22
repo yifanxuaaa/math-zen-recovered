@@ -25,9 +25,14 @@ Walk every page of a table and count its rows, matching `SELECT count(*)` in `sq
 
 ### The idea
 
-- The page header and the cell pointer array.
-- Leaf and interior pages; table B-trees (keyed by rowid) and index B-trees.
-- Payloads too big for a page, and the overflow pages that hold the rest.
+- **Cell**: one entry in a page. On a table leaf it is a rowid (the row's number) and the row's record; on an interior page it is a child page number and a key that separates that child from the next.
+- **Page header**: the first 8 bytes of a page (12 on an interior page): what kind of page it is, how many cells it has, and where its free space is. **Cell pointer array**: 2-byte offsets right after the header, one per cell, in key order, so the cells themselves can sit anywhere in the page.
+- **Leaf and interior pages**: leaves hold the entries; interior pages only point down to other pages. A **table B-tree** is keyed by rowid and keeps its rows in the leaves; an **index B-tree** is keyed by (value, rowid) and keeps keys in its interior pages too.
+- **Overflow**: a payload too big for its page keeps its first part in the page and the rest in a chain of overflow pages. Each overflow page starts with the number of the next, so it holds U − 4 bytes, and the chain can only be read one page after another.
+
+**Picture:** A real page of the test database drawn as a strip of U bytes: the header, the cell pointer array growing from the front, the cells growing from the back and the free gap between them. Step follows each pointer to its cell; then the walk visits the table's pages one by one and adds up the cell counts of the leaves. It moves only when you press Play, and replays a real minisql run.
+
+Builds on: B-Trees (Algorithms corner), [The External-Memory Model](../external-memory-model/index.md).
 
 ### The code
 
@@ -35,7 +40,15 @@ Adds `src/btree.c` (reading). The code blocks come from the tag `minisql-03`: th
 
 ### Cost
 
-One page read per page visited. A payload of L bytes that does not fit costs about ⌈(L − local)/(U − 4)⌉ extra reads for its overflow pages.
+| Operation · case | Page reads | Page writes | CPU time | RAM |
+| --- | --- | --- | --- | --- |
+| Read a page and find cell i · exact | 1 | 0 | O(1) | O(P) |
+| Count rows (walk the whole table tree) · exact | about (N/r)(1 + 1/(f−1)): 11,140 on the 45 MB file | 0 | O(pages read): a leaf's header gives its cell count | O(h·P) |
+| Read a payload of L bytes that overflows · exact | ⌈(L − local)/(U − 4)⌉ extra, one after another | 0 | O(L) | O(L) to assemble it |
+
+Page reads dominate: counting reads every page of the table once (11,111 leaves and 29 interior pages on the 45 MB file, with r ≈ 36 and f ≈ 384), and an overflow chain cannot be read in parallel because each page names the next.
+
+Measured: to be filled from `bench/results.csv` when the lesson is written.
 
 ### How SQLite does it
 

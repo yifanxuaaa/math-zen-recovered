@@ -49,13 +49,52 @@
           <p>Parse <code>SELECT</code> statements with a column list and a <code>WHERE</code> clause into a tree, and reject bad input with the position of the error.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>The grammar of the subset this chapter supports.</li>
-          <li>A tokenizer, then a recursive-descent parser.</li>
+          <li><strong>Token</strong>: the smallest piece of a statement that means something: a keyword (<code>SELECT</code>), a name (<code>t</code>), a number, a string in quotes, or a symbol (<code>&gt;=</code>). The <strong>tokenizer</strong> turns the characters into tokens in one pass, skipping spaces and comments.</li>
+          <li><strong>Grammar</strong>: the rules for which sequences of tokens make a valid statement, written down for the small part of SQL this chapter supports.</li>
+          <li><strong>Recursive-descent parser</strong>: one C function per grammar rule, each calling the functions of the rules inside it. Operator precedence (<code>AND</code> binds tighter than <code>OR</code>) comes from one function per level.</li>
+          <li><strong>Parse tree</strong>: what the parser returns, the statement as a tree of nodes, ready to be run. A token that fits no rule stops the parser with its position.</li>
           </ul>
+          <p><strong>Picture:</strong> The characters of <code>SELECT a, b FROM t WHERE a &gt; 5 AND b = 'x'</code> turn into tokens one by one; then Step builds the tree node by node, beside the stack of parser functions that are running. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-parsing-expressions" href="../../notes/parsing-expressions/">Parsing and Evaluating Expressions</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/tokenize.c</code>, <code>src/parse.c</code>. The code blocks come from the tag <code>minisql-06</code>: the lines this lesson adds to <code>minisql-05</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>O(n) time and memory for a statement of n characters. No page reads.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Tokenize n characters · exact</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(n)</td>
+          <td>O(t) tokens</td>
+          </tr>
+          <tr>
+          <td>Parse t tokens · exact</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(t)</td>
+          <td>O(e) tree nodes, plus a call stack as deep as the nesting</td>
+          </tr>
+          <tr>
+          <td>Reject bad input · worst</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(n): it stops at the first bad token</td>
+          <td>O(e)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Nothing touches the disk: a statement is a few dozen characters, so parsing takes microseconds and never matters next to a scan.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>tokenize.c</code>, <code>sqlite3GetToken</code>; <code>parse.y</code> (SQLite uses the Lemon parser generator).</p>
           <p>Reading: SQLite docs: &quot;SQL As Understood By SQLite&quot;.</p>

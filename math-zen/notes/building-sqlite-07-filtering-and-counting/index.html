@@ -49,13 +49,52 @@
           <p><code>SELECT a, b FROM t WHERE ...</code> and <code>SELECT count(*)</code> give the same answers as <code>sqlite3</code>.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>Evaluating an expression against a row.</li>
-          <li>SQLite's comparison rules: NULL, and comparing values of different types.</li>
+          <li><strong>Evaluating an expression</strong>: the <code>WHERE</code> clause is a tree from Lesson 6. For each row the scan finds, minisql computes the tree from the leaves up, reading only the columns it names, and keeps the row when the result is true.</li>
+          <li><strong>NULL</strong>: a missing value. Comparing anything with NULL gives NULL (&quot;unknown&quot;), not false, and <code>WHERE</code> keeps a row only when the answer is true.</li>
+          <li><strong>Comparing values of different types</strong>: SQLite sorts NULL first, then numbers (integers and floats compared by their value), then text, then blobs. A column's declared type can first turn the text <code>'5'</code> into the number 5; the rules are in &quot;Datatypes In SQLite&quot;.</li>
+          <li><strong><code>count(*)</code></strong>: one counter, increased for each row that passes.</li>
           </ul>
+          <p><strong>Picture:</strong> A row's values flow up the expression tree of a real <code>WHERE</code> clause, each node lighting up with its value (true, false or NULL); rows that come out true are printed, and a counter ticks for <code>count(*)</code>. Step moves one node at a time. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-parsing-expressions" href="../../notes/parsing-expressions/">Parsing and Evaluating Expressions</a>, <a class="note-link" id="uses-binary-search" href="../../notes/binary-search/">Binary Search and Sorted Keys</a>, <a class="note-link" id="uses-floating-point-numbers" href="../../notes/floating-point-numbers/">Floating-Point Numbers</a>, <a class="note-link" id="uses-variable-length-codes" href="../../notes/variable-length-codes/">Variable-Length Codes</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/exec.c</code> (expressions). The code blocks come from the tag <code>minisql-07</code>: the lines this lesson adds to <code>minisql-06</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>The scan's page reads, plus the cost of the expression on each row. <code>count(*)</code> needs O(1) extra memory.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Compare two values · worst</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(1) for numbers, O(length) for text and blobs</td>
+          <td>O(1)</td>
+          </tr>
+          <tr>
+          <td><code>SELECT</code> columns <code>WHERE</code> an expression · exact</td>
+          <td>the scan's (N/r)(1 + 1/(f−1))</td>
+          <td>0</td>
+          <td>O(N·e), plus decoding the columns used: O(j + L_j) each</td>
+          <td>O(h·P + e)</td>
+          </tr>
+          <tr>
+          <td><code>count(*)</code> with a <code>WHERE</code> · exact</td>
+          <td>the scan's (N/r)(1 + 1/(f−1))</td>
+          <td>0</td>
+          <td>O(N·e)</td>
+          <td>O(h·P + e), the counter O(1)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>The scan's page reads still dominate; the expression adds CPU for each row, which shows only when the file is already in the operating system's cache.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>expr.c</code>; <code>vdbe.c</code>, the comparison opcodes.</p>
           <p>Reading: SQLite docs: &quot;Datatypes In SQLite&quot;.</p>

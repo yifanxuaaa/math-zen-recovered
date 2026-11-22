@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 178" width="340" height="178" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>One byte, 0x2e: eight bits with their weights, two hexadecimal digits, and the number 46</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">One byte: 0010 1110 = 0x2e = 46</text>
+<text x="61.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">128</text>
+<rect x="46.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="61.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#5d6b60">0</text>
+<text x="95.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">64</text>
+<rect x="80.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="95.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#5d6b60">0</text>
+<text x="129.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">32</text>
+<rect x="114.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="129.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">1</text>
+<text x="163.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">16</text>
+<rect x="148.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="163.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#5d6b60">0</text>
+<text x="201.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">8</text>
+<rect x="186.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="201.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">1</text>
+<text x="235.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">4</text>
+<rect x="220.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="235.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">1</text>
+<text x="269.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">2</text>
+<rect x="254.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="269.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">1</text>
+<text x="303.0" y="46.0" text-anchor="middle" fill="#5d6b60" font-size="10">1</text>
+<rect x="288.0" y="52.0" width="30.0" height="32.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="303.0" y="73.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#5d6b60">0</text>
+<text x="36.0" y="46.0" text-anchor="end" fill="#5d6b60" font-size="10">weight</text>
+<path d="M46 92 V98 H178 V92 M112.0 98 V104" fill="none" stroke="#5d6b60" stroke-width="1"/>
+<text x="112.0" y="126.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="22" fill="#2d6a4f" font-weight="600">2</text>
+<text x="112.0" y="142.0" text-anchor="middle" fill="#5d6b60" font-size="10">0010 = 2</text>
+<path d="M186 92 V98 H318 V92 M252.0 98 V104" fill="none" stroke="#5d6b60" stroke-width="1"/>
+<text x="252.0" y="126.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="22" fill="#2d6a4f" font-weight="600">e</text>
+<text x="252.0" y="142.0" text-anchor="middle" fill="#5d6b60" font-size="10">1110 = 14</text>
+<text x="170.0" y="166.0" text-anchor="middle" fill="#26392f" font-size="12">32 + 8 + 4 + 2 = 46 = 2 × 16 + 14</text>
+</svg>

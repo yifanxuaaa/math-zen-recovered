@@ -49,13 +49,56 @@
           <p>Run minisql and <code>sqlite3</code> on the same file at once; neither ever reads a half-finished commit.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>The lock states: unlocked, shared, reserved, pending, exclusive.</li>
-          <li>POSIX advisory locks and the lock-byte page.</li>
+          <li><strong>Lock</strong>: a mark a program puts on the file so other programs know what it is doing. SQLite has five states: <strong>unlocked</strong>; <strong>shared</strong> (reading, and many programs can share it); <strong>reserved</strong> (one program plans to write, readers carry on); <strong>pending</strong> (the writer waits for the readers to leave, and no new reader may start); <strong>exclusive</strong> (writing the database file, nobody else inside).</li>
+          <li><strong>POSIX advisory locks</strong>: <code>fcntl</code> locks on ranges of bytes of a file. &quot;Advisory&quot; means they stop only programs that check them. SQLite locks bytes on the <strong>lock-byte page</strong>, the page at offset 1 GiB, which never holds data.</li>
+          <li><strong>Never waiting in the kernel</strong>: the locks are taken with <code>F_SETLK</code>, which returns at once if another program holds the lock. The program then gets a BUSY error (&quot;database is locked&quot;), or, with a <code>busy_timeout</code>, sleeps and tries again.</li>
+          <li><strong>Seeing another program's commit</strong>: on taking a shared lock, minisql compares the change counter on page 1 with the one it saw last; if it changed, its whole page cache is stale and is dropped.</li>
           </ul>
+          <p><strong>Picture:</strong> Two programs on one file, minisql and <code>sqlite3</code>, from a real run: their lock states move along a ladder from unlocked to exclusive, the locked bytes light up on the lock-byte page, and a reader that arrives during pending gets BUSY and retries. It moves only when you press Play, and replays a real minisql run.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/pager.c</code> (locks), <code>src/os.c</code>. The code blocks come from the tag <code>minisql-15</code>: the lines this lesson adds to <code>minisql-14</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>O(1) system calls per transaction. The real cost is waiting: a writer waits for readers to finish. Measured with one and with several readers.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th><code>fsync</code></th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Take or release a lock · exact</td>
+          <td>0</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(1) <code>fcntl</code> calls</td>
+          <td>O(1)</td>
+          </tr>
+          <tr>
+          <td>Start reading after another program committed · worst</td>
+          <td>up to B, as the dropped cache refills</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(B·P)</td>
+          <td>the cache's B·P</td>
+          </tr>
+          <tr>
+          <td>A lock that is taken · worst</td>
+          <td>0</td>
+          <td>0</td>
+          <td>0</td>
+          <td>one <code>fcntl</code> per try, until <code>busy_timeout</code> runs out</td>
+          <td>O(1)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Waiting dominates, not the lock calls: a writer must wait for every reader to leave before it can write the database, and a program that finds a lock taken either fails at once or sleeps and tries again.</p>
+          <p>Why a reader never sees a half-finished commit: the writer needs the exclusive lock to change the database file, and no shared lock can be held at the same time (SQLite, &quot;File Locking And Concurrency In SQLite Version 3&quot;; how <code>fcntl</code> record locks behave: Stevens and Rago, <em>Advanced Programming in the UNIX Environment</em>, 3rd ed., §14.3).</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>os_unix.c</code>.</p>
           <p>Reading: File format: &quot;The Lock-Byte Page&quot;; SQLite docs: &quot;File Locking And Concurrency In SQLite Version 3&quot;.</p>

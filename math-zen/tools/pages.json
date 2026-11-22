@@ -64,6 +64,16 @@
     "notes/building-sqlite-15-locking",
     "notes/building-sqlite-16-write-ahead-log",
     "notes/building-sqlite-17-compiling-to-bytecode",
-    "notes/building-sqlite-18-query-planner"
+    "notes/building-sqlite-18-query-planner",
+    "notes/numbers-in-bytes",
+    "notes/floating-point-numbers",
+    "notes/variable-length-codes",
+    "notes/binary-search",
+    "notes/big-o-and-cost",
+    "notes/external-memory-model",
+    "notes/caching-and-page-replacement",
+    "notes/free-lists-and-fragmentation",
+    "notes/checksums",
+    "notes/parsing-expressions"
   ]
 }

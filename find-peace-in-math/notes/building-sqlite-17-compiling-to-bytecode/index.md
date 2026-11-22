@@ -25,8 +25,13 @@ tags: []
 
 ### The idea
 
-- Opcodes, registers and cursors.
-- Compiling the parse tree into a program.
+- **Bytecode**: the query turned into a short program of simple instructions for a small virtual machine inside minisql, much as SQLite does. Each instruction is an **opcode**, such as "open a cursor on table t", "move to the first row", "read column 2", "jump if greater" or "output a row".
+- **Registers**: numbered slots that hold values while the program runs. **Cursors**: the same cursors as in Lesson 5, one for each open table or index.
+- **Compiling**: walking the parse tree from Lesson 6 and writing out instructions; a `WHERE` becomes a test and a jump, and the scan becomes a loop that jumps back.
+
+**Picture:** `EXPLAIN`'s program for a real query beside the table: Step runs one opcode at a time, with the program counter, the registers and the cursor's position changing, and each "output a row" printing one. It moves only when you press Play, and replays a real minisql run.
+
+Builds on: [Parsing and Evaluating Expressions](../parsing-expressions/index.md).
 
 ### The code
 
@@ -34,7 +39,14 @@ Adds `src/vm.c`, `src/compile.c`. The code blocks come from the tag `minisql-17`
 
 ### Cost
 
-Compiling is O(n) for a statement of n characters. Running reads the same pages as before, plus the cost of dispatching each opcode for each row.
+| Operation · case | Page reads | Page writes | CPU time | RAM |
+| --- | --- | --- | --- | --- |
+| Compile a statement · exact | 0 | 0 | O(n + e): tokenize, parse, emit | O(e) instructions |
+| Run a scan with a `WHERE` · exact | the scan's (N/r)(1 + 1/(f−1)), as in Lesson 7 | 0 | O(N·e) opcodes | O(h·P), plus the registers |
+
+Page reads still dominate; dispatching each opcode adds a few nanoseconds per row, which shows only when the file is already cached.
+
+Measured: to be filled from `bench/results.csv` when the lesson is written.
 
 ### How SQLite does it
 

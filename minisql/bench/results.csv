@@ -1,5 +1,7 @@
-date,tag,lesson,workload,file_bytes,program,median_ms,peak_kb,reads,read_bytes
-2026-11-23 03:53,minisql-01,1,".dbinfo, 8 KB file",8192,minisql,3.53,1424,1,100
-2026-11-23 03:53,minisql-01,1,".dbinfo, 8 KB file",8192,sqlite3,5.95,2816,,
-2026-11-23 03:53,minisql-01,1,".dbinfo, 45 MB file",45633536,minisql,3.33,1424,1,100
-2026-11-23 03:53,minisql-01,1,".dbinfo, 45 MB file",45633536,sqlite3,6.28,2816,,
+date,tag,machine,os,compiler,sqlite3_version,lesson,workload,file_bytes,program,median_ms,peak_kib,reads,read_bytes
+2026-11-23 04:16,minisql-01,"Apple M3 Max, 36 GiB",macOS 26.4.1,Apple clang version 16.0.0 (clang-1600.0.26.6),3.51.0 (Apple build),1,process start only,,minisql,3.55,1408,0,0
+2026-11-23 04:16,minisql-01,"Apple M3 Max, 36 GiB",macOS 26.4.1,Apple clang version 16.0.0 (clang-1600.0.26.6),3.51.0 (Apple build),1,process start only,,sqlite3,6.42,1840,,
+2026-11-23 04:16,minisql-01,"Apple M3 Max, 36 GiB",macOS 26.4.1,Apple clang version 16.0.0 (clang-1600.0.26.6),3.51.0 (Apple build),1,".dbinfo, 8 KB file",8192,minisql,3.87,1424,1,100
+2026-11-23 04:16,minisql-01,"Apple M3 Max, 36 GiB",macOS 26.4.1,Apple clang version 16.0.0 (clang-1600.0.26.6),3.51.0 (Apple build),1,".dbinfo, 8 KB file",8192,sqlite3,7.80,2816,,
+2026-11-23 04:16,minisql-01,"Apple M3 Max, 36 GiB",macOS 26.4.1,Apple clang version 16.0.0 (clang-1600.0.26.6),3.51.0 (Apple build),1,".dbinfo, 45 MB file",45633536,minisql,4.08,1424,1,100
+2026-11-23 04:16,minisql-01,"Apple M3 Max, 36 GiB",macOS 26.4.1,Apple clang version 16.0.0 (clang-1600.0.26.6),3.51.0 (Apple build),1,".dbinfo, 45 MB file",45633536,sqlite3,6.79,2848,,

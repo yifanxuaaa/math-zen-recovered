@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f1">
+    <meta name="description" content="Note on Math Zen: Binary Search and Sorted Keys.">
+    <title>Binary Search and Sorted Keys — Math Zen</title>
+    <link rel="icon" href="../../assets/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+    <link rel="preload" href="../../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../assets/peek.js" defer></script>
+    <script src="../../assets/zen.js" defer></script>
+  </head>
+  <body class="math">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="brand" href="../../" aria-label="Math Zen home">
+        <img class="brand-mark" src="../../assets/avatar.png" alt="" width="40" height="40">
+        <span>Math Zen<span class="brand-dot">.</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="../../#topics" aria-current="true">Topics</a>
+        <a href="../../#about">About</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <nav class="crumbs container" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../topics/algorithms/">Algorithms &amp; Data Structures</a><span aria-hidden="true">/</span><span aria-current="page">Binary Search and Sorted Keys</span></nav>
+
+      <header class="paper-hero container">
+        <div>
+          <p class="eyebrow">Note</p>
+          <h1>Binary Search and Sorted Keys</h1>
+          <p class="page-tags"><span class="tag tag-planned">Planned</span></p>
+          <p class="paper-meta"><span>Algorithms &amp; Data Structures</span></p>
+          <p class="draft-note">Foundations, Algorithms corner. A placeholder: what the note will cover.</p>
+        </div>
+        <!-- This page's one mascot gesture. -->
+        <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
+      </header>
+
+      <div class="paper-layout container">
+        <article class="prose">
+          <h2 id="what-it-is">What it is</h2>
+          <p>Searching a sorted array by halving, the position where a missing key would go, and composite keys such as (value, rowid) compared field by field.</p>
+          <h2 id="picture">Picture</h2>
+          <p>Play moves the low and high markers over a page of sorted keys, halving the range until the key, or its place, is found. It moves only when you press Play.</p>
+          <h2 id="cost">Cost</h2>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation</th>
+          <th>Time</th>
+          <th>Space</th>
+          <th>Case</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Search n sorted keys</td>
+          <td>O(log n)</td>
+          <td>O(1)</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Insert into a sorted array</td>
+          <td>O(n)</td>
+          <td>O(1)</td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Compare two keys of k fields</td>
+          <td>O(k)</td>
+          <td>O(1)</td>
+          <td>worst</td>
+          </tr>
+          </tbody>
+          </table>
+          <h2 id="where-it-is-used">Where it is used</h2>
+          <ul>
+          <li><a class="note-link" href="../../notes/building-sqlite-07-filtering-and-counting/">Filtering and Counting</a></li>
+          <li><a class="note-link" href="../../notes/building-sqlite-08-index-lookup/">Looking Up Rows with an Index</a></li>
+          <li><a class="note-link" href="../../notes/building-sqlite-10-inserting-into-a-leaf/">Inserting into a Leaf Page</a></li>
+          <li><a class="note-link" href="../../notes/building-sqlite-11-splitting-pages/">Splitting Pages</a></li>
+          </ul>
+        </article>
+
+        <aside class="paper-side">
+          <nav aria-labelledby="on-this-page">
+            <h2 id="on-this-page">On this page</h2>
+            <ol>
+              <li><a href="#what-it-is">What it is</a></li>
+              <li><a href="#picture">Picture</a></li>
+              <li><a href="#cost">Cost</a></li>
+              <li><a href="#where-it-is-used">Where it is used</a></li>
+            </ol>
+          </nav>
+        </aside>
+      </div>
+
+      <section class="paper-after container">
+        <a class="back" href="../../topics/algorithms/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All of Algorithms &amp; Data Structures</a>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <a class="footer-brand" href="../../">Math Zen<span class="brand-dot">.</span></a>
+      <p>Made for the joy of figuring it out.</p>
+      <div class="footer-links"><span>mathzen.me</span><a href="https://github.com/yifanxuaaa/ai-study-note" target="_blank" rel="noopener noreferrer">Original notes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+    </footer>
+  </body>
+</html>

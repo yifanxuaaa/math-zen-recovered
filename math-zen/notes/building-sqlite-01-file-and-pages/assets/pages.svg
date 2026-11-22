@@ -1,36 +1,219 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 252" width="720" height="252" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
-<title>A database file of 6 pages of 4,096 bytes</title>
-<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa59b" stroke-width="2"/></pattern></defs>
-<rect x="24" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
-<rect x="125" y="93" width="6" height="94" fill="url(#hatch)"/>
-<text x="78.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 1</text>
-<text x="26.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 0</text>
-<rect x="25" y="93" width="16" height="94" fill="#f3e6d4" stroke="#c08a4a" stroke-width="1"/>
-<text x="50.0" y="126.0" text-anchor="start" fill="#5d6b60" font-size="11">B-tree</text>
-<text x="50.0" y="142.0" text-anchor="start" fill="#5d6b60" font-size="11">page</text>
-<text x="50.0" y="158.0" text-anchor="start" fill="#5d6b60" font-size="11">(Lesson 3)</text>
-<rect x="140" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
-<rect x="241" y="93" width="6" height="94" fill="url(#hatch)"/>
-<text x="194.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 2</text>
-<text x="142.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 4,096</text>
-<rect x="256" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
-<rect x="357" y="93" width="6" height="94" fill="url(#hatch)"/>
-<text x="310.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 3</text>
-<text x="258.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 8,192</text>
-<rect x="372" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
-<rect x="473" y="93" width="6" height="94" fill="url(#hatch)"/>
-<text x="426.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 4</text>
-<text x="374.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 12,288</text>
-<rect x="488" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
-<rect x="589" y="93" width="6" height="94" fill="url(#hatch)"/>
-<text x="542.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 5</text>
-<text x="490.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 16,384</text>
-<rect x="604" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
-<rect x="705" y="93" width="6" height="94" fill="url(#hatch)"/>
-<text x="658.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 6</text>
-<text x="606.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 20,480</text>
-<text x="24.0" y="30.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Page p starts at byte (p − 1) · P</text>
-<text x="24.0" y="48.0" text-anchor="start" fill="#5d6b60">P = 4,096   N = 6   file size = N · P = 24,576 bytes</text>
-<text x="32.0" y="232.0" text-anchor="start" fill="#9a6a30">▌ the 100-byte header, at the start of page 1</text>
-<text x="354.0" y="232.0" text-anchor="start" fill="#5d6b60">▨ 12 reserved bytes at the end of every page: U = 4,084</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 418" width="400" height="418" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Rows end to end against a file of 6 pages</title>
+<desc>Top: the 40 rows of table t laid end to end, row 37 marked. Bottom: rows.db as 6 pages of 4,096 bytes, with what each page holds: page 1 the schema leaf, page 2 the interior page of t, pages 3 to 6 the leaves of t.</desc>
+<defs><pattern id="pages-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#9aa59b" stroke-width="2"/></pattern></defs>
+<text x="20.0" y="18.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Without pages: the 40 rows of t, end to end</text>
+<text x="20.0" y="34.0" text-anchor="start" fill="#5d6b60" font-size="10.5">a hypothetical file: 11,659 bytes, one row after another</text>
+<g id="pages-row-1">
+<rect x="20.0" y="46.0" width="21.8" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="30.9" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">1</text>
+</g>
+<g id="pages-row-2">
+<rect x="41.8" y="46.0" width="30.9" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="57.2" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">2</text>
+</g>
+<g id="pages-row-3">
+<rect x="72.6" y="46.0" width="39.9" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="92.6" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">3</text>
+</g>
+<g id="pages-row-4">
+<rect x="112.5" y="46.0" width="48.8" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="136.9" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">4</text>
+</g>
+<g id="pages-row-5">
+<rect x="161.3" y="46.0" width="57.8" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="190.2" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">5</text>
+</g>
+<g id="pages-row-6">
+<rect x="219.1" y="46.0" width="17.6" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="227.9" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">6</text>
+</g>
+<g id="pages-row-7">
+<rect x="236.7" y="46.0" width="26.6" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="250.0" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">7</text>
+</g>
+<g id="pages-row-8">
+<rect x="263.3" y="46.0" width="35.5" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="281.1" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">8</text>
+</g>
+<g id="pages-row-9">
+<rect x="298.8" y="46.0" width="44.5" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="321.1" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">9</text>
+</g>
+<g id="pages-row-10">
+<rect x="343.4" y="46.0" width="36.6" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<rect x="20.0" y="76.0" width="16.9" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="361.7" y="58.5" text-anchor="middle" fill="#26392f" font-size="8.5">10</text>
+</g>
+<g id="pages-row-11">
+<rect x="36.9" y="76.0" width="13.3" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="43.5" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">11</text>
+</g>
+<g id="pages-row-12">
+<rect x="50.1" y="76.0" width="22.3" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="61.3" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">12</text>
+</g>
+<g id="pages-row-13">
+<rect x="72.4" y="76.0" width="31.2" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="88.0" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">13</text>
+</g>
+<g id="pages-row-14">
+<rect x="103.6" y="76.0" width="40.2" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="123.8" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">14</text>
+</g>
+<g id="pages-row-15">
+<rect x="143.9" y="76.0" width="49.2" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="168.5" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">15</text>
+</g>
+<g id="pages-row-16">
+<rect x="193.1" y="76.0" width="58.2" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="222.1" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">16</text>
+</g>
+<g id="pages-row-17">
+<rect x="251.2" y="76.0" width="18.0" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="260.2" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">17</text>
+</g>
+<g id="pages-row-18">
+<rect x="269.2" y="76.0" width="26.9" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="282.7" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">18</text>
+</g>
+<g id="pages-row-19">
+<rect x="296.1" y="76.0" width="35.9" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="314.1" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">19</text>
+</g>
+<g id="pages-row-20">
+<rect x="332.0" y="76.0" width="44.9" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="354.5" y="88.5" text-anchor="middle" fill="#26392f" font-size="8.5">20</text>
+</g>
+<g id="pages-row-21">
+<rect x="376.9" y="76.0" width="3.1" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<rect x="20.0" y="106.0" width="50.8" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="45.4" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">21</text>
+</g>
+<g id="pages-row-22">
+<rect x="70.8" y="106.0" width="13.7" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="77.6" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">22</text>
+</g>
+<g id="pages-row-23">
+<rect x="84.5" y="106.0" width="22.6" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="95.8" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">23</text>
+</g>
+<g id="pages-row-24">
+<rect x="107.1" y="106.0" width="31.6" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="122.9" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">24</text>
+</g>
+<g id="pages-row-25">
+<rect x="138.7" y="106.0" width="40.6" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="159.0" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">25</text>
+</g>
+<g id="pages-row-26">
+<rect x="179.3" y="106.0" width="49.6" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="204.1" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">26</text>
+</g>
+<g id="pages-row-27">
+<rect x="228.9" y="106.0" width="58.5" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="258.1" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">27</text>
+</g>
+<g id="pages-row-28">
+<rect x="287.4" y="106.0" width="18.3" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="296.6" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">28</text>
+</g>
+<g id="pages-row-29">
+<rect x="305.7" y="106.0" width="27.3" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="319.4" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">29</text>
+</g>
+<g id="pages-row-30">
+<rect x="333.0" y="106.0" width="36.3" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="351.2" y="118.5" text-anchor="middle" fill="#26392f" font-size="8.5">30</text>
+</g>
+<g id="pages-row-31">
+<rect x="369.3" y="106.0" width="10.7" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<rect x="20.0" y="136.0" width="34.6" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="37.3" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">31</text>
+</g>
+<g id="pages-row-32">
+<rect x="54.6" y="136.0" width="54.2" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="81.7" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">32</text>
+</g>
+<g id="pages-row-33">
+<rect x="108.8" y="136.0" width="14.0" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="115.8" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">33</text>
+</g>
+<g id="pages-row-34">
+<rect x="122.8" y="136.0" width="23.0" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="134.3" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">34</text>
+</g>
+<g id="pages-row-35">
+<rect x="145.8" y="136.0" width="32.0" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="161.8" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">35</text>
+</g>
+<g id="pages-row-36">
+<rect x="177.8" y="136.0" width="41.0" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="198.3" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">36</text>
+</g>
+<g id="pages-row-37">
+<rect x="218.8" y="136.0" width="49.9" height="18.0" fill="#f6efe4" stroke="#b2573f" stroke-width="1.6" class="pages-row"/>
+<text x="243.7" y="148.5" text-anchor="middle" fill="#b2573f" font-size="8.5" font-weight="700">37</text>
+</g>
+<g id="pages-row-38">
+<rect x="268.7" y="136.0" width="58.9" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="298.2" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">38</text>
+</g>
+<g id="pages-row-39">
+<rect x="327.6" y="136.0" width="18.7" height="18.0" fill="#eef2ea" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="337.0" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">39</text>
+</g>
+<g id="pages-row-40">
+<rect x="346.3" y="136.0" width="27.7" height="18.0" fill="#ffffff" stroke="#5d6b60" stroke-width="0.8" class="pages-row"/>
+<text x="360.2" y="148.5" text-anchor="middle" fill="#26392f" font-size="8.5">40</text>
+</g>
+<g id="pages-scan" transform="translate(20.0 46.0)"><path d="M0 -9 L5 -2 L-5 -2 Z" fill="#26392f"/></g>
+<text x="20.0" y="172.0" text-anchor="start" fill="#26392f" id="pages-scan-count" font-size="11.5" font-weight="600">rows read: 0</text>
+<text x="380.0" y="172.0" text-anchor="end" fill="#b2573f" font-size="11.5">looking for row 37</text>
+<text x="20.0" y="194.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">With pages: rows.db, 6 pages of P = 4,096 bytes</text>
+<text x="20.0" y="210.0" text-anchor="start" fill="#5d6b60" font-size="10.5">what each page holds, from SQLite’s dbstat</text>
+<rect x="20.0" y="222.0" width="55.0" height="72.0" fill="#e2e8f3" id="pages-page-1" stroke="#5d6b60" stroke-width="1.1" rx="3"/>
+<text x="47.5" y="237.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-weight="600">page 1</text>
+<text x="47.5" y="253.0" text-anchor="middle" fill="#26392f" font-size="9.5">schema</text>
+<text x="47.5" y="265.0" text-anchor="middle" fill="#26392f" font-size="9.5">leaf</text>
+<text x="28.0" y="288.0" text-anchor="start" fill="#5d6b60" font-size="8.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0</text>
+<rect x="70.0" y="223.0" width="4.0" height="70.0" fill="url(#pages-hatch)" id="pages-res-1" opacity="0"/>
+<rect x="81.0" y="222.0" width="55.0" height="72.0" fill="#efe2ec" id="pages-page-2" stroke="#5d6b60" stroke-width="1.1" rx="3"/>
+<text x="108.5" y="237.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-weight="600">page 2</text>
+<text x="108.5" y="253.0" text-anchor="middle" fill="#26392f" font-size="9.5">t</text>
+<text x="108.5" y="265.0" text-anchor="middle" fill="#26392f" font-size="9.5">interior</text>
+<text x="84.0" y="288.0" text-anchor="start" fill="#5d6b60" font-size="8.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">4,096</text>
+<rect x="131.0" y="223.0" width="4.0" height="70.0" fill="url(#pages-hatch)" id="pages-res-2" opacity="0"/>
+<rect x="142.0" y="222.0" width="55.0" height="72.0" fill="#e5efe6" id="pages-page-3" stroke="#5d6b60" stroke-width="1.1" rx="3"/>
+<text x="169.5" y="237.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-weight="600">page 3</text>
+<text x="169.5" y="253.0" text-anchor="middle" fill="#26392f" font-size="9.5">t leaf</text>
+<text x="169.5" y="265.0" text-anchor="middle" fill="#26392f" font-size="9.5">rows 1–14</text>
+<text x="145.0" y="288.0" text-anchor="start" fill="#5d6b60" font-size="8.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">8,192</text>
+<rect x="192.0" y="223.0" width="4.0" height="70.0" fill="url(#pages-hatch)" id="pages-res-3" opacity="0"/>
+<rect x="203.0" y="222.0" width="55.0" height="72.0" fill="#e5efe6" id="pages-page-4" stroke="#5d6b60" stroke-width="1.1" rx="3"/>
+<text x="230.5" y="237.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-weight="600">page 4</text>
+<text x="230.5" y="253.0" text-anchor="middle" fill="#26392f" font-size="9.5">t leaf</text>
+<text x="230.5" y="265.0" text-anchor="middle" fill="#26392f" font-size="9.5">rows 15–26</text>
+<text x="206.0" y="288.0" text-anchor="start" fill="#5d6b60" font-size="8.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">12,288</text>
+<rect x="253.0" y="223.0" width="4.0" height="70.0" fill="url(#pages-hatch)" id="pages-res-4" opacity="0"/>
+<rect x="264.0" y="222.0" width="55.0" height="72.0" fill="#e5efe6" id="pages-page-5" stroke="#5d6b60" stroke-width="1.1" rx="3"/>
+<text x="291.5" y="237.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-weight="600">page 5</text>
+<text x="291.5" y="253.0" text-anchor="middle" fill="#26392f" font-size="9.5">t leaf</text>
+<text x="291.5" y="265.0" text-anchor="middle" fill="#26392f" font-size="9.5">rows 27–39</text>
+<text x="267.0" y="288.0" text-anchor="start" fill="#5d6b60" font-size="8.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">16,384</text>
+<rect x="314.0" y="223.0" width="4.0" height="70.0" fill="url(#pages-hatch)" id="pages-res-5" opacity="0"/>
+<rect x="325.0" y="222.0" width="55.0" height="72.0" fill="#e5efe6" id="pages-page-6" stroke="#5d6b60" stroke-width="1.1" rx="3"/>
+<text x="352.5" y="237.0" text-anchor="middle" fill="#26392f" font-size="10.5" font-weight="600">page 6</text>
+<text x="352.5" y="253.0" text-anchor="middle" fill="#26392f" font-size="9.5">t leaf</text>
+<text x="352.5" y="265.0" text-anchor="middle" fill="#26392f" font-size="9.5">row 40</text>
+<text x="328.0" y="288.0" text-anchor="start" fill="#5d6b60" font-size="8.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">20,480</text>
+<rect x="375.0" y="223.0" width="4.0" height="70.0" fill="url(#pages-hatch)" id="pages-res-6" opacity="0"/>
+<rect x="21.0" y="223.0" width="4.0" height="70.0" fill="#e9c99c" stroke="#c08a4a" stroke-width="0.8"/>
+<path id="pages-arc" d="M20 294" fill="none" stroke="#2d6a4f" stroke-width="1.8" stroke-dasharray="4 3" opacity="0"/>
+<circle id="pages-hop" cx="20" cy="294" r="5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.2" opacity="0"/>
+<text x="20.0" y="342.0" text-anchor="start" fill="#26392f" id="pages-formula" font-size="12.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">start(p) = (p − 1) · P</text>
+<text x="20.0" y="360.0" text-anchor="start" fill="#26392f" id="pages-reads" font-size="11.5" font-weight="600">page reads: 0</text>
+<text x="20.0" y="380.0" text-anchor="start" fill="#5d6b60" id="pages-u" font-size="11.5">Each page also ends in R reserved bytes (Step on).</text>
+<text x="20.0" y="400.0" text-anchor="start" fill="#5d6b60" font-size="9.5">Not to scale: the header strip on page 1 is 100 of 4,096 bytes,</text>
+<text x="20.0" y="412.0" text-anchor="start" fill="#5d6b60" font-size="9.5">and each hatched reserved strip 12 bytes.</text>
 </svg>

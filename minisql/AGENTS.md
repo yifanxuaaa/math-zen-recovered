@@ -69,6 +69,13 @@ on the site (Databases, "Building a SQLite").
 
 Six sections: Goal, The idea, The code, Cost, How SQLite does it, Checks.
 
+The reader is a programmer who knows some C but has never looked inside a database. Start
+from a question and a picture, say every term in plain words the first time, and prefer an
+animation (with Play, Step and Reset, never starting by itself) to an argument. No proofs:
+state a result, cite where it is shown, give a one-line reason. General foundations (number
+representation, big-O, the external-memory model, caching, binary search, parsing...) live in
+the Algorithms corner; link to them instead of explaining them.
+
 - **The code** never pastes code. A fence names the file and tag and the build fills it in:
 
   ````
@@ -78,15 +85,22 @@ Six sections: Goal, The idea, The code, Cost, How SQLite does it, Checks.
   ````
 
   Lines the tag adds to the previous tag are marked. Tags never move, so line ranges stay true.
-- **Cost** counts page reads and writes (N rows, P page size, U usable bytes, f branching
-  factor, h height, B cached pages), with real numbers beside the O(·).
-- **Checks** shows the tests and a timing table copied from `bench/results.csv`, never from
-  memory, with the predicted page reads beside the measured ones (from `MINISQL_TRACE`).
-- Movable pictures replay a real minisql run and start only on Play.
+- **Cost** is two tables. First `Operation · case | Page reads | Page writes | CPU time | RAM`
+  (plus an fsync column in Lessons 14–16), the case one of exact, worst, expected, amortized,
+  with one sentence under it on what dominates. Then the measurements, copied from
+  `bench/results.csv`, never from memory: `Workload | minisql: time, peak RAM | sqlite3: time,
+  peak RAM | reads predicted → measured`, with a line naming the machine, OS, compiler, sqlite3
+  version and tag.
+- **Symbols**, the same in every lesson: N rows, M pages in the file, P page size, U usable
+  bytes, k columns, L payload bytes, r rows per leaf, f fan-out (children per interior page),
+  h height (pages on a root-to-leaf path), B cached pages, D pages a transaction changes,
+  W and W′ frames and distinct pages in the WAL. RAM is in bytes: O(h·P), not O(h).
+- **Checks** lists the tests and whether the predicted page reads matched the measured ones.
+- Movable pictures replay a real minisql run or a real database made by `sqlite3`.
 
 ## Before you say a lesson is done
 
 - `make test` passes, including every earlier lesson.
-- `make bench` ran and the page's timing table matches `bench/results.csv`.
+- `make bench` ran and the Cost section's measured table matches `bench/results.csv`.
 - The tag `minisql-NN` exists and is pushed; `make clean` leaves no databases behind.
 - The page builds with no warning, and you looked at it in the browser, also at phone width.

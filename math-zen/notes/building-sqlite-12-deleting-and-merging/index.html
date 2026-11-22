@@ -49,15 +49,59 @@
           <p><code>DELETE</code> and <code>UPDATE</code> give the same table as <code>sqlite3</code>, and <code>PRAGMA integrity_check</code> passes.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>Removing a cell and returning its space.</li>
-          <li>Pages that become too empty: merging with a sibling, or borrowing from one.</li>
-          <li><code>UPDATE</code> as a delete and an insert, and when it can be done in place.</li>
+          <li><strong>Removing a cell</strong>: its pointer leaves the array and its bytes become a freeblock (Lesson 10).</li>
+          <li><strong>Pages that get too empty</strong>: merging a page as soon as it is half empty, while splitting as soon as it is full, would thrash: one insert and one delete at the edge would split and merge again and again. SQLite leaves a page alone until it falls below about a third full, then moves cells over from a sibling (<strong>borrowing</strong>) or joins the two pages (<strong>merging</strong>).</li>
+          <li><strong>Freed pages</strong> go to the freelist. The file does not get smaller; only <code>VACUUM</code> gives the space back to the operating system.</li>
+          <li><strong><code>UPDATE</code></strong>: a delete and an insert of the new row, done in place when the new record has the same size.</li>
           </ul>
-          <p><strong>Picture:</strong> Cells leave a page and two thin siblings merge. It moves only when you press Play, and replays a real minisql run.</p>
+          <p><strong>Picture:</strong> Rows are deleted from a real tree: cells leave a leaf and become freeblocks; when the leaf falls below a third full, it borrows from a sibling or the two merge, the emptied page joins the freelist, and the file size stays the same. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: B-Trees (Algorithms corner), <a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/">Big-O and Cost</a>, <a class="note-link" id="uses-free-lists-and-fragmentation" href="../../notes/free-lists-and-fragmentation/">Free Lists and Fragmentation</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/btree.c</code> (delete, merge). The code blocks come from the tag <code>minisql-12</code>: the lines this lesson adds to <code>minisql-11</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>h reads and one write. A merge writes up to three pages and can climb to the root; the tree only gets shorter at the root.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Delete a row, no rebalancing · exact</td>
+          <td>h</td>
+          <td>2: the leaf and page 1</td>
+          <td>O(h·log c + c)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Delete that rebalances every level up to the root · worst</td>
+          <td>O(h): up to two siblings per level</td>
+          <td>O(h)</td>
+          <td>O(h·U)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Delete or update, with a gap between the split and merge thresholds · amortized</td>
+          <td>h + O(1)</td>
+          <td>2 + O(1)</td>
+          <td>O(h·log c + c)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td><code>UPDATE</code> in place · exact</td>
+          <td>h</td>
+          <td>2</td>
+          <td>O(h·log c + L)</td>
+          <td>O(h·P)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Page writes dominate, as for inserts. Rebalancing stays O(1) amortized because a page that was just split or merged is far from both thresholds and needs many operations to reach one again (Huddleston and Mehlhorn, &quot;A new data structure for representing sorted lists&quot;, Acta Informatica 17, 1982). The tree only gets shorter at the root.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>btree.c</code>, <code>sqlite3BtreeDelete</code>, <code>dropCell</code> and <code>balance</code>.</p>
           <p>Reading: File format: &quot;B-tree Pages&quot;.</p>

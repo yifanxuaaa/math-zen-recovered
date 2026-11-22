@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 252" width="340" height="252" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>All bits set in fields of 1 to 4 bytes, with the largest value each can hold, 2 to the power 8n, minus 1; then 65,536, which needs a third byte</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">The largest value of n bytes: 2<tspan dy="-5" font-size="9">8n</tspan><tspan dy="5"> − 1</tspan></text>
+<text x="12.0" y="54.0" text-anchor="start" fill="#26392f" font-size="11">1 byte</text>
+<rect x="62.0" y="38.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="79.0" y="54.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<text x="328.0" y="54.0" text-anchor="end" fill="#26392f" font-size="12">255</text>
+<text x="12.0" y="88.0" text-anchor="start" fill="#26392f" font-size="11">2 bytes</text>
+<rect x="62.0" y="72.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="79.0" y="88.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<rect x="99.0" y="72.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="116.0" y="88.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<text x="328.0" y="88.0" text-anchor="end" fill="#26392f" font-size="12">65,535</text>
+<text x="12.0" y="122.0" text-anchor="start" fill="#26392f" font-size="11">3 bytes</text>
+<rect x="62.0" y="106.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="79.0" y="122.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<rect x="99.0" y="106.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="116.0" y="122.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<rect x="136.0" y="106.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="153.0" y="122.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<text x="328.0" y="122.0" text-anchor="end" fill="#26392f" font-size="12">16,777,215</text>
+<text x="12.0" y="156.0" text-anchor="start" fill="#26392f" font-size="11">4 bytes</text>
+<rect x="62.0" y="140.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="79.0" y="156.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<rect x="99.0" y="140.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="116.0" y="156.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<rect x="136.0" y="140.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="153.0" y="156.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<rect x="173.0" y="140.0" width="34.0" height="24.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<text x="190.0" y="156.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">ff</text>
+<text x="328.0" y="156.0" text-anchor="end" fill="#26392f" font-size="12">4,294,967,295</text>
+<line x1="12.0" y1="170.0" x2="328.0" y2="170.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="12.0" y="202.0" text-anchor="start" fill="#b2573f" font-size="11">65,536</text>
+<rect x="62.0" y="186.0" width="34.0" height="24.0" rx="3" fill="#f4e1d9" stroke="#b2573f" stroke-width="1"/>
+<text x="79.0" y="202.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">01</text>
+<rect x="99.0" y="186.0" width="34.0" height="24.0" rx="3" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="116.0" y="202.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">00</text>
+<rect x="136.0" y="186.0" width="34.0" height="24.0" rx="3" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="153.0" y="202.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">00</text>
+<text x="170.0" y="230.0" text-anchor="middle" fill="#5d6b60" font-size="11">One more than ff ff needs a third byte, so the</text>
+<text x="170.0" y="245.0" text-anchor="middle" fill="#5d6b60" font-size="11">2-byte page-size field stores 65,536 as 1.</text>
+</svg>

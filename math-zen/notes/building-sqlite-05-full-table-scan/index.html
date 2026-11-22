@@ -49,14 +49,58 @@
           <p><code>SELECT * FROM t</code> prints the same rows as <code>sqlite3</code>, in the same order.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>A cursor: a position in a B-tree and a stack of the pages above it.</li>
-          <li>Visiting every leaf in key order.</li>
+          <li><strong>Full table scan</strong>: reading every row of a table, from the first leaf to the last.</li>
+          <li><strong>Cursor</strong>: an iterator over a B-tree. It holds the page it is on, the cell it is at, and a stack of the interior pages above it with the child it took in each, so it can climb back up when a leaf runs out.</li>
+          <li><strong>Key order</strong>: leaves are visited left to right, so rows come out in rowid order, which is the order <code>sqlite3</code> prints them in.</li>
           </ul>
-          <p><strong>Picture:</strong> A cursor walks the leaves in order, with its stack of pages beside it. It moves only when you press Play, and replays a real minisql run.</p>
+          <p><strong>Picture:</strong> A cursor walks the leaves of a real table left to right, with its stack of (page, cell) pairs beside it. Step moves one row; at a leaf's last cell the stack pops to the parent and pushes the next child, and a counter shows the page reads so far. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: B-Trees (Algorithms corner), <a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/">Big-O and Cost</a>, <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/">The External-Memory Model</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/exec.c</code>. The code blocks come from the tag <code>minisql-05</code>: the lines this lesson adds to <code>minisql-04</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>About N/r leaf reads plus the interior pages above them, for N rows and r rows per leaf. Memory O(h) for the cursor's stack of pages.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Move to the first row · exact</td>
+          <td>h</td>
+          <td>0</td>
+          <td>O(h)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Move to the next row · worst</td>
+          <td>up to h − 1 (climb, then down to the next leaf)</td>
+          <td>0</td>
+          <td>O(h)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Move to the next row · amortized</td>
+          <td>about 1/r</td>
+          <td>0</td>
+          <td>O(1)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Scan all N rows · exact</td>
+          <td>(N/r)(1 + 1/(f−1)): 11,111 leaves + 29 interior pages on the 45 MB file</td>
+          <td>0</td>
+          <td>O(N + total payload bytes)</td>
+          <td>O(h·P): 3 × 4,096 bytes on the 45 MB file</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Page reads dominate: every page of the table is read once, in order, so with a cold cache the scan runs at the speed the disk reads; decoding and printing the rows comes second.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>vdbe.c</code>, the opcodes <code>OP_Rewind</code>, <code>OP_Next</code> and <code>OP_Column</code>.</p>
           <p>Reading: SQLite docs: &quot;The Virtual Database Engine&quot;.</p>

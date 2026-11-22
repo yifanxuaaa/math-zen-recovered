@@ -49,15 +49,52 @@
           <p>Decode any row of the test database into its values, the same values <code>sqlite3</code> returns.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>The varint: 1 to 9 bytes, why it is never ambiguous, and how many bytes a number takes.</li>
-          <li>A record: a header of serial types, then the values.</li>
-          <li>Serial types: NULL, integers of each width, floats, the constants 0 and 1, text and blobs.</li>
+          <li><strong>Varint</strong> (variable-length integer): a whole number stored in 1 to 9 bytes, so small numbers take few bytes. Each of the first 8 bytes carries 7 bits of the number, and its top bit says &quot;another byte follows&quot;; a 9th byte, if reached, carries 8 bits. A number of b bits takes ⌈b/7⌉ bytes up to 8 bytes (56 bits), and 9 beyond that. A negative integer has its top bit set, so it always takes 9 bytes. It is never ambiguous: the top bits alone say where it ends.</li>
+          <li><strong>Record</strong>: how a row is stored. A header first (its own length as a varint, then one serial type per column), then the column values back to back, with no separators.</li>
+          <li><strong>Serial type</strong>: a small number that says a value's type and size: 0 is NULL, 1 to 6 are big-endian integers of 1, 2, 3, 4, 6 or 8 bytes, 7 is an 8-byte float, 8 and 9 are the constants 0 and 1 with no bytes at all, and from 12 on, even numbers are blobs and odd numbers are text, with the length in the number.</li>
+          <li><strong>Getting column j</strong>: add up the sizes of the first j serial types to find where its value starts. The header's varints can only be read in order, so this costs O(j + L_j) for a value of L_j bytes.</li>
           </ul>
-          <p><strong>Picture:</strong> Type a number and see its varint bytes; step through decoding a record. It moves only when you press Play, and replays a real minisql run.</p>
+          <p><strong>Picture:</strong> Type a number and watch it split into 7-bit groups, each byte's top bit lighting up when another byte follows; then Step through a real row of the test database: the header length, each serial type and the value it points to, highlighted byte by byte. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-variable-length-codes" href="../../notes/variable-length-codes/">Variable-Length Codes</a>, <a class="note-link" id="uses-numbers-in-bytes" href="../../notes/numbers-in-bytes/">Numbers in Bytes</a>, <a class="note-link" id="uses-floating-point-numbers" href="../../notes/floating-point-numbers/">Floating-Point Numbers</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/record.c</code>. The code blocks come from the tag <code>minisql-02</code>: the lines this lesson adds to <code>minisql-01</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>A varint is at most 9 bytes, so decoding one is O(1). A record with k columns and L bytes of values costs O(k + L) time and O(k) memory.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Decode one varint · worst</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(1): at most 9 bytes</td>
+          <td>O(1)</td>
+          </tr>
+          <tr>
+          <td>Get column j of a record · exact</td>
+          <td>0 (the page is in memory)</td>
+          <td>0</td>
+          <td>O(j + L_j)</td>
+          <td>O(1), or O(L_j) to copy text</td>
+          </tr>
+          <tr>
+          <td>Decode a whole row of k columns · exact</td>
+          <td>0 (the page is in memory)</td>
+          <td>0</td>
+          <td>O(k + L)</td>
+          <td>O(k) values, plus O(L) if copied</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Nothing here touches the disk: the time is the byte-by-byte walk over the header, so a column far to the right costs more than one near the left.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>util.c</code>, <code>sqlite3GetVarint</code>; <code>vdbeaux.c</code>, <code>sqlite3VdbeSerialGet</code>.</p>
           <p>Reading: File format: &quot;Record Format&quot;.</p>

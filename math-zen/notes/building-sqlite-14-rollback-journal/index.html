@@ -49,15 +49,58 @@
           <p>Kill minisql in the middle of a commit; the database reopens in <code>sqlite3</code> exactly as it was before.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>Copying original pages to a journal before changing them.</li>
-          <li>The order of writes and <code>fsync</code> calls, and why that order makes a commit atomic.</li>
-          <li>Hot journals: rolling back after a crash.</li>
+          <li><strong>Transaction</strong>: a group of changes that happen all together or not at all. <strong>Commit</strong>: the moment they become permanent.</li>
+          <li><strong>Rollback journal</strong>: a second file, <code>test.db-journal</code>. Before a page of the database is changed, its original content is copied there, with its page number and a checksum that catches a half-written record.</li>
+          <li><strong><code>fsync</code></strong>: the system call that waits until written data is really on the drive, not only in the operating system's memory. On macOS, <code>fsync</code> returns once the data reaches the drive, which may still hold it in its own cache; only <code>fcntl(F_FULLFSYNC)</code> waits until the drive has stored it. The lesson says which one minisql uses.</li>
+          <li><strong>The order of a commit</strong>: write the originals to the journal, <code>fsync</code>; write the new pages into the database, <code>fsync</code>; delete the journal. Deleting it is the commit point: before it, the originals can always be put back; after it, the new pages are all on disk.</li>
+          <li><strong>Hot journal</strong>: a journal left behind by a crash. The next program to open the file copies the originals back (a <strong>rollback</strong>), and the database is as it was before the transaction.</li>
           </ul>
-          <p><strong>Picture:</strong> A commit as a timeline of writes and <code>fsync</code> calls, with a &quot;crash here&quot; button at each point that shows what recovery finds. It moves only when you press Play, and replays a real minisql run.</p>
+          <p><strong>Picture:</strong> A commit as a timeline of writes and <code>fsync</code> calls from a real minisql run, with a &quot;crash here&quot; button at each step that shows what the next program to open the file finds, and whether it rolls back. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-checksums" href="../../notes/checksums/">Checksums and Error Detection</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/journal.c</code>, <code>src/pager.c</code>. The code blocks come from the tag <code>minisql-14</code>: the lines this lesson adds to <code>minisql-13</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>For D changed pages: about 2D page writes (journal and database) and 2 to 4 <code>fsync</code> calls. The <code>fsync</code> calls dominate, so many inserts in one transaction cost little more than one.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th><code>fsync</code></th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Commit D pages, <code>synchronous=FULL</code> · exact</td>
+          <td>0 (the originals are in the cache)</td>
+          <td>journal: D·(P + 8) bytes and a header; database: D·P bytes</td>
+          <td>about 4, the directory included</td>
+          <td>O(D·P)</td>
+          <td>O(D·P) for the dirty pages</td>
+          </tr>
+          <tr>
+          <td>Commit D pages, <code>synchronous=NORMAL</code> · exact</td>
+          <td>0</td>
+          <td>the same</td>
+          <td>3</td>
+          <td>O(D·P)</td>
+          <td>O(D·P)</td>
+          </tr>
+          <tr>
+          <td>Roll back a hot journal · exact</td>
+          <td>D records from the journal</td>
+          <td>D pages into the database</td>
+          <td>1 or 2</td>
+          <td>O(D·P)</td>
+          <td>O(P)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p><code>fsync</code> dominates: each one waits for the drive, milliseconds against microseconds for the writes, so a thousand inserts in one transaction cost little more than one, and a thousand transactions cost a thousand times as many <code>fsync</code> calls.</p>
+          <p>Why the order makes a commit atomic: the database is not touched until the originals are safely in the journal, and the commit itself is one step, deleting a file (SQLite, &quot;Atomic Commit In SQLite&quot;; Gray and Reuter, <em>Transaction Processing: Concepts and Techniques</em>, 1993, ch. 9–10).</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>pager.c</code>.</p>
           <p>Reading: File format: &quot;The Rollback Journal&quot;; SQLite docs: &quot;Atomic Commit In SQLite&quot;.</p>

@@ -49,13 +49,44 @@
           <p><code>CREATE TABLE</code> in minisql; then <code>sqlite3</code> can insert into the new table and query it.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>Allocating a root page.</li>
-          <li>Writing the schema row, and the schema cookie that tells other readers the schema changed.</li>
+          <li><strong>Allocating a root page</strong>: a new table needs a page for its B-tree to start on. It comes from the freelist, or is added at the end of the file, and starts as an empty leaf.</li>
+          <li><strong>The schema row</strong>: one row inserted into <code>sqlite_schema</code> (Lesson 4): <code>table</code>, the name twice, the root page number and the <code>CREATE TABLE</code> text.</li>
+          <li><strong>Schema cookie</strong>: a counter in the file header that every change to the schema increases. A program that has the file open sees it change and reads the schema again before running its next statement.</li>
           </ul>
+          <p><strong>Picture:</strong> Step through <code>CREATE TABLE</code> on a real file: a page is taken from the freelist or added at the end, page 1 gains a schema row, and the schema cookie and change counter tick in the header. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-free-lists-and-fragmentation" href="../../notes/free-lists-and-fragmentation/">Free Lists and Fragmentation</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/schema.c</code> (writing). The code blocks come from the tag <code>minisql-13</code>: the lines this lesson adds to <code>minisql-12</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>O(1) pages: a new root page, one row in the schema (an insert from Lesson 10), and the header.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>CREATE TABLE</code>, schema fits on page 1 · exact</td>
+          <td>1 (page 1), plus 1 if the root comes from a freelist trunk</td>
+          <td>2: the new root and page 1, plus the trunk if used</td>
+          <td>O(n) to parse, O(c) to insert the row</td>
+          <td>O(P) per page touched</td>
+          </tr>
+          <tr>
+          <td><code>CREATE TABLE</code>, schema larger than page 1 · worst</td>
+          <td>h of the schema tree</td>
+          <td>the new root, the schema leaf and page 1, more if the leaf splits</td>
+          <td>O(n + h·log c + c)</td>
+          <td>O(h·P)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Two page writes dominate, whatever the size of the file: creating a table costs the same in an empty database as in a full one.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>build.c</code>, <code>sqlite3CreateTable</code> and <code>sqlite3EndTable</code>.</p>
           <p>Reading: File format: &quot;The Database Header&quot; (schema cookie) and &quot;Storage Of The SQL Database Schema&quot;.</p>

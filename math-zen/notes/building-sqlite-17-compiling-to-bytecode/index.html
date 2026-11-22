@@ -49,13 +49,44 @@
           <p><code>EXPLAIN</code> prints a small program for each query, and running it gives the same rows as before.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>Opcodes, registers and cursors.</li>
-          <li>Compiling the parse tree into a program.</li>
+          <li><strong>Bytecode</strong>: the query turned into a short program of simple instructions for a small virtual machine inside minisql, much as SQLite does. Each instruction is an <strong>opcode</strong>, such as &quot;open a cursor on table t&quot;, &quot;move to the first row&quot;, &quot;read column 2&quot;, &quot;jump if greater&quot; or &quot;output a row&quot;.</li>
+          <li><strong>Registers</strong>: numbered slots that hold values while the program runs. <strong>Cursors</strong>: the same cursors as in Lesson 5, one for each open table or index.</li>
+          <li><strong>Compiling</strong>: walking the parse tree from Lesson 6 and writing out instructions; a <code>WHERE</code> becomes a test and a jump, and the scan becomes a loop that jumps back.</li>
           </ul>
+          <p><strong>Picture:</strong> <code>EXPLAIN</code>'s program for a real query beside the table: Step runs one opcode at a time, with the program counter, the registers and the cursor's position changing, and each &quot;output a row&quot; printing one. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-parsing-expressions" href="../../notes/parsing-expressions/">Parsing and Evaluating Expressions</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/vm.c</code>, <code>src/compile.c</code>. The code blocks come from the tag <code>minisql-17</code>: the lines this lesson adds to <code>minisql-16</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>Compiling is O(n) for a statement of n characters. Running reads the same pages as before, plus the cost of dispatching each opcode for each row.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Compile a statement · exact</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(n + e): tokenize, parse, emit</td>
+          <td>O(e) instructions</td>
+          </tr>
+          <tr>
+          <td>Run a scan with a <code>WHERE</code> · exact</td>
+          <td>the scan's (N/r)(1 + 1/(f−1)), as in Lesson 7</td>
+          <td>0</td>
+          <td>O(N·e) opcodes</td>
+          <td>O(h·P), plus the registers</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Page reads still dominate; dispatching each opcode adds a few nanoseconds per row, which shows only when the file is already cached.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>vdbe.c</code>, <code>select.c</code>.</p>
           <p>Reading: SQLite docs: &quot;The SQLite Bytecode Engine&quot;.</p>

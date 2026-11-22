@@ -6,6 +6,9 @@ M="${MINISQL:-./minisql}"
 F="${TMPDIR:-/tmp}"; F="${F%/}/minisql/fixtures"
 fail=0
 bad() { echo "FAIL lesson 1: $*"; fail=1; }
+# Opening wal.db leaves wal.db-wal and wal.db-shm beside it (sqlite3's own files for WAL
+# mode); they are not fixtures, so remove them when the test ends.
+trap 'rm -f "$F/wal.db-wal" "$F/wal.db-shm"' EXIT
 
 for db in basic p512 p65536 utf16 wal versions freelist big; do
     want=$(sqlite3 "$F/$db.db" .dbinfo | head -16)
@@ -22,12 +25,13 @@ for db in basic p512 p65536 utf16 wal versions freelist big; do
     [ "$pages" -eq $((size / page)) ] || bad "$db.db: page count $pages, file has $((size / page)) pages"
 done
 
-# Files that are not databases: both programs fail, with the same message.
+# Files that are not databases: both programs exit with a failure and print the same
+# message. sqlite3 starts most messages with "error: " (not the one for an empty file), so
+# a leading "error: " is removed from both; the rest must be equal, character for character.
 for db in empty text short badpage; do
     theirs=$(sqlite3 "$F/$db.db" .dbinfo 2>&1) && bad "$db.db: sqlite3 accepted it"
     ours=$("$M" "$F/$db.db" .dbinfo 2>&1) && bad "$db.db: minisql accepted it"
-    msg=${ours#error: }
-    case "$theirs" in *"$msg"*) ;; *) bad "$db.db: minisql says '$ours', sqlite3 says '$theirs'" ;; esac
+    [ "${ours#error: }" = "${theirs#error: }" ] || bad "$db.db: minisql says '$ours', sqlite3 says '$theirs'"
 done
 
 [ $fail -eq 0 ] && echo "lesson 1: ok"

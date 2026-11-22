@@ -46,25 +46,68 @@
       <div class="paper-layout container">
         <article class="prose">
           <h2 id="goal">Goal</h2>
-          <p>Insert 100,000 rows in random order; <code>PRAGMA integrity_check</code> passes and the tree has the height <code>sqlite3</code> would give it.</p>
+          <p>Insert 100,000 rows with random rowids, and 100,000 into a table with an index on a random column; <code>PRAGMA integrity_check</code> passes and <code>sqlite3</code> reads back the same rows.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>Splitting a full page and promoting a divider key.</li>
-          <li>Splitting the root, the only way the tree grows taller.</li>
-          <li>Why every leaf stays at the same depth.</li>
+          <li><strong>Insert order</strong>: a rowid table gives each new row the largest rowid so far plus one, so plain <code>INSERT</code>s always land in the rightmost leaf. Random order needs explicit random rowids, or an index on a column with random values.</li>
+          <li><strong>Split</strong>: when a cell does not fit, the full page's cells are divided over two pages, and a <strong>divider key</strong>, the key that separates them, goes into the parent with a pointer to the new page. If the parent is full, it splits too.</li>
+          <li><strong>Splitting the root</strong>: the root's page number is fixed (<code>sqlite_schema</code> records it), so the root cannot move. Its contents go to a new child, which then splits, and the root keeps only the two pointers. This is the only way the tree grows taller.</li>
+          <li><strong>Same depth</strong>: the tree only grows at the top, so every leaf stays at the same depth.</li>
           </ul>
-          <p><strong>Picture:</strong> A full page splits and the divider key rises to the parent. It moves only when you press Play, and replays a real minisql run.</p>
+          <p><strong>Picture:</strong> Rows with random rowids pour into a real tree: a full leaf splits, its divider rises into the parent, and when the root fills, its contents drop into a new child and the tree grows a level. A gauge shows how full the pages are on average. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: B-Trees (Algorithms corner), <a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/">Big-O and Cost</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/btree.c</code> (balance). The code blocks come from the tag <code>minisql-11</code>: the lines this lesson adds to <code>minisql-10</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>One split writes three pages: the two halves and the parent. A split can climb to the root, h splits at worst, but the average is O(1) splits per insert. After random inserts pages are about ln 2 ≈ 69% full, so the file is about 1.45× its data; inserts in order fill pages almost completely.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Insert, no split · exact</td>
+          <td>h</td>
+          <td>2: the leaf and page 1</td>
+          <td>O(h·log c + c)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Insert that splits every level up to the root · worst</td>
+          <td>h</td>
+          <td>at most 2h + 2 with two-way splits</td>
+          <td>O(h·c)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Insert, with inserts only · amortized</td>
+          <td>h</td>
+          <td>2 + O(1/r)</td>
+          <td>O(h·log c + c)</td>
+          <td>O(h·P)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Page writes dominate. Splits are rare: with inserts only there are O(1/r) splits per insert, amortized, because a split leaves two half-full pages that need many more inserts before either splits again (Mehlhorn, <em>Data Structures and Algorithms 1</em>, 1984, §III.5.3).</p>
+          <p>How full the pages end up decides the size of the file. With 50/50 splits and random inserts, pages are about ln 2 ≈ 69% full, so the file is about 1/ln 2 ≈ 1.44 times its data (Yao, &quot;On random 2–3 trees&quot;, Acta Informatica 9, 1978; Knuth, <em>The Art of Computer Programming</em>, vol. 3, §6.2.4). SQLite does better: <code>balance_nonroot</code> spreads the cells over up to three siblings, and measured pages about 88% full for random inserts and about 99% for inserts in order, where <code>balance_quick</code> starts a new rightmost leaf instead of splitting.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>btree.c</code>, <code>balance_nonroot</code> and <code>balance_deeper</code>.</p>
           <p>Reading: Petrov, <em>Database Internals</em>, on B-tree splits.</p>
           <h2 id="checks">Checks</h2>
           <ul>
           <li>Tests: <code>tests/lesson-11.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
+          <li>Compared: <code>PRAGMA integrity_check</code> and the rows themselves, not the exact height or file size, since minisql and SQLite split pages differently.</li>
           <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
+          </ul>
+          <h2 id="where-it-is-used">Where it is used</h2>
+          <ul class="rows">
+            <li><a class="row-title" href="../../notes/b-trees/#uses-building-sqlite-11-splitting-pages">B-Trees</a><span class="row-meta">Note · in B+ trees › B+ tree</span></li>
           </ul>
         </article>
 
@@ -78,6 +121,7 @@
               <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
+              <li><a href="#where-it-is-used">Where it is used</a></li>
             </ol>
           </nav>
         </aside>

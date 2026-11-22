@@ -49,13 +49,43 @@
           <p><code>./minisql test.db .tables</code> lists the same tables as <code>sqlite3</code>.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li><code>sqlite_schema</code>: the table on page 1 that describes every other table and index.</li>
-          <li>Root pages: where each table's B-tree starts.</li>
+          <li><strong>Schema</strong>: the list of tables and indexes in a database, with the <code>CREATE</code> statement of each. SQLite keeps it in an ordinary table, <code>sqlite_schema</code>, whose B-tree starts on page 1, right after the file header.</li>
+          <li><strong>Schema rows</strong>: each has five columns: the kind (<code>table</code> or <code>index</code>), its name, the table it belongs to, its root page and its SQL text.</li>
+          <li><strong>Root page</strong>: the page number where a table's or an index's B-tree starts. Knowing a table's name, minisql finds its root page here, then reads the tree from Lesson 3.</li>
           </ul>
+          <p><strong>Picture:</strong> Page 1 of a real database: the 100-byte file header, then the schema rows as cells. Step through the rows, and each one's root page number draws an arrow to the page where that table's tree begins. It moves only when you press Play, and replays a real minisql run.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/schema.c</code>. The code blocks come from the tag <code>minisql-04</code>: the lines this lesson adds to <code>minisql-03</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>Reading the schema scans the pages of <code>sqlite_schema</code>, usually one, once per open.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Read the schema when opening a file · exact</td>
+          <td>the pages of <code>sqlite_schema</code>: usually 1, page 1</td>
+          <td>0</td>
+          <td>O(bytes of schema)</td>
+          <td>O(bytes of schema), kept for the session</td>
+          </tr>
+          <tr>
+          <td>Find a table by name · worst</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(schema rows), a linear search</td>
+          <td>O(1)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>One read when the file opens dominates; after that the schema is in memory and a query pays nothing to find its table.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>prepare.c</code>, <code>sqlite3InitOne</code>.</p>
           <p>Reading: File format: &quot;Storage Of The SQL Database Schema&quot;.</p>

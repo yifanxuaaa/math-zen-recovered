@@ -25,8 +25,14 @@ tags: []
 
 ### The idea
 
-- Evaluating an expression against a row.
-- SQLite's comparison rules: NULL, and comparing values of different types.
+- **Evaluating an expression**: the `WHERE` clause is a tree from Lesson 6. For each row the scan finds, minisql computes the tree from the leaves up, reading only the columns it names, and keeps the row when the result is true.
+- **NULL**: a missing value. Comparing anything with NULL gives NULL ("unknown"), not false, and `WHERE` keeps a row only when the answer is true.
+- **Comparing values of different types**: SQLite sorts NULL first, then numbers (integers and floats compared by their value), then text, then blobs. A column's declared type can first turn the text `'5'` into the number 5; the rules are in "Datatypes In SQLite".
+- **`count(*)`**: one counter, increased for each row that passes.
+
+**Picture:** A row's values flow up the expression tree of a real `WHERE` clause, each node lighting up with its value (true, false or NULL); rows that come out true are printed, and a counter ticks for `count(*)`. Step moves one node at a time. It moves only when you press Play, and replays a real minisql run.
+
+Builds on: [Parsing and Evaluating Expressions](../parsing-expressions/index.md), [Binary Search and Sorted Keys](../binary-search/index.md), [Floating-Point Numbers](../floating-point-numbers/index.md), [Variable-Length Codes](../variable-length-codes/index.md).
 
 ### The code
 
@@ -34,7 +40,15 @@ Adds `src/exec.c` (expressions). The code blocks come from the tag `minisql-07`:
 
 ### Cost
 
-The scan's page reads, plus the cost of the expression on each row. `count(*)` needs O(1) extra memory.
+| Operation · case | Page reads | Page writes | CPU time | RAM |
+| --- | --- | --- | --- | --- |
+| Compare two values · worst | 0 | 0 | O(1) for numbers, O(length) for text and blobs | O(1) |
+| `SELECT` columns `WHERE` an expression · exact | the scan's (N/r)(1 + 1/(f−1)) | 0 | O(N·e), plus decoding the columns used: O(j + L_j) each | O(h·P + e) |
+| `count(*)` with a `WHERE` · exact | the scan's (N/r)(1 + 1/(f−1)) | 0 | O(N·e) | O(h·P + e), the counter O(1) |
+
+The scan's page reads still dominate; the expression adds CPU for each row, which shows only when the file is already in the operating system's cache.
+
+Measured: to be filled from `bench/results.csv` when the lesson is written.
 
 ### How SQLite does it
 

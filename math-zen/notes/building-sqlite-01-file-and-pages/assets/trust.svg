@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 322" width="400" height="322" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Offsets 24, 28 and 92 over five writes</title>
+<desc>A timeline of writes to a database, and the three header numbers at offsets 24 (change counter), 28 (page count) and 92 (version-valid-for) after each.</desc>
+<text x="20.0" y="18.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Offsets 24, 28 and 92 after each write</text>
+<line x1="44" y1="40" x2="272" y2="40" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="272" y1="40" x2="352" y2="40" stroke="#b2573f" stroke-width="1.2" stroke-dasharray="4 3"/>
+<circle id="trust-dot-1" cx="44" cy="40" r="9" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<text x="44.0" y="44.0" text-anchor="middle" fill="#26392f" id="trust-num-1" font-size="10" font-weight="600">1</text>
+<text x="44.0" y="62.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">create</text>
+<text x="44.0" y="73.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">table</text>
+<circle id="trust-dot-2" cx="120" cy="40" r="9" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<text x="120.0" y="44.0" text-anchor="middle" fill="#26392f" id="trust-num-2" font-size="10" font-weight="600">2</text>
+<text x="120.0" y="62.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">insert</text>
+<text x="120.0" y="73.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">40 rows</text>
+<circle id="trust-dot-3" cx="196" cy="40" r="9" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<text x="196.0" y="44.0" text-anchor="middle" fill="#26392f" id="trust-num-3" font-size="10" font-weight="600">3</text>
+<text x="196.0" y="62.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">update</text>
+<text x="196.0" y="73.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">1 row</text>
+<circle id="trust-dot-4" cx="272" cy="40" r="9" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<text x="272.0" y="44.0" text-anchor="middle" fill="#26392f" id="trust-num-4" font-size="10" font-weight="600">4</text>
+<text x="272.0" y="62.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">insert</text>
+<text x="272.0" y="73.0" text-anchor="middle" fill="#5d6b60" font-size="9.5">20 rows</text>
+<circle id="trust-dot-5" cx="352" cy="40" r="9" fill="#ffffff" stroke="#b2573f" stroke-width="1.4"/>
+<text x="352.0" y="44.0" text-anchor="middle" fill="#26392f" id="trust-num-5" font-size="10" font-weight="600">4′</text>
+<text x="352.0" y="62.0" text-anchor="middle" fill="#b2573f" font-size="9.5">write 4 by an</text>
+<text x="352.0" y="73.0" text-anchor="middle" fill="#b2573f" font-size="9.5">old writer</text>
+<rect x="20.0" y="96.0" width="112.0" height="74.0" fill="#ffffff" id="trust-box-24" stroke="#5d6b60" stroke-width="1.2" rx="4"/>
+<text x="28.0" y="112.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">offset 24</text>
+<text x="28.0" y="125.0" text-anchor="start" fill="#5d6b60" font-size="9.5">change counter</text>
+<text x="28.0" y="143.0" text-anchor="start" fill="#5d6b60" id="trust-hex-24" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">·· ·· ·· ··</text>
+<text x="124.0" y="163.0" text-anchor="end" fill="#26392f" id="trust-val-24" font-size="20" font-weight="600">—</text>
+<rect x="144.0" y="96.0" width="112.0" height="74.0" fill="#ffffff" id="trust-box-28" stroke="#5d6b60" stroke-width="1.2" rx="4"/>
+<text x="152.0" y="112.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">offset 28</text>
+<text x="152.0" y="125.0" text-anchor="start" fill="#5d6b60" font-size="9.5">page count</text>
+<text x="152.0" y="143.0" text-anchor="start" fill="#5d6b60" id="trust-hex-28" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">·· ·· ·· ··</text>
+<text x="248.0" y="163.0" text-anchor="end" fill="#26392f" id="trust-val-28" font-size="20" font-weight="600">—</text>
+<rect x="268.0" y="96.0" width="112.0" height="74.0" fill="#ffffff" id="trust-box-92" stroke="#5d6b60" stroke-width="1.2" rx="4"/>
+<text x="276.0" y="112.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">offset 92</text>
+<text x="276.0" y="125.0" text-anchor="start" fill="#5d6b60" font-size="9.5">version-valid-for</text>
+<text x="276.0" y="143.0" text-anchor="start" fill="#5d6b60" id="trust-hex-92" font-size="10.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">·· ·· ·· ··</text>
+<text x="372.0" y="163.0" text-anchor="end" fill="#26392f" id="trust-val-92" font-size="20" font-weight="600">—</text>
+<text x="200.0" y="188.0" text-anchor="middle" fill="#5d6b60" id="trust-rule" font-size="11.5" font-weight="600">before the first write: no file yet</text>
+<text x="20.0" y="210.0" text-anchor="start" fill="#5d6b60" id="trust-file" font-size="10.5">the file:</text>
+<rect x="20.0" y="218.0" width="36.0" height="24.0" fill="#e5efe6" id="trust-page-1" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0"/>
+<text x="38.0" y="234.0" text-anchor="middle" fill="#26392f" id="trust-pn-1" font-size="10" opacity="0">1</text>
+<rect x="62.0" y="218.0" width="36.0" height="24.0" fill="#e5efe6" id="trust-page-2" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0"/>
+<text x="80.0" y="234.0" text-anchor="middle" fill="#26392f" id="trust-pn-2" font-size="10" opacity="0">2</text>
+<rect x="104.0" y="218.0" width="36.0" height="24.0" fill="#e5efe6" id="trust-page-3" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0"/>
+<text x="122.0" y="234.0" text-anchor="middle" fill="#26392f" id="trust-pn-3" font-size="10" opacity="0">3</text>
+<rect x="146.0" y="218.0" width="36.0" height="24.0" fill="#e5efe6" id="trust-page-4" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0"/>
+<text x="164.0" y="234.0" text-anchor="middle" fill="#26392f" id="trust-pn-4" font-size="10" opacity="0">4</text>
+<rect x="188.0" y="218.0" width="36.0" height="24.0" fill="#e5efe6" id="trust-page-5" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0"/>
+<text x="206.0" y="234.0" text-anchor="middle" fill="#26392f" id="trust-pn-5" font-size="10" opacity="0">5</text>
+<rect x="230.0" y="218.0" width="36.0" height="24.0" fill="#e5efe6" id="trust-page-6" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0"/>
+<text x="248.0" y="234.0" text-anchor="middle" fill="#26392f" id="trust-pn-6" font-size="10" opacity="0">6</text>
+<rect x="272.0" y="218.0" width="36.0" height="24.0" fill="#e5efe6" id="trust-page-7" stroke="#5d6b60" stroke-width="0.8" rx="2" opacity="0"/>
+<text x="290.0" y="234.0" text-anchor="middle" fill="#26392f" id="trust-pn-7" font-size="10" opacity="0">7</text>
+<text x="20.0" y="266.0" text-anchor="start" fill="#26392f" id="trust-m" font-size="12" font-weight="600">minisql’s M:</text>
+<text x="20.0" y="284.0" text-anchor="start" fill="#5d6b60" id="trust-why" font-size="11"></text>
+<text x="20.0" y="304.0" text-anchor="start" fill="#5d6b60" id="trust-dbinfo" font-size="11"></text>
+</svg>

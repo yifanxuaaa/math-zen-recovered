@@ -49,14 +49,52 @@
           <p>Walk every page of a table and count its rows, matching <code>SELECT count(*)</code> in <code>sqlite3</code>.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>The page header and the cell pointer array.</li>
-          <li>Leaf and interior pages; table B-trees (keyed by rowid) and index B-trees.</li>
-          <li>Payloads too big for a page, and the overflow pages that hold the rest.</li>
+          <li><strong>Cell</strong>: one entry in a page. On a table leaf it is a rowid (the row's number) and the row's record; on an interior page it is a child page number and a key that separates that child from the next.</li>
+          <li><strong>Page header</strong>: the first 8 bytes of a page (12 on an interior page): what kind of page it is, how many cells it has, and where its free space is. <strong>Cell pointer array</strong>: 2-byte offsets right after the header, one per cell, in key order, so the cells themselves can sit anywhere in the page.</li>
+          <li><strong>Leaf and interior pages</strong>: leaves hold the entries; interior pages only point down to other pages. A <strong>table B-tree</strong> is keyed by rowid and keeps its rows in the leaves; an <strong>index B-tree</strong> is keyed by (value, rowid) and keeps keys in its interior pages too.</li>
+          <li><strong>Overflow</strong>: a payload too big for its page keeps its first part in the page and the rest in a chain of overflow pages. Each overflow page starts with the number of the next, so it holds U − 4 bytes, and the chain can only be read one page after another.</li>
           </ul>
+          <p><strong>Picture:</strong> A real page of the test database drawn as a strip of U bytes: the header, the cell pointer array growing from the front, the cells growing from the back and the free gap between them. Step follows each pointer to its cell; then the walk visits the table's pages one by one and adds up the cell counts of the leaves. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: B-Trees (Algorithms corner), <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/">The External-Memory Model</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/btree.c</code> (reading). The code blocks come from the tag <code>minisql-03</code>: the lines this lesson adds to <code>minisql-02</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>One page read per page visited. A payload of L bytes that does not fit costs about ⌈(L − local)/(U − 4)⌉ extra reads for its overflow pages.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Read a page and find cell i · exact</td>
+          <td>1</td>
+          <td>0</td>
+          <td>O(1)</td>
+          <td>O(P)</td>
+          </tr>
+          <tr>
+          <td>Count rows (walk the whole table tree) · exact</td>
+          <td>about (N/r)(1 + 1/(f−1)): 11,140 on the 45 MB file</td>
+          <td>0</td>
+          <td>O(pages read): a leaf's header gives its cell count</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Read a payload of L bytes that overflows · exact</td>
+          <td>⌈(L − local)/(U − 4)⌉ extra, one after another</td>
+          <td>0</td>
+          <td>O(L)</td>
+          <td>O(L) to assemble it</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Page reads dominate: counting reads every page of the table once (11,111 leaves and 29 interior pages on the 45 MB file, with r ≈ 36 and f ≈ 384), and an overflow chain cannot be read in parallel because each page names the next.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>btree.c</code>, <code>sqlite3BtreeNext</code> and <code>moveToChild</code>.</p>
           <p>Reading: File format: &quot;B-tree Pages&quot; and &quot;Cell Payload Overflow Pages&quot;.</p>
@@ -64,6 +102,10 @@
           <ul>
           <li>Tests: <code>tests/lesson-03.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
           <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
+          </ul>
+          <h2 id="where-it-is-used">Where it is used</h2>
+          <ul class="rows">
+            <li><a class="row-title" href="../../notes/b-trees/#uses-building-sqlite-03-b-tree-pages">B-Trees</a><span class="row-meta">Note · in B+ trees › B+ tree</span></li>
           </ul>
         </article>
 
@@ -77,6 +119,7 @@
               <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
+              <li><a href="#where-it-is-used">Where it is used</a></li>
             </ol>
           </nav>
         </aside>

@@ -49,13 +49,52 @@
           <p>minisql picks an index or a full scan the way <code>sqlite3</code> does for the chapter's queries, and says which.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>The cost of a plan, counted in pages read.</li>
-          <li>Estimating how many rows a condition keeps.</li>
+          <li><strong>Plan</strong>: the way a query will be run, for example a full scan of the table or a search through an index. The <strong>planner</strong> chooses one before the query runs.</li>
+          <li><strong>The cost of a plan</strong>: the pages it will read. A scan reads (N/r)(1 + 1/(f−1)); an index that finds m rows reads about h_i + m/r_i + m·h_t (Lesson 8).</li>
+          <li><strong>Selectivity</strong>: the fraction m/N of rows a condition keeps. The index wins only when m/N is below about 1/r, about 2.8% on the test file, because each row it finds costs a trip down the table's tree, while a scan gets about r rows from every page.</li>
+          <li><strong>Estimating m</strong>: the planner cannot count the rows without running the query, so it guesses. Without <code>ANALYZE</code>, which stores statistics about each index, SQLite uses fixed default estimates.</li>
           </ul>
+          <p><strong>Picture:</strong> A slider sets the fraction of rows a <code>WHERE</code> keeps; two bars show the predicted page reads of a scan and of the index plan on the test file, they cross near 1/r, and the planner's choice flips. Each point is checked against a real run. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/">The External-Memory Model</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/plan.c</code>. The code blocks come from the tag <code>minisql-18</code>: the lines this lesson adds to <code>minisql-17</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>The planner compares estimated page reads, N/r for a scan against h + m/r for an index returning m rows, and picks the cheaper one.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Choose a plan · exact</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(indexes × conditions)</td>
+          <td>O(1) per candidate plan</td>
+          </tr>
+          <tr>
+          <td>Run a full scan · exact</td>
+          <td>(N/r)(1 + 1/(f−1))</td>
+          <td>0</td>
+          <td>O(N·e)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Run an index range of m rows, cold cache · exact</td>
+          <td>h_i + ⌈m/r_i⌉ + m·h_t</td>
+          <td>0</td>
+          <td>O(m·(h_t·log c + e))</td>
+          <td>O(h·P)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Page reads decide everything: choosing costs nothing next to running, and the planner's only job is to pick the plan that reads fewer pages. Ranking plans by estimated page reads, from statistics and a guessed selectivity for each condition, goes back to System R (Selinger et al., &quot;Access path selection in a relational database management system&quot;, SIGMOD 1979).</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>where.c</code>.</p>
           <p>Reading: SQLite docs: &quot;The SQLite Query Optimizer Overview&quot;.</p>

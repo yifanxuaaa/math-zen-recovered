@@ -49,15 +49,52 @@
           <p><code>INSERT</code> into a page with room; <code>sqlite3</code> reads the row back and <code>PRAGMA integrity_check</code> passes.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>Free space inside a page: the gap, freeblocks and fragmented bytes.</li>
-          <li>The freelist: pages the file owns but does not use.</li>
-          <li>Keeping the page header and the cell pointer array in order.</li>
+          <li><strong>Free space inside a page</strong>: the <strong>gap</strong> between the cell pointer array and the cells; <strong>freeblocks</strong>, holes left by deleted cells and chained together inside the page; and <strong>fragmented bytes</strong>, holes of 1 to 3 bytes too small to chain, only counted in the header. A new cell goes into the gap or into a freeblock that fits. When the free bytes add up but no hole is big enough, the page is <strong>defragmented</strong>: its cells are packed together again.</li>
+          <li><strong>Keeping order</strong>: the new cell's 2-byte pointer goes into the array at its key's position, found by binary search, and the pointers after it shift by 2 bytes.</li>
+          <li><strong>Freelist</strong>: pages the file owns but does not use, listed in trunk pages that page 1 points to. A new page comes from there before the file grows.</li>
+          <li><strong>Page 1 changes too</strong>: every write that changes the file also increases the change counter in the header, so another program can tell the file changed.</li>
           </ul>
-          <p><strong>Picture:</strong> Cells slide into a page and its free space shrinks. It moves only when you press Play, and replays a real minisql run.</p>
+          <p><strong>Picture:</strong> A real leaf page as a strip of U bytes: a new cell drops into the gap or into a freeblock that fits, its pointer slides into place in the array, and the free-space numbers in the header update. When no hole fits, Step shows the cells being packed to the end. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-binary-search" href="../../notes/binary-search/">Binary Search and Sorted Keys</a>, <a class="note-link" id="uses-free-lists-and-fragmentation" href="../../notes/free-lists-and-fragmentation/">Free Lists and Fragmentation</a>, <a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/">Big-O and Cost</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/btree.c</code> (insert), <code>src/pager.c</code> (writing). The code blocks come from the tag <code>minisql-10</code>: the lines this lesson adds to <code>minisql-09</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>h reads and one page write. Inside the page, O(P) work to shift the cell pointers.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Insert into a leaf with room · exact</td>
+          <td>h</td>
+          <td>2: the leaf and page 1</td>
+          <td>O(h·log c + c): search each level, shift up to c pointers</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Insert that needs defragmenting · worst</td>
+          <td>h</td>
+          <td>2</td>
+          <td>O(h·log c + U)</td>
+          <td>O(h·P)</td>
+          </tr>
+          <tr>
+          <td>Take a page from the freelist · exact</td>
+          <td>1 more (the trunk page)</td>
+          <td>1 more (the trunk page)</td>
+          <td>O(1)</td>
+          <td>O(P)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Page writes dominate: each one puts P bytes on disk for a cell of perhaps 30, and page 1 is written every time; the work inside the page is a few <code>memmove</code> calls.</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>btree.c</code>, <code>insertCell</code> and <code>allocateSpace</code>.</p>
           <p>Reading: File format: &quot;The Freelist&quot; and &quot;B-tree Pages&quot;.</p>

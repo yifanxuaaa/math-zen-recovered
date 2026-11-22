@@ -49,14 +49,52 @@
           <p>Every page read goes through one cache; <code>.stats</code> reports reads, hits and misses.</p>
           <h2 id="the-idea">The idea</h2>
           <ul>
-          <li>The pager: the only layer that touches the file.</li>
-          <li>A page cache, what to evict, and dirty pages.</li>
+          <li><strong>Pager</strong>: the only part of minisql that touches the file. Everything above it asks &quot;give me page p&quot; and gets P bytes back.</li>
+          <li><strong>Page cache</strong>: up to B pages kept in memory, found by page number through a hash map. A <strong>hit</strong> is a page already there; a <strong>miss</strong> reads it from the file. A &quot;read&quot; here is a <code>pread</code> call, which the operating system may answer from its own file cache without touching the disk.</li>
+          <li><strong>Eviction</strong>: when the cache is full, a miss must drop a page. minisql drops the least recently used one (<strong>LRU</strong>). LRU has a weak spot: a scan over more pages than the cache misses on every page, on every pass, and pushes out the root and interior pages that every lookup needs.</li>
+          <li><strong>Dirty page</strong>: a page changed in memory but not yet written back. It must be written before it can be dropped; Lesson 14 decides when.</li>
           </ul>
-          <p><strong>Picture:</strong> Queries run while hits and misses fill the cache and evict pages. It moves only when you press Play, and replays a real minisql run.</p>
+          <p><strong>Picture:</strong> Two queries run against a cache of B slots: an index lookup that hits the root and interior pages again and again, then a scan larger than the cache that pushes them out. Each slot shows its page number; a hit flashes, a miss evicts the least recently used page, and counters show reads, hits and misses. It moves only when you press Play, and replays a real minisql run.</p>
+          <p>Builds on: <a class="note-link" id="uses-caching-and-page-replacement" href="../../notes/caching-and-page-replacement/">Caching and Page Replacement</a>, <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/">The External-Memory Model</a>, <a class="note-link" id="uses-hash-tables-and-universal-hashing" href="../../notes/hash-tables-and-universal-hashing/">Hash Tables and Universal Hashing</a>.</p>
           <h2 id="the-code">The code</h2>
           <p>Adds <code>src/pager.c</code>. The code blocks come from the tag <code>minisql-09</code>: the lines this lesson adds to <code>minisql-08</code> are marked, and numbered notes give the reason for each step.</p>
           <h2 id="cost">Cost</h2>
-          <p>Memory B·P for B cached pages. A hit costs no read, so page reads = misses. A scan larger than the cache gets no help from it.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Operation · case</th>
+          <th>Page reads</th>
+          <th>Page writes</th>
+          <th>CPU time</th>
+          <th>RAM</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Get a page, hit · expected</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(1)</td>
+          <td>none extra</td>
+          </tr>
+          <tr>
+          <td>Get a page, miss · exact</td>
+          <td>1 <code>pread</code> of P bytes</td>
+          <td>0, or 1 if the evicted page is dirty</td>
+          <td>O(P) to copy it in</td>
+          <td>none extra</td>
+          </tr>
+          <tr>
+          <td>Repeated scan of more than B pages under LRU · worst</td>
+          <td>every page, on every pass</td>
+          <td>0</td>
+          <td>O(pages per pass)</td>
+          <td>the cache: B·P, plus O(B) for the map and the list</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Misses dominate, and a miss may cost microseconds (the OS cache) or milliseconds (the disk). How close LRU comes to the best possible policy: at most about B times as many misses, because in any stretch of requests for B new pages LRU misses at most B times and even the best policy misses at least once (Sleator and Tarjan, &quot;Amortized efficiency of list update and paging rules&quot;, CACM 28(2), 1985). Scans are its worst case; LRU-K, which looks at a page's last K uses, keeps a scan from pushing out hot pages (O'Neil, O'Neil and Weikum, &quot;The LRU-K page replacement algorithm for database disk buffering&quot;, SIGMOD 1993).</p>
+          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>pager.c</code>; <code>pcache.c</code> and <code>pcache1.c</code>.</p>
           <p>Reading: SQLite docs: &quot;Architecture of SQLite&quot;.</p>

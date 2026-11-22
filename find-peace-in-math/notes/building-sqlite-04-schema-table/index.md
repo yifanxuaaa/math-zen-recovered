@@ -25,8 +25,11 @@ tags: []
 
 ### The idea
 
-- `sqlite_schema`: the table on page 1 that describes every other table and index.
-- Root pages: where each table's B-tree starts.
+- **Schema**: the list of tables and indexes in a database, with the `CREATE` statement of each. SQLite keeps it in an ordinary table, `sqlite_schema`, whose B-tree starts on page 1, right after the file header.
+- **Schema rows**: each has five columns: the kind (`table` or `index`), its name, the table it belongs to, its root page and its SQL text.
+- **Root page**: the page number where a table's or an index's B-tree starts. Knowing a table's name, minisql finds its root page here, then reads the tree from Lesson 3.
+
+**Picture:** Page 1 of a real database: the 100-byte file header, then the schema rows as cells. Step through the rows, and each one's root page number draws an arrow to the page where that table's tree begins. It moves only when you press Play, and replays a real minisql run.
 
 ### The code
 
@@ -34,7 +37,14 @@ Adds `src/schema.c`. The code blocks come from the tag `minisql-04`: the lines t
 
 ### Cost
 
-Reading the schema scans the pages of `sqlite_schema`, usually one, once per open.
+| Operation · case | Page reads | Page writes | CPU time | RAM |
+| --- | --- | --- | --- | --- |
+| Read the schema when opening a file · exact | the pages of `sqlite_schema`: usually 1, page 1 | 0 | O(bytes of schema) | O(bytes of schema), kept for the session |
+| Find a table by name · worst | 0 | 0 | O(schema rows), a linear search | O(1) |
+
+One read when the file opens dominates; after that the schema is in memory and a query pays nothing to find its table.
+
+Measured: to be filled from `bench/results.csv` when the lesson is written.
 
 ### How SQLite does it
 

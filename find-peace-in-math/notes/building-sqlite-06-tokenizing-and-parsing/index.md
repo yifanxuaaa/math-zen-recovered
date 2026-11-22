@@ -25,8 +25,14 @@ Parse `SELECT` statements with a column list and a `WHERE` clause into a tree, a
 
 ### The idea
 
-- The grammar of the subset this chapter supports.
-- A tokenizer, then a recursive-descent parser.
+- **Token**: the smallest piece of a statement that means something: a keyword (`SELECT`), a name (`t`), a number, a string in quotes, or a symbol (`>=`). The **tokenizer** turns the characters into tokens in one pass, skipping spaces and comments.
+- **Grammar**: the rules for which sequences of tokens make a valid statement, written down for the small part of SQL this chapter supports.
+- **Recursive-descent parser**: one C function per grammar rule, each calling the functions of the rules inside it. Operator precedence (`AND` binds tighter than `OR`) comes from one function per level.
+- **Parse tree**: what the parser returns, the statement as a tree of nodes, ready to be run. A token that fits no rule stops the parser with its position.
+
+**Picture:** The characters of `SELECT a, b FROM t WHERE a > 5 AND b = 'x'` turn into tokens one by one; then Step builds the tree node by node, beside the stack of parser functions that are running. It moves only when you press Play, and replays a real minisql run.
+
+Builds on: [Parsing and Evaluating Expressions](../parsing-expressions/index.md).
 
 ### The code
 
@@ -34,7 +40,15 @@ Adds `src/tokenize.c`, `src/parse.c`. The code blocks come from the tag `minisql
 
 ### Cost
 
-O(n) time and memory for a statement of n characters. No page reads.
+| Operation · case | Page reads | Page writes | CPU time | RAM |
+| --- | --- | --- | --- | --- |
+| Tokenize n characters · exact | 0 | 0 | O(n) | O(t) tokens |
+| Parse t tokens · exact | 0 | 0 | O(t) | O(e) tree nodes, plus a call stack as deep as the nesting |
+| Reject bad input · worst | 0 | 0 | O(n): it stops at the first bad token | O(e) |
+
+Nothing touches the disk: a statement is a few dozen characters, so parsing takes microseconds and never matters next to a scan.
+
+Measured: to be filled from `bench/results.csv` when the lesson is written.
 
 ### How SQLite does it
 

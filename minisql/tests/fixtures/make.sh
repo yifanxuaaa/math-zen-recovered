@@ -18,6 +18,7 @@ make_db p512.db     "PRAGMA page_size = 512; CREATE TABLE t(a); INSERT INTO t VA
 make_db p65536.db   "PRAGMA page_size = 65536; CREATE TABLE t(a); INSERT INTO t VALUES (1);"
 make_db utf16.db    "PRAGMA encoding = 'UTF-16le'; CREATE TABLE t(a); INSERT INTO t VALUES ('x');"
 make_db wal.db      "PRAGMA journal_mode = WAL; CREATE TABLE t(a); INSERT INTO t VALUES (1);"
+rm -f wal.db-wal wal.db-shm # left by a reader of wal.db; not fixtures
 make_db versions.db "PRAGMA user_version = 7; PRAGMA application_id = 42; CREATE TABLE t(a);"
 make_db freelist.db "CREATE TABLE t(a); WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 2000) INSERT INTO t SELECT randomblob(100) FROM c; DELETE FROM t WHERE rowid > 100;"
 

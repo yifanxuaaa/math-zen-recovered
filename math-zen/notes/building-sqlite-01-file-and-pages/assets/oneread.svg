@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" width="400" height="262" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>One read of 100 bytes, for a small file and a large one</title>
+<desc>Two files drawn as bars of the same width: an 8 KB file and a 45 MB file. Opening either reads only its first 100 bytes.</desc>
+<text x="20.0" y="18.0" text-anchor="start" fill="#26392f" font-size="11.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace">MINISQL_TRACE=1 ./minisql FILE .dbinfo</text>
+<text x="20.0" y="44.0" text-anchor="start" fill="#26392f" font-size="11.5" font-weight="600">basic.db · 8,192 bytes · 2 pages</text>
+<rect x="20.0" y="52.0" width="360.0" height="24.0" fill="#f2f4ee" stroke="#5d6b60" stroke-width="1" rx="2"/>
+<line x1="200.0" y1="52" x2="200.0" y2="76" stroke="#5d6b60" stroke-width="0.8"/>
+<rect x="20.0" y="52.0" width="4.4" height="24.0" fill="#2d6a4f" id="oneread-hit-0" opacity="0"/>
+<text x="20.0" y="92.0" text-anchor="start" fill="#26392f" id="oneread-t0-0" font-size="8.6" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="104.0" text-anchor="start" fill="#26392f" id="oneread-t0-1" font-size="8.6" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="116.0" text-anchor="start" fill="#26392f" id="oneread-t0-2" font-size="8.6" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="142.0" text-anchor="start" fill="#26392f" font-size="11.5" font-weight="600">big.db · 45,633,536 bytes · 11,141 pages</text>
+<rect x="20.0" y="150.0" width="360.0" height="24.0" fill="#f2f4ee" stroke="#5d6b60" stroke-width="1" rx="2"/>
+<rect x="20.0" y="150.0" width="3.0" height="24.0" fill="#2d6a4f" id="oneread-hit-1" opacity="0"/>
+<text x="20.0" y="190.0" text-anchor="start" fill="#26392f" id="oneread-t1-0" font-size="8.6" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="202.0" text-anchor="start" fill="#26392f" id="oneread-t1-1" font-size="8.6" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="214.0" text-anchor="start" fill="#26392f" id="oneread-t1-2" font-size="8.6" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="20.0" y="236.0" text-anchor="start" fill="#26392f" id="oneread-count" font-size="12" font-weight="600">reads: 0</text>
+<text x="20.0" y="254.0" text-anchor="start" fill="#5d6b60" font-size="9.5">Each bar is its whole file; the green strip, the 100 bytes read, is drawn at least 3 px wide.</text>
+</svg>

@@ -65,7 +65,7 @@ Solve for $\lambda$ and $x$, we get the critical points.
 Each equation says one thing.
 
 - $\nabla_\lambda L = 0$ is the constraint itself, $g(x) = 0$. It keeps $x$ feasible.
-- $\nabla_x L = 0$ says $\nabla f = \lambda \nabla g$. At $x$, the gradients of $f$ and $g$ lie on one line. A gradient is normal to its level set, so the level set of $f$ and the constraint curve $g = 0$ have **the same tangent line** at $x$.
+- $\nabla_x L = 0$ says $\nabla f = \lambda \nabla g$. At $x$, the gradients of $f$ and $g$ lie on one line. [A gradient is normal to its level set](../gradient/index.md#normal-to-level-set), so the level set of $f$ and the constraint curve $g = 0$ have **the same tangent line** at $x$.
 
 To see why that marks an optimum, take an example: optimize $f(x, y) = xy + 1$ with the constraint $g(x, y) = x^2 + y^2 - 1 = 0$. Here $\nabla f = (y, x)$ and $\nabla g = (2x, 2y)$, which points away from the centre of the circle.
 

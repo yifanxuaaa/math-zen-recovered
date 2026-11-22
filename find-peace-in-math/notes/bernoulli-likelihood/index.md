@@ -44,7 +44,7 @@ $$
 h'(y) = \frac{a}{y} - \frac{b}{1 - y} = 0 \iff a(1 - y) = by \iff y = \frac{a}{a + b}
 $$
 
-It is a maximum, and the only one, because $h$ is strictly concave:
+It is a maximum, and the only one, because $h$ is [strictly concave](../taylor-series/index.md#second-derivative-test):
 
 $$
 h''(y) = -\frac{a}{y^2} - \frac{b}{(1 - y)^2} < 0

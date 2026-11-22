@@ -92,7 +92,7 @@ $$
 \tilde{L}(\theta, \phi; x) = \log p_{\theta}(x|z) + \frac{1}{2}\sum_{j=1}^{J}\left(1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2\right)
 $$
 
-Then update $\theta$ and $\phi$ by ascending the gradient of $\tilde{L}$, averaged over the minibatch. The paper uses one draw of $\epsilon$ per data point and minibatches of 100.
+Then update $\theta$ and $\phi$ by [ascending the gradient](../../notes/gradient/index.md#steepest-ascent) of $\tilde{L}$, averaged over the minibatch. The paper uses one draw of $\epsilon$ per data point and minibatches of 100.
 
 ### Why it works
 
@@ -178,7 +178,7 @@ Three results carry the method. The objective is a lower bound of the log-likeli
    E_{z \sim N(\mu, \sigma^2)}[f(z)] = \int_{z} N(z; \mu, \sigma^2)\,f(z)\,dz
    $$
 
-2. [Change the variable](../../notes/change-of-variables/index.md) to $\epsilon$ with $z = g(\epsilon) = \mu + \sigma\epsilon$. Then $dz = g'(\epsilon)\,d\epsilon = \sigma\,d\epsilon$.
+2. [Change the variable](../../notes/change-of-variables/index.md#substitution-rule) to $\epsilon$ with $z = g(\epsilon) = \mu + \sigma\epsilon$. Then $dz = g'(\epsilon)\,d\epsilon = \sigma\,d\epsilon$.
 
    $$
    = \int_{\epsilon} \textcolor{#2d6a4f}{N(\mu + \sigma\epsilon; \mu, \sigma^2)\,\sigma}\;f(\mu + \sigma\epsilon)\,d\epsilon

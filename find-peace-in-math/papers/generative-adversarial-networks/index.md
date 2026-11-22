@@ -80,11 +80,11 @@ $$ \min_{G} \max_{D} V(D, G) = E_{x \sim p_{d}}[\log D(x)] + E_{z \sim p_z}[\log
 <a id="algorithm"></a>
 **Algorithm:** both networks are trained by minibatch stochastic gradient steps, in alternation. Each iteration has two parts.
 
-First, $k$ times: draw $m$ noise samples $z_i$ and $m$ data samples $x_i$, and update the discriminator's parameters $\theta_d$ by ascending
+First, $k$ times: draw $m$ noise samples $z_i$ and $m$ data samples $x_i$, and update the discriminator's parameters $\theta_d$ by [ascending](../../notes/gradient/index.md#steepest-ascent)
 
 $$ \nabla_{\theta_d} \frac{1}{m}\sum_{i=1}^{m}\left[\log D(x_i) + \log(1 - D(G(z_i)))\right] $$
 
-Then, once: draw $m$ new noise samples and update the generator's parameters $\theta_g$ by descending
+Then, once: draw $m$ new noise samples and update the generator's parameters $\theta_g$ by [descending](../../notes/gradient/index.md#steepest-ascent)
 
 $$ \nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m}\log(1 - D(G(z_i))) $$
 
@@ -117,7 +117,7 @@ The claim is that the game has exactly one solution, $p_g = p_d$: the generator 
    = \textcolor{#2d6a4f}{\int_x p_{d}(x)} \log D(x)\, \textcolor{#2d6a4f}{dx} + \textcolor{#2d6a4f}{\int_z p_z(z)} \log (1 - D(G(z)))\, \textcolor{#2d6a4f}{dz}
    $$
 
-3. Change the variable from $z$ to $x = G(z)$. By definition, $p_g$ is the density of the samples $G(z)$ when $z \sim p_z$, so averaging a function of $G(z)$ over $z$ is averaging that function over $x \sim p_g$.
+3. [Change the variable](../../notes/change-of-variables/index.md#expectations) from $z$ to $x = G(z)$. By definition, $p_g$ is the density of the samples $G(z)$ when $z \sim p_z$, so averaging a function of $G(z)$ over $z$ is averaging that function over $x \sim p_g$.
 
    $$
    = \int_x p_{d}(x) \log D(x)\, dx + \textcolor{#2d6a4f}{\int_x p_{g}(x)} \log (1 - D(\textcolor{#2d6a4f}{x}))\, \textcolor{#2d6a4f}{dx}
@@ -158,7 +158,7 @@ The claim is that the game has exactly one solution, $p_g = p_d$: the generator 
    \end{aligned}
    $$
 
-9. Check that $y^*$ is the maximum of $h$ and not a minimum. The second derivative is negative for every $y$ between 0 and 1, so $h$ is concave and its one stationary point is its maximum.
+9. Check that $y^*$ is the maximum of $h$ and not a minimum. The second derivative is negative for every $y$ between 0 and 1, so $h$ is concave and [its one stationary point is its maximum](../../notes/taylor-series/index.md#second-derivative-test).
 
    $$
    h''(y) = -\frac{a}{y^2} - \frac{b}{(1-y)^2} < 0 \implies \max_{0 < y < 1} h(y) = h(\textcolor{#2d6a4f}{y^*})
@@ -267,7 +267,7 @@ The claim is that the game has exactly one solution, $p_g = p_d$: the generator 
    \frac{b_i}{a_i + b_i} = \frac{1}{2} \implies 2b_i = a_i + b_i \implies \textcolor{#2d6a4f}{b_i = a_i} \quad \text{for every } i
    $$
 
-8. This is the only point that satisfies the Lagrange condition, and it is the minimum: the constraint is linear and $C$ is convex in $b$, because each second derivative is positive (take every $a_i > 0$) and the mixed ones are zero.
+8. This is the only point that satisfies the Lagrange condition, and it is the minimum: the constraint is linear and $C$ [is convex](../../notes/taylor-series/index.md#second-order) in $b$, because each second derivative is positive (take every $a_i > 0$) and the mixed ones are zero.
 
    $$
    \frac{\partial^2 C}{\partial b_i^2} = \frac{1}{b_i} - \frac{1}{a_i + b_i} = \frac{a_i}{b_i(a_i + b_i)} > 0

@@ -510,7 +510,9 @@ function assemble(page, rendered, all) {
     }
   }
 
-  const recheck = page.sections['items to recheck'] ? `\n          <aside class="recheck" aria-labelledby="recheck">\n            <h2 id="recheck">Still to recheck</h2>\n${indent(voiceMd.render(page.sections['items to recheck']), 12)}\n          </aside>` : '';
+  // "Items to Recheck" stays in the wiki file only; the site does not show it
+  // (author's decision, 14 October 2026).
+  const recheck = '';
   const article = `        <article class="prose">
 ${indent(body || '<p>This page has no writing yet.</p>', 10)}${recheck}
         </article>`;

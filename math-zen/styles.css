@@ -74,6 +74,12 @@ h3 { font-family: var(--font-body); font-size: var(--text-card); font-weight: 60
 .section-heading p { margin-top: var(--space-sm); color: var(--color-muted); font-size: var(--text-md); }
 /* Four corners, two by two. */
 .topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); max-width: 820px; margin-inline: auto; }
+/* The five subjects inside Deep Learning: three across, then a centred pair. */
+.topic-grid-five { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: none; margin-top: var(--space-xl); }
+.topic-grid-five > * { grid-column: span 2; }
+.topic-grid-five > :nth-child(4) { grid-column: 2 / span 2; }
+.group { scroll-margin-top: var(--space-lg); }
+.group:is(.math, .machine, .language, .reinforcement, .generative) > h2 { color: var(--topic-ink); }
 .topic { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: var(--space-xl) var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-surface); text-align: center; }
 .sign { display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: var(--space-lg); border-radius: var(--radius-art); color: var(--topic-ink); background: var(--topic-soft); }
 .sign svg { width: 44px; height: 44px; stroke-width: 1.5; }
@@ -477,6 +483,22 @@ rect.hourglass-decoder { fill: var(--color-plot-orange); }
 .voice-tools button:hover { color: var(--color-ink); }
 .voice-banner { position: fixed; right: var(--space-md); bottom: var(--space-md); z-index: 5; max-width: calc(100% - 2 * var(--space-md)); margin: 0; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-xs); font-weight: 500; box-shadow: 0 8px 24px -12px var(--color-shadow-deep); }
 
+/* A note opened beside the text you are reading. */
+.peek { position: fixed; top: 0; right: 0; bottom: 0; z-index: 8; width: min(440px, 100%); padding: var(--space-lg); overflow-y: auto; overscroll-behavior: contain; border-left: var(--rule-hair) solid var(--color-rule); background: var(--color-surface); box-shadow: -24px 0 48px -32px var(--color-shadow-deep); animation: peek-in var(--dur-medium) var(--ease-out); }
+@keyframes peek-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes peek-up { from { opacity: 0; transform: translateY(24px); } }
+.peek-bar { display: flex; align-items: center; justify-content: space-between; }
+.peek-kind { padding: 2px var(--space-sm); border-radius: var(--radius-pill); background: var(--color-math-soft); color: var(--color-math-ink); font-size: var(--text-xs); font-weight: 600; }
+.peek-close { display: grid; place-items: center; width: 40px; height: 40px; margin-right: calc(-1 * var(--space-xs)); border: 0; border-radius: 50%; background: none; color: var(--color-muted); cursor: pointer; }
+.peek-close:hover { background: var(--color-paper); color: var(--color-ink); }
+.peek-close:focus-visible, .peek > h2:focus-visible { outline: var(--rule-focus) solid var(--color-focus); outline-offset: 2px; }
+.peek-close svg { width: 20px; height: 20px; }
+.peek > h2 { margin: var(--space-sm) 0 var(--space-md); font-size: 1.625rem; letter-spacing: -0.035em; outline: 0; }
+.peek-body { max-width: none; font-size: var(--text-body); }
+.peek-open { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; margin-top: var(--space-lg); color: var(--color-accent); font-size: var(--text-md); font-weight: 600; }
+.peek-open:hover { text-decoration: underline; text-underline-offset: 4px; }
+.peek-open svg { width: 18px; height: 18px; }
+
 .note-layout { padding-block: var(--space-xl) var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule); }
 .recheck { margin-top: var(--space-2xl); padding: var(--space-md) var(--space-lg); border: var(--rule-hair) dashed var(--color-muted); border-radius: var(--radius-card); color: var(--color-muted); font-size: var(--text-md); line-height: 1.65; }
 .recheck h2 { margin: 0 0 var(--space-xs); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
@@ -518,6 +540,9 @@ rect.hourglass-decoder { fill: var(--color-plot-orange); }
 }
 
 @media (max-width: 820px) {
+  .topic-grid-five { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .topic-grid-five > :nth-child(4) { grid-column: span 2; }
+  .topic-grid-five > :nth-child(5) { grid-column: 2 / span 2; }
   .hero { gap: var(--space-xl); padding-block: var(--space-3xl); }
   .hero-description { font-size: var(--text-body); }
   .site-footer { flex-wrap: wrap; }
@@ -543,6 +568,7 @@ rect.hourglass-decoder { fill: var(--color-plot-orange); }
   .topics { padding-block: var(--space-lg) var(--space-2xl); }
   .section-heading { margin-bottom: var(--space-lg); }
   .topic-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .topic-grid-five > *, .topic-grid-five > :nth-child(4), .topic-grid-five > :nth-child(5) { grid-column: auto; }
   .topic { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; column-gap: var(--space-md); padding: var(--space-md); text-align: left; }
   .sign { width: 64px; height: 64px; margin-bottom: 0; grid-row: span 2; border-radius: var(--radius-card); }
   .sign svg { width: 32px; height: 32px; }
@@ -564,6 +590,7 @@ rect.hourglass-decoder { fill: var(--color-plot-orange); }
   .prose h2 { font-size: 1.4375rem; }
   .prose .katex { font-size: 1.02em; }
   .paper-after { padding-block: var(--space-lg) var(--space-2xl); }
+  .peek { top: auto; left: 0; width: 100%; max-height: 74vh; border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-art) var(--radius-art) 0 0; box-shadow: 0 -24px 48px -32px var(--color-shadow-deep); animation-name: peek-up; }
   .path { padding: var(--space-md); }
   .group { margin-top: var(--space-xl); }
   .site-footer { gap: var(--space-xs); padding-block: var(--space-md); }
@@ -575,4 +602,5 @@ rect.hourglass-decoder { fill: var(--color-plot-orange); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none; }
   .button:active { transform: none; }
+  .peek { animation: none; }
 }

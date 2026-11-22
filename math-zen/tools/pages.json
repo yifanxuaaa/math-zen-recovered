@@ -8,6 +8,9 @@
     "papers/generative-adversarial-networks",
     "notes/jensen-shannon-divergence",
     "notes/lagrange-multipliers",
-    "notes/bernoulli-likelihood"
+    "notes/bernoulli-likelihood",
+    "notes/taylor-series",
+    "notes/change-of-variables",
+    "notes/gradient"
   ]
 }

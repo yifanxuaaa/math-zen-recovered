@@ -41,13 +41,40 @@
       </header>
 
       <div class="topic-body container">
-        <section class="group" aria-labelledby="g-math">
+        <nav class="topic-grid topic-grid-five" aria-label="Subjects in Deep Learning">
+          <a class="topic math" href="#g-math">
+            <span class="sign sign-glyph" aria-hidden="true">∑</span>
+            <h3>Math &amp; Statistics</h3>
+            <p>Change, patterns, and a little uncertainty.</p>
+          </a>
+          <a class="topic machine" href="#g-machine">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+            <h3>Machine &amp; Deep Learning</h3>
+            <p>How computers learn from examples, layer by layer.</p>
+          </a>
+          <a class="topic language" href="#g-language">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H6l-4 3V11a8 8 0 0 1 8-8h3a8 8 0 0 1 8 8Z"/><path d="M7 9h9M7 13h6"/></svg></span>
+            <h3>Language Models</h3>
+            <p>How machines read, pay attention, and write.</p>
+          </a>
+          <a class="topic reinforcement" href="#g-reinforcement">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><path d="M7 18h8a4 4 0 0 0 0-8h-4a3 3 0 0 1 0-6h5M16 2v6l5-3-5-3Z"/></svg></span>
+            <h3>Reinforcement Learning</h3>
+            <p>Try, get a reward, try again.</p>
+          </a>
+          <a class="topic generative" href="#g-generative">
+            <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4M18 4h4"/></svg></span>
+            <h3>Generative Models</h3>
+            <p>The math behind learning to imagine.</p>
+          </a>
+        </nav>
+        <section class="group math" aria-labelledby="g-math">
           <h2 id="g-math">Math &amp; statistics</h2>
           <h3>Calculus</h3>
           <ul class="rows">
-            <li><span class="row-title">Taylor Series</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
-            <li><span class="row-title">Change of Variables</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
-            <li><span class="row-title">Gradient and Level Curves</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><a class="row-title" href="../../notes/taylor-series/">Taylor Series</a><span class="row-meta"><span class="tag tag-draft">Draft</span></span></li>
+            <li><a class="row-title" href="../../notes/change-of-variables/">Change of Variables</a><span class="row-meta"><span class="tag tag-draft">Draft</span></span></li>
+            <li><a class="row-title" href="../../notes/gradient/">Gradient and Level Curves</a><span class="row-meta"><span class="tag tag-draft">Draft</span></span></li>
           </ul>
           <h3>Optimization</h3>
           <ul class="rows">
@@ -79,21 +106,12 @@
           </ul>
         </section>
 
-        <section class="group" aria-labelledby="g-machine">
-          <h2 id="g-machine">Machine learning</h2>
+        <section class="group machine" aria-labelledby="g-machine">
+          <h2 id="g-machine">Machine &amp; deep learning</h2>
+          <h3>Learning from data</h3>
           <ul class="rows">
             <li><span class="row-title">Softmax and Cross-Entropy</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
           </ul>
-          <h3>Still to write</h3>
-          <ul class="todo">
-            <li>Maximum likelihood and MAP estimation</li>
-            <li>Regularization and generalization</li>
-            <li>Evaluation and calibration</li>
-          </ul>
-        </section>
-
-        <section class="group" aria-labelledby="g-neural">
-          <h2 id="g-neural">Neural networks</h2>
           <h3>Training</h3>
           <ul class="rows">
             <li><span class="row-title">Small Batches and Large Batches</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
@@ -115,13 +133,16 @@
           </ul>
           <h3>Still to write</h3>
           <ul class="todo">
+            <li>Maximum likelihood and MAP estimation</li>
+            <li>Regularization and generalization</li>
+            <li>Evaluation and calibration</li>
             <li>Backpropagation and computational graphs</li>
             <li>Batch normalization itself</li>
             <li>Recurrent networks</li>
           </ul>
         </section>
 
-        <section class="group" aria-labelledby="g-language">
+        <section class="group language" aria-labelledby="g-language">
           <h2 id="g-language">Language models</h2>
           <div class="path">
             <span class="path-label">Reading path</span>
@@ -140,7 +161,7 @@
           </ul>
         </section>
 
-        <section class="group" aria-labelledby="g-reinforcement">
+        <section class="group reinforcement" aria-labelledby="g-reinforcement">
           <h2 id="g-reinforcement">Reinforcement learning</h2>
           <div class="path">
             <span class="path-label">Reading path</span>
@@ -157,7 +178,7 @@
           </ul>
         </section>
 
-        <section class="group" aria-labelledby="g-generative">
+        <section class="group generative" aria-labelledby="g-generative">
           <h2 id="g-generative">Generative models</h2>
           <div class="path">
             <span class="path-label">Reading path</span>

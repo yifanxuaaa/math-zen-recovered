@@ -53,6 +53,9 @@ static void print_real(double d) {
     else printf("%.*s.0%s", point, s, s + point);   /* 2 is 2.0, 1e+22 is 1.0e+22 */
 }
 
+/* Text and blobs are written a character at a time with putchar_unlocked: plain putchar locks
+   standard output for every character, which took most of the time of .rows on a big table.
+   minisql has one thread, so it needs no lock. */
 static void print_value(uint64_t type, const uint8_t *p, uint64_t n) {
     if (type == 0) {
         fputs("NULL", stdout);
@@ -64,13 +67,16 @@ static void print_value(uint64_t type, const uint8_t *p, uint64_t n) {
         printf("%d", (int)type - 8);               /* the value is in the type: no bytes */
     } else if (type % 2 == 0) {
         fputs("X'", stdout);                        /* a blob, in hex */
-        for (uint64_t i = 0; i < n; i++) printf("%02x", p[i]);
+        for (uint64_t i = 0; i < n; i++) {
+            putchar_unlocked("0123456789abcdef"[p[i] >> 4]);
+            putchar_unlocked("0123456789abcdef"[p[i] & 15]);
+        }
         putchar('\'');
     } else {
         putchar('\'');                              /* text, with each ' doubled */
         for (uint64_t i = 0; i < n; i++) {
-            if (p[i] == '\'') putchar('\'');
-            putchar(p[i]);
+            if (p[i] == '\'') putchar_unlocked('\'');
+            putchar_unlocked(p[i]);
         }
         putchar('\'');
     }

@@ -45,8 +45,8 @@ refuse() { # database, page, start of the expected message
     out=$("$M" "$F/$1.db" .rows "$2" 2>&1) && bad "$1.db: minisql accepted .rows $2"
     case "$out" in "error: $3"*) ;; *) bad "$1.db: expected 'error: $3...', got '$out'" ;; esac
 }
-refuse big 2 'page 2 is not a table leaf page: its type byte is 0x05'      # an interior page (Lesson 3)
-refuse overflow 2 'row 1 is 5003 bytes, more than the'                     # a row on overflow pages (Lesson 3)
+# Lesson 2 also refused big.db (page 2 is an interior page) and overflow.db (a row on
+# overflow pages). Lesson 3 reads both: tests/lesson-03.sh compares them with sqlite3.
 refuse utf16 2 'this database stores text as UTF-16'                       # UTF-8 only
 refuse reserved 2 'serial types 10 and 11 are reserved'
 refuse values 3 'no page 3: the file has pages 1 to 2'

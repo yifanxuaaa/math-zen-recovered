@@ -50,3 +50,41 @@ fi
 
 # For timing: about 45 MB.
 make_db big.db "CREATE TABLE t(a, b); WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 400000) INSERT INTO t SELECT x, hex(randomblob(50)) FROM c;"
+
+# Lesson 3: tables of many pages. pets.db is the lesson's example: Lesson 2's three pets and
+# 1,597 more, and the pet with rowid 700 has a 10,000-byte photo, too big for a page. Its
+# table is a tree of 9 pages, an interior root (page 2) above 8 leaves, and the photo spills
+# onto 2 overflow pages. big.db, above, is a tree of 3 levels.
+make_db pets.db "CREATE TABLE pets(name, kind, age, photo); INSERT INTO pets(name, kind, age) VALUES ('Rex', 'dog', 3), ('Tom', 'cat', NULL), ('Pip, Jr.', 'bird', 2); WITH RECURSIVE c(x) AS (SELECT 4 UNION ALL SELECT x + 1 FROM c WHERE x < 1600) INSERT INTO pets SELECT json_extract('[\"Max\",\"Bella\",\"Luna\",\"Coco\",\"Milo\",\"Kiki\",\"Oscar\",\"Daisy\",\"Nemo\",\"Ziggy\",\"Rex\",\"Tom\",\"Pip\"]', '\$[' || (x % 13) || ']'), json_extract('[\"dog\",\"cat\",\"bird\",\"fish\",\"rabbit\"]', '\$[' || (x % 5) || ']'), x % 17, CASE WHEN x = 700 THEN zeroblob(10000) END FROM c;"
+
+# Overflow at three page sizes: rows (n, n bytes of blob or of text) with payloads just
+# below, at and above X = U - 35, the most a leaf cell keeps, then n from 0 to 3P in steps,
+# so the local part is sometimes K and sometimes M, and chains of 1 to 3 overflow pages.
+# U is P less the reserved bytes, which sqlite3 chooses (byte 20 of the file).
+for P in 512 4096 65536; do
+    [ -e "spill$P.db" ] && continue
+    sqlite3 "spill$P.tmp" "PRAGMA page_size = $P; CREATE TABLE t(n, v);"
+    X=$((P - $(od -An -tu1 -j20 -N1 "spill$P.tmp" | tr -d ' ') - 35))
+    sqlite3 "spill$P.tmp" "
+        WITH RECURSIVE c(n) AS (SELECT $((X - 12)) UNION ALL SELECT n + 1 FROM c WHERE n < $((X + 2))) INSERT INTO t SELECT n, randomblob(n) FROM c;
+        WITH RECURSIVE c(n) AS (SELECT 0 UNION ALL SELECT n + $((P / 5 + 7)) FROM c WHERE n < $((3 * P))) INSERT INTO t SELECT n, randomblob(n) FROM c;
+        WITH RECURSIVE c(n) AS (SELECT 1 UNION ALL SELECT n + $((P / 3 + 11)) FROM c WHERE n < $((3 * P))) INSERT INTO t SELECT n, substr(hex(randomblob(n)), 1, n) FROM c;"
+    mv "spill$P.tmp" "spill$P.db"
+done
+
+# An index: page 3 is the root of an index b-tree, which Lesson 3 does not read.
+make_db index.db "CREATE TABLE t(a); CREATE INDEX t_a ON t(a); INSERT INTO t VALUES (3), (1), (2);"
+
+# pets.db with one page number changed by hand, each one a malformed file for sqlite3 too:
+# the right-most child of the root (page 2, bytes 8-11), and the next-page number of the
+# first overflow page (page 7, bytes 0-3), both made 65,535, a page the file does not have.
+patch() { # name, offset, 4 bytes as octal escapes
+    [ -e "$1" ] && return 0
+    cp pets.db "$1.tmp"
+    printf "$3" | dd of="$1.tmp" bs=1 seek="$2" conv=notrunc 2>/dev/null
+    mv "$1.tmp" "$1"
+}
+patch badchild.db $((4096 + 8)) '\000\000\377\377'
+patch badchain.db $((6 * 4096)) '\000\000\377\377'
+# A cell pointer past the end of the page: cell pointer 0 of page 3 (bytes 8-9) made 65,535.
+patch badcell.db $((2 * 4096 + 8)) '\377\377'

@@ -24,6 +24,10 @@ WORKLOADS = [
     (1, '.dbinfo, 45 MB file', 'big.db', ['.dbinfo'], ['.dbinfo']),
     (2, '.rows 2, 3 rows', 'values.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM t']),
     (2, '.rows 2, a full page of 149 rows', 'full.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM t']),
+    (3, '.count 2, pets.db: 1,600 rows', 'pets.db', ['.count', '2'], ['SELECT count(*) FROM pets']),
+    (3, '.rows 2, pets.db: 1,600 rows', 'pets.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM pets']),
+    (3, '.count 2, big.db: 400,000 rows', 'big.db', ['.count', '2'], ['SELECT count(*) FROM t']),
+    (3, '.rows 2, big.db: 400,000 rows', 'big.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM t']),
 ]
 
 
@@ -109,7 +113,7 @@ def main():
             reads, read_bytes = traced(cmd) if program == 'minisql' else ('', '')
             row = [at, *where, lesson, name, size, program, f'{median_ms(cmd):.2f}', peak_kib(cmd), reads, read_bytes]
             rows.append(row)
-            print(f'{name:<22} {program:<8} {row[10]:>8} ms  {row[11]:>7} KiB' + (f'  reads {reads} ({read_bytes} bytes)' if reads != '' else ''))
+            print(f'{name:<34} {program:<8} {row[10]:>8} ms  {row[11]:>7} KiB' + (f'  reads {reads} ({read_bytes} bytes)' if reads != '' else ''))
     with open(path, 'w', newline='') as f:
         out = csv.writer(f, lineterminator='\n')
         out.writerow(HEADER)

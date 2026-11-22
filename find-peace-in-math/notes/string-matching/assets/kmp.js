@@ -1,6 +1,7 @@
 // The movable version of kmp.svg.
 //
-// The pattern under the text, one character comparison per Step. In KMP mode a
+// The pattern under the text, one character comparison per Step. Each matcher
+// keeps its own place, so both comparison counters stay visible. In KMP mode a
 // mismatch slides the pattern by q - pi(q) and compares the same text character
 // again; the text position never moves back. In naive mode a mismatch moves the
 // pattern one place and starts again at its first character. Play runs the rest;
@@ -17,12 +18,13 @@ const PI = [0, 0, 0, 1, 2, 0, 1, 2, 3, 4]; // PI[q] for q = 0..m
 const n = T.length;
 const m = P.length;
 
-const X0 = 30;
+const X0 = 46;
 const CELL = 22;
-const CH = 26;
-const TY = 34; // top of the text row
-const PY = 104; // top of the pattern row
+const CH = 28;
+const TY = 44; // top of the text row
+const PY = 112; // top of the pattern row
 const GAP = 750; // between steps while playing, ms
+const FULL = { kmp: 0, naive: 0 };
 
 function events(mode) {
   const list = [];
@@ -79,35 +81,38 @@ const x = (i) => X0 + CELL * i;
 function row(parent, y, text) {
   return [...text].map((c, i) => {
     const rect = svg('rect', { x: x(i), y, width: CELL, height: CH, style: 'fill: var(--color-figure); stroke: var(--color-rule); stroke-width: 1' });
-    const glyph = svg('text', { x: x(i) + CELL / 2, y: y + 18, 'text-anchor': 'middle', style: 'font-family: var(--font-mono); font-size: 15px; fill: var(--color-ink)' }, c);
+    const glyph = svg('text', { x: x(i) + CELL / 2, y: y + 20, 'text-anchor': 'middle', style: 'font-family: var(--font-mono); font-size: 18px; fill: var(--color-ink)' }, c);
     parent.append(rect, glyph);
     return rect;
   });
 }
 
 function mount(img) {
+  const lists = { kmp: events('kmp'), naive: events('naive') };
+  FULL.kmp = lists.kmp.length;
+  FULL.naive = lists.naive.length;
   const figure = html('figure', 'live live-wide');
-  const view = svg('svg', { viewBox: '0 0 478 196', role: 'img', 'aria-label': `The pattern ${P} under the text ${T}, compared one character at a time, by the Knuth-Morris-Pratt matcher or by the naive matcher.` });
+  const view = svg('svg', { viewBox: '0 0 494 212', role: 'img', 'aria-label': `The pattern ${P} under the text ${T}, compared one character at a time, by the Knuth-Morris-Pratt matcher (${FULL.kmp} comparisons) or by the naive matcher (${FULL.naive}).` });
 
-  view.append(svg('text', { x: X0 - 10, y: TY + 18, 'text-anchor': 'end', style: 'fill: var(--color-ink)' }, 'T'));
-  for (let i = 0; i < n; i += 5) view.append(svg('text', { x: x(i) + CELL / 2, y: TY - 7, 'text-anchor': 'middle', style: 'font-size: 10px' }, String(i + 1)));
+  view.append(svg('text', { x: X0 - 10, y: TY + 20, 'text-anchor': 'end', style: 'font-size: 17px; fill: var(--color-ink)' }, 'T'));
+  for (let i = 0; i < n; i += 5) view.append(svg('text', { x: x(i) + CELL / 2, y: TY - 8, 'text-anchor': 'middle', style: 'font-size: 16px' }, String(i + 1)));
   const found = svg('g');
   view.append(found);
   const text = row(view, TY, T);
   const caret = svg('path', { d: '', style: 'fill: var(--color-ink)' });
-  const link = svg('line', { y1: TY + CH, y2: PY, style: 'stroke-width: 2; stroke-dasharray: 3 3' });
+  const link = svg('line', { y1: TY + CH, y2: PY, style: 'stroke-width: 2.4; stroke-dasharray: 4 3' });
   view.append(caret, link);
 
   const shift = svg('g');
   const pattern = row(shift, PY, P);
   const piRow = svg('g');
-  piRow.append(svg('text', { x: x(0) - 8, y: PY + CH + 17, 'text-anchor': 'end', style: 'font-size: 11px' }, 'π'));
-  for (let q = 1; q <= m; q += 1) piRow.append(svg('text', { x: x(q - 1) + CELL / 2, y: PY + CH + 17, 'text-anchor': 'middle', style: 'font-size: 11px; font-weight: 600; fill: var(--color-plot-goal)' }, String(PI[q])));
+  for (let q = 1; q <= m; q += 1) piRow.append(svg('text', { x: x(q - 1) + CELL / 2, y: PY + CH + 20, 'text-anchor': 'middle', style: 'font-size: 16px; font-weight: 600; fill: var(--color-plot-goal)' }, String(PI[q])));
   shift.append(piRow);
   view.append(shift);
-  const pLabel = svg('text', { x: X0 - 10, y: PY + 18, 'text-anchor': 'end', style: 'fill: var(--color-ink)' }, 'P');
-  view.append(pLabel);
-  const shiftLabel = svg('text', { x: X0, y: 186, style: 'font-size: 12px' });
+  view.append(svg('text', { x: X0 - 10, y: PY + 20, 'text-anchor': 'end', style: 'font-size: 17px; fill: var(--color-ink)' }, 'P'));
+  const piLabel = svg('text', { x: X0 - 6, y: PY + CH + 20, 'text-anchor': 'end', style: 'font-size: 16px; fill: var(--color-plot-goal)' }, 'π(q)');
+  view.append(piLabel);
+  const shiftLabel = svg('text', { x: X0, y: 204, style: 'font-size: 16px' });
   view.append(shiftLabel);
 
   const key = html('ul', 'live-key');
@@ -143,9 +148,9 @@ function mount(img) {
     stats.append(r);
     return value;
   };
-  const compOut = stat('comparisons');
+  const kmpOut = stat('KMP comparisons');
+  const naiveOut = stat('naive comparisons');
   const shiftOut = stat('shift s');
-  const posOut = stat('text position');
   const occOut = stat('occurrences');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
@@ -153,28 +158,30 @@ function mount(img) {
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let mode = 'kmp';
-  let list = events(mode);
-  let at = -1; // the comparison shown, -1 before the first
+  const place = { kmp: -1, naive: -1 }; // the comparison shown in each matcher, -1 before the first
   let timer = 0;
   let playing = false;
 
-  function place(s) {
+  function move(s) {
     shift.style.transition = still.matches ? 'none' : 'transform 320ms ease';
     shift.style.transform = `translate(${CELL * s}px, 0px)`;
   }
 
   function draw() {
+    const list = lists[mode];
+    const at = place[mode];
     for (const [name, b] of Object.entries(modes)) b.setAttribute('aria-pressed', String(name === mode));
     piRow.style.display = mode === 'kmp' ? '' : 'none';
+    piLabel.style.display = mode === 'kmp' ? '' : 'none';
     const e = at >= 0 ? list[at] : null;
     const s = e ? e.s : 0;
-    place(s);
+    move(s);
     found.replaceChildren();
     let occ = 0;
     for (let k = 0; k <= at; k += 1) {
       if ('found' in list[k]) {
         occ += 1;
-        found.append(svg('rect', { x: x(list[k].found), y: TY + CH + 3, width: CELL * m, height: 4, rx: 2, style: 'fill: var(--color-plot-goal)' }));
+        found.append(svg('rect', { x: x(list[k].found), y: TY + CH + 3, width: CELL * m, height: 5, rx: 2, style: 'fill: var(--color-plot-goal)' }));
       }
     }
     text.forEach((rect, i) => {
@@ -202,38 +209,41 @@ function mount(img) {
       link.setAttribute('x2', cx);
       link.style.stroke = `var(--color-plot-${e.eq ? 'goal' : 'rule'})`;
       link.style.display = '';
-      caret.setAttribute('d', `M${cx - 5} ${TY - 1}L${cx + 5} ${TY - 1}L${cx} ${TY + 5}Z`);
+      caret.setAttribute('d', `M${cx - 6} ${TY - 2}L${cx + 6} ${TY - 2}L${cx} ${TY + 5}Z`);
     } else {
       link.style.display = 'none';
       caret.setAttribute('d', '');
     }
-    shiftLabel.textContent = e ? `pattern at shift ${s}: P[1..${m}] under T[${s + 1}..${s + m}]` : `pattern at shift 0`;
-    compOut.textContent = String(at + 1);
+    shiftLabel.textContent = `shift ${s}: P under T[${s + 1}..${s + m}]`;
+    kmpOut.textContent = `${place.kmp + 1} / ${FULL.kmp}`;
+    naiveOut.textContent = `${place.naive + 1} / ${FULL.naive}`;
     shiftOut.textContent = String(s);
-    posOut.textContent = e ? String(e.i + 1) : '–';
     occOut.textContent = String(occ);
 
     let words;
     if (!e) {
       words = mode === 'kmp'
-        ? `KMP reads the text once, left to right. Press Step for the first comparison, or Play to run them all (${list.length} comparisons).`
-        : `The naive matcher tries every shift and compares from P[1] each time. Press Step or Play (${list.length} comparisons).`;
+        ? `KMP reads the text once, left to right. Press Step for the first comparison, or Play to run all ${list.length}.`
+        : `The naive matcher tries every shift and starts from P[1] each time. Press Step or Play (${list.length} comparisons).`;
     } else {
       const c = `T[${e.i + 1}] = ${T[e.i]}${e.eq ? ' = ' : ' ≠ '}${P[e.j]} = P[${e.j + 1}]`;
       if ('found' in e) {
         words = `${c}. All ${m} characters match: an occurrence at shift ${e.found}.`;
-        if (mode === 'kmp') words += ` Then q ← π(${m}) = ${e.to}: the pattern slides by ${m - e.to}, keeping its border “${P.slice(0, e.to)}” matched.`;
+        if (e.i === n - 1) words += ' The text ends here.';
+        else if (mode === 'kmp') words += ` Next, q ← π(${m}) = ${e.to}: the pattern slides by ${m - e.to}, keeping “${P.slice(0, e.to)}” matched.`;
         else words += ' The pattern moves one place and starts again at P[1].';
       } else if (e.eq) {
-        words = `${c}: ${e.j + 1} character${e.j ? 's' : ''} of the pattern now match at shift ${e.s}.`;
+        words = `${c}: ${e.j + 1} character${e.j ? 's' : ''} of the pattern now match${e.j ? '' : 'es'} at shift ${e.s}.`;
       } else if (mode === 'kmp') {
         words = e.j > 0
           ? `${c}. q ← π(${e.j}) = ${e.to}: slide by ${e.j - e.to} to shift ${e.s + e.j - e.to}${e.to ? `, where “${P.slice(0, e.to)}” is known to match` : ''}, and compare T[${e.i + 1}] again.`
-          : `${c}. No prefix of P ends here, so KMP reads the next text character.`;
+          : `${c}. No beginning of P ends here, so KMP reads the next text character.`;
       } else {
-        words = `${c}. Shift ${e.s} fails after ${e.j + 1} comparison${e.j ? 's' : ''}; the pattern moves to shift ${e.s + 1} and the text position ${e.j ? 'goes back' : 'moves on'} to ${e.s + 2}.`;
+        words = e.s === n - m
+          ? `${c}. That was the last shift.`
+          : `${c}. Shift ${e.s} fails after ${e.j + 1} comparison${e.j ? 's' : ''}; the pattern moves to shift ${e.s + 1} and the text position ${e.j ? 'goes back' : 'moves on'} to ${e.s + 2}.`;
       }
-      if (at === list.length - 1) words += ` Done: ${list.length} comparisons for n = ${n}, m = ${m}.`;
+      if (at === list.length - 1) words += ` Done: ${list.length} comparisons (KMP ${FULL.kmp}, naive ${FULL.naive}).`;
     }
     if (say.textContent !== words) say.textContent = words;
     step.disabled = at >= list.length - 1;
@@ -246,30 +256,22 @@ function mount(img) {
   }
   function tick() {
     if (!playing || !figure.isConnected) return;
-    at += 1;
+    place[mode] += 1;
     draw();
-    if (at >= list.length - 1) { stop(); draw(); return; }
+    if (place[mode] >= lists[mode].length - 1) { stop(); draw(); return; }
     timer = setTimeout(tick, GAP);
   }
 
-  step.addEventListener('click', () => { stop(); if (at < list.length - 1) at += 1; draw(); });
+  step.addEventListener('click', () => { stop(); if (place[mode] < lists[mode].length - 1) place[mode] += 1; draw(); });
   play.addEventListener('click', () => {
     if (playing) { stop(); return; }
-    if (at >= list.length - 1) at = -1;
+    if (place[mode] >= lists[mode].length - 1) place[mode] = -1;
     playing = true;
     play.textContent = 'Pause';
     tick();
   });
-  reset.addEventListener('click', () => { stop(); at = -1; draw(); });
-  for (const [name, b] of Object.entries(modes)) {
-    b.addEventListener('click', () => {
-      stop();
-      mode = name;
-      list = events(mode);
-      at = -1;
-      draw();
-    });
-  }
+  reset.addEventListener('click', () => { stop(); place[mode] = -1; draw(); });
+  for (const [name, b] of Object.entries(modes)) b.addEventListener('click', () => { stop(); mode = name; draw(); });
 
   draw();
   (img.closest('p') ?? img).replaceWith(figure);

@@ -20,7 +20,7 @@ from plot import Figure, INK, MUTED, RULE, GOAL, LINE, PAPER
 MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
 SOFT = '#e6efe3'
 WORDS = ['bad', 'bat', 'bed', 'bee', 'cab']
-PATHS = ['usr/bin/env', 'usr/bin/git', 'usr/lib/libz', 'var/log/syslog', 'usr/local/bin/node', 'var/lib/dpkg', 'etc/hosts']  # also in paths.js
+PATHS = ['etc/hosts', 'usr/bin/env', 'usr/bin/git', 'usr/lib/libz', 'usr/local/bin/node', 'var/lib/dpkg', 'var/log/syslog']  # also in paths.js, inserted in this (sorted) order
 
 
 # ---------- the structures ----------
@@ -124,7 +124,7 @@ def radix_svg(fname):
 
 # ---------- paths.svg ----------
 
-X0, CW, Y0, RH = 20, 13, 50, 27
+X0, CW, Y0, RH = 14, 13, 30, 27
 
 
 def listing(kids, v='', rows=None, out=None):
@@ -141,7 +141,7 @@ def listing(kids, v='', rows=None, out=None):
 def paths_svg(fname):
     kids = radix(PATHS)
     row = listing(kids)
-    W, H = 500, 250
+    W, H = 290, 270
     fig = Figure(W, H, 'The radix tree of seven file paths drawn as a listing: each key reads left to right along its path')
     o = fig.o
     X = lambda n: X0 + CW * n
@@ -158,24 +158,18 @@ def paths_svg(fname):
     for v in kids:
         leaf = not kids[v]
         o.append(f'<circle cx="{X(len(v)):.1f}" cy="{R(v):.1f}" r="{4.5 if leaf else 4}" fill="{SOFT if leaf else PAPER}" stroke="{GOAL if leaf else INK}" stroke-width="1.5"/>')
-    n, chars, tn, rn, br = counts(PATHS)
-    fig.title('Seven paths in a radix tree')
-    fig.text(318, 64, f'{n} keys', fill=INK, halo=False)
-    fig.text(318, 84, f'{rn} radix tree nodes', fill=INK, halo=False)
-    fig.text(318, 104, f'{br} branching, n − 1 = {n - 1}', halo=False)
-    fig.text(318, 124, f'{tn} trie nodes, one per prefix', halo=False)
-    o.append(f'<circle cx="322" cy="150" r="4" fill="{PAPER}" stroke="{INK}" stroke-width="1.5"/>')
-    fig.text(332, 154, 'branching node', halo=False, size=11)
-    o.append(f'<circle cx="322" cy="168" r="4.5" fill="{SOFT}" stroke="{GOAL}" stroke-width="1.5"/>')
-    fig.text(332, 172, 'end of a key', halo=False, size=11)
-    o.append(f'<circle cx="322" cy="186" r="1.5" fill="{MUTED}"/>')
-    fig.text(332, 190, 'trie node removed by', halo=False, size=11)
-    fig.text(332, 204, 'path compression', halo=False, size=11)
+    y = 226
+    o.append(f'<circle cx="20" cy="{y}" r="4" fill="{PAPER}" stroke="{INK}" stroke-width="1.5"/>')
+    fig.text(30, y + 4, 'branching node', halo=False, size=12)
+    o.append(f'<circle cx="140" cy="{y}" r="4.5" fill="{SOFT}" stroke="{GOAL}" stroke-width="1.5"/>')
+    fig.text(150, y + 4, 'end of a key', halo=False, size=12)
+    o.append(f'<circle cx="20" cy="{y + 22}" r="1.7" fill="{MUTED}"/>')
+    fig.text(30, y + 26, 'trie node removed by path compression', halo=False, size=12)
     fig.save(fname)
 
 
 def table():
-    print('| Keys | n | Total length | Trie nodes | Radix tree nodes | Branching nodes |')
+    print('| Keys | n | Total length | Trie nodes | Radix tree nodes | Branching nodes |')  # the note quotes the word list in a sentence
     for name, keys in (('seven paths', PATHS), ('/usr/share/dict/words, each with an end marker', [w.strip() + '$' for w in open('/usr/share/dict/words')])):
         n, chars, tn, rn, br = counts(keys)
         print(f'| {name} | {n:,} | {chars:,} | {tn:,} | {rn:,} | {br:,} |')

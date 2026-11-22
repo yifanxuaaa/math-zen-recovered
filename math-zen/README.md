@@ -37,6 +37,7 @@ Start a new page from a template in the wiki: `../find-peace-in-math/templates/p
 | The page's status | `status: "draft"` in the front matter: `reading`, `draft`, `formula` (the note is only its formula, shown as "Formula only") or `complete`. It shows as a tag under the title and on the topic page. A page that a topic page names but that is not published yet shows as Planned. |
 | Your own tags for a page | `tags: ["Adversarial", "Minimax game", "Deep fake"]` in the front matter, written as they should read. They show under the title and on the topic page. |
 | Authors under the title | `paper_authors: ["First Author", "Second Author"]` in the front matter |
+| The year beside the authors | read from an arXiv `paper_url`; for any other link, `paper_year: 1989` in the front matter |
 | A picture | An ordinary Markdown image, PNG or SVG, kept in the page's `assets/` folder. Write a real description as the alt text. |
 | Two pictures to compare | Two Markdown images on consecutive lines. They sit side by side when there is room and stack when there is not. |
 | A theorem or other statement in a box | A Markdown quote (`> ` at the start of each line), with the `<a id>` line and the bold lead-in inside it. |

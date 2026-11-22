@@ -87,9 +87,17 @@ function mount(img) {
 
   let view = svg('svg');
   const key = html('ul', 'live-key');
-  for (const [cls, label] of [['live-goal', 'O matched with A; changed in A'], ['live-blue', 'O matched with B; changed in B'], ['live-rule', 'conflict']]) {
+  // grey lines are matches; filled swatches are the kinds of chunk
+  const match = html('li');
+  const line = html('i');
+  line.style.borderColor = 'var(--color-muted)';
+  match.append(line, 'equal lines matched');
+  key.append(match);
+  for (const kind of ['A', 'B', 'conflict']) {
     const item = html('li');
-    item.append(html('i', cls), label);
+    const swatch = html('i');
+    Object.assign(swatch.style, { width: '12px', height: '12px', borderTop: '0', borderRadius: '2px', background: colour(KIND[kind][0]), opacity: '0.55' });
+    item.append(swatch, KIND[kind][1]);
     key.append(item);
   }
   const controls = html('div', 'live-controls');
@@ -107,7 +115,7 @@ function mount(img) {
   };
   const syncOut = stat('sync points');
   const chunkOut = stat('chunks');
-  const mergedOut = stat('merged cleanly');
+  const mergedOut = stat('taken from one side');
   const conflictOut = stat('conflicts');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
@@ -130,11 +138,11 @@ function mount(img) {
     picks.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
     const next = svg('svg', { viewBox: `0 0 ${W} ${lay.height}`, role: 'img', 'aria-label': `diff3 on ${ex.name}: base O and versions A and B, cut into the chunks ${lay.rows.map((r) => KIND[r.kind][1]).join(', ')}, and the merged file.` });
     next.append(svg('text', { x: KX, y: 22, class: 'live-title' }, 'diff3: matchings, chunks, merge'));
-    ['A', 'O (base)', 'B'].forEach((name, c) => next.append(svg('text', { x: CX[c], y: Y0 - 10, style: 'fill: var(--color-ink); font-weight: 600' }, name)));
+    ['A', 'O (base)', 'B'].forEach((name, c) => next.append(svg('text', { x: CX[c], y: Y0 - 10, style: 'fill: var(--color-ink); font-weight: 600; font-size: 13px' }, name)));
     const bands = lay.rows.map((row) => {
       const g = svg('g');
       const rect = svg('rect', { x: KX - 4, y: row.y, width: W - KX - 4, height: row.h, rx: 4, style: 'stroke-width: 1' });
-      const label = svg('text', { x: KX + 2, y: row.y + PAD + 13, style: 'font-size: 11px' }, KIND[row.kind][1]);
+      const label = svg('text', { x: KX + 2, y: row.y + PAD + 13, style: 'font-size: 13px' }, KIND[row.kind][1]);
       g.append(rect, label);
       next.append(g);
       return { g, rect, label };
@@ -152,27 +160,28 @@ function mount(img) {
       const packed = Y0 + PAD + i * (LH + 4);
       const g = svg('g');
       const rect = svg('rect', { x: CX[c], width: CW, height: LH - 2, rx: 2, style: 'fill: var(--color-figure); stroke: var(--color-rule); stroke-width: 1' });
-      const label = svg('text', { x: CX[c] + 5, style: 'font-size: 12.5px; fill: var(--color-ink)' }, text);
+      const label = svg('text', { x: CX[c] + 5, style: 'font-size: 13.5px; fill: var(--color-ink)' }, text);
       g.append(rect, label);
       next.append(g);
       cells[c].push({ rect, label, packed, parsed });
     }));
-    const ma = ex.MA.map(() => linesA.appendChild(svg('line', { style: `stroke: ${colour('goal')}; stroke-width: 1.4` })));
-    const mb = ex.MB.map(() => linesB.appendChild(svg('line', { style: `stroke: ${colour('blue')}; stroke-width: 1.4` })));
+    const ma = ex.MA.map(() => linesA.appendChild(svg('line', { style: 'stroke: var(--color-muted); stroke-width: 1.4' })));
+    const mb = ex.MB.map(() => linesB.appendChild(svg('line', { style: 'stroke: var(--color-muted); stroke-width: 1.4' })));
     const sync = new Set(ex.MA.map(([o]) => o).filter((o) => ex.MB.some(([p]) => p === o)));
-    next.append(svg('text', { x: KX, y: lay.outY - 12, style: 'fill: var(--color-ink); font-weight: 600' }, 'merged file'));
+    const heading = svg('text', { x: KX, y: lay.outY - 12, style: 'fill: var(--color-ink); font-weight: 600; font-size: 13px' }, 'merged file');
+    next.append(heading);
     const out = lay.merged.map((line, j) => {
       const g = svg('g');
       const y = lay.outY + j * 17;
       const col = KIND[line.kind === 'mark' ? 'conflict' : line.kind][0];
       if (line.kind !== 'stable') g.append(svg('rect', { x: KX, y, width: 3, height: 15, style: `fill: ${colour(col)}` }));
-      g.append(svg('text', { x: KX + 12, y: y + 12, style: `font-size: 12.5px; fill: ${line.kind === 'mark' ? colour('rule') : 'var(--color-ink)'}` }, line.text));
+      g.append(svg('text', { x: KX + 12, y: y + 12, style: `font-size: 13.5px; fill: ${line.kind === 'mark' ? colour('rule') : 'var(--color-ink)'}` }, line.text));
       next.append(g);
       return g;
     });
     view.replaceWith(next);
     view = next;
-    parts = { bands, cells, ma, mb, sync, out };
+    parts = { bands, cells, ma, mb, sync, out, heading };
   }
 
   function draw() {
@@ -214,6 +223,11 @@ function mount(img) {
       label.style.fontWeight = row.kind === 'stable' ? '400' : '600';
     });
     out.forEach((g, j) => { g.style.display = lay.merged[j].row < done ? '' : 'none'; });
+    // the picture ends under the last merged line shown, so no empty box waits for the end
+    const lines = lay.merged.filter((m) => m.row < done).length;
+    parts.heading.style.display = stage >= 4 ? '' : 'none';
+    const bottom = stage >= 4 ? lay.outY + lines * 17 + 12 : lay.outY - 24;
+    view.setAttribute('viewBox', `0 0 ${W} ${bottom}`);
 
     syncOut.textContent = stage >= 3 ? String(parts.sync.size) : '–';
     chunkOut.textContent = stage >= 3 ? String(lay.rows.length) : '–';
@@ -223,7 +237,7 @@ function mount(img) {
 
     let text;
     if (stage === 0) text = `The base O and two versions edited from it, A and B. diff3 never compares A with B directly. Press Step to match O with A, or Play.`;
-    else if (stage === 1) text = `A longest common subsequence of O and A: ${ex.MA.length} lines of O are matched to equal lines of A, in order, without crossing.${ex.name !== 'Recipe' ? ' There are two such matchings here; this is the one the paper and GNU diff3 use.' : ''}`;
+    else if (stage === 1) text = `A longest common subsequence of O and A: ${ex.MA.length} lines of O are matched to equal lines of A, in order, without crossing.${ex.name !== 'Recipe' ? ' There are two such matchings here; this is the one drawn in the paper’s Figure 1.' : ''}`;
     else if (stage === 2) text = `The same for O and B: ${ex.MB.length} lines matched.`;
     else if (stage === 3) text = `Lines of O matched in both (outlined) are sync points. Runs of consecutive sync points are stable chunks; what lies between two of them is an unstable chunk. The three columns slide into these ${lay.rows.length} chunks.`;
     else {
@@ -233,7 +247,7 @@ function mount(img) {
       if (done === lay.rows.length) {
         const bad = lay.rows.filter((r) => r.kind === 'conflict' || r.kind === 'false').length;
         const clean = lay.rows.filter((r) => r.kind === 'A' || r.kind === 'B').length;
-        text += ` Done: ${clean} ${clean === 1 ? 'chunk merged by itself' : 'chunks merged by themselves'} and ${bad} ${bad === 1 ? 'conflict' : 'conflicts'} left for a person.`;
+        text += ` Done: the stable chunks are copied, ${clean} ${clean === 1 ? 'chunk is' : 'chunks are'} taken from one side, and ${bad} ${bad === 1 ? 'conflict is' : 'conflicts are'} left for a person.`;
       }
     }
     if (say.textContent !== text) say.textContent = text;

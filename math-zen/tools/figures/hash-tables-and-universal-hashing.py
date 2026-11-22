@@ -70,7 +70,7 @@ def chaining(fname):
             fig.text(x0 + i * cw + cw / 2, y + 11, str(x), anchor='middle', fill=INK, halo=False, size=9.5, weight=700 if new else None)
     n = len(KEYS)
     longest = max(len(c) for c in table)
-    stats = [('n / m', f'{n} / {m}'), ('α', f'{n / m:.2f}'), ('longest chain', str(longest)), ('work per insert', f'{work / n:.2f}')]
+    stats = [('n / m', f'{n} / {m}'), ('α', f'{n / m:.2f}'), ('longest chain', str(longest)), ('total work', str(work))]
     sy = 176
     for j, (name, value) in enumerate(stats):
         x = 10 + j * 81
@@ -136,8 +136,8 @@ def probes(fname):
     p.curve([(0, 0), (1, 1)], GOAL, 1.6, dash='5 4')
     p.curve(miss, LINE, 2.4)
     p.curve(hit, LINE, 1.6, dash='5 4')
-    key = [(GOAL, 2.6, None, 'chaining, hit: 1 + α (bound)'), (GOAL, 1.6, '5 4', 'chaining, miss: α (bound)'),
-           (LINE, 2.4, None, 'linear probing, miss: ½(1 + 1/(1−α)²)'), (LINE, 1.6, '5 4', 'linear probing, hit: ½(1 + 1/(1−α))')]
+    key = [(GOAL, 2.6, None, 'chaining, hit: 1 + α'), (GOAL, 1.6, '5 4', 'chaining, miss: α'),
+           (LINE, 2.4, None, 'linear probing, miss'), (LINE, 1.6, '5 4', 'linear probing, hit')]
     for j, (col, wd, dash, label) in enumerate(key):
         y = 56 + 17 * j
         fig.o.append(f'<line x1="56" y1="{y - 4}" x2="76" y2="{y - 4}" stroke="{col}" stroke-width="{wd}"' + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')

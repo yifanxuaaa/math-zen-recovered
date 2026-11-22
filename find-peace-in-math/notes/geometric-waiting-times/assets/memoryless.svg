@@ -26,11 +26,11 @@
 <text x="326.0" y="212.0" text-anchor="middle" fill="#5d6b60">32</text>
 <line x1="44.0" y1="40" x2="44.0" y2="196" stroke="#5d6b60" stroke-width="1"/>
 <line x1="40.0" y1="196.0" x2="44.0" y2="196.0" stroke="#5d6b60" stroke-width="1"/>
-<text x="37.0" y="200.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-3</tspan></text>
+<text x="37.0" y="200.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="11">-3</tspan></text>
 <line x1="40.0" y1="144.0" x2="44.0" y2="144.0" stroke="#5d6b60" stroke-width="1"/>
-<text x="37.0" y="148.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-2</tspan></text>
+<text x="37.0" y="148.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="11">-2</tspan></text>
 <line x1="40.0" y1="92.0" x2="44.0" y2="92.0" stroke="#5d6b60" stroke-width="1"/>
-<text x="37.0" y="96.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-1</tspan></text>
+<text x="37.0" y="96.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="11">-1</tspan></text>
 <line x1="40.0" y1="40.0" x2="44.0" y2="40.0" stroke="#5d6b60" stroke-width="1"/>
 <text x="37.0" y="44.0" text-anchor="end" fill="#5d6b60">1</text>
 <text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">After s failures the wait starts again</text>

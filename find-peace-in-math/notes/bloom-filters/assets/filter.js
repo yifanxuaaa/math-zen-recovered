@@ -12,14 +12,14 @@
 const NS = 'http://www.w3.org/2000/svg';
 const M = 32;
 const INSERT = ['apple', 'pear', 'plum', 'fig', 'kiwi', 'lime'];
-const QUERY = ['lemon', 'olive', 'grape', 'fig', 'mango'];
+const QUERY = ['lemon', 'olive', 'orange', 'fig', 'mango'];
 const OPS = [...INSERT.map((w) => ['insert', w]), ...QUERY.map((w) => ['query', w])];
 const KS = [1, 3, 6];
 const COLS = 16;
 const CW = 19;
 const CH = 22;
 const X0 = 18;
-const ROWS = [118, 158];
+const ROWS = [104, 164];
 const GAP = 1500; // between operations while playing, ms
 
 const svg = (tag, attrs = {}, text) => {
@@ -57,7 +57,7 @@ const cellY = (b) => ROWS[Math.floor(b / COLS)];
 function mount(img) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const figure = html('figure', 'live');
-  const view = svg('svg', { viewBox: '0 0 340 200', role: 'img', 'aria-label': 'A Bloom filter of 32 bits in two rows. A name at the top is hashed to k bits, drawn as lines from the name to those bits. Inserting sets the bits to 1; a lookup reads them.' });
+  const view = svg('svg', { viewBox: '0 0 340 222', role: 'img', 'aria-label': 'A Bloom filter of 32 bits in two rows. A name at the top is hashed to k bits, drawn as lines from the name to those bits. Inserting sets the bits to 1; a lookup reads them.' });
   view.append(svg('text', { x: 12, y: 20, class: 'live-title' }, 'A Bloom filter, m = 32 bits'));
   const links = view.appendChild(svg('g'));
   const cells = view.appendChild(svg('g'));
@@ -123,17 +123,21 @@ function mount(img) {
 
   function state() {
     const bits = new Array(M).fill(false);
+    const setBy = new Array(M).fill(null); // the first name that set each bit
     let n = 0;
     for (const [op, word] of OPS.slice(0, done)) {
       if (op !== 'insert') continue;
       n += 1;
-      for (const b of positions(word, k)) bits[b] = true;
+      for (const b of positions(word, k)) {
+        if (!bits[b]) setBy[b] = word;
+        bits[b] = true;
+      }
     }
-    return { bits, n };
+    return { bits, setBy, n };
   }
 
   function draw() {
-    const { bits, n } = state();
+    const { bits, setBy, n } = state();
     const last = done ? OPS[done - 1] : null;
     const pos = last ? positions(last[1], k) : [];
     const zeros = last && last[0] === 'query' ? pos.filter((b) => !bits[b]) : [];
@@ -158,8 +162,8 @@ function mount(img) {
       digit.style.fontSize = '11px';
       cells.append(cell, digit);
     }
-    for (const b of [0, 15, 16, 31]) cells.append(svg('text', { x: cellX(b) + CW / 2, y: cellY(b) + CH + 11, 'text-anchor': 'middle', style: 'font-size: 9px' }, String(b)));
-    if (!last) top.append(svg('text', { x: 170, y: 66, 'text-anchor': 'middle' }, 'all bits 0: press Step to insert “apple”'));
+    for (let b = 0; b < M; b += 4) cells.append(svg('text', { x: cellX(b) + CW / 2, y: cellY(b) + CH + 11, 'text-anchor': 'middle', style: 'font-size: 10px' }, String(b)));
+    if (!last) top.append(svg('text', { x: 170, y: 62, 'text-anchor': 'middle' }, 'all bits 0: press Step to insert “apple”'));
     if (last) {
       const [op, word] = last;
       const wx = 170;
@@ -181,6 +185,15 @@ function mount(img) {
         ring.style.strokeWidth = '1.8';
         top.append(ring);
       }
+      // On a lookup, name the insert that set each bit read, so a false positive shows its culprits.
+      if (op === 'query') {
+        for (const b of new Set(pos)) {
+          if (!setBy[b]) continue;
+          const who = svg('text', { x: cellX(b) + CW / 2, y: cellY(b) + CH + 23, 'text-anchor': 'middle', style: 'font-size: 10px; font-weight: 600' }, setBy[b]);
+          who.style.fill = 'var(--color-ink)';
+          top.append(who);
+        }
+      }
     }
     const set = bits.filter(Boolean).length;
     valueKeys.textContent = String(n);
@@ -190,13 +203,20 @@ function mount(img) {
     step.disabled = done === OPS.length;
     figure.classList.toggle('is-best', done === OPS.length);
     let text;
-    if (!last) text = `An empty filter. Step inserts six names, then looks up five. "this filter" is the chance that a name never inserted gets "maybe", (bits set/m)ᵏ; "formula" is (1 − e^(−kn/m))ᵏ.`;
-    else if (last[0] === 'insert') text = `Insert “${last[1]}”: its ${k} hash value${k === 1 ? '' : 's'} ${pos.join(', ')} ${k === 1 ? 'is' : 'are'} set to 1. Bits are never set back to 0.`;
-    else {
+    const list = (xs) => (xs.length === 1 ? `bit ${xs[0]}` : `bits ${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+    const twice = pos.length !== new Set(pos).size ? ' Two hash values landed on the same bit, which can happen: fewer distinct bits are involved.' : '';
+    const share = `${set} of ${M} bits are set, so a name never inserted hits a set bit with chance ${set}/${M} each time: “this filter” is (${set}/${M})${{ 1: '', 3: '³', 6: '⁶' }[k]} = ${(100 * (set / M) ** k).toFixed(1)} %. The formula, ${(100 * (1 - Math.exp((-k * n) / M)) ** k).toFixed(1)} %, assumes the expected share of set bits, ${(100 * (1 - Math.exp((-k * n) / M))).toFixed(0)} %.`;
+    const one = new Set(pos).size === 1;
+    if (!last) text = 'Press Step.';
+    else if (last[0] === 'insert') {
+      text = `Insert “${last[1]}”: ${list(pos)} ${pos.length === 1 ? 'is' : 'are'} set to 1. Bits are never set back to 0.${twice}`;
+      if (done === INSERT.length) text += ` ${share}`;
+    } else {
       const stored = INSERT.includes(last[1]);
       if (zeros.length) text = `Look up “${last[1]}”: bit ${zeros[0]} is 0, so “${last[1]}” was never inserted. A “no” is always right.`;
-      else if (stored) text = `Look up “${last[1]}”: bits ${pos.join(', ')} are all 1, as they must be, since inserting it set them. Answer: maybe, and here rightly so.`;
-      else text = `Look up “${last[1]}”: bits ${pos.join(', ')} are all 1, set by other names. Answer: maybe, but “${last[1]}” was never inserted: a false positive.`;
+      else if (stored) text = `Look up “${last[1]}”: ${list(pos)} ${one ? 'is' : 'are all'} 1, as ${one ? 'it' : 'they'} must be, since inserting “${last[1]}” set ${one ? 'it' : 'them'}. Answer: maybe, and rightly so.`;
+      else text = `Look up “${last[1]}”: ${list(pos)} ${one ? 'is' : 'are all'} 1, set by the name${one ? '' : 's'} shown under ${one ? 'it' : 'them'}. Answer: maybe, but “${last[1]}” was never inserted: a false positive.${twice}`;
+      if (done === OPS.length) text += ' Done: press Reset, or choose another k.';
     }
     if (say.textContent !== text) say.textContent = text;
   }

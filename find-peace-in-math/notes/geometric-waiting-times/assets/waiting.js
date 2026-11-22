@@ -13,7 +13,7 @@
 // and rule to draw the plain picture.
 const NS = 'http://www.w3.org/2000/svg';
 const P = 1 / 8;
-const SEED = 7;
+const SEED = 249; // chosen so that the first chunks are typical under both rules
 const RULES = {
   plain: { m: 1, M: Infinity, label: 'Plain rule' },
   bounded: { m: 4, M: 16, label: 'Minimum 4, maximum 16' },
@@ -24,7 +24,8 @@ const CW = 15.5;
 const CH = 20;
 const X0 = 15;
 const TOPS = [32, 60];
-const TOP = 32; // histogram: lengths 1 to 31, and 32 for "32 or more"
+// The histogram runs to M under the bounded rule, and to 32 ("32 or more") under the plain rule.
+const topOf = (rule) => (Number.isFinite(rule.M) ? rule.M : 32);
 const PX0 = 40;
 const PX1 = 328;
 const PY0 = 112;
@@ -99,7 +100,7 @@ function mount(img) {
   for (const [name, rule] of Object.entries(RULES)) {
     const button = html('button', null, rule.label);
     button.type = 'button';
-    button.setAttribute('aria-pressed', String(name === 'bounded'));
+    button.setAttribute('aria-pressed', String(name === 'plain'));
     choice.append(button);
     choices[name] = button;
   }
@@ -129,7 +130,7 @@ function mount(img) {
   say.setAttribute('aria-live', 'polite');
   figure.append(key, options, controls, stats, say);
 
-  let kind = 'bounded';
+  let kind = 'plain';
   let rand;
   let trials; // all trials so far: { win, counted, cut: '' | 'content' | 'forced', pos }
   let pos; // position of the next trial in its chunk
@@ -211,10 +212,12 @@ function mount(img) {
     plot.replaceChildren();
     const rule = RULES[kind];
     const n = lengths.length;
+    const TOP = topOf(rule);
+    const open = !Number.isFinite(rule.M); // the last bin holds the tail
     const counts = new Array(TOP + 1).fill(0);
     for (const l of lengths) counts[Math.min(l, TOP)] += 1;
     const expect = (l) => {
-      if (l < TOP) return n * law(rule, l);
+      if (l < TOP || !open) return n * law(rule, l);
       let tail = 1;
       for (let j = 1; j < TOP; j += 1) tail -= law(rule, j);
       return n * Math.max(tail, 0);
@@ -252,8 +255,8 @@ function mount(img) {
       }
     }
     plot.append(svg('line', { x1: PX0, y1: PY1, x2: PX1, y2: PY1, class: 'live-axis' }));
-    for (const l of [1, 4, 8, 12, 16, 20, 24, 28, 32]) {
-      plot.append(svg('text', { x: (X(l) + bw / 2).toFixed(1), y: PY1 + 14, 'text-anchor': 'middle' }, l === TOP ? '32+' : String(l)));
+    for (const l of open ? [1, 4, 8, 12, 16, 20, 24, 28, 32] : [1, 4, 8, 12, 16]) {
+      plot.append(svg('text', { x: (X(l) + bw / 2).toFixed(1), y: PY1 + 14, 'text-anchor': 'middle' }, open && l === TOP ? '32+' : String(l)));
     }
     plot.append(svg('text', { x: PX1, y: PY1 + 27, 'text-anchor': 'end' }, 'chunk length'));
     plot.append(svg('text', { x: PX0 - 6, y: PY0 + 4, 'text-anchor': 'end' }, String(Math.round(ymax))));
@@ -281,8 +284,12 @@ function mount(img) {
         : 'Each trial succeeds with probability 1/8, and a chunk ends at its first success. The law: geometric, mean 8. Press Play or Step.';
     } else {
       const t = trials[trials.length - 1];
-      const what = !t.counted ? `${t.win ? 'a success, not counted' : 'a failure'} in position ${t.pos}, before the minimum` : t.win ? `a success in position ${t.pos}: the chunk is cut` : t.cut === 'forced' ? `a failure in position ${t.pos}, the maximum: the chunk is cut there` : `a failure in position ${t.pos}`;
-      text = `Trial ${trials.length.toLocaleString('en')}: ${what}. After ${n.toLocaleString('en')} chunk${n === 1 ? '' : 's'} the mean length is ${n ? (lengths.reduce((a, b) => a + b, 0) / n).toFixed(2) : '–'}, against ${lawMean(rule).toFixed(2)} for the law.`;
+      let what;
+      if (!t.counted) what = t.win ? `a success, but position ${t.pos} is before the minimum ${rule.m}, so it does not count` : `a failure in position ${t.pos}, before the minimum ${rule.m}`;
+      else if (t.win) what = `a success in position ${t.pos}: the chunk ends here, length ${t.pos}`;
+      else if (t.cut === 'forced') what = `a failure in position ${t.pos}; that is the maximum, and no counted success came, so the chunk is cut here by position`;
+      else what = `a failure in position ${t.pos}: keep waiting`;
+      text = `Trial ${trials.length.toLocaleString('en')}: ${what}. ${n ? `After ${n.toLocaleString('en')} chunk${n === 1 ? '' : 's'} the mean length is ${(lengths.reduce((a, b) => a + b, 0) / n).toFixed(2)}, against ${lawMean(rule).toFixed(2)} for the law.` : 'No chunk has ended yet.'}`;
     }
     if (say.textContent !== text) say.textContent = text;
   }

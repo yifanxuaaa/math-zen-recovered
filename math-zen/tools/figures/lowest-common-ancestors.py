@@ -5,8 +5,6 @@
 # lifting.svg: a binary lifting query on a tree: the deeper node climbs 2 + 1
 #   levels to the depth of the other, then both jump 2 and 1 levels, and their
 #   parent is the answer. Jumps of 4 would meet, so they are not taken.
-# euler.svg: the Euler tour of a 7-node tree with the depth of each entry; the
-#   shallowest entry between the first visits of c and e is their LCA, a.
 # marking.svg: the plain version of marking.js, the end of the search for the
 #   lowest common ancestors of X and Y in the criss-cross commit graph.
 import os, sys
@@ -34,7 +32,7 @@ def arc(o, x, y1, y2, side, col, label):
 
 
 def lifting(fname):
-    W, H = 340, 350
+    W, H = 340, 366
     fig = Figure(W, H, 'Binary lifting: a query on a tree')
     o = fig.o
     D = 28
@@ -49,8 +47,8 @@ def lifting(fname):
     for (x1, y1), (x2, y2) in edges:
         o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{RULE}" stroke-width="1.6"/>')
     for d in range(10):
-        fig.text(16, Y(d) + 4, str(d), halo=False, size=10)
-    fig.text(12, 34, 'depth', halo=False, size=10)
+        fig.text(16, Y(d) + 4, str(d), halo=False, size=11)
+    fig.text(12, 34, 'depth', halo=False, size=11)
     for p in [root, p1] + side:
         node(o, *p, '', r=7, stroke=MUTED)
     for p in left[:-1] + right[:-1]:
@@ -67,8 +65,9 @@ def lifting(fname):
     arc(o, right[0][0], Y(6), Y(4), 1, LINE, '2')
     arc(o, right[0][0], Y(4), Y(3), 1, LINE, '1')
     fig.title('Binary lifting: lca(u, v)')
-    fig.text(12, 330, 'black: u climbs 3 = 2 + 1 to the depth of v', halo=False, size=10, fill=INK)
-    fig.text(12, 343, 'rust: both jump 2, then 1 (4 would meet); then one parent up: a', halo=False, size=10, fill=LINE)
+    fig.text(12, 330, 'black: u climbs 3 = 2 + 1 levels to the depth of v', halo=False, size=11, fill=INK)
+    fig.text(12, 345, 'rust: both jump 2, then 1 (a jump of 4 would meet)', halo=False, size=11, fill=LINE)
+    fig.text(12, 360, 'one more step up from either gives a', halo=False, size=11, fill=INK)
     fig.save(os.path.join(OUT, fname))
 
 
@@ -149,7 +148,7 @@ def marking(fname):
                 o.append(f'<line x1="{x1}" y1="{y1 + 2}" x2="{x2}" y2="{y2 + 2}" stroke="{LINE}" stroke-width="1.3"/>')
     for n, (cx, cy) in NODES.items():
         if n in low:
-            fill, stroke, width, color = GOAL, INK, 2.6, PAPER
+            fill, stroke, width, color = INK, INK, 2.6, PAPER
         elif n in struck:
             fill, stroke, width, color = RULE, GOAL if n in ax else RULE, 2.6 if n in ax else 1, MUTED
         else:
@@ -160,12 +159,11 @@ def marking(fname):
         if n in (x, y):
             fig.text(cx, cy + (-20 if cy < 100 else 30), 'x' if n == x else 'y', anchor='middle', halo=False, size=11)
     fig.title('Lowest common ancestors, two walks')
-    fig.text(12, 194, f'common: {", ".join(sorted(common))}; parents struck: {", ".join(sorted(struck))}; lowest: {" and ".join(sorted(low))}', halo=False, size=10)
+    fig.text(12, 194, f'common: {", ".join(sorted(common))}; struck: {", ".join(sorted(struck))}; lowest: {" and ".join(sorted(low))}', halo=False, size=11)
     fig.save(os.path.join(OUT, fname))
     return sorted(common), sorted(struck), sorted(low)
 
 
 if __name__ == '__main__':
     lifting('lifting.svg')
-    euler('euler.svg')
     print(marking('marking.svg'), lowest('A', 'B'))

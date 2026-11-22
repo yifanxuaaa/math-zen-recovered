@@ -1,28 +1,27 @@
 // The movable version of greedy.svg.
 //
 // The greedy cover, one piece at a time. Step grows the next piece one byte at a
-// time while the prefix still occurs in the base, then shows the byte that would
-// make it fail, and marks the new greedy cut beside the matching cut of the
-// word-by-word cover. Play steps through the rest; Reset starts again. Nothing
-// moves until a button is pressed, and with reduced motion each piece appears at
-// once. Without JavaScript the plain picture stays.
+// time while the prefix still occurs in the base, then marks the byte that would
+// make it fail and adds the piece's COPY to the delta under the target. Play steps
+// through the rest; Reset starts again. Nothing moves until a button is pressed,
+// and with reduced motion each piece appears at once. Without JavaScript the plain
+// picture stays.
 //
 // The strings and the pieces are those printed by
-// math-zen/tools/figures/delta-compression.py.
+// math-zen/tools/figures/delta-compression.py. The picture is 440 units wide with
+// 14- to 15-unit text, so the text stays about 10 px on a 375 px phone.
 const NS = 'http://www.w3.org/2000/svg';
 const BASE = 'one fish two fish red fish';
 const TARGET = 'two fish red fish one fish';
 const GREEDY = [[9, 17], [3, 1], [0, 8]]; // [offset in the base, length]
-const WORDS = [8, 17, 18, 26]; // the cuts of the word-by-word cover
 
-const X0 = 16;
-const CELL = 18;
+const X0 = 12;
+const CELL = 16;
 const BY = 52;
-const TY = 160;
+const TY = 166;
 const CH = 24;
-const GY = TY + CH + 30; // the row of greedy cuts
-const WY = TY + CH + 78; // the row of word-by-word cuts
-const GAP = 1500; // between pieces while playing, ms
+const DY = TY + CH + 50; // the line of the delta
+const GAP = 1400; // between pieces while playing, ms
 const PER_BYTE = 90; // how long one byte of growth takes, ms
 
 const svg = (tag, attrs = {}, text) => {
@@ -53,32 +52,20 @@ function strip(view, y, text) {
   });
 }
 
-function cutRow(view, y, cuts, name, colour, label) {
-  view.append(svg('text', { x: X0, y: y - 12, style: `font-weight: 600; fill: var(--color-plot-${colour})` }, label));
-  view.append(svg('line', { x1: x(0), y1: y, x2: x(TARGET.length), y2: y, style: 'stroke: var(--color-rule); stroke-width: 1' }));
-  return cuts.map((c, k) => {
-    const close = k > 0 && c - cuts[k - 1] < 3;
-    const g = svg('g');
-    g.append(svg('line', { x1: x(c), y1: y - 6, x2: x(c), y2: y + 6, style: `stroke: var(--color-plot-${colour}); stroke-width: 2` }));
-    g.append(svg('text', { x: x(c) + (close ? 8 : 0), y: y + 19, 'text-anchor': close ? 'start' : c > 22 ? 'end' : 'middle', style: `font-size: 11px; fill: var(--color-plot-${colour})` }, `${name}${k + 1} = ${c}`));
-    view.append(g);
-    return g;
-  });
-}
-
 function mount(img) {
-  const figure = html('figure', 'live live-wide');
-  const view = svg('svg', { viewBox: '0 0 500 310', role: 'img', 'aria-label': `The greedy cover of the target ${TARGET} by the base ${BASE}: ${GREEDY.length} pieces, against ${WORDS.length} for the word-by-word cover.` });
+  const figure = html('figure', 'live');
+  const view = svg('svg', { viewBox: '0 0 440 262', role: 'img', 'aria-label': `The greedy cover of the target ${TARGET} by the base ${BASE}: ${GREEDY.length} pieces, ${GREEDY.map(([o, n]) => `COPY ${o},${n}`).join(', ')}.` });
 
   const ribbons = svg('g');
   view.append(ribbons);
-  view.append(svg('text', { x: X0, y: BY - 8, style: 'fill: var(--color-ink)' }, `base B · ${BASE.length} bytes`));
+  view.append(svg('text', { x: X0, y: BY - 8, style: 'font-size: 15px; fill: var(--color-ink)' }, `base B · ${BASE.length} bytes`));
   const base = strip(view, BY, BASE);
-  for (let t = 0; t <= BASE.length; t += 5) {
-    view.append(svg('text', { x: x(t), y: BY + CH + 13, 'text-anchor': 'middle', style: 'font-size: 10px; paint-order: stroke; stroke: var(--color-figure); stroke-width: 4px; stroke-linejoin: round' }, String(t)));
+  for (let t = 0; t <= BASE.length; t += 10) {
+    view.append(svg('text', { x: x(t), y: BY + CH + 15, 'text-anchor': 'middle', style: 'font-size: 14px; paint-order: stroke; stroke: var(--color-figure); stroke-width: 4px; stroke-linejoin: round' }, String(t)));
   }
   const target = strip(view, TY, TARGET);
-  const fail = svg('rect', { y: TY - 2, width: CELL, height: CH + 4, rx: 2, style: 'fill: none; stroke: var(--color-plot-rule); stroke-width: 2; display: none' });
+  view.append(svg('text', { x: X0, y: TY + CH + 20, style: 'font-size: 15px; fill: var(--color-ink)' }, `target T · ${TARGET.length} bytes`));
+  const fail = svg('rect', { y: TY - 2, width: CELL, height: CH + 4, rx: 2, style: 'fill: none; stroke: var(--color-plot-rule); stroke-width: 2.4; display: none' });
   view.append(fail);
 
   const paths = GREEDY.map(() => {
@@ -87,15 +74,21 @@ function mount(img) {
     return path;
   });
   const numbers = GREEDY.map((_, n) => {
-    const label = svg('text', { x: (x(CUTS[n]) + x(CUTS[n + 1])) / 2, y: TY - 7, 'text-anchor': 'middle', style: 'font-weight: 600; fill: var(--color-plot-goal)' }, String(n + 1));
+    const label = svg('text', { x: (x(CUTS[n]) + x(CUTS[n + 1])) / 2, y: TY - 8, 'text-anchor': 'middle', style: 'font-size: 15px; font-weight: 600; fill: var(--color-plot-goal)' }, String(n + 1));
     view.append(label);
     return label;
   });
-  const gCuts = cutRow(view, GY, CUTS.slice(1), 'g', 'goal', `greedy cuts · ${GREEDY.length} pieces`);
-  const wCuts = cutRow(view, WY, WORDS, 'c', 'rule', `word-by-word cuts · ${WORDS.length} pieces`);
+  const line = svg('text', { x: X0, y: DY, style: 'font-size: 15px; font-weight: 600; fill: var(--color-plot-goal)' });
+  line.append(svg('tspan', {}, 'delta:'));
+  const items = GREEDY.map(([o, n], k) => {
+    const item = svg('tspan', { dx: 8 }, `${k ? '· ' : ''}COPY ${o},${n}`);
+    line.append(item);
+    return item;
+  });
+  view.append(line);
 
   const key = html('ul', 'live-key');
-  for (const [cls, label] of [['live-goal', 'a piece: the longest prefix of the rest of T that occurs in B'], ['live-rule', 'the byte that would make it fail; another cover’s cuts']]) {
+  for (const [cls, label] of [['live-goal', 'a piece: the longest prefix of the rest of T that occurs in B'], ['live-rule', 'the byte that would make it fail']]) {
     const item = html('li');
     item.append(html('i', cls), label);
     key.append(item);
@@ -107,7 +100,7 @@ function mount(img) {
   const play = button('Play');
   const reset = button('Reset');
 
-  const stats = html('dl', 'live-stats live-stats-four');
+  const stats = html('dl', 'live-stats');
   const stat = (name) => {
     const row = html('div');
     const value = html('dd');
@@ -117,8 +110,7 @@ function mount(img) {
   };
   const posOut = stat('position in T');
   const lenOut = stat('this piece');
-  const piecesOut = stat('greedy pieces');
-  const wordsOut = stat('word-by-word');
+  const piecesOut = stat('COPYs so far');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
   figure.append(view, key, controls, stats, say);
@@ -126,7 +118,7 @@ function mount(img) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let done = 0; // pieces fully found
   let growing = -1; // the piece being grown, or -1
-  let reach = 0; // bytes of it shown so far
+  let reach = 1; // bytes of it shown so far, at least 1
   let playing = false;
   let timer = 0;
   let frame = 0;
@@ -151,22 +143,21 @@ function mount(img) {
         target[i].rect.style.fill = visible ? 'var(--color-plot-goal)' : 'var(--color-figure)';
         target[i].rect.style.fillOpacity = visible ? (current ? '0.3' : '0.16') : '1';
       }
-      paths[n].style.display = on && len > 0 ? '' : 'none';
-      if (on && len > 0) {
+      paths[n].style.display = on ? '' : 'none';
+      if (on) {
         paths[n].setAttribute('d', ribbon(n, len));
         paths[n].style.fillOpacity = current ? '0.26' : '0.1';
         for (let i = GREEDY[n][0]; i < GREEDY[n][0] + len; i += 1) used[i] = Math.max(used[i], current ? 2 : 1);
       }
       numbers[n].style.display = n < done ? '' : 'none';
-      gCuts[n].style.display = n < done ? '' : 'none';
+      items[n].style.display = n < done ? '' : 'none';
     }
     used.forEach((u, i) => {
       base[i].rect.style.fill = u ? 'var(--color-plot-goal)' : 'var(--color-figure)';
       base[i].rect.style.fillOpacity = u === 2 ? '0.34' : u ? '0.14' : '1';
     });
-    wCuts.forEach((g, k) => { g.style.opacity = growing < 0 && done > 0 && k === done - 1 ? '1' : '0.45'; });
 
-    // the byte after a finished piece, which no occurrence in the base continues with
+    // the byte after a finished piece, with which no occurrence in the base goes on
     const end = done > 0 && growing < 0 ? CUTS[done] : -1;
     const failing = end > 0 && end < TARGET.length;
     fail.style.display = failing ? '' : 'none';
@@ -176,19 +167,16 @@ function mount(img) {
     posOut.textContent = `${pos} / ${TARGET.length}`;
     lenOut.textContent = growing >= 0 ? String(reach) : done > 0 ? String(GREEDY[done - 1][1]) : '–';
     piecesOut.textContent = String(done);
-    wordsOut.textContent = String(WORDS.length);
 
     let text;
     if (growing >= 0) text = `Piece ${growing + 1} grows from position ${CUTS[growing]}: ${quote(TARGET.slice(CUTS[growing], CUTS[growing] + reach))} occurs in B.`;
-    else if (done === 0) text = `The greedy cover starts at position 0 of T and takes the longest prefix of the rest of T that occurs in B, then repeats. Press Step for the first piece, or Play.`;
+    else if (done === 0) text = 'Start at the beginning of T. Each step takes the longest prefix of the rest of T that occurs somewhere in B and copies it. Press Step for the first piece, or Play.';
     else {
       const n = done - 1;
       const [o, len] = GREEDY[n];
-      const piece = TARGET.slice(CUTS[n], CUTS[n + 1]);
-      text = `Piece ${done} is ${quote(piece)}, COPY ${o},${len}.`;
-      if (failing) text += ` One more byte gives ${quote(TARGET.slice(CUTS[n], end + 1))}, which does not occur in B, so the piece stops.`;
-      text += ` Greedy cut g${done} = ${CUTS[done]} is not behind the other cover’s c${done} = ${WORDS[n]}.`;
-      if (done === GREEDY.length) text += ` Done: ${GREEDY.length} pieces. The word-by-word cover needs ${WORDS.length}, and no cover needs fewer than ${GREEDY.length}.`;
+      text = `Piece ${done} is ${quote(TARGET.slice(CUTS[n], CUTS[n + 1]))}: COPY ${o},${len} takes ${len} ${len === 1 ? 'byte' : 'bytes'} from offset ${o} of B.`;
+      if (failing) text += ` One more byte would give ${quote(TARGET.slice(CUTS[n], end + 1))}, which does not occur in B, so the piece stops here.`;
+      if (done === GREEDY.length) text += ` Done: ${GREEDY.length} COPYs rebuild T, and no cutting of T into pieces of B has fewer.`;
     }
     if (say.textContent !== text) say.textContent = text;
     step.disabled = done >= GREEDY.length && growing < 0;
@@ -210,13 +198,13 @@ function mount(img) {
       return true;
     }
     growing = done;
-    reach = 0;
+    reach = 1;
     const len = GREEDY[growing][1];
     const start = performance.now();
     const tick = (now) => {
       if (!figure.isConnected) return;
       reach = Math.min(len, Math.floor((now - start) / PER_BYTE) + 1);
-      if (reach >= len && now - start >= len * PER_BYTE) finishGrowing();
+      if (now - start >= len * PER_BYTE) finishGrowing();
       draw();
       if (growing >= 0) frame = requestAnimationFrame(tick);
     };
@@ -230,13 +218,15 @@ function mount(img) {
   }
   function next() {
     if (!playing || !figure.isConnected) return;
+    const piece = done;
     if (!advance()) { stop(); draw(); return; }
-    const wait = (still.matches ? 0 : GREEDY[done - (growing >= 0 ? 0 : 1)][1] * PER_BYTE) + GAP;
-    if (done + (growing >= 0 ? 1 : 0) >= GREEDY.length) {
-      timer = setTimeout(() => { stop(); draw(); }, wait - GAP);
+    draw();
+    const grow = still.matches ? 0 : GREEDY[piece][1] * PER_BYTE;
+    if (piece + 1 >= GREEDY.length) {
+      timer = setTimeout(() => { stop(); finishGrowing(); draw(); }, grow + 50);
       return;
     }
-    timer = setTimeout(next, wait);
+    timer = setTimeout(next, grow + GAP);
   }
 
   step.addEventListener('click', () => {

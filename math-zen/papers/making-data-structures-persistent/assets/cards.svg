@@ -1,63 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
-<title>A linked structure drawn as index cards on a board, joined by strings. Each card has a few spare lines at the bottom. On the card Ann, a spare line says: from version 5, next is the new Bea. The old card Bea is full: both of its spare lines hold changes from versions 2 and 4, so it has been copied onto a fresh card, new Bea, which Claude is writing with a pencil. Old versions still follow the old strings and read only the notes from their own time.</title>
-<path d="M170 90C201.0 70 201.0 54 232 74" fill="none" stroke="#5d6b60" stroke-width="1.6" stroke-dasharray="4 3"/>
-<circle cx="232" cy="74" r="3" fill="#5d6b60"/>
-<path d="M170 128C210.0 108 210.0 202 250 222" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
-<circle cx="250" cy="222" r="3" fill="#2d6a4f"/>
-<path d="M382 74C426.0 54 426.0 92 470 112" fill="none" stroke="#5d6b60" stroke-width="1.6" stroke-dasharray="4 3"/>
-<circle cx="470" cy="112" r="3" fill="#5d6b60"/>
-<path d="M400 222C435.0 202 435.0 130 470 150" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
-<circle cx="470" cy="150" r="3" fill="#2d6a4f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" width="420" height="330" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A linked structure drawn as index cards joined by strings. Each card has two spare lines. Bea is full: her spare lines hold changes from versions 2 and 4. In version 5 Bea must point to a new card, Eve, so Bea is copied onto a fresh card, new Bea, that holds the change: next is Eve. Ann gets a note on her spare line: from version 5, next is new Bea. Old versions follow the dashed strings to the old Bea. Claude stands by with a pencil.</title>
+<path d="M132 78C140.0 78 140.0 78 148 78" fill="none" stroke="#5d6b60" stroke-width="1.6" stroke-dasharray="4 3"/>
+<circle cx="148" cy="78" r="3" fill="#5d6b60"/>
+<path d="M132 98C140.0 98 140.0 230 148 230" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
+<circle cx="148" cy="230" r="3" fill="#2d6a4f"/>
+<path d="M272 78C280.0 78 280.0 78 288 78" fill="none" stroke="#5d6b60" stroke-width="1.6" stroke-dasharray="4 3"/>
+<circle cx="288" cy="78" r="3" fill="#5d6b60"/>
+<path d="M272 238C280.0 238 280.0 238 288 238" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
+<circle cx="288" cy="238" r="3" fill="#2d6a4f"/>
+<line x1="350" y1="196" x2="350" y2="140" stroke="#2d6a4f" stroke-width="1.6"/>
+<circle cx="350" cy="137" r="3" fill="#2d6a4f"/>
 <g>
-<rect x="20" y="52" width="150" height="96" rx="6" fill="#ffffff" stroke="#26392f" stroke-width="1.4"/>
-<text x="32.0" y="74.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">Ann</text>
-<text x="32.0" y="94.0" text-anchor="start" fill="#26392f" font-size="13">next: Bea</text>
-<line x1="30" y1="118" x2="160" y2="118" stroke="#d3d9c6" stroke-dasharray="3 3"/>
-<text x="32.0" y="114.0" text-anchor="start" fill="#2d6a4f" font-size="12">from v5: next → new Bea</text>
-<line x1="30" y1="138" x2="160" y2="138" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<rect x="8" y="40" width="124" height="96" rx="6" fill="#ffffff" stroke="#26392f" stroke-width="1.4"/>
+<text x="18.0" y="62.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">Ann</text>
+<text x="18.0" y="82.0" text-anchor="start" fill="#26392f" font-size="13">next: Bea</text>
+<line x1="16" y1="107" x2="124" y2="107" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<text x="18.0" y="102.0" text-anchor="start" fill="#2d6a4f" font-size="13">v5: → new Bea</text>
+<line x1="16" y1="127" x2="124" y2="127" stroke="#d3d9c6" stroke-dasharray="3 3"/>
 </g>
-<g opacity="0.55">
-<rect x="232" y="52" width="150" height="96" rx="6" fill="#f1d9d0" stroke="#b2573f" stroke-width="1.4"/>
-<text x="244.0" y="74.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">Bea</text>
-<text x="244.0" y="94.0" text-anchor="start" fill="#26392f" font-size="13">next: Cy</text>
-<line x1="242" y1="118" x2="372" y2="118" stroke="#d3d9c6" stroke-dasharray="3 3"/>
-<text x="244.0" y="114.0" text-anchor="start" fill="#2d6a4f" font-size="12">from v2: next → Dee</text>
-<line x1="242" y1="138" x2="372" y2="138" stroke="#d3d9c6" stroke-dasharray="3 3"/>
-<text x="244.0" y="134.0" text-anchor="start" fill="#2d6a4f" font-size="12">from v4: next → Cy</text>
-</g>
-<g>
-<rect x="250" y="200" width="150" height="96" rx="6" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.4"/>
-<text x="262.0" y="222.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">new Bea · v5</text>
-<text x="262.0" y="242.0" text-anchor="start" fill="#26392f" font-size="13">next: Cy</text>
-<line x1="260" y1="266" x2="390" y2="266" stroke="#d3d9c6" stroke-dasharray="3 3"/>
-<line x1="260" y1="286" x2="390" y2="286" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<g opacity="0.6">
+<rect x="148" y="40" width="124" height="96" rx="6" fill="#f1d9d0" stroke="#b2573f" stroke-width="1.4"/>
+<text x="158.0" y="62.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">Bea</text>
+<text x="158.0" y="82.0" text-anchor="start" fill="#26392f" font-size="13">next: Cy</text>
+<line x1="156" y1="107" x2="264" y2="107" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<text x="158.0" y="102.0" text-anchor="start" fill="#2d6a4f" font-size="13">v2: → Dee</text>
+<line x1="156" y1="127" x2="264" y2="127" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<text x="158.0" y="122.0" text-anchor="start" fill="#2d6a4f" font-size="13">v4: → Cy</text>
 </g>
 <g>
-<rect x="470" y="92" width="150" height="56" rx="6" fill="#ffffff" stroke="#26392f" stroke-width="1.4"/>
-<text x="482.0" y="114.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">Cy</text>
-<text x="482.0" y="134.0" text-anchor="start" fill="#26392f" font-size="13">next: —</text>
+<rect x="288" y="40" width="124" height="96" rx="6" fill="#ffffff" stroke="#26392f" stroke-width="1.4"/>
+<text x="298.0" y="62.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">Cy</text>
+<text x="298.0" y="82.0" text-anchor="start" fill="#26392f" font-size="13">next: —</text>
+<line x1="296" y1="107" x2="404" y2="107" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<line x1="296" y1="127" x2="404" y2="127" stroke="#d3d9c6" stroke-dasharray="3 3"/>
 </g>
-<line x1="307" y1="174" x2="307" y2="194" stroke="#b2573f" stroke-width="1.3" stroke-dasharray="4 3"/>
-<path d="M307.0 199.0L303.7 193.0L310.3 193.0Z" fill="#b2573f"/>
-<text x="307.0" y="40.0" text-anchor="middle" fill="#b2573f" font-size="12">full: two changes already</text>
-<text x="414.0" y="296.0" text-anchor="start" fill="#2d6a4f" font-size="12">a fresh copy</text>
-<rect x="524.0" y="244.0" width="72.0" height="40.0" fill="#c34f4b"/>
-<rect x="516.0" y="260.0" width="8.0" height="16.0" fill="#c34f4b"/>
-<rect x="596.0" y="260.0" width="8.0" height="16.0" fill="#c34f4b"/>
-<rect x="532.0" y="284.0" width="8.0" height="16.0" fill="#c34f4b"/>
-<rect x="548.0" y="284.0" width="8.0" height="16.0" fill="#c34f4b"/>
-<rect x="564.0" y="284.0" width="8.0" height="16.0" fill="#c34f4b"/>
-<rect x="580.0" y="284.0" width="8.0" height="16.0" fill="#c34f4b"/>
-<rect x="536.8" y="252.0" width="8.0" height="16.0" fill="#26392f"/>
-<rect x="568.8" y="252.0" width="8.0" height="16.0" fill="#26392f"/>
-<rect x="532.0" y="236.0" width="48.0" height="8.0" fill="#26392f"/>
-<rect x="540.0" y="228.0" width="24.0" height="8.0" fill="#26392f"/>
-<rect x="564.0" y="220.0" width="8.0" height="8.0" fill="#26392f"/>
-<rect x="500.0" y="239.2" width="8.0" height="25.6" fill="#5d6b60"/>
-<rect x="497.6" y="226.4" width="12.8" height="14.4" fill="#c34f4b"/>
-<text x="20.0" y="212.0" text-anchor="start" fill="#26392f" font-size="13">A change goes on a spare line,</text>
-<text x="20.0" y="230.0" text-anchor="start" fill="#26392f" font-size="13">stamped with its version.</text>
-<text x="20.0" y="258.0" text-anchor="start" fill="#26392f" font-size="13">A full card is copied fresh;</text>
-<text x="20.0" y="276.0" text-anchor="start" fill="#26392f" font-size="13">cards pointing at it get a note.</text>
-<text x="20.0" y="318.0" text-anchor="start" fill="#5d6b60" font-size="13">Old versions follow the old strings and read only the notes from their time.</text>
+<g>
+<rect x="148" y="196" width="124" height="96" rx="6" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="158.0" y="218.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">new Bea · v5</text>
+<text x="158.0" y="238.0" text-anchor="start" fill="#26392f" font-size="13">next: Eve</text>
+<line x1="156" y1="263" x2="264" y2="263" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<line x1="156" y1="283" x2="264" y2="283" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+</g>
+<g>
+<rect x="288" y="196" width="124" height="96" rx="6" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="298.0" y="218.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="14">Eve · v5</text>
+<text x="298.0" y="238.0" text-anchor="start" fill="#26392f" font-size="13">next: Cy</text>
+<line x1="296" y1="263" x2="404" y2="263" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+<line x1="296" y1="283" x2="404" y2="283" stroke="#d3d9c6" stroke-dasharray="3 3"/>
+</g>
+<line x1="210" y1="138" x2="210" y2="188" stroke="#b2573f" stroke-width="1.4" stroke-dasharray="4 3"/>
+<path d="M210.0 194.0L206.7 188.0L213.3 188.0Z" fill="#b2573f"/>
+<text x="210.0" y="30.0" text-anchor="middle" fill="#b2573f" font-size="13">full: no spare line left</text>
+<text x="220.0" y="168.0" text-anchor="start" fill="#b2573f" font-size="13">copied</text>
+<text x="210.0" y="316.0" text-anchor="middle" fill="#2d6a4f" font-size="13">a fresh copy holds the change</text>
+<rect x="30.5" y="251.0" width="63.0" height="35.0" fill="#c34f4b"/>
+<rect x="23.5" y="265.0" width="7.0" height="14.0" fill="#c34f4b"/>
+<rect x="93.5" y="265.0" width="7.0" height="14.0" fill="#c34f4b"/>
+<rect x="37.5" y="286.0" width="7.0" height="14.0" fill="#c34f4b"/>
+<rect x="51.5" y="286.0" width="7.0" height="14.0" fill="#c34f4b"/>
+<rect x="65.5" y="286.0" width="7.0" height="14.0" fill="#c34f4b"/>
+<rect x="79.5" y="286.0" width="7.0" height="14.0" fill="#c34f4b"/>
+<rect x="47.3" y="258.0" width="7.0" height="14.0" fill="#26392f"/>
+<rect x="75.3" y="258.0" width="7.0" height="14.0" fill="#26392f"/>
+<rect x="37.5" y="244.0" width="42.0" height="7.0" fill="#26392f"/>
+<rect x="44.5" y="237.0" width="21.0" height="7.0" fill="#26392f"/>
+<rect x="65.5" y="230.0" width="7.0" height="7.0" fill="#26392f"/>
+<rect x="107.5" y="246.8" width="7.0" height="22.4" fill="#5d6b60"/>
+<rect x="105.4" y="235.6" width="11.2" height="12.6" fill="#c34f4b"/>
 </svg>

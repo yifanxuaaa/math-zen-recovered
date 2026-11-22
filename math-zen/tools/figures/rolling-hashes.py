@@ -23,7 +23,7 @@ PATTERN = 'window'
 P = 257
 B = 34
 W = len(PATTERN)
-COLS, CW, X0, TOP, PITCH = 16, 20, 10, 72, 32
+COLS, CW, X0, TOP, PITCH = 16, 20, 10, 72, 34
 
 
 def phash(s, base=B, p=P):
@@ -37,35 +37,35 @@ def rolling(fname):
     hp = phash(PATTERN)
     hits = [j for j in range(len(TEXT) - W + 1) if phash(TEXT[j:j + W]) == hp and j <= i]
     prev = phash(TEXT[i - 1:i - 1 + W])
-    c = pow(B, W - 1, P)
+    c = pow(B, W - 1, P)  # 34^5 mod 257 = 137
     out, inn = TEXT[i - 1], TEXT[i + W - 1]
     t1 = (prev - ord(out) * c) % P
     h = (t1 * B + ord(inn)) % P
-    Wd, Hd = 340, 250
+    Wd, Hd = 340, 256
     fig = Figure(Wd, Hd, 'A rolling hash sliding over a sentence')
     o = fig.o
-    fig.title(f'Window of {W} bytes, H mod {P}, base {B}')
+    fig.title(f'Window of {W} bytes, mod {P}, base {B}, c = {c}')
     fig.text(12, 40, f'drop “{out}”: ({prev} − {ord(out)}·{c}) mod {P} = {t1}', fill=INK, halo=False, size=11)
     fig.text(12, 56, f'add “{inn}”: ({t1}·{B} + {ord(inn)}) mod {P} = {h}', fill=INK, halo=False, size=11)
     for k, ch in enumerate(TEXT):
         r, col = divmod(k, COLS)
         x, y = X0 + col * CW, TOP + r * PITCH
         inwin = i <= k < i + W
-        o.append(f'<rect x="{x}" y="{y}" width="{CW}" height="20" fill="{BLUSH if inwin else PAPER}" stroke="{LINE if inwin else RULE}" stroke-width="{1.3 if inwin else 0.8}"/>')
+        o.append(f'<rect x="{x}" y="{y}" width="{CW}" height="20" fill="{INK if inwin else PAPER}" fill-opacity="{0.1 if inwin else 1}" stroke="{INK if inwin else RULE}" stroke-width="{1.4 if inwin else 0.8}"/>')
         o.append(f'<text x="{x + CW / 2}" y="{y + 14}" text-anchor="middle" fill="{INK}" font-family="{MONO}" font-size="12">{"·" if ch == " " else ch}</text>')
     for j in hits:
         col = GOAL if TEXT[j:j + W] == PATTERN else LINE
         for k in range(j, j + W):
             r, cc = divmod(k, COLS)
-            x, y = X0 + cc * CW, TOP + r * PITCH + 24
+            x, y = X0 + cc * CW, TOP + r * PITCH + (23 if col == GOAL else 28)
             o.append(f'<line x1="{x + 2}" y1="{y}" x2="{x + CW - 2}" y2="{y}" stroke="{col}" stroke-width="2.4"/>')
-    sy = 176
+    sy = 182
     for j, (name, value) in enumerate([('window at', str(i)), ('hash H', f'{h}'), ('real / false', '1 / 1')]):
         x = 10 + j * 108
         o.append(f'<rect x="{x}" y="{sy}" width="102" height="48" rx="6" fill="#f7f6ee"/>')
         fig.text(x + 8, sy + 16, name, halo=False, size=10.5)
         o.append(f'<text x="{x + 8}" y="{sy + 38}" fill="{INK}" font-family="Fraunces, Georgia, serif" font-size="17">{value}</text>')
-    fig.text(12, 242, f'“de the” ≠ “window”, but both hash to {hp}: a false match', fill=LINE, halo=False, size=11)
+    fig.text(12, 248, f'“de the” ≠ “window”, but both hash to {hp}: a false match', fill=LINE, halo=False, size=11)
     fig.save(os.path.join(OUT, fname))
     return h, hp
 

@@ -112,10 +112,10 @@ print('levenshtein', D[-1][-1], 'path', path)
 
 # --- alignment.svg ----------------------------------------------------------------
 
-W, H = 500, 218
+W, H = 340, 222
 fig = Figure(W, H, 'kitten aligned with sitting: k is substituted by s, e by i, and g is inserted at the end; the letters i, t, t and n stay, and they form a longest common subsequence')
 o = fig.o
-fig.title('An alignment of kitten with sitting: cost 3')
+fig.title('kitten → sitting: cost 3', y=22)
 CELL, CH = 30, 30
 # columns of the alignment: (a or None, b or None)
 cols = []
@@ -123,8 +123,8 @@ for (i0, j0), (i1, j1) in zip(path, path[1:]):
     cols.append((A[i1 - 1] if i1 > i0 else None, B[j1 - 1] if j1 > j0 else None))
 x0 = (W - CELL * len(cols)) / 2
 ya, yb = 56, 132
-fig.text(x0 - 12, ya + 20, 'A', anchor='end', fill=INK, halo=False)
-fig.text(x0 - 12, yb + 20, 'B', anchor='end', fill=INK, halo=False)
+fig.text(x0 - 12, ya + 20, 'A', anchor='end', fill=INK, halo=False, size=15)
+fig.text(x0 - 12, yb + 20, 'B', anchor='end', fill=INK, halo=False, size=15)
 for k, (ca, cb) in enumerate(cols):
     x = x0 + CELL * k
     kind = 'ins' if ca is None else 'del' if cb is None else 'keep' if ca == cb else 'sub'
@@ -140,8 +140,8 @@ for k, (ca, cb) in enumerate(cols):
         o.append(f'<line x1="{x + CELL / 2}" y1="{ya + CH}" x2="{x + CELL / 2}" y2="{yb}" stroke="{col}" stroke-width="2"' + ('' if kind == 'keep' else ' stroke-dasharray="4 3"') + '/>')
     label = {'keep': '', 'sub': 'substitute', 'ins': 'insert', 'del': 'delete'}[kind]
     if label:
-        fig.text(x + CELL / 2, yb + CH + 16, label, anchor='middle', size=11, fill=LINE if kind == 'sub' else MUTED)
-fig.text(W / 2, 206, 'Solid: equal letters, kept (i t t n is an LCS). Dashed: substitutions.', anchor='middle', halo=False)
+        fig.text(x + CELL / 2, yb + CH + (18 if kind != 'ins' else 34), label, anchor='middle', size=13, fill=LINE if kind == 'sub' else MUTED)
+fig.text(W / 2, 214, 'Solid: kept letters (ittn, an LCS)', anchor='middle', halo=False, size=14)
 fig.save(out + '/alignment.svg')
 
 # --- table.svg --------------------------------------------------------------------
@@ -167,47 +167,45 @@ for (i0, j0), (i1, j1) in zip(path, path[1:]):
     sub = i1 > i0 and j1 > j0 and A[i1 - 1] != B[j1 - 1]
     col = LINE if sub or not (i1 > i0 and j1 > j0) else GOAL
     o.append(f'<line x1="{gx + C * j0 + C / 2 + 6 * (j1 - j0)}" y1="{gy + C * i0 + C / 2 + 6 * (i1 - i0)}" x2="{gx + C * j1 + C / 2 - 6 * (j1 - j0)}" y2="{gy + C * i1 + C / 2 - 6 * (i1 - i0)}" stroke="{col}" stroke-width="2"/>')
-fig.text(gx - 50, gy + C * (len(A) + 1) + 22, 'Green: keep a letter (cost 0). Rust: substitute or insert (cost 1).', halo=False)
+fig.text(gx - 50, gy + C * (len(A) + 1) + 24, 'Green: keep (0). Rust: substitute or insert (1).', halo=False, size=15)
 fig.save(out + '/table.svg')
 
 # --- hirschberg.svg ---------------------------------------------------------------
+# Narrow (380 wide), with the sums F + G as one large row, so it reads at phone width.
 
-W, H = 500, 370
 h = len(A) // 2
 cnt = [0]
 F = lcs_row(A[:h], B, cnt)
 G = lcs_row(A[h:][::-1], B[::-1], cnt)[::-1]
 S = [f + g for f, g in zip(F, G)]
 js = max(range(len(B) + 1), key=lambda j: S[j])
-L = lcs_table(A, B)
-print('F', F, 'G', G, 'sum', S, 'j*', js, 'LCS', L[-1][-1])
-fig = Figure(W, H, f'Hirschberg\'s split for kitten and sitting. The forward pass fills the LCS table down to the middle row of A, the backward pass fills it up from the bottom to the same row; adding the two rows gives {S[js]} at j = {js}, the LCS length, and leaves two smaller problems, the top-left and the bottom-right rectangles.')
+print('F', F, 'G', G, 'sum', S, 'j*', js)
+W, H = 380, 344
+fig = Figure(W, H, f'Hirschberg\'s split for kitten and sitting. The forward pass fills the LCS table down to row {h}, the backward pass fills it up from the bottom to the same row; their sums along row {h} peak at {S[js]} in column {js}, the LCS length, and leave two smaller problems, the top-left and bottom-right rectangles.')
 o = fig.o
-fig.title('Hirschberg: meet in the middle row, then recurse on two corners')
-C = 34
-gx, gy = 70, 70
+fig.title('Meet in the middle row, then recurse', y=22)
+C = 30
+gx, gy = 58, 78
 n, m = len(A), len(B)
-# the two rectangles left
-o.append(f'<rect x="{gx}" y="{gy}" width="{C * (js + 1)}" height="{C * (h + 1)}" fill="{GOAL}" fill-opacity="0.08" stroke="{GOAL}" stroke-dasharray="5 4"/>')
-o.append(f'<rect x="{gx + C * js}" y="{gy + C * h}" width="{C * (m + 1 - js)}" height="{C * (n + 1 - h)}" fill="{GOAL}" fill-opacity="0.08" stroke="{GOAL}" stroke-dasharray="5 4"/>')
+o.append(f'<rect x="{gx}" y="{gy}" width="{C * (js + 1)}" height="{C * (h + 1)}" fill="{GOAL}" fill-opacity="0.1" stroke="{GOAL}" stroke-dasharray="5 4"/>')
+o.append(f'<rect x="{gx + C * js}" y="{gy + C * h}" width="{C * (m + 1 - js)}" height="{C * (n + 1 - h)}" fill="{GOAL}" fill-opacity="0.1" stroke="{GOAL}" stroke-dasharray="5 4"/>')
 for j in range(m + 1):
-    fig.text(gx + C * j + C / 2, gy - 8, '' if j == 0 else B[j - 1], anchor='middle', fill=INK, halo=False, size=14)
+    fig.text(gx + C * j + C / 2, gy - 26, str(j), anchor='middle', halo=False, size=12)
+    if j: fig.text(gx + C * j + C / 2, gy - 8, B[j - 1], anchor='middle', fill=INK, halo=False, size=16)
+fig.text(gx - 10, gy - 26, 'j', anchor='end', halo=False, size=12)
 for i in range(n + 1):
-    fig.text(gx - 10, gy + C * i + C / 2 + 5, '' if i == 0 else A[i - 1], anchor='end', fill=INK, halo=False, size=14)
+    if i: fig.text(gx - 10, gy + C * i + C / 2 + 6, A[i - 1], anchor='end', fill=INK, halo=False, size=16)
 for i in range(n + 1):
     for j in range(m + 1):
         o.append(f'<rect x="{gx + C * j}" y="{gy + C * i}" width="{C}" height="{C}" fill="none" stroke="{RULE}"/>')
 for j in range(m + 1):
-    x = gx + C * j + C / 2
-    fig.text(x, gy + C * h + C / 2 - 3, str(F[j]), anchor='middle', fill=GOAL, weight=600, halo=False, size=13)
-    fig.text(x, gy + C * h + C / 2 + 13, str(G[j]), anchor='middle', fill=LINE, weight=600, halo=False, size=13)
-o.append(f'<rect x="{gx + C * js + 2}" y="{gy + C * h + 2}" width="{C - 4}" height="{C - 4}" fill="none" stroke="{INK}" stroke-width="2"/>')
-# arrows for the two passes
-ax = gx + C * (m + 1) + 16
-o.append(f'<path d="M{ax} {gy + 4}L{ax} {gy + C * h + 10}" stroke="{GOAL}" stroke-width="2" fill="none"/><path d="M{ax - 5} {gy + C * h + 2}L{ax} {gy + C * h + 12}L{ax + 5} {gy + C * h + 2}" fill="none" stroke="{GOAL}" stroke-width="2"/>')
-o.append(f'<path d="M{ax + 18} {gy + C * (n + 1) - 4}L{ax + 18} {gy + C * (h + 1) - 10}" stroke="{LINE}" stroke-width="2" fill="none"/><path d="M{ax + 13} {gy + C * (h + 1) - 2}L{ax + 18} {gy + C * (h + 1) - 12}L{ax + 23} {gy + C * (h + 1) - 2}" fill="none" stroke="{LINE}" stroke-width="2"/>')
-fig.text(ax + 8, gy + 10, 'forward', fill=GOAL, halo=False, size=11)
-fig.text(ax + 26, gy + C * (n + 1) - 6, 'backward', fill=LINE, halo=False, size=11)
-fig.text(gx, gy + C * (n + 1) + 22, f'Row {h}: green F(j) = L(kit, B[1..j]), rust G(j) = L(ten, B[j+1..7]).', halo=False)
-fig.text(gx, gy + C * (n + 1) + 40, f'F + G = {", ".join(map(str, S))}: the maximum {S[js]} = L(A, B) first at j* = {js}.', halo=False)
+    fig.text(gx + C * j + C / 2, gy + C * h + C / 2 + 6, str(S[j]), anchor='middle', fill=INK if j != js else GOAL, weight=600, halo=False, size=17)
+o.append(f'<rect x="{gx + C * js + 2}" y="{gy + C * h + 2}" width="{C - 4}" height="{C - 4}" fill="none" stroke="{GOAL}" stroke-width="2.4"/>')
+ax = gx + C * (m + 1) + 14
+o.append(f'<path d="M{ax} {gy + 4}L{ax} {gy + C * h + 8}M{ax - 5} {gy + C * h}L{ax} {gy + C * h + 10}L{ax + 5} {gy + C * h}" stroke="{GOAL}" stroke-width="2" fill="none"/>')
+o.append(f'<path d="M{ax} {gy + C * (n + 1) - 4}L{ax} {gy + C * (h + 1) - 8}M{ax - 5} {gy + C * (h + 1)}L{ax} {gy + C * (h + 1) - 10}L{ax + 5} {gy + C * (h + 1)}" stroke="{LINE}" stroke-width="2" fill="none"/>')
+fig.text(ax + 8, gy + 20, 'F', fill=GOAL, weight=600, halo=False, size=15)
+fig.text(ax + 8, gy + C * (n + 1) - 8, 'G', fill=LINE, weight=600, halo=False, size=15)
+fig.text(12, gy + C * (n + 1) + 26, f'Row {h}: F + G, forward plus backward.', halo=False, size=14)
+fig.text(12, gy + C * (n + 1) + 46, f'Largest: {S[js]} = L(A, B), at j* = {js}.', fill=GOAL, halo=False, size=14)
 fig.save(out + '/hirschberg.svg')

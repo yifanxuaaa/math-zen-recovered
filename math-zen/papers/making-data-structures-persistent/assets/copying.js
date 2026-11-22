@@ -77,18 +77,25 @@ LAST[0] = 0;
 
 const potential = (s) => Object.values(s.nodes).filter((n) => !n.copy).reduce((sum, n) => sum + n.extra.length, 0);
 const count = (s) => Object.keys(s.nodes).length;
-function read(s, version) {
-  const field = (k, f) => {
+// The list of a version, read forward from A. Also says, for each card on the
+// way, which next entry it used: -1 for the original pointer, else the index
+// of the extra field.
+function readWith(s, version) {
+  const out = [];
+  const used = {};
+  for (let k = 'A'; k && out.length < 12;) {
     const node = s.nodes[k];
     let best = node.stamp;
-    let val = node[f];
-    for (const [stamp, g, t] of node.extra) if (g === f && stamp > best && stamp <= version) { best = stamp; val = t; }
-    return val;
-  };
-  const out = [];
-  for (let k = 'A'; k && out.length < 12; k = field(k, 'next')) out.push(k);
-  return out;
+    let val = node.next;
+    let at = -1;
+    node.extra.forEach(([stamp, g, t], i) => { if (g === 'next' && stamp > best && stamp <= version) { best = stamp; val = t; at = i; } });
+    out.push(k);
+    used[k] = at;
+    k = val;
+  }
+  return { out, used };
 }
+const read = (s, version) => readWith(s, version).out;
 
 const svg = (tag, attrs = {}, text) => {
   const node = document.createElementNS(NS, tag);
@@ -102,13 +109,13 @@ const html = (tag, cls, text) => {
   if (text != null) node.textContent = text;
   return node;
 };
-const MONO = 'font-family: var(--font-mono); font-size: 11px';
+const MONO = 'font-family: var(--font-mono); font-size: 11.5px';
 
 function mount(img) {
   const figure = html('figure', 'live live-wide');
   const { box: viewBox, place: PLACE } = (img.parentElement?.clientWidth ?? 600) < 520 ? NARROW : WIDE;
   const view = svg('svg', { viewBox, role: 'img', 'aria-label': 'Node copying on a doubly linked list of four nodes with two extra fields per node: three insertions fill extra fields, and a change of value copies a node and then its two full predecessors.' });
-  const readLine = svg('text', { x: 14, y: 22, style: 'fill: var(--color-ink); font-size: 13px' });
+  const readLine = svg('text', { x: 14, y: 24, style: 'fill: var(--color-ink); font-size: 12.5px' });
   view.append(readLine);
 
   const cards = {};
@@ -127,7 +134,10 @@ function mount(img) {
       g.append(svg('line', { x1: x + 4, y1: yy + 3, x2: x + CW - 4, y2: yy + 3, style: 'stroke: var(--color-rule); stroke-dasharray: 2 2' }));
       return svg('text', { x: x + 6, y: yy, style: MONO });
     });
-    g.append(ring, box, tint, name, stamp, ...rows, ...slots);
+    const badge = svg('g', { style: 'color: var(--color-plot-blue)' });
+    const badgeNum = svg('text', { x: x + CW, y: y + 4.5, 'text-anchor': 'middle', style: 'fill: var(--color-figure); font-size: 12px; font-weight: 600' });
+    badge.append(svg('circle', { cx: x + CW, cy: y, r: 9, style: 'fill: currentColor' }), badgeNum);
+    g.append(ring, box, tint, name, stamp, ...rows, ...slots, badge);
     let arrow = null;
     if (r === 0 && PLACE[`${k}′`]) {
       const cx = x + CW / 2;
@@ -139,7 +149,7 @@ function mount(img) {
       view.append(arrow);
     }
     view.append(g);
-    cards[k] = { g, ring, box, tint, stamp, rows, slots, arrow };
+    cards[k] = { g, ring, box, tint, stamp, rows, slots, arrow, badge, badgeNum };
   }
 
   const key = html('ul', 'live-key');
@@ -198,7 +208,8 @@ function mount(img) {
     const newest = Math.max(...complete);
     if (reading != null && !complete.includes(reading)) reading = null;
     const shownVersion = reading ?? newest;
-    const path = read(s, shownVersion);
+    const { out: path, used } = readWith(s, shownVersion);
+    const building = st && LAST[v] > done;
     const touched = new Set(st ? [st.create, st.entry, st.as, st.copy, st.fix].filter(Boolean) : []);
 
     for (const [k, card] of Object.entries(cards)) {
@@ -216,17 +227,26 @@ function mount(img) {
       card.tint.style.fillOpacity = fresh ? '0.14' : full ? '0.14' : '0';
       card.stamp.textContent = `v${n.stamp}`;
       const vals = [`val ${n.val}`, `next ${n.next ?? '—'}`, `prev ${n.prev ?? '—'}`];
-      card.rows.forEach((t, i) => { t.textContent = vals[i]; });
+      const onPath = reading != null && k in used;
+      card.badge.style.display = onPath ? '' : 'none';
+      card.badgeNum.textContent = onPath ? String(path.indexOf(k) + 1) : '';
+      card.rows.forEach((t, i) => {
+        t.textContent = vals[i];
+        const lit = onPath && i === 1 && used[k] === -1;
+        t.style.fill = lit ? 'var(--color-plot-blue)' : 'var(--color-ink)';
+        t.style.fontWeight = lit ? '600' : '400';
+      });
       card.slots.forEach((t, i) => {
         const e = n.extra[i];
         t.textContent = e ? `${e[0]} ${e[1]} ${e[2]}` : '';
-        t.style.fill = e && e[0] === v && done > 0 ? 'var(--color-plot-goal)' : 'var(--color-ink)';
-        t.style.fontWeight = e && st && st.entry === k && i === n.extra.length - 1 ? '600' : '400';
+        const lit = onPath && used[k] === i;
+        t.style.fill = lit ? 'var(--color-plot-blue)' : e && e[0] === v && done > 0 ? 'var(--color-plot-goal)' : 'var(--color-ink)';
+        t.style.fontWeight = lit || (e && st && st.entry === k && i === n.extra.length - 1) ? '600' : '400';
       });
       card.ring.style.display = (reading == null ? touched.has(k) : path.includes(k)) ? '' : 'none';
       card.ring.style.stroke = reading != null ? 'var(--color-plot-blue)' : 'var(--color-accent)';
     }
-    readLine.textContent = `version ${shownVersion} reads  ${path.join(' → ')}`;
+    readLine.textContent = `${building && reading == null ? 'last finished ' : ''}version ${shownVersion}:  ${path.join(' → ')}`;
     pick.forEach((b, i) => {
       b.disabled = !complete.includes(i);
       b.setAttribute('aria-pressed', String(i === reading));
@@ -240,11 +260,11 @@ function mount(img) {
     madeOut.textContent = String(made);
     phiOut.textContent = String(potential(s));
     const minus = (x) => (x < 0 ? `−${-x}` : String(x));
-    amortOut.textContent = v ? `${made} ${dphi < 0 ? '−' : '+'} ${Math.abs(dphi)} = ${minus(made + dphi)}` : '—';
-    amortName.textContent = v && LAST[v] > done ? 'amortized so far' : 'amortized cost';
+    amortOut.textContent = v && !building ? `${made} ${dphi < 0 ? '−' : '+'} ${Math.abs(dphi)} = ${minus(made + dphi)}` : '…';
+    amortName.textContent = v && !building ? 'amortized cost' : 'amortized, at the end';
 
     let text = st ? st.say : 'Version 0 is the list A, B, C, D. Each card has two extra fields, still empty. Press Step for one step, or Play to run four updates.';
-    if (reading != null) text = `Reading version ${reading}: from A, each card gives the entry for next with the largest stamp up to ${reading}, or its original pointer if none. The list is ${path.join(', ')}.`;
+    if (reading != null) text = `Reading version ${reading}: start at A; on each card take the next entry with the largest stamp up to ${reading}, or the original pointer if there is none (in blue). The cards are numbered in reading order: ${path.join(', ')}.`;
     if (say.textContent !== text) say.textContent = text;
     step.disabled = done >= STEPS.length;
   }

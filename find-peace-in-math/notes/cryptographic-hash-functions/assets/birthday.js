@@ -3,18 +3,16 @@
 // A generic collision search on an 8-bit hash: the messages "file r-1",
 // "file r-2", ... are hashed with SHA-256 and cut to their first byte, one of
 // N = 256 IDs, and each ID lights its cell, until a cell is hit twice. Beside the
-// grid, the exact probability of a collision among n messages, with the upper
-// bound n(n−1)/2N and the lower bound 1 − exp(−n(n−1)/2N); a dot follows n.
-// "New run" starts fresh messages (r + 1) and keeps a tally of where the first
+// grid (under it on a narrow screen), the exact probability of a collision among
+// n messages, with the upper bound n(n−1)/2N (capped at 1) and the lower bound
+// 1 − exp(−n(n−1)/2N), which lies almost on the exact curve; a dot follows n.
+// "New run" starts fresh messages (r + 1); the tally keeps where each run's first
 // collision came. Run 1 is the plain picture, drawn by
 // tools/figures/cryptographic-hash-functions.py. Nothing moves until the reader asks.
 const NS = 'http://www.w3.org/2000/svg';
 const N = 256;
 const NMAX = 64;
-const CS = 12;
-const X0 = 12;
-const Y0 = 72;
-const PLOT = { x0: 232, y0: 72, x1: 330, y1: 264 };
+const HALF = 20; // the first n with P(collision) >= 1/2 for N = 256
 
 const svg = (tag, attrs = {}, text) => {
   const node = document.createElementNS(NS, tag);
@@ -79,45 +77,63 @@ function exact(n) {
 const upper = (n) => Math.min(1, (n * (n - 1)) / (2 * N));
 const lower = (n) => 1 - Math.exp((-n * (n - 1)) / (2 * N));
 
+// Two layouts: grid and plot side by side, or (narrow screens) the plot under the grid.
+const LAYOUTS = {
+  wide: { w: 340, h: 296, cs: 12, gx: 12, gy: 72, plot: { x0: 236, y0: 72, x1: 330, y1: 264 } },
+  narrow: { w: 340, h: 500, cs: 19, gx: 18, gy: 72, plot: { x0: 40, y0: 392, x1: 326, y1: 466 } },
+};
+
 function mount(img) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const narrowQuery = window.matchMedia?.('(max-width: 520px)');
   const figure = html('figure', 'live');
-  const view = svg('svg', { viewBox: '0 0 340 290', role: 'img', 'aria-label': 'A grid of 256 cells, one per 8-bit ID. Messages are hashed one at a time and light the cell of their ID, until one cell is hit twice. Beside it, the probability of a collision against the number of messages.' });
-  view.append(svg('text', { x: 12, y: 20, class: 'live-title' }, '8-bit IDs: the first byte of SHA-256'));
-  const line = view.appendChild(svg('text', { x: 12, y: 40 }));
-  line.style.fontFamily = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
-  line.style.fontSize = '11px';
-  line.style.fill = 'var(--color-ink)';
-  const note = view.appendChild(svg('text', { x: 12, y: 58 }));
-  note.style.fontSize = '11px';
-  const cells = [];
-  for (let v = 0; v < N; v += 1) {
-    const cell = svg('rect', { x: X0 + (v % 16) * CS + 0.5, y: Y0 + Math.floor(v / 16) * CS + 0.5, width: CS - 1, height: CS - 1, rx: 1.5 });
-    cell.style.strokeWidth = '0.8';
-    view.append(cell);
-    cells.push(cell);
-  }
-  // The plot: exact probability between the two bounds.
-  const X = (n) => PLOT.x0 + (n / NMAX) * (PLOT.x1 - PLOT.x0);
-  const Y = (p) => PLOT.y1 - p * (PLOT.y1 - PLOT.y0);
-  const frame = svg('rect', { x: PLOT.x0, y: PLOT.y0, width: PLOT.x1 - PLOT.x0, height: PLOT.y1 - PLOT.y0 });
-  frame.style.fill = 'var(--color-figure)';
-  frame.style.stroke = 'var(--color-rule)';
-  view.append(frame);
-  const path = (f) => Array.from({ length: NMAX + 1 }, (_, n) => `${n ? 'L' : 'M'}${X(n).toFixed(1)} ${Y(f(n)).toFixed(1)}`).join('');
-  view.append(
-    svg('path', { d: path(upper), class: 'live-stroke live-rule live-thin' }),
-    svg('path', { d: path(lower), class: 'live-stroke live-ink live-thin live-dash' }),
-    svg('path', { d: path(exact), class: 'live-stroke live-goal live-curve' }),
-  );
-  for (const [t, label] of [[0, '0'], [0.5, '0.5'], [1, '1']]) view.append(svg('text', { x: PLOT.x0 - 4, y: Y(t) + 4, 'text-anchor': 'end' }, label));
-  for (const t of [0, 32, 64]) view.append(svg('text', { x: X(t), y: 278, 'text-anchor': 'middle' }, String(t)));
-  view.append(svg('text', { x: (PLOT.x0 + PLOT.x1) / 2, y: 290, 'text-anchor': 'middle' }, 'messages n'));
-  const dot = view.appendChild(svg('circle', { r: 3.5, class: 'live-dot' }));
+  const view = svg('svg', { role: 'img', 'aria-label': 'A grid of 256 cells, one per 8-bit ID. Messages are hashed one at a time and light the cell of their ID, until one cell is hit twice. Beside it, the probability of a collision against the number of messages.' });
   figure.append(view);
+  let parts = null;
+
+  function build() {
+    const L = narrowQuery?.matches ? LAYOUTS.narrow : LAYOUTS.wide;
+    view.replaceChildren();
+    view.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
+    view.append(svg('text', { x: 12, y: 20, class: 'live-title' }, '8-bit IDs: the first byte of SHA-256'));
+    const line = view.appendChild(svg('text', { x: 12, y: 40 }));
+    line.style.fontFamily = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+    line.style.fontSize = '11px';
+    line.style.fill = 'var(--color-ink)';
+    const note = view.appendChild(svg('text', { x: 12, y: 58 }));
+    note.style.fontSize = '11px';
+    const cells = [];
+    for (let v = 0; v < N; v += 1) {
+      const cell = svg('rect', { x: L.gx + (v % 16) * L.cs + 0.5, y: L.gy + Math.floor(v / 16) * L.cs + 0.5, width: L.cs - 1, height: L.cs - 1, rx: 1.5 });
+      cell.style.strokeWidth = '0.8';
+      view.append(cell);
+      cells.push(cell);
+    }
+    const Pl = L.plot;
+    const X = (n) => Pl.x0 + (n / NMAX) * (Pl.x1 - Pl.x0);
+    const Y = (p) => Pl.y1 - p * (Pl.y1 - Pl.y0);
+    const frame = svg('rect', { x: Pl.x0, y: Pl.y0, width: Pl.x1 - Pl.x0, height: Pl.y1 - Pl.y0 });
+    frame.style.fill = 'var(--color-figure)';
+    frame.style.stroke = 'var(--color-rule)';
+    view.append(frame, svg('line', { x1: Pl.x0, y1: Y(0.5), x2: Pl.x1, y2: Y(0.5), class: 'live-level' }));
+    const half = svg('line', { x1: X(HALF), y1: Y(0), x2: X(HALF), y2: Y(0.5), class: 'live-level' });
+    half.style.strokeDasharray = '3 3';
+    view.append(half);
+    const path = (f) => Array.from({ length: NMAX + 1 }, (_, n) => `${n ? 'L' : 'M'}${X(n).toFixed(1)} ${Y(f(n)).toFixed(1)}`).join('');
+    view.append(
+      svg('path', { d: path(upper), class: 'live-stroke live-rule live-thin' }),
+      svg('path', { d: path(exact), class: 'live-stroke live-goal live-curve' }),
+      svg('path', { d: path(lower), class: 'live-stroke live-ink live-thin live-dash' }),
+    );
+    for (const [t, label] of [[0, '0'], [0.5, '½'], [1, '1']]) view.append(svg('text', { x: Pl.x0 - 4, y: Y(t) + 4, 'text-anchor': 'end' }, label));
+    for (const t of [0, HALF, 64]) view.append(svg('text', { x: X(t), y: Pl.y1 + 13, 'text-anchor': 'middle' }, String(t)));
+    view.append(svg('text', { x: (Pl.x0 + Pl.x1) / 2, y: Pl.y1 + 26, 'text-anchor': 'middle' }, 'messages n'));
+    const dot = view.appendChild(svg('circle', { r: 3.5, class: 'live-dot' }));
+    parts = { line, note, cells, dot, X, Y };
+  }
 
   const key = html('ul', 'live-key');
-  for (const [cls, label] of [['live-goal', 'exact P(collision)'], ['live-rule', 'upper bound'], ['live-ink live-dash', 'lower bound']]) {
+  for (const [cls, label] of [['live-goal', 'exact P(collision)'], ['live-rule', 'upper bound, capped at 1'], ['live-ink live-dash', 'lower bound, almost on the exact curve']]) {
     const item = html('li');
     item.append(html('i', cls), label);
     key.append(item);
@@ -150,10 +166,11 @@ function mount(img) {
   let seen = new Map(); // ID -> message number
   let order = [];
   let hit = null;
-  const tally = [];
+  const tally = new Map(); // run -> message number of its first collision
   let timer = 0;
 
   function draw() {
+    const { line, note, cells, dot, X, Y } = parts;
     const n = order.length;
     for (let v = 0; v < N; v += 1) {
       const cell = cells[v];
@@ -179,14 +196,15 @@ function mount(img) {
     dot.style.fill = hit ? 'var(--color-plot-rule)' : 'var(--color-figure)';
     valueN.textContent = String(n);
     valueP.textContent = exact(n).toFixed(2);
-    valueRuns.textContent = tally.length ? `${tally.length}, ${(tally.reduce((s, t) => s + t, 0) / tally.length).toFixed(1)}` : '–';
+    const runs = [...tally.values()];
+    valueRuns.textContent = runs.length ? `${runs.length}, ${(runs.reduce((s, t) => s + t, 0) / runs.length).toFixed(1)}` : '–';
     figure.classList.toggle('is-best', Boolean(hit));
     step.disabled = Boolean(hit);
     const text = hit
-      ? `Two of ${n} messages share an ID, although there are ${N} IDs. The chance of that by n = ${n} was ${exact(n).toFixed(2)}, between the bounds ${lower(n).toFixed(2)} and ${upper(n).toFixed(2)}. On average the first collision comes at message 20.7, close to √(πN/2) ≈ 20.1. Press Play or New run for fresh messages.`
+      ? `Two of ${n} messages share an ID, although there are ${N} IDs. The chance of that by n = ${n} was ${exact(n).toFixed(2)}, between the bounds ${lower(n).toFixed(2)} and ${upper(n).toFixed(2)}. On average the first collision comes at message 20.7. Press Play or New run for fresh messages.`
       : n
-        ? `${n} message${n === 1 ? '' : 's'}, ${n * (n - 1) / 2} pairs, each equal with probability 1/256. P(collision by now) = ${exact(n).toFixed(3)}.`
-        : 'Press Play or Step to hash messages until two land on the same ID.';
+        ? `${n} message${n === 1 ? '' : 's'}, ${n * (n - 1) / 2} pair${n * (n - 1) / 2 === 1 ? '' : 's'}, each equal with chance 1/256. P(collision by now) = ${exact(n).toFixed(3)}${n >= HALF ? ', past ½' : ''}.`
+        : 'Press Play or Step to hash messages until two land on the same ID. The chance passes ½ at n = 20, the dashed mark on the plot.';
     if (say.textContent !== text) say.textContent = text;
   }
 
@@ -199,7 +217,7 @@ function mount(img) {
     order.push({ msg, hex });
     if (seen.has(id)) {
       hit = { id, first: seen.get(id) };
-      tally.push(i);
+      tally.set(run, i);
     } else seen.set(id, i);
     draw();
   }
@@ -239,8 +257,8 @@ function mount(img) {
     advance();
   });
   reset.addEventListener('click', () => {
+    // Back to the start of the same run; a run that ends again counts once.
     stop();
-    if (hit) tally.pop();
     clear();
     draw();
   });
@@ -250,7 +268,12 @@ function mount(img) {
     clear();
     draw();
   });
+  narrowQuery?.addEventListener?.('change', () => {
+    build();
+    draw();
+  });
 
+  build();
   draw();
   (img.closest('p') ?? img).replaceWith(figure);
 }

@@ -2,7 +2,7 @@
 #
 #   python3 tools/figures/delta-encoding-stats.py
 #
-# prints three Markdown tables. Everything is deterministic: the files are read
+# prints two Markdown tables. Everything is deterministic: the files are read
 # from fixed commits of this repository with `git show`, and the generated edits
 # use a seeded random generator. The note quotes the output exactly.
 #
@@ -144,22 +144,6 @@ def comparison():
     rows.append(('Many similar files', f'{len(pages)} built note pages, each later one against the first', total, total, cdc, len(pages[0]) + sum(map(size, progs)), None))
     return base, rows
 
-def history():
-    cases = [
-        ('Lagrange note (wiki)', 'find-peace-in-math/notes/lagrange-multipliers/index.md', C8, B5),
-        ('AGENTS.md', 'math-zen/AGENTS.md', D3, A),
-        ('tools/build.mjs', 'math-zen/tools/build.mjs', B5, A),
-        ('styles.css', 'math-zen/styles.css', C8, B5),
-        ('README.md', 'math-zen/README.md', R7, C8),
-        ('tools/build.mjs', 'math-zen/tools/build.mjs', R7, C8),
-    ]
-    rows = []
-    for name, path, old, new in cases:
-        base, target = show(old, path), show(new, path)
-        prog = encode(base, target)
-        rows.append((name, f'{old[:7]} → {new[:7]}', len(base), len(target), size(prog), prog))
-    return rows
-
 # --- a chain of versions --------------------------------------------------------
 
 def versions(n=16):
@@ -220,16 +204,9 @@ if __name__ == '__main__':
     for name, what, t, cas, cdc, d, prog in rows:
         if prog: c, i, nc, ni = stats(prog); print(f'  {name}: {nc} COPY ({num(c)} bytes), {ni} INSERT ({num(i)} bytes)')
 
-    print('\nTable 2. Real consecutive versions from this repository.\n')
-    print('| File | Commits | Base bytes | Target bytes | Delta size | Delta / target | COPY / INSERT | Bytes inserted |')
-    print('| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |')
-    for name, commits, b, t, d, prog in history():
-        c, i, nc, ni = stats(prog)
-        print(f'| {name} | {commits} | {num(b)} | {num(t)} | {num(d)} | {pct(d, t)} | {nc} / {ni} | {num(i)} |')
-
     v, deltas, crows = chain_rows()
     sizes = [size(x) for x in deltas[1:]]
-    print(f'\nTable 3. A chain of {len(v)} versions of math.md, each one random edit after the last.')
+    print(f'\nTable 2. A chain of {len(v)} versions of math.md, each one random edit after the last.')
     print(f'Version sizes {num(min(map(len, v)))} to {num(max(map(len, v)))} bytes, all full: {num(sum(map(len, v)))} bytes; deltas {min(sizes)} to {max(sizes)} bytes, mean {sum(sizes) / len(sizes):.1f}.\n')
     print('| Depth cap d | Stored bytes | Of all-full | Worst read: deltas applied | Worst read: bytes fetched | Worst read: bytes rebuilt | Mean bytes rebuilt |')
     print('| ---: | ---: | ---: | ---: | ---: | ---: | ---: |')

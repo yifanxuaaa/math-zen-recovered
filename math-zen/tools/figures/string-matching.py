@@ -145,42 +145,38 @@ def brace(o, x0, x1, y, col, up=False):
     o.append(f'<path d="M{x0 + 2} {y}L{x0 + 2} {y + d}L{x1 - 2} {y + d}L{x1 - 2} {y}" fill="none" stroke="{col}" stroke-width="1.6"/>')
 
 # --- failure.svg ------------------------------------------------------------------
+# Drawn narrow (360 wide) with 14-16px text, so that it stays readable at phone width.
 
-W, H = 500, 316
+W, H = 360, 300
 fig = Figure(W, H, 'The failure function of the pattern ababcabab, and the chain of borders of the whole pattern: abab, then ab, then the empty string')
 o = fig.o
-fig.title('The failure function of P = ababcabab')
-y = 44
-fig.text(X0, y + 4, 'q', fill=INK, halo=False)
+fig.title('π for P = ababcabab', y=22)
+FX = 92
+y = 50
+fig.text(16, y + 4, 'q', fill=INK, halo=False, size=14)
 for q in range(1, len(P) + 1):
-    fig.text(110 + CELL * (q - 1) + CELL / 2, y + 4, str(q), anchor='middle', halo=False)
-cells(o, 110, y + 12, P)
-fig.text(X0, y + 30, 'P[q]', fill=INK, halo=False)
-fig.text(X0, y + 62, 'π(q)', fill=INK, halo=False)
+    fig.text(FX + CELL * (q - 1) + CELL / 2, y + 4, str(q), anchor='middle', halo=False, size=14)
+cells(o, FX, y + 12, P, size=16)
+fig.text(16, y + 31, 'P[q]', fill=INK, halo=False, size=14)
+fig.text(16, y + 64, 'π(q)', fill=GOAL, halo=False, size=14)
 for q in range(1, len(P) + 1):
-    fig.text(110 + CELL * (q - 1) + CELL / 2, y + 62, str(pi[q]), anchor='middle', fill=GOAL, weight=600, halo=False)
-
-# the border chain of P[1..9]
-y = 152
-fig.text(X0, y - 12, 'Borders of P[1..9]: follow π from 9', fill=INK, halo=False)
-rows = []
+    fig.text(FX + CELL * (q - 1) + CELL / 2, y + 64, str(pi[q]), anchor='middle', fill=GOAL, weight=600, halo=False, size=16)
+y = 160
+fig.text(16, y - 14, 'Follow π from 9:', fill=INK, halo=False, size=14)
 q = len(P)
-while True:
-    rows.append(q)
-    if q == 0:
-        break
-    q = pi[q]
-for r, q in enumerate(rows[:-1]):
-    yy = y + 44 * r
+r = 0
+while q:
+    yy = y + 40 * r
     b = pi[q]
     fills = [(GOAL, 0.18) if (i < b or i >= q - b) else (PAPER, 1) for i in range(q)]
-    cells(o, 110, yy, P[:q], fills)
-    fig.text(X0, yy + 18, f'P[1..{q}]', fill=INK, halo=False)
+    cells(o, FX, yy, P[:q], fills, size=16)
+    fig.text(16, yy + 19, f'P[1..{q}]', fill=INK, halo=False, size=14)
     if b:
-        brace(o, 110, 110 + CELL * b, yy + CH + 1, GOAL)
-        brace(o, 110 + CELL * (q - b), 110 + CELL * q, yy + CH + 1, GOAL)
-    fig.text(110 + CELL * q + 12, yy + 18, f'π({q}) = {b}' + (f': border “{P[:b]}”' if b else ': empty border'), halo=False)
-fig.text(X0, 304, 'Every border of P[1..9] is in the chain 9 → 4 → 2 → 0: abab, ab and the empty string.', halo=False)
+        brace(o, FX, FX + CELL * b, yy + CH + 1, GOAL)
+        brace(o, FX + CELL * (q - b), FX + CELL * q, yy + CH + 1, GOAL)
+    fig.text(FX + CELL * q + 8, yy + 19, f'→ {b}', fill=GOAL, weight=600, halo=False, size=15)
+    q, r = b, r + 1
+fig.text(16, 290, 'Chain 9 → 4 → 2 → 0: abab, ab, nothing.', halo=False, size=14)
 fig.save(out + '/failure.svg')
 
 # --- kmp.svg ----------------------------------------------------------------------
@@ -217,29 +213,29 @@ fig.text(X0, 236, 'The border “ab” of “abab”: shift 1 is skipped, and P[
 fig.save(out + '/kmp.svg')
 
 # --- rolling.svg ------------------------------------------------------------------
+# Narrow, like failure.svg.
 
-W, H = 500, 228
-def sub(t): return f'<tspan baseline-shift="sub" font-size="10">{t}</tspan>'
-def sup(t): return f'<tspan baseline-shift="super" font-size="10">{t}</tspan>'
+W, H = 360, 214
+def sub(t): return f'<tspan baseline-shift="sub" font-size="11">{t}</tspan>'
+def sup(t): return f'<tspan baseline-shift="super" font-size="11">{t}</tspan>'
 fig = Figure(W, H, 'The rolling hash: the window of m characters moves one place to the right; its hash loses the term of the character that leaves, is multiplied by r, and gains the character that enters')
 o = fig.o
-fig.title('Rolling the hash one place: O(1) operations modulo p')
+fig.title('Rolling the fingerprint one place', y=22)
 txt = 'tworedfishes'
-y, s, m, LX = 84, 2, 5, 80
+y, s, m, LX = 80, 2, 5, 48
 fills = [(PAPER, 1)] * len(txt)
 for i in range(s, s + m):
     fills[i] = (GOAL, 0.14)
 fills[s] = (LINE, 0.28)
 fills[s + m] = (GOAL, 0.34)
-cells(o, LX, y, txt, fills)
+cells(o, LX, y, txt, fills, size=16)
 for i in range(len(txt)):
-    fig.text(LX + CELL * i + CELL / 2, y - 6, str(i + 1), anchor='middle', size=10, halo=False)
-brace(o, LX + CELL * s, LX + CELL * (s + m), y - 18, MUTED, up=True)
-fig.text(LX + CELL * (s + m / 2), y - 34, 'window at shift s: h' + sub('s'), anchor='middle', fill=INK, halo=False)
+    fig.text(LX + CELL * i + CELL / 2, y - 6, str(i + 1), anchor='middle', size=11, halo=False)
+brace(o, LX + CELL * s, LX + CELL * (s + m), y - 20, MUTED, up=True)
+fig.text(LX + CELL * (s + m / 2), y - 32, 'window at s: h' + sub('s'), anchor='middle', fill=INK, halo=False, size=14)
 brace(o, LX + CELL * (s + 1), LX + CELL * (s + m + 1), y + CH + 2, GOAL)
-fig.text(LX + CELL * (s + 1 + m / 2), y + CH + 24, 'window at shift s+1: h' + sub('s+1'), anchor='middle', fill=GOAL, halo=False)
-fig.text(LX + CELL * s + CELL / 2, y + CH + 46, 'leaves: t' + sub('s+1'), anchor='middle', fill=LINE, halo=False)
-fig.text(LX + CELL * (s + m) + CELL / 2 + 30, y + CH + 46, 'enters: t' + sub('s+m+1'), anchor='middle', fill=GOAL, halo=False)
-fig.text(X0, 188, 'h' + sub('s+1') + ' = ( (h' + sub('s') + ' − t' + sub('s+1') + ' · r' + sup('m−1') + ') · r + t' + sub('s+m+1') + ' ) mod p', fill=INK, halo=False, size=14)
-fig.text(X0, 216, 'The power r' + sup('m−1') + ' mod p is computed once; then each move is a few operations.', halo=False)
+fig.text(LX + CELL * (s + 1 + m / 2), y + CH + 24, 'window at s+1: h' + sub('s+1'), anchor='middle', fill=GOAL, halo=False, size=14)
+fig.text(LX + CELL * s + CELL / 2, y + CH + 48, 'leaves', anchor='middle', fill=LINE, halo=False, size=14)
+fig.text(LX + CELL * (s + m) + CELL / 2, y + CH + 48, 'enters', anchor='middle', fill=GOAL, halo=False, size=14)
+fig.text(12, 196, 'h' + sub('s+1') + ' = ((h' + sub('s') + ' − t' + sub('s+1') + 'r' + sup('m−1') + ') r + t' + sub('s+m+1') + ') mod p', fill=INK, halo=False, size=15)
 fig.save(out + '/rolling.svg')

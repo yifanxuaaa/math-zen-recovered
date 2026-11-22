@@ -64,8 +64,8 @@ for n, op, a, b in spans: tf += [(GOAL, 0.2) if op[0] == 'C' else (LINE, 0.24)] 
 strip(TY, TARGET, tf)
 for n, op, a, b in spans:
     fig.text((cx(a) + cx(b)) / 2, TY - 7, str(n), anchor='middle', fill=GOAL if op[0] == 'C' else LINE, weight=600)
-for t in range(0, len(BASE) + 1, 5):
-    fig.text(cx(t), BY + CH + 13, str(t), anchor='middle', size=10)
+for t in range(0, len(BASE), 5):  # the offset of a byte, under its cell
+    fig.text(cx(t) + CELL / 2, BY + CH + 13, str(t), anchor='middle', size=10)
 fig.title('A delta: COPY from the base, INSERT new bytes')
 fig.text(X0, BY - 8, f'base B · {len(BASE)} bytes', fill=INK, halo=False)
 fig.text(X0, TY + CH + 18, f'target T · {len(TARGET)} bytes', fill=INK, halo=False)
@@ -75,7 +75,7 @@ for n, op in enumerate(ops, 1):
     words.append(f'{n} COPY {op[1]},{op[2]}' if op[0] == 'C' else f'{n} INSERT “{op[1].replace(' ', '·')}”')
 o.append(f'<text x="{X0}" y="244" fill="{INK}">' + ''.join(f'<tspan dx="{0 if n == 0 else 14}">{w}</tspan>' for n, w in enumerate(words)) + '</text>')
 cp, ins, nc, ni = stats.stats(PROGRAM)
-fig.text(X0, 266, f'copied {cp} bytes, inserted {ins}; the delta is {stats.size(PROGRAM)} bytes for a {len(TARGET)}-byte target', halo=False)
+fig.text(X0, 266, f'copied {cp} bytes, inserted {ins}; the delta is {stats.size(PROGRAM)} bytes for a {len(TARGET)}-byte target; · is a space', halo=False)
 fig.save(out + '/program.svg')
 
 # --- the chain ----------------------------------------------------------------------

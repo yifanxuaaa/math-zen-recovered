@@ -12,138 +12,100 @@ tags: []
 
 > Two simple ways to keep every version of a linked data structure: copy the nodes an update touches together with the path above them, or let each field remember its old values.
 
-## Prerequisites
-
 ## Writing
 
 <!-- recovered:start -->
 ### The idea
 
-An ordinary data structure forgets: an insertion changes some pointers, and the tree as it was before is gone. A **persistent** structure keeps every version. Copying the whole structure at each update would do it, at a cost of $O(n)$ per update for $n$ nodes. Most of that copy is wasted, because an update touches only a few nodes.
+Git commits and ZFS or Btrfs snapshots keep every old version of a large tree while storing little more than what changed. This note shows how.
 
-Both methods here store the untouched part once. **Path copying** never writes to an old node: it copies the few nodes that change, and the nodes above them, and lets the copies point to the old subtrees. **Fat nodes** do write to old nodes, but only by adding: each field keeps a list of its values, each stamped with the version it starts in.
+An ordinary data structure forgets: an insertion changes a few pointers, and the tree as it was before is gone. A **persistent** structure keeps every version. It is **partially persistent** when every version can be read but only the newest can be changed, and **fully persistent** when any version can be changed, which makes a new version and leaves the old one as it was.
 
-Press Play. Three keys go into a search tree; each insertion copies only its search path, and the four versions end up sharing most of their nodes. Choose a version under the picture to see which nodes it uses.
+Copying the whole structure at each update would do it, at a cost of $O(n)$ per update for $n$ nodes. Most of that copy is wasted, because an update touches only a few nodes. Both methods here store the untouched part once:
+
+- **Path copying** never writes to an old node. It copies the nodes that change and the nodes above them, and lets the copies point to the old subtrees.
+- **Fat nodes** do write to old nodes, but only by adding: each field keeps a list of its values, each stamped with the version it starts in.
+
+Press Play. Three keys go into a search tree. Each insertion copies only its search path, and the four versions end up sharing most of their nodes. Choose a version under the picture to see which nodes it uses.
 
 ![Path copying on a binary search tree. Version 0 holds 10, 20, 30, 40, 50, 60, 70. Update 1 inserts 35 into version 0 and copies the path 40, 20, 30. Update 2 inserts 55 into version 1 and copies 40, 60, 50. Update 3 inserts 65 into version 1 again and copies 40, 60, 70. Each copy points to the old subtrees it did not change, so the four versions of 7, 8, 9 and 9 keys are held in 19 nodes.](assets/sharing.svg)
 
-### Versions
-
-A **linked data structure** is a set of nodes with a fixed number of fields, each holding a value or a pointer to a node, entered through a few access pointers such as a tree's root. An **update** creates nodes and changes fields; an **access** reads fields. Number the versions $0, 1, \dots, m$ by the update that made them, and draw an arrow from each version to the versions made from it. That **version graph** says which kind of persistence a structure has (Driscoll et al., 1989; Driscoll, Sleator and Tarjan, 1994):
-
-- **Ephemeral:** an update destroys the version it changes. Only the newest version exists.
-- **Partially persistent:** every version can be read, but only the newest can be updated. The version graph is a path.
-- **Fully persistent:** every version can be read and updated. Updating version $i$ makes a new version and leaves $i$ as it was. The version graph is a tree.
-- **Confluently persistent:** fully persistent, and an update may also combine two or more versions into one, as a merge does. The version graph is a directed acyclic graph.
-
-![Four version graphs. Ephemeral: only the newest version exists. Partially persistent: the versions form a path; all can be read, only the newest updated. Fully persistent: the versions form a tree, and every version can be read and updated. Confluently persistent: the versions form a directed acyclic graph, because an update may combine two versions.](assets/versions.svg)
-
 ### Copying the path
 
-Let a version be a tree: every node is reached from the root along exactly one path, and nodes have no parent pointers. Keep the roots in an array, one per version. Suppose an update changes the fields of a set $C$ of nodes. Write $\operatorname{anc}(C)$ for those nodes together with all their ancestors. Path copying makes a copy of each node of $\operatorname{anc}(C)$, gives the copy its new fields, and redirects the copies' pointers from old nodes of $\operatorname{anc}(C)$ to their copies. Every other pointer is kept as it is. The copy of the root is the new version's root.
+Keep one root per version. To insert a key, search for its place as usual. Make the new leaf, then copy the nodes of the search path from the bottom up: each copy points to the copy below it on the path, and to the same old child as before on the other side. The copy of the root is the root of the new version. Nothing old is written, so every old version still reads exactly as it did.
 
 > <a id="path-copying"></a>
-> **Path copying:** an update that changes the nodes $C$ of a tree makes exactly $|\operatorname{anc}(C)|$ copies, plus the nodes it creates, and leaves every old version unchanged. In a search tree of height $h$ an insertion copies the at most $h + 1$ nodes of its search path and adds one leaf, so it takes $O(h)$ time and space. In a red-black tree, $h \le 2\log_2(n + 1)$ and the rebalancing changes only nodes on the search path or a few levels below it, so an insertion or a deletion costs $O(\log n)$ time and space (Cormen et al., Problem 13-1; Driscoll et al., 1989, §4).
+> **Path copying:** an insertion into a search tree of height $h$ copies the at most $h + 1$ nodes on its search path and adds one leaf: $O(h)$ time and space. In a red-black tree $h \le 2\log_2(n + 1)$, and rebalancing changes only nodes on the search path or just below it, so an insertion or a deletion costs $O(\log n)$ time and space (Cormen et al., Problem 13-1; Driscoll et al., 1989, §4).
 
-No old node is ever written, so no old version can change. A node has to be copied as soon as one of its pointers must change, and that is the case for every ancestor of a changed node: its parent must point to the copy, the grandparent to the parent's copy, and so on up to the root. In the picture, update 1 changes only the right pointer of 30, and the copies of 30, 20 and 40 follow.
+Why the whole path: once a node changes, its parent must point to the copy, so the parent changes too, and so on up to the root. In the picture, update 1 changes only the right pointer of 30, and the copies of 30, 20 and 40 follow. For the same reason the nodes must not have parent pointers, or every child of a copied node would have to change as well; red-black trees keep the search path on a stack instead.
 
 > <a id="sharing"></a>
-> **Sharing:** after path copying, every node outside $\operatorname{anc}(C)$ that the new version reaches belongs to the old version too, together with its whole subtree. After $m$ updates the stored nodes number
->
-> $$
-> n_0 + \sum_{j=1}^{m} \big( |\operatorname{anc}(C_j)| + |N_j| \big),
-> $$
->
-> where $n_0$ is the size of version 0 and $N_j$ the nodes that update $j$ creates, not the sum of the sizes of all versions.
+> **Sharing:** a node with no changed node below it is not copied, so the old and the new version share it together with its whole subtree. Each update adds only its copied path and its new nodes.
 
-A node with no changed node below it keeps all its fields, and so does every node in its subtree. In the picture the four versions hold $7 + 8 + 9 + 9 = 33$ keys in $7 + 4 + 4 + 4 = 19$ nodes; looking at one version fades exactly the nodes it does not share.
+In the picture the four versions hold $7 + 8 + 9 + 9 = 33$ keys in $7 + 4 + 4 + 4 = 19$ nodes. Choose a version: the faded nodes are exactly the ones it does not share.
 
-Update 3 in the picture starts from version 1, not from the newest version, and nothing changes in the method: path copying gives full persistence for free.
+Update 3 starts from version 1, not from the newest version, and the method does not change at all. Path copying gives full persistence for free, and dropping an old version is just dropping its root: a garbage collector or reference counts free the nodes no other version uses. In a language without assignment every update is path copying, so its trees are persistent by construction (Okasaki, 1998).
 
 ### Fat nodes: keep every value
 
-A **fat node** has, for each field, a list of pairs (stamp, value) in increasing order of stamp. The first pair carries the stamp of the update that created the node. For partial persistence, update $j$ is applied to the newest version $j - 1$:
+A **fat node** keeps, for each field, a list of pairs (stamp, value) in order of stamp. In partial persistence, update $j$ is always applied to the newest version:
 
-- **Write** field $f$ of node $u$ in update $j$: if the last pair of $f$ has stamp $j$, overwrite its value; otherwise append $(j, x)$.
-- **Read** field $f$ of node $u$ in version $i$: take the pair with the largest stamp $\le i$, found by binary search.
+- **Write** field $f$ in update $j$: append the pair $(j, x)$, or overwrite the value if the last pair already has stamp $j$.
+- **Read** field $f$ in version $i$: take the pair with the largest stamp $\le i$, by binary search.
 
 > <a id="fat-nodes"></a>
-> **Fat nodes:** with fat nodes, every linked structure becomes partially persistent at a worst-case cost of $O(1)$ space per field change and a slowdown of $O(\log m)$ time per field read or write, for $m$ versions. With a version list in place of the numbers, the same holds for full persistence (Driscoll et al., 1989, §2.2 and §3.2).
+> **Fat nodes:** any linked structure becomes partially persistent at $O(1)$ space per field change, worst case, while every field read or write takes $O(\log m)$ time for $m$ versions (Driscoll et al., 1989, §2.2).
 
-A write only appends a pair stamped with the newest version, so a read in an older version, which takes the largest stamp up to its own, never sees it. The search over a list of at most $m + 1$ pairs is the $O(\log m)$.
+A write only appends a pair stamped with the newest version, so a reader of an older version, which looks at stamps up to its own, never sees it. The search in a list of up to $m + 1$ pairs is the $O(\log m)$.
 
-![Fat nodes. The tree of version 0 with three extra pointers: 30 points right to 35 from version 1, 50 points right to 55 from version 2, 70 points left to 65 from version 3. Each stamped pointer is one pair added to a field list. A box shows the left field of node 70 as two pairs, (0, empty) and (3, 65): read in version 2, the largest stamp at most 2 is 0, so the field is empty; read in version 3, it holds 65.](assets/fat-nodes.svg)
+![Fat nodes. Updates 1, 2 and 3 insert 35, 55 and 65, each into the newest version. The tree of version 0 gets three extra pointers: 30 points right to 35 from version 1, 50 points right to 55 from version 2, 70 points left to 65 from version 3. A table shows the left field of node 70 as two pairs, (0, empty) and (3, 65): read in version 2, the largest stamp at most 2 is 0, so the field is empty; read in version 3, it holds 65.](assets/fat-nodes.svg)
 
-The same three insertions as in the movable picture cost three new leaves and three pairs, against twelve new nodes with path copying. The price is paid on every read: each step down the tree is now a binary search.
+The picture uses the same keys as the animation, but each update goes into the newest version, so its version 3 also holds 55. Three insertions cost three leaves and three pairs; path copying would make twelve nodes for the same sequence. The price is paid on every read: each step down the tree is now a binary search.
 
-Full persistence needs one more idea. The versions form a tree, so stamps can no longer be compared as numbers. They are kept in a **version list**, an order of the version tree in which a new version goes right after its parent, and compared by an order-maintenance structure in $O(1)$ time. A write in version $i$ then also adds a copy of the old value stamped with the version after $i$ in the list, so that no other version sees the change. [Making Data Structures Persistent](../../papers/making-data-structures-persistent/index.md#full-persistence) shows the list and the bracketing pair.
+Update 3 of the animation, which goes back to version 1, is beyond plain fat nodes: stamps compared as numbers would let version 3 see 55. Full persistence needs the versions kept in a version list, which [Making Data Structures Persistent](../../papers/making-data-structures-persistent/index.md#full-persistence) explains.
 
 ### Cost
 
-Sizes: $n$ nodes in a version, $h$ the height of a tree, $m$ versions, $C$ the nodes an update changes, $p$ a bound on the number of pointers into a node. A "step" is one field read or written by the ephemeral operation.
+For a red-black tree of $n$ keys with $m$ versions kept, per insertion or deletion:
 
-| Method | Persistence | Space per update | Time per update | Time per read step | Needs |
-| --- | --- | --- | --- | --- | --- |
-| Copy everything | full | $O(n)$ | $O(n)$ | $O(1)$ | nothing |
-| Path copying | full | $O(\lvert\operatorname{anc}(C)\rvert)$, worst | $O(\lvert\operatorname{anc}(C)\rvert)$ plus the update, worst | $O(1)$ | a tree without parent pointers |
-| Fat nodes | partial; full with a version list | $O(1)$ per field change, worst | $O(\log m)$ per step, worst | $O(\log m)$, worst | nothing |
-| Node copying | partial | $O(1)$ per field change, amortized | $O(1)$ per step, amortized | $O(1)$, worst | in-degree $\le p$ |
-| Node splitting | full | $O(1)$ per field change, amortized | $O(1)$ per step, amortized | $O(1)$, worst | in-degree $\le p$, a version list |
+| Method | Persistence | Space per update | Time per update | Search in any version |
+| --- | --- | --- | --- | --- |
+| Copy everything | full | $O(n)$ worst | $O(n)$ worst | $O(\log n)$ worst |
+| Path copying | full | $O(\log n)$ worst | $O(\log n)$ worst | $O(\log n)$ worst |
+| Fat nodes | partial; full with a version list | $O(1)$ worst | $O(\log n \cdot \log m)$ worst | $O(\log n \cdot \log m)$ worst |
+| [Node copying](../../papers/making-data-structures-persistent/index.md#node-copying) | partial | $O(1)$ amortized | $O(\log n)$ worst | $O(\log n)$ worst |
+| Node splitting | full | $O(1)$ amortized | $O(\log n)$ amortized | $O(\log n)$ worst |
 
-For one insertion or deletion in a red-black tree of $n$ keys, with $m$ versions kept:
+Path copying keeps reads as fast as in an ordinary tree but pays $\log n$ space per update; fat nodes pay $O(1)$ space, but every read step costs $\log m$. Node copying and node splitting, from the 1989 paper, get both: constant space per update on average and no slowdown on reads, for structures in which few pointers lead into each node.
 
-| Method | Space | Time | Search in any version |
-| --- | --- | --- | --- |
-| Copy everything | $O(n)$ | $O(n)$ | $O(\log n)$ |
-| Path copying | $O(\log n)$, worst | $O(\log n)$, worst | $O(\log n)$ |
-| Fat nodes | $O(1)$, worst | $O(\log n \cdot \log m)$, worst | $O(\log n \cdot \log m)$ |
-| Node copying (partial) | $O(1)$, amortized | $O(\log n)$, worst | $O(\log n)$ |
+### Git and copy-on-write file systems
 
-Node copying and node splitting are the paper's improvements on fat nodes: [Making Data Structures Persistent](../../papers/making-data-structures-persistent/index.md#node-copying). The red-black rows are from its §4 and §6.
-
-### Copy-on-write file systems and Git
-
-Path copying is how file systems and version control keep snapshots.
-
-- **Git.** A commit points to a tree object for the root directory, a tree lists its files (blobs) and subdirectories (trees) by their hashes. Changing one file makes a new blob, a new tree for every directory on the path from the root to it, and a new commit; every other tree and blob is shared, under the same hash (Chacon and Straub, §10.2). That is path copying with hashes for pointers, the picture of [Merkle trees](../content-addressing/index.md#merkle-trees). A commit can start from any older commit, which is full persistence, and a merge commit has two parents, so the commit graph is confluent.
-- **WAFL, ZFS and Btrfs.** The file system is a tree of disk blocks. A changed block is written to a new place, so its parent must change, and so on up to the root; a snapshot is an old root that is kept (Hitz, Lau and Malcolm, 1994). Btrfs does this on B-trees ("shadowing") and shares subtrees between clones with reference counts (Rodeh, 2008; Rodeh, Bacik and Mason, 2013). A B-tree is shallow, and many updates are collected into one transaction, so the upper nodes of the path are copied once per transaction, not once per change.
-
-### Remarks
-
-**Parent pointers.** With parent pointers, every child of a copied node would have to point to the copy, so it would be copied too, and in the end the whole tree. Path copying needs trees without them; red-black trees keep the search path on a stack instead. Node copying handles nodes with several incoming pointers, as long as their number is bounded.
-
-**Functional languages.** In a language without assignment every update is path copying, so its trees are persistent for free (Okasaki, 1998; Okasaki, 1999).
-
-**Freeing versions.** Path copying lets an old version go by dropping its root: reference counts or a garbage collector then free the nodes no other version uses. With fat nodes, the pairs of a dropped version stay in the lists.
+Git is path copying with hashes as pointers: a commit points to the tree of the root directory, and changing one file makes a new file object, a new tree for each directory on its path, and a new commit, while every other tree is shared (Chacon and Straub, §10.2), the picture of a [Merkle tree](../merkle-trees/index.md). Copy-on-write file systems such as WAFL, ZFS and Btrfs do the same with disk blocks, Btrfs on [B-trees](../b-trees/index.md): a changed block is written elsewhere, so its parents up to the root are rewritten, and a snapshot is an old root that is kept (Hitz, Lau and Malcolm, 1994; Rodeh, 2008).
 
 ### References
 
 1. James R. Driscoll, Neil Sarnak, Daniel D. Sleator and Robert E. Tarjan. "Making Data Structures Persistent." *Journal of Computer and System Sciences* 38(1), 1989, pp. 86–124. [doi:10.1016/0022-0000(89)90034-2](https://doi.org/10.1016/0022-0000(89)90034-2)
-2. James R. Driscoll, Daniel D. Sleator and Robert E. Tarjan. "Fully Persistent Lists with Catenation." *Journal of the ACM* 41(5), 1994, pp. 943–959. [doi:10.1145/185675.185791](https://doi.org/10.1145/185675.185791)
-3. Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford Stein. *Introduction to Algorithms*, 3rd edition. MIT Press, 2009. Chapter 13, Problem 13-1 "Persistent dynamic sets".
-4. Chris Okasaki. *Purely Functional Data Structures*. Cambridge University Press, 1998.
-5. Chris Okasaki. "Red-Black Trees in a Functional Setting." *Journal of Functional Programming* 9(4), 1999, pp. 471–477. [doi:10.1017/S0956796899003494](https://doi.org/10.1017/S0956796899003494)
-6. Scott Chacon and Ben Straub. *Pro Git*, 2nd edition. Apress, 2014. Section 10.2, "Git Objects". [git-scm.com](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects)
-7. Dave Hitz, James Lau and Michael Malcolm. "File System Design for an NFS File Server Appliance." *USENIX Winter 1994 Technical Conference*. [usenix.org](https://www.usenix.org/conference/usenix-winter-1994-technical-conference/file-system-design-nfs-file-server-appliance)
-8. Ohad Rodeh. "B-trees, Shadowing, and Clones." *ACM Transactions on Storage* 3(4), 2008. [doi:10.1145/1326542.1326544](https://doi.org/10.1145/1326542.1326544)
-9. Ohad Rodeh, Josef Bacik and Chris Mason. "BTRFS: The Linux B-Tree Filesystem." *ACM Transactions on Storage* 9(3), 2013. [doi:10.1145/2501620.2501623](https://doi.org/10.1145/2501620.2501623)
+2. Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford Stein. *Introduction to Algorithms*, 3rd edition. MIT Press, 2009. Chapter 13, Problem 13-1 "Persistent dynamic sets".
+3. Chris Okasaki. *Purely Functional Data Structures*. Cambridge University Press, 1998.
+4. Scott Chacon and Ben Straub. *Pro Git*, 2nd edition. Apress, 2014. Section 10.2, "Git Objects". [git-scm.com](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects)
+5. Dave Hitz, James Lau and Michael Malcolm. "File System Design for an NFS File Server Appliance." *USENIX Winter 1994 Technical Conference*. [usenix.org](https://www.usenix.org/conference/usenix-winter-1994-technical-conference/file-system-design-nfs-file-server-appliance)
+6. Ohad Rodeh. "B-trees, Shadowing, and Clones." *ACM Transactions on Storage* 3(4), 2008. [doi:10.1145/1326542.1326544](https://doi.org/10.1145/1326542.1326544)
 
 ### Where it is used
 
 - [Making Data Structures Persistent, the method](../../papers/making-data-structures-persistent/index.md#node-copying): node copying starts from fat nodes and caps their size.
-- [Making Data Structures Persistent, full persistence](../../papers/making-data-structures-persistent/index.md#full-persistence): the version list that fat nodes and node splitting need for full persistence.
+- [Making Data Structures Persistent, full persistence](../../papers/making-data-structures-persistent/index.md#full-persistence): the version list that fat nodes need for full persistence.
 <!-- recovered:end -->
 
 ## Items to Recheck
 
 - Written by an agent; the author has not reviewed this version yet.
 - Under rule 12 the note states its results with citations and short reasons, without proofs.
-- The bound "rebalancing changes only nodes on the search path or a few levels below it" for red-black trees is from the paper's §4 (recolouring along the path and its children, at most two or three rotations) and CLRS Problem 13-1; the exact distance below the path was not checked.
-- The cost table's fat-node update time follows the paper (field lists in search trees, $O(\log m)$ per step); with growable arrays a write is $O(1)$ amortized.
-- The term "confluently persistent" is credited to Driscoll, Sleator and Tarjan (1994) from memory; the 1989 paper's open problem (ii) asks for it without the name.
+- The bound "rebalancing changes only nodes on the search path or just below it" for red-black trees is from the paper's §4 (recolouring along the path and its children, at most two or three rotations) and CLRS Problem 13-1; the exact distance below the path was not checked.
+- The fat-node picture is a different sequence from the animation on purpose: plain fat nodes cannot update version 1 after version 2 exists.
 - CLRS problem number 13-1 is from the 3rd edition, checked against solution sites, not the book itself.
-- The Okasaki DOI was not opened; it was taken from the Cambridge URL pattern.
-- The ZFS mention has no reference of its own.
+- ZFS has no reference of its own.
+- The fat-node update time in the table follows the paper (field lists in search trees, $O(\log m)$ per step).
 
 ## Used in / Applications
 

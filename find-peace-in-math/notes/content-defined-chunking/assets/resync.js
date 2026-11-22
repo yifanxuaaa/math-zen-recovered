@@ -1,12 +1,14 @@
 // The moving version of resync.svg.
 //
 // One sentence is cut two ways: into fixed-size chunks of 8 bytes, and by
-// content, with a cut after every byte where a hash of the last 3 bytes has its
-// top 3 bits zero (probability 1/8, so the same mean size). Play makes an edit
-// one byte at a time: it inserts "calm " before "content", or deletes "the ".
-// After each byte both strips are cut again from scratch, and a chunk is green
-// when the same bytes were already a chunk before the edit. Nothing moves until
-// the reader asks. The toy hash is the same as in
+// content, with a cut after every byte where a toy hash of the last 3 bytes
+// starts with the bits 000 (probability 1/8, so the same mean size). Each cut
+// by content shows its 3-byte window and the first bits of the window's hash.
+// Play makes an edit one byte at a time: it inserts "calm " before "content",
+// or deletes "the ". After each byte both strips are cut again from scratch,
+// and a chunk is green when the same bytes were already a chunk before the
+// edit. Rows always end at a cut, so a chunk is never split across two rows.
+// Nothing moves until the reader asks. The toy hash is the same as in
 // tools/figures/content-defined-chunking.py, which draws the plain picture.
 const NS = 'http://www.w3.org/2000/svg';
 const TEXT = 'cut where the content says so, and the pieces stay put';
@@ -17,12 +19,14 @@ const EDITS = {
   insert: { at: 14, text: 'calm ', label: 'Insert “calm ”' },
   delete: { at: 10, length: 4, label: 'Delete “the ”' },
 };
-const COLS = 20;
+const COLS = 20; // cells in a row
 const CW = 15.5;
 const CH = 20;
 const X0 = 15;
-const PITCH = 28;
-const TOPS = [32, 150]; // the first line of each strip
+const STRIPS = [
+  { title: 'Fixed-size, every 8 bytes', y: 20, top: 32, pitch: 28 },
+  { title: 'Content-defined, 3-byte window', y: 164, top: 176, pitch: 38 },
+];
 
 const svg = (tag, attrs = {}, text) => {
   const node = document.createElementNS(NS, tag);
@@ -48,16 +52,17 @@ function mix(value) {
   return x >>> 0;
 }
 const gear = (code) => mix(Math.imul(code, 0x9e3779b1) + SEED);
+function windowHash(s, end) {
+  let h = 0;
+  for (let j = end - WINDOW; j < end; j += 1) h = (((h << 1) >>> 0) + gear(s.charCodeAt(j))) >>> 0;
+  return h;
+}
 
-// Chunk ends cut by content: after byte i when the window ending at i hashes
-// to a number whose top 3 bits are zero. The end of the text is always an end.
+// Chunk ends cut by content: after the window s[end-3..end-1] when its hash
+// starts with 000. The end of the text is always an end.
 function contentCuts(s) {
   const ends = [];
-  for (let i = WINDOW - 1; i < s.length; i += 1) {
-    let h = 0;
-    for (let j = i - WINDOW + 1; j <= i; j += 1) h = (((h << 1) >>> 0) + gear(s.charCodeAt(j))) >>> 0;
-    if (h >>> 29 === 0) ends.push(i + 1);
-  }
+  for (let end = WINDOW; end <= s.length; end += 1) if (windowHash(s, end) >>> 29 === 0) ends.push(end);
   if (ends[ends.length - 1] !== s.length) ends.push(s.length);
   return ends;
 }
@@ -67,36 +72,42 @@ function fixedCuts(s) {
   ends.push(s.length);
   return ends;
 }
-function pieces(s, ends) {
+// Chunks packed into rows of COLS cells; a chunk is never split.
+function layout(s, ends) {
   let start = 0;
+  let row = 0;
+  let col = 0;
   return ends.map((end) => {
-    const piece = { start, end, bytes: s.slice(start, end) };
+    if (col > 0 && col + (end - start) > COLS) {
+      row += 1;
+      col = 0;
+    }
+    const chunk = { start, end, bytes: s.slice(start, end), row, col };
+    col += end - start;
     start = end;
-    return piece;
+    return chunk;
   });
 }
 
 function mount(img) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const figure = html('figure', 'live');
-  const view = svg('svg', { viewBox: '0 0 340 244', role: 'img', 'aria-label': 'A sentence shown twice as a strip of bytes, cut into fixed-size chunks above and into content-defined chunks below. Reused chunks are green, new chunks rust.' });
-  view.append(
-    svg('text', { x: 12, y: 20, class: 'live-title' }, 'Fixed-size, every 8 bytes'),
-    svg('text', { x: 12, y: 138, class: 'live-title' }, 'Content-defined, 3-byte window'),
-  );
-  const layers = TOPS.map(() => view.appendChild(svg('g')));
+  const view = svg('svg', { viewBox: '0 0 340 330', role: 'img', 'aria-label': 'A sentence shown twice as a strip of bytes, cut into fixed-size chunks above and into content-defined chunks below. Each content-defined cut shows the 3-byte window before it and the first bits of that window’s hash. Reused chunks are green, new chunks rust.' });
+  for (const strip of STRIPS) view.append(svg('text', { x: 12, y: strip.y, class: 'live-title' }, strip.title));
+  const layers = STRIPS.map(() => view.appendChild(svg('g')));
   figure.append(view);
 
   const key = html('ul', 'live-key');
-  const swatch = (color, opacity) => {
+  const swatch = (css) => {
     const i = html('i');
-    i.style.cssText = `width: 14px; height: 10px; border: 1px solid ${color}; background: color-mix(in oklch, ${color} ${opacity}%, transparent);`;
+    i.style.cssText = css;
     return i;
   };
   for (const [mark, label] of [
-    [swatch('var(--color-plot-goal)', 18), 'chunk reused'],
-    [swatch('var(--color-plot-rule)', 26), 'new chunk'],
-    [Object.assign(html('i', 'live-ink'), { style: 'width: 0; height: 14px; border-top: 0; border-left: 2px solid var(--color-ink);' }), 'cut'],
+    [swatch('width: 14px; height: 10px; border: 1px solid var(--color-plot-goal); background: color-mix(in oklch, var(--color-plot-goal) 18%, transparent);'), 'chunk reused'],
+    [swatch('width: 14px; height: 10px; border: 1px solid var(--color-plot-rule); background: color-mix(in oklch, var(--color-plot-rule) 26%, transparent);'), 'new chunk'],
+    [swatch('width: 0; height: 14px; border-top: 0; border-left: 2px solid var(--color-ink);'), 'cut'],
+    [swatch('width: 16px; height: 9px; border: 1.3px solid var(--color-ink); border-radius: 2px;'), 'window of a cut, hash starts 000'],
     [html('i', 'live-rule live-dash'), 'edit plus window'],
   ]) {
     const item = html('li');
@@ -133,90 +144,106 @@ function mount(img) {
     return value;
   };
   const valueEdit = stat('bytes edited');
-  const valueFixed = stat('fixed: reused');
-  const valueContent = stat('CDC: reused');
+  const valueFixed = stat('fixed: new');
+  const valueContent = stat('CDC: new');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
   figure.append(key, options, controls, stats, say);
 
-  const before = { fixed: new Set(pieces(TEXT, fixedCuts(TEXT)).map((p) => p.bytes)), content: new Set(pieces(TEXT, contentCuts(TEXT)).map((p) => p.bytes)) };
+  const oldContent = contentCuts(TEXT);
+  const before = {
+    fixed: new Set(layout(TEXT, fixedCuts(TEXT)).map((p) => p.bytes)),
+    content: new Set(layout(TEXT, oldContent).map((p) => p.bytes)),
+  };
   let kind = 'insert';
   let done = 0; // bytes of the edit applied so far
   let timer = 0;
   const total = () => (kind === 'insert' ? EDITS.insert.text.length : EDITS.delete.length);
 
-  // The text after `done` bytes of the edit, the bytes typed in, and the
-  // bytes whose cut decision may differ from before: the edit plus one window.
+  // The text after `done` bytes of the edit, the bytes typed in, the bytes
+  // whose cut decision may differ from before (the edit plus one window), and
+  // where an old cut lands in the new text (null if its bytes were deleted).
   function state() {
     const edit = EDITS[kind];
     if (kind === 'insert') {
-      const typed = edit.text.slice(0, done);
-      const text = TEXT.slice(0, edit.at) + typed + TEXT.slice(edit.at);
-      return { text, typed: [edit.at, edit.at + done], zone: done ? [edit.at, edit.at + done + WINDOW - 1] : [0, 0] };
+      const text = TEXT.slice(0, edit.at) + edit.text.slice(0, done) + TEXT.slice(edit.at);
+      return { text, typed: [edit.at, edit.at + done], zone: done ? [edit.at, edit.at + done + WINDOW - 1] : [0, 0], moved: (c) => (c <= edit.at ? c : c + done) };
     }
     const text = TEXT.slice(0, edit.at) + TEXT.slice(edit.at + done);
-    return { text, typed: [0, 0], zone: done ? [edit.at, edit.at + WINDOW - 1] : [0, 0] };
+    return { text, typed: [0, 0], zone: done ? [edit.at, edit.at + WINDOW - 1] : [0, 0], moved: (c) => (c <= edit.at ? c : c >= edit.at + done ? c - done : null) };
   }
 
-  function strip(layer, top, s, chunks, old, now) {
+  const at = (strip, chunk, i) => [X0 + (chunk.col + i - chunk.start) * CW, strip.top + chunk.row * strip.pitch];
+
+  function draw1(layer, strip, s, chunks, old, now, windows) {
     layer.replaceChildren();
     let kept = 0;
     for (const chunk of chunks) {
       const reused = old.has(chunk.bytes);
       if (reused) kept += 1;
       for (let i = chunk.start; i < chunk.end; i += 1) {
-        const x = X0 + (i % COLS) * CW;
-        const y = top + Math.floor(i / COLS) * PITCH;
-        const cell = svg('rect', { x: x.toFixed(1), y, width: CW, height: CH, class: 'live-area' });
-        cell.style.fill = reused ? 'var(--color-plot-goal)' : 'var(--color-plot-rule)';
-        cell.style.fillOpacity = reused ? '0.16' : '0.26';
-        cell.style.stroke = 'var(--color-rule)';
-        cell.style.strokeWidth = '0.8';
+        const [x, y] = at(strip, chunk, i);
+        const cell = svg('rect', { x: x.toFixed(1), y, width: CW, height: CH });
+        cell.style.cssText = `fill: ${reused ? 'var(--color-plot-goal)' : 'var(--color-plot-rule)'}; fill-opacity: ${reused ? 0.16 : 0.26}; stroke: var(--color-rule); stroke-width: 0.8;`;
         const ch = s[i];
         const letter = svg('text', { x: (x + CW / 2).toFixed(1), y: y + 14, 'text-anchor': 'middle' }, ch === ' ' ? '·' : ch);
         if (ch !== ' ') letter.style.fill = 'var(--color-ink)';
         if (i >= now.typed[0] && i < now.typed[1]) letter.style.fontWeight = '700';
         layer.append(cell, letter);
+        if (i >= now.zone[0] && i < now.zone[1]) {
+          layer.append(svg('line', { x1: (x + 1).toFixed(1), y1: y + CH + 2.5, x2: (x + CW - 1).toFixed(1), y2: y + CH + 2.5, class: 'live-stroke live-rule live-dash live-thin' }));
+        }
       }
     }
     for (const chunk of chunks.slice(0, -1)) {
-      let row = Math.floor(chunk.end / COLS);
-      let col = chunk.end % COLS;
-      if (col === 0) {
-        row -= 1;
-        col = COLS;
-      }
-      const x = (X0 + col * CW).toFixed(1);
-      const y = top + row * PITCH;
-      const bar = svg('line', { x1: x, y1: y - 3, x2: x, y2: y + CH + 3, class: 'live-stroke live-ink' });
-      bar.style.strokeWidth = '2.2';
-      bar.style.strokeLinecap = 'round';
+      const [x, y] = at(strip, chunk, chunk.end);
+      const bar = svg('line', { x1: x.toFixed(1), y1: y - 3, x2: x.toFixed(1), y2: y + CH + 3, class: 'live-stroke live-ink' });
+      bar.style.cssText = 'stroke-width: 2.4; stroke-linecap: round;';
       layer.append(bar);
-    }
-    for (let i = now.zone[0]; i < Math.min(now.zone[1], s.length); i += 1) {
-      const x = X0 + (i % COLS) * CW;
-      const y = top + Math.floor(i / COLS) * PITCH + CH + 3;
-      layer.append(svg('line', { x1: (x + 1).toFixed(1), y1: y, x2: (x + CW - 1).toFixed(1), y2: y, class: 'live-stroke live-rule live-dash live-thin' }));
+      if (windows && chunk.end - chunk.start >= WINDOW) {
+        // The window that chose this cut, and the first 6 bits of its hash.
+        const [wx] = at(strip, chunk, chunk.end - WINDOW);
+        const box = svg('rect', { x: (wx + 1).toFixed(1), y: y + 1, width: (WINDOW * CW - 2).toFixed(1), height: CH - 2, rx: 2 });
+        box.style.cssText = 'fill: none; stroke: var(--color-ink); stroke-width: 1.3;';
+        const bits = (windowHash(s, chunk.end) >>> 26).toString(2).padStart(6, '0');
+        const label = svg('text', { x: (wx + (WINDOW * CW) / 2).toFixed(1), y: y + CH + 12, 'text-anchor': 'middle' }, bits);
+        label.style.fontSize = '9px';
+        layer.append(box, label);
+      }
     }
     return kept;
   }
 
   function draw() {
     const now = state();
-    const fixed = pieces(now.text, fixedCuts(now.text));
-    const content = pieces(now.text, contentCuts(now.text));
-    const keptFixed = strip(layers[0], TOPS[0], now.text, fixed, before.fixed, now);
-    const keptContent = strip(layers[1], TOPS[1], now.text, content, before.content, now);
+    const fixed = layout(now.text, fixedCuts(now.text));
+    const ends = contentCuts(now.text);
+    const content = layout(now.text, ends);
+    const keptFixed = draw1(layers[0], STRIPS[0], now.text, fixed, before.fixed, now, false);
+    const keptContent = draw1(layers[1], STRIPS[1], now.text, content, before.content, now, true);
+    const newFixed = fixed.length - keptFixed;
+    const newContent = content.length - keptContent;
     valueEdit.textContent = `${done} of ${total()}`;
-    valueFixed.textContent = `${keptFixed} of ${fixed.length}`;
-    valueContent.textContent = `${keptContent} of ${content.length}`;
-    figure.classList.toggle('is-best', done === total());
-    step.disabled = done === total();
-    const edit = EDITS[kind];
-    const where = kind === 'insert' ? `${done} byte${done === 1 ? '' : 's'} inserted at byte ${edit.at}` : `${done} byte${done === 1 ? '' : 's'} deleted at byte ${edit.at}`;
-    const text = done === 0
-      ? `Before the edit: ${fixed.length} fixed-size chunks and ${content.length} content-defined chunks. Press Play or Step to ${kind === 'insert' ? 'insert “calm ” one byte at a time' : 'delete “the ” one byte at a time'}.`
-      : `${where[0].toUpperCase()}${where.slice(1)}. Fixed-size: every chunk after the edit has shifted, so ${fixed.length - keptFixed} of ${fixed.length} are new. Content-defined: only cuts under the dashed line can move, so ${content.length - keptContent} of ${content.length} ${content.length - keptContent === 1 ? 'is' : 'are'} new and the cuts after it are the old ones.`;
+    valueFixed.textContent = `${newFixed} of ${fixed.length}`;
+    valueContent.textContent = `${newContent} of ${content.length}`;
+    const finished = done === total();
+    figure.classList.toggle('is-best', finished);
+    step.disabled = finished;
+    step.style.opacity = finished ? '0.45' : '';
+    // Cuts by content that are not old cuts carried over: the bytes inside the
+    // edit happened to make a window that hashes to 000.
+    const carried = new Set(oldContent.map(now.moved).filter((c) => c != null));
+    const fresh = ends.slice(0, -1).filter((e) => !carried.has(e)).map((e) => `“${now.text.slice(e - WINDOW, e)}”`);
+    const verb = kind === 'insert' ? 'inserted' : 'deleted';
+    const plural = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`;
+    let text;
+    if (done === 0) {
+      text = `Before the edit: ${fixed.length} fixed-size chunks and ${content.length} content-defined ones. Each content-defined cut sits after a 3-byte window whose hash starts with 000. Press Play or Step to ${kind === 'insert' ? 'insert “calm ”' : 'delete “the ”'} one byte at a time.`;
+    } else if (finished) {
+      text = `Edit complete: ${plural(done, 'byte')} ${verb}. Fixed-size: ${newFixed} of ${fixed.length} chunks are new, because every chunk after the edit shifted. Content-defined: ${newContent} of ${content.length} ${newContent === 1 ? 'is' : 'are'} new, at the dashed line; every cut after it is an old one with the same window. Reset to replay, or try the other edit.`;
+    } else {
+      text = `${plural(done, 'byte')} ${verb}. Fixed-size: ${newFixed} of ${fixed.length} chunks are new. Content-defined: ${newContent} of ${content.length}, ${newContent === 1 ? 'at' : 'all at'} the dashed line, where the windows contain edited bytes.${fresh.length ? ` For now the window ${fresh.join(' and ')} hashes to 000, so a cut appears inside the edit; it goes again as more bytes change.` : ''}`;
+    }
     if (say.textContent !== text) say.textContent = text;
   }
 
@@ -232,7 +259,7 @@ function mount(img) {
   function tick() {
     if (!figure.isConnected) return stop();
     advance();
-    if (done < total()) timer = setTimeout(tick, 700);
+    if (done < total()) timer = setTimeout(tick, 900);
     else stop();
   }
   play.addEventListener('click', () => {
@@ -247,7 +274,7 @@ function mount(img) {
       return draw();
     }
     play.textContent = 'Pause';
-    timer = setTimeout(tick, 350);
+    timer = setTimeout(tick, 400);
   });
   step.addEventListener('click', () => {
     stop();

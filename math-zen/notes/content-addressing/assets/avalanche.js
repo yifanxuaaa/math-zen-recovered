@@ -1,20 +1,18 @@
 // The moving version of avalanche.svg.
 //
 // A short text is an object; its name is the SHA-256 of its UTF-8 bytes, drawn
-// as a 16 × 16 grid of bits. After every change of the bytes, the bits of the
-// ID that changed are shown in rust: one flipped input bit changes about half
-// of them. A small store maps IDs to bytes: storing bytes that are already
-// there writes nothing. Play runs a short tour (store, flip a bit, store, flip
-// it back, store again), one step at a time with Step; the reader can also type
-// in the field, flip a bit or store at any moment. Nothing moves until asked.
-// Without JavaScript, or without crypto.subtle, the plain picture stays.
+// as a 16 × 16 grid of bits (filled = 1). After a change of the bytes, the bits
+// of the ID that changed are drawn in rust: one flipped input bit changes about
+// half of them. A small store maps IDs to bytes; storing bytes that are already
+// there writes nothing, and the ID is then compared with the stored row, not
+// with the previous edit. Play runs a short tour (store, flip a bit, store,
+// flip it back, store again); Step goes one step at a time. The reader can also
+// type, flip a bit or store at any moment. Nothing moves until asked. Without
+// JavaScript, or without crypto.subtle, the plain picture stays.
 const NS = 'http://www.w3.org/2000/svg';
 const START = 'hello, world';
-const CELL = 12;
-const GAP = 2;
-const GX = 12;
-const GY = 30;
-const HX = 254;
+const CELL = 13;
+const PITCH = 15;
 const PAUSE = 1900; // between the steps of the tour, in ms
 
 const svg = (tag, attrs = {}, text) => {
@@ -50,43 +48,47 @@ function flipFirst(text) {
 }
 const quoted = (text) => `“${text.length > 22 ? `${text.slice(0, 21)}…` : text}”`;
 
-// The four looks of a cell: changed or not, 1 or 0.
+// Two colours: rust for a bit that changed, ink for an unchanged 1; an unchanged 0 is empty.
 const LOOK = {
-  changed1: 'fill: var(--color-plot-rule); stroke: var(--color-plot-rule)',
-  changed0: 'fill: var(--color-plot-blush); stroke: var(--color-plot-rule)',
-  same1: 'fill: var(--color-ink); stroke: var(--color-ink)',
-  same0: 'fill: var(--color-figure); stroke: var(--color-rule)',
+  changed: 'fill: var(--color-plot-rule); stroke: var(--color-plot-rule)',
+  one: 'fill: var(--color-ink); stroke: var(--color-ink)',
+  zero: 'fill: var(--color-figure); stroke: var(--color-rule)',
 };
+const SMALL = 'color: var(--color-muted); font-size: var(--text-sm);';
 
 function mount(img) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const figure = html('figure', 'live');
 
-  // The object's bytes.
   const field = html('label');
-  field.style.cssText = 'display: grid; gap: var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm);';
+  field.style.cssText = `display: grid; gap: var(--space-2xs); ${SMALL}`;
   const input = html('input');
   Object.assign(input, { type: 'text', value: START, maxLength: 48, spellcheck: false, autocomplete: 'off' });
   input.style.cssText = 'width: 100%; min-height: 36px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-paper); color: var(--color-ink); font-family: var(--font-mono); font-size: 0.9375rem;';
   field.append('Object bytes (type to change them)', input);
 
-  // The ID as a grid of bits, and in hex.
-  const view = svg('svg', { viewBox: '0 0 416 262', role: 'img', 'aria-label': 'The 256 bits of the SHA-256 ID of the text, as a 16 by 16 grid, with the bits that changed at the last edit in rust, and the ID in hexadecimal.' });
-  view.append(svg('text', { x: GX, y: 18, class: 'live-title' }, 'The 256 bits of the ID'));
+  const heading = html('p', null, 'The 256 bits of the ID');
+  heading.style.cssText = 'margin: var(--space-sm) 0 var(--space-2xs); color: var(--color-ink); font-size: var(--text-sm); font-weight: 600;';
+  const view = svg('svg', { viewBox: `0 0 ${16 * PITCH - 2} ${16 * PITCH - 2}`, role: 'img' });
+  view.style.cssText = 'max-width: 240px; margin: 0 auto;';
   const cells = [];
   for (let i = 0; i < 256; i += 1) {
-    const cell = svg('rect', { x: GX + (i % 16) * (CELL + GAP), y: GY + Math.floor(i / 16) * (CELL + GAP), width: CELL, height: CELL, rx: 2, style: LOOK.same0 });
+    const cell = svg('rect', { x: (i % 16) * PITCH, y: Math.floor(i / 16) * PITCH, width: CELL, height: CELL, rx: 2, style: LOOK.zero });
     cells.push(cell);
     view.append(cell);
   }
-  view.append(svg('text', { x: HX, y: GY + 12 }, 'SHA-256, in hex'));
-  const lines = [0, 1, 2, 3].map((n) => view.appendChild(svg('text', { x: HX, y: GY + 34 + 18 * n, style: 'font-family: var(--font-mono); font-size: 12.5px;' })));
-  [['changed1', 'changed, now 1'], ['changed0', 'changed, now 0'], ['same1', 'unchanged 1'], ['same0', 'unchanged 0']].forEach(([look, label], n) => {
-    const y = GY + 128 + 18 * n;
-    view.append(svg('rect', { x: HX, y: y - 10, width: CELL, height: CELL, rx: 2, style: LOOK[look] }), svg('text', { x: HX + 20, y }, label));
-  });
+  const hexLine = html('p');
+  hexLine.style.cssText = 'margin: var(--space-xs) 0 0; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.5; text-align: center; overflow-wrap: anywhere; color: var(--color-ink);';
 
-  // The counts.
+  const key = html('ul', 'live-key');
+  for (const [look, label] of [['changed', 'changed at the last edit'], ['one', 'unchanged 1 (empty: 0)']]) {
+    const item = html('li');
+    const swatch = html('i');
+    swatch.style.cssText = `width: 12px; height: 12px; border: 0; border-radius: 2px; background: var(${look === 'changed' ? '--color-plot-rule' : '--color-ink'});`;
+    item.append(swatch, label);
+    key.append(item);
+  }
+
   const stats = html('dl', 'live-stats');
   const stat = (name) => {
     const row = html('div');
@@ -99,18 +101,16 @@ function mount(img) {
   const valueObjects = stat('objects stored');
   const valueInserts = stat('inserts');
 
-  // The store: one row per ID.
   const table = html('table');
   table.style.cssText = 'display: table; width: 100%; margin-top: var(--space-sm); font-size: var(--text-sm);';
-  const head = html('thead');
-  const headRow = html('tr');
-  for (const name of ['ID (first 64 bits)', 'bytes', 'inserts']) headRow.append(html('th', null, name));
-  head.append(headRow);
-  const body = html('tbody');
-  table.append(head, body);
   const caption = html('caption', null, 'The store: ID → bytes');
   caption.style.cssText = 'caption-side: top; padding-bottom: var(--space-2xs); color: var(--color-ink); font-weight: 600; text-align: left;';
-  table.prepend(caption);
+  const head = html('thead');
+  const headRow = html('tr');
+  for (const name of ['row', 'ID (first 64 bits)', 'bytes', 'inserts']) headRow.append(html('th', null, name));
+  head.append(headRow);
+  const body = html('tbody');
+  table.append(caption, head, body);
 
   const controls = html('div', 'live-controls');
   const play = button('Play');
@@ -122,12 +122,13 @@ function mount(img) {
 
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
-  figure.append(field, view, stats, table, controls, say);
+  figure.append(field, heading, view, hexLine, key, stats, table, controls, say);
 
   // ---------- state ----------
   let text = START;
   let id = null; // the current ID
-  let before = null; // the ID before the last change of the bytes
+  let against = null; // the ID the grid compares with: the one before the last edit, or the stored row
+  let note = '—'; // what the "bits changed" tile says
   let objects = new Map(); // hex ID -> { text, inserts, row }
   let inserts = 0;
   let next = 0; // the next step of the tour
@@ -135,27 +136,28 @@ function mount(img) {
   let timer = 0;
   let version = 0; // a newer edit wins over an older digest still in flight
 
-  function draw() {
+  function draw(fade) {
     const changed = [];
     for (let i = 0; i < 256; i += 1) {
       const bit = bitOf(id, i);
-      const moved = before && bit !== bitOf(before, i);
+      const moved = against && bit !== bitOf(against, i);
       if (moved) changed.push(cells[i]);
-      cells[i].setAttribute('style', LOOK[`${moved ? 'changed' : 'same'}${bit}`]);
+      cells[i].setAttribute('style', LOOK[moved ? 'changed' : bit ? 'one' : 'zero']);
     }
-    if (!reduce.matches) for (const cell of changed) cell.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+    if (fade && !reduce.matches) for (const cell of changed) cell.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
     const now = hexOf(id);
-    const was = before ? hexOf(before) : now;
-    lines.forEach((line, n) => {
-      line.replaceChildren();
-      for (let k = n * 16; k < n * 16 + 16; k += 1) {
-        line.append(svg('tspan', { style: `fill: var(${now[k] !== was[k] ? '--color-plot-rule' : '--color-ink'})` }, now[k]));
-      }
-    });
-    valueBits.textContent = before ? `${changed.length} of 256` : '—';
+    const was = against ? hexOf(against) : now;
+    hexLine.replaceChildren();
+    for (let k = 0; k < 64; k += 1) {
+      const digit = html('span', null, now[k]);
+      if (now[k] !== was[k]) digit.style.color = 'var(--color-plot-rule)';
+      hexLine.append(digit);
+      if (k === 31) hexLine.append(html('wbr'));
+    }
+    valueBits.textContent = note;
     valueObjects.textContent = String(objects.size);
     valueInserts.textContent = String(inserts);
-    view.setAttribute('aria-label', `The SHA-256 ID of ${quoted(text)} is ${now}.${before ? ` ${changed.length} of its 256 bits changed at the last edit.` : ''}`);
+    view.setAttribute('aria-label', `The SHA-256 ID of ${quoted(text)}, ${now}, as a grid of bits.${changed.length ? ` ${changed.length} of the 256 bits changed at the last edit.` : ''}`);
     figure.classList.toggle('is-best', objects.has(now));
   }
 
@@ -164,78 +166,80 @@ function mount(img) {
     if (!objects.size) {
       const row = html('tr');
       const cell = html('td', null, 'empty');
-      cell.colSpan = 3;
+      cell.colSpan = 4;
       row.append(cell);
       body.append(row);
       return;
     }
-    for (const [key, entry] of objects) {
+    for (const [hex, entry] of objects) {
       const row = html('tr');
-      const idCell = html('td', null, `${key.slice(0, 16)}…`);
+      const idCell = html('td', null, `${hex.slice(0, 16)}…`);
       idCell.style.fontFamily = 'var(--font-mono)';
-      row.append(idCell, html('td', null, quoted(entry.text)), html('td', null, String(entry.inserts)));
-      if (key === touched) row.style.background = 'var(--color-math-soft)';
+      row.append(html('td', null, String(entry.row)), idCell, html('td', null, quoted(entry.text)), html('td', null, String(entry.inserts)));
+      if (hex === touched) row.style.background = 'var(--color-math-soft)';
       body.append(row);
     }
   }
 
-  // Change the bytes and name them again.
+  // Change the bytes and name them again; the grid compares with the old name.
   async function rename(value) {
     const mine = (version += 1);
     const digest = await sha256(value);
     if (mine !== version) return false;
-    before = id;
+    const changed = id ? Array.from({ length: 256 }, (_, i) => bitOf(id, i) !== bitOf(digest, i)).filter(Boolean).length : 0;
+    against = id;
     id = digest;
     text = value;
+    note = against ? `${changed} of 256` : '—';
     if (input.value !== value) input.value = value;
-    draw();
+    draw(true);
     return true;
   }
 
+  // Store the bytes; the grid now compares with the stored row, which has this very ID.
   function put() {
-    const key = hexOf(id);
+    const hex = hexOf(id);
     inserts += 1;
-    const found = objects.get(key);
-    if (found) found.inserts += 1;
-    else objects.set(key, { text, inserts: 1 });
-    drawStore(key);
-    draw();
-    return Boolean(found);
+    let entry = objects.get(hex);
+    const again = Boolean(entry);
+    if (entry) entry.inserts += 1;
+    else objects.set(hex, (entry = { text, inserts: 1, row: objects.size + 1 }));
+    against = id;
+    note = `0, row ${entry.row}`;
+    drawStore(hex);
+    draw(false);
+    return { again, row: entry.row };
   }
 
   // ---------- what the reader can do ----------
   async function doFlip() {
     const value = flipFirst(text);
     if (value == null) {
-      say.textContent = 'Flip one bit works on a first character that is a printable ASCII letter or sign.';
+      say.textContent = 'Flip one bit works when the first character is a printable ASCII letter or sign.';
       return;
     }
     const from = text[0];
     if (!(await rename(value))) return;
-    say.textContent = `One bit of the first byte flipped: ${from} (0x${from.charCodeAt(0).toString(16)}) became ${value[0]} (0x${value.charCodeAt(0).toString(16)}). ${valueBits.textContent} bits of the ID changed.`;
+    say.textContent = `One bit of the first byte flipped: ${from} (0x${from.charCodeAt(0).toString(16)}) became ${value[0]} (0x${value.charCodeAt(0).toString(16)}). ${note} bits of the ID changed.`;
   }
   function doStore() {
-    const again = put();
+    const { again, row } = put();
     say.textContent = again
-      ? `The ID of ${quoted(text)} is already in the store, so nothing is written: the insert is deduplicated. ${objects.size} object${objects.size === 1 ? '' : 's'}, ${inserts} inserts.`
-      : `The ID of ${quoted(text)} is new, so its bytes are written under it. ${objects.size} object${objects.size === 1 ? '' : 's'} stored.`;
+      ? `Same bytes, same ID: it matches row ${row}, so nothing is written and the insert is deduplicated. ${objects.size} object${objects.size === 1 ? '' : 's'}, ${inserts} inserts.`
+      : `A new ID, so the bytes are written under it as row ${row}. ${objects.size} object${objects.size === 1 ? '' : 's'} stored.`;
+  }
+  async function doFlipBack() {
+    await doFlip();
+    say.textContent = `The bit is flipped back: the bytes are ${quoted(text)} again, so the ID is row 1's again; ${note} bits changed from the previous ID.`;
   }
 
-  const TOUR = [doStore, doFlip, doStore, doFlip, doStore];
-  const TOUR_SAY = [
-    null,
-    null,
-    null,
-    () => `The bit is flipped back: the bytes are ${quoted(text)} again, so the ID is the first one again.`,
-    null,
-  ];
+  const TOUR = [doStore, doFlip, doStore, doFlipBack, doStore];
   async function doStep() {
     if (next >= TOUR.length) next = 0; // after the end, or after the reader took over: from the top
     if (next === 0 && (text !== START || objects.size)) await restart(false);
     const n = next;
     next += 1;
     await TOUR[n]();
-    if (TOUR_SAY[n]) say.textContent = `${TOUR_SAY[n]()} ${valueBits.textContent} bits changed.`;
     if (next >= TOUR.length) say.textContent += ' That is the whole tour; Play or Step starts it again.';
   }
 
@@ -257,10 +261,8 @@ function mount(img) {
     next = 0;
     id = null;
     await rename(START);
-    before = null;
-    draw();
     drawStore();
-    if (announce) say.textContent = `Press Play for the tour, or Step through it. Type in the field, flip a bit or store at any moment. The ID of ${quoted(START)} is ${hexOf(id).slice(0, 16)}….`;
+    if (announce) say.textContent = `Press Play for the tour, or Step through it. Type in the field, flip a bit or store at any moment.`;
   }
 
   play.addEventListener('click', () => {
@@ -269,27 +271,17 @@ function mount(img) {
     play.textContent = 'Pause';
     tick();
   });
-  step.addEventListener('click', () => {
-    stop();
-    doStep();
-  });
-  flip.addEventListener('click', () => {
-    stop();
-    doFlip();
-  });
-  store.addEventListener('click', () => {
-    stop();
-    doStore();
-  });
-  reset.addEventListener('click', () => {
-    stop();
-    restart();
-  });
+  step.addEventListener('click', () => { stop(); doStep(); });
+  flip.addEventListener('click', () => { stop(); doFlip(); });
+  store.addEventListener('click', () => { stop(); doStore(); });
+  reset.addEventListener('click', () => { stop(); restart(); });
   input.addEventListener('input', async () => {
     stop();
     next = TOUR.length; // the reader has taken over; Step or Play starts the tour again
-    const value = input.value;
-    if (await rename(value)) say.textContent = `New bytes, new name: ${valueBits.textContent} of the 256 bits of the ID changed${objects.has(hexOf(id)) ? ', and this ID is already in the store' : ''}.`;
+    if (await rename(input.value)) {
+      const row = objects.get(hexOf(id))?.row;
+      say.textContent = `New bytes, new name: ${note} bits of the ID changed${row ? `, and this ID is already row ${row} of the store` : ''}.`;
+    }
   });
 
   restart().then(() => (img.closest('p') ?? img).replaceWith(figure));

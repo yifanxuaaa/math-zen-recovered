@@ -127,9 +127,9 @@ fig = Figure(W, H, 'The edit graph of A = abcabba (across) and B = cbabac (down)
 o = fig.o
 fig.title('Greedy diagonal snakes: A = abcabba, B = cbabac, D = 5')
 for x in range(1, N + 1):
-    fig.text((X(x - 1) + X(x)) / 2, GY - 10, A[x - 1], anchor='middle', fill=INK, halo=False, size=14)
+    fig.text((X(x - 1) + X(x)) / 2, GY - 10, A[x - 1], anchor='middle', fill=INK, halo=False, size=17)
 for y in range(1, M + 1):
-    fig.text(GX - 12, (Y(y - 1) + Y(y)) / 2 + 5, B[y - 1], anchor='end', fill=INK, halo=False, size=14)
+    fig.text(GX - 12, (Y(y - 1) + Y(y)) / 2 + 6, B[y - 1], anchor='end', fill=INK, halo=False, size=17)
 for x in range(N + 1):
     o.append(f'<line x1="{X(x)}" y1="{Y(0)}" x2="{X(x)}" y2="{Y(M)}" stroke="{RULE}"/>')
 for y in range(M + 1):
@@ -149,9 +149,9 @@ for (d, k, start, end, fk) in steps:
 o.append('<path d="M' + 'L'.join(f'{X(x)} {Y(y)}' for x, y in pts) + f'" fill="none" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
 for (d, k, start, end, fk) in steps:
     if inside(end):
-        o.append(f'<circle cx="{X(end[0])}" cy="{Y(end[1])}" r="9" fill="{PAPER}" stroke="{GOAL}" stroke-width="1.4"/>')
-        o.append(f'<text x="{X(end[0])}" y="{Y(end[1]) + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="{GOAL}">{d}</text>')
-fig.text(GX, Y(M) + 30, 'Circles: the furthest point of each D-path, labelled with D.', halo=False)
-fig.text(GX, Y(M) + 48, 'Green: snakes. Rust: the one edit before each snake.', halo=False)
-fig.text(GX, Y(M) + 66, 'Black: the shortest edit script, ' + ' '.join(s.replace('  ', '=').replace(' ', '') for s in script(A, B, pts)) + '.', halo=False)
+        o.append(f'<circle cx="{X(end[0])}" cy="{Y(end[1])}" r="11" fill="{PAPER}" stroke="{GOAL}" stroke-width="1.4"/>')
+        o.append(f'<text x="{X(end[0])}" y="{Y(end[1]) + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="{GOAL}">{d}</text>')
+fig.text(16, Y(M) + 30, 'Circles: furthest points, labelled D. Green: snakes.', halo=False, size=14)
+fig.text(16, Y(M) + 50, 'Rust: the edit before each snake.', halo=False, size=14)
+fig.text(16, Y(M) + 70, 'Black: ' + ' '.join(s.replace('  ', '=').replace(' ', '') for s in script(A, B, pts)), halo=False, size=14)
 fig.save(out + '/snakes.svg')

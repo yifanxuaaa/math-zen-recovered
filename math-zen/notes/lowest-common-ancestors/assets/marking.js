@@ -20,7 +20,7 @@ const PARENTS = {
   M1: ['A', 'B'], M2: ['B', 'A'], X: ['M1'], Y: ['M2'],
 };
 const PAIRS = { XY: ['X', 'Y'], AB: ['A', 'B'] };
-const GAP = 750; // between moves while playing, ms
+const GAP = 1300; // between moves while playing, ms
 const RADIUS = 14;
 
 const svg = (tag, attrs = {}, text) => {
@@ -36,27 +36,29 @@ const html = (tag, cls, text) => {
   return node;
 };
 
-// The moves of the search for a pair, worked out in advance.
-function moves(x, y) {
-  const list = [];
-  const marks = { x: new Set(), y: new Set() };
-  for (const [side, start] of [['x', x], ['y', y]]) {
-    const queue = [start];
-    marks[side].add(start);
-    while (queue.length) {
-      const node = queue.shift();
-      const added = [];
-      for (const p of PARENTS[node]) {
-        if (!marks[side].has(p)) {
-          marks[side].add(p);
-          queue.push(p);
-          added.push(p);
-        }
+// The moves of the search for a pair, worked out in advance: one move per
+// walk (the walk's own queue order is shown in the narration), one move that
+// collects the common ancestors, one move per common ancestor in the scan.
+function walk(start) {
+  const seen = [start];
+  const queue = [start];
+  while (queue.length) {
+    for (const p of PARENTS[queue.shift()]) {
+      if (!seen.includes(p)) {
+        seen.push(p);
+        queue.push(p);
       }
-      list.push({ kind: 'visit', side, node, added, queue: [...queue] });
     }
   }
-  const common = Object.keys(NODES).filter((n) => marks.x.has(n) && marks.y.has(n));
+  return seen;
+}
+function moves(x, y) {
+  const list = [];
+  const ax = walk(x);
+  const ay = walk(y);
+  list.push({ kind: 'walk', side: 'x', start: x, nodes: ax });
+  list.push({ kind: 'walk', side: 'y', start: y, nodes: ay });
+  const common = Object.keys(NODES).filter((n) => ax.includes(n) && ay.includes(n));
   list.push({ kind: 'common', common });
   for (const c of common) list.push({ kind: 'scan', node: c, struck: PARENTS[c] });
   const struck = new Set(common.flatMap((c) => PARENTS[c]));
@@ -82,8 +84,8 @@ function mount(img) {
   for (const [mark, label] of [
     [swatch('border: 2.5px solid var(--color-plot-goal);'), 'ancestor of x'],
     [swatch('border: 1px solid var(--color-rule); background: color-mix(in oklch, var(--color-plot-rule) 35%, transparent);'), 'ancestor of y'],
-    [swatch('border: 1px solid var(--color-rule); background: var(--color-rule);'), 'parent of a common one'],
-    [swatch('border: 1px solid var(--color-ink); background: var(--color-plot-goal);'), 'lowest'],
+    [swatch('border: 1px solid var(--color-rule); background: var(--color-rule);'), 'struck: has a common child'],
+    [swatch('border: 1px solid var(--color-ink); background: var(--color-ink);'), 'lowest'],
   ]) {
     const item = html('li');
     item.append(mark, label);
@@ -138,10 +140,11 @@ function mount(img) {
     const struck = new Set();
     let lowest = null;
     for (const move of list.slice(0, done)) {
-      if (move.kind === 'visit') {
-        seen[move.side].add(move.node);
-        for (const p of move.added) seen[move.side].add(p);
-        for (const p of PARENTS[move.node]) walked.add(`${move.side}:${p}>${move.node}`);
+      if (move.kind === 'walk') {
+        for (const v of move.nodes) {
+          seen[move.side].add(v);
+          for (const p of PARENTS[v]) walked.add(`${move.side}:${p}>${v}`);
+        }
       } else if (move.kind === 'common') common = new Set(move.common);
       else if (move.kind === 'scan') for (const p of move.struck) struck.add(p);
       else lowest = new Set(move.lowest);
@@ -165,7 +168,7 @@ function mount(img) {
     for (const [name, [cx, cy]] of Object.entries(NODES)) {
       const isLowest = lowest?.has(name);
       const circle = svg('circle', { cx, cy, r: RADIUS });
-      circle.style.fill = isLowest ? 'var(--color-plot-goal)' : struck.has(name) ? 'var(--color-rule)' : seen.y.has(name) ? 'color-mix(in oklch, var(--color-plot-rule) 35%, var(--color-figure))' : 'var(--color-figure)';
+      circle.style.fill = isLowest ? 'var(--color-ink)' : struck.has(name) ? 'var(--color-rule)' : seen.y.has(name) ? 'color-mix(in oklch, var(--color-plot-rule) 35%, var(--color-figure))' : 'var(--color-figure)';
       circle.style.stroke = isLowest ? 'var(--color-ink)' : seen.x.has(name) ? 'var(--color-plot-goal)' : 'var(--color-rule)';
       circle.style.strokeWidth = seen.x.has(name) || isLowest ? '2.6' : '1';
       const label = svg('text', { x: cx, y: cy + 4, 'text-anchor': 'middle' }, name);
@@ -174,7 +177,7 @@ function mount(img) {
       label.style.fontSize = name.length > 1 ? '11px' : '12px';
       nodes.append(circle, label);
       if (name === x || name === y) nodes.append(svg('text', { x: cx, y: cy + (cy < 100 ? -20 : 30), 'text-anchor': 'middle', style: 'font-size: 11px' }, name === x ? 'x' : 'y'));
-      if (last && (last.node === name) && last.kind !== 'done') {
+      if (last && last.kind === 'scan' && last.node === name) {
         const ring = svg('circle', { cx, cy, r: RADIUS + 4, class: 'live-stroke live-ink live-dash live-thin' });
         nodes.append(ring);
       }
@@ -186,14 +189,16 @@ function mount(img) {
     step.disabled = done === list.length;
     figure.classList.toggle('is-best', done === list.length);
     let text;
-    if (!last) text = `Find the lowest common ancestors of x = ${x} and y = ${y}. Edges go from a parent (left) to a child (right). Press Play or Step.`;
-    else if (last.kind === 'visit') {
-      const who = last.side === 'x' ? x : y;
-      text = `Walk from ${who}: take ${last.node} from the queue, ${last.added.length ? `mark its parent${last.added.length > 1 ? 's' : ''} ${last.added.join(' and ')}` : 'no new parents'}. Queue: ${last.queue.length ? last.queue.join(', ') : 'empty'}.`;
-    } else if (last.kind === 'common') text = `Both walks are done. The common ancestors, marked by both, are ${last.common.join(', ')}. Every ancestor of a common ancestor is common too.`;
-    else if (last.kind === 'scan') text = `${last.node} is common, so ${last.struck.length ? `its parent${last.struck.length > 1 ? 's' : ''} ${last.struck.join(' and ')} ${last.struck.length > 1 ? 'are' : 'is'} not lowest: ${last.node} lies below` : 'it has no parent to strike'}.`;
+    if (!last) text = `Find the lowest common ancestors of x = ${x} and y = ${y}. Older commits are on the left, newer on the right. Press Play or Step.`;
+    else if (last.kind === 'walk') {
+      const who = last.side === 'x' ? 'x' : 'y';
+      text = `Walk from ${who} = ${last.start} to older commits along parent edges, breadth first: ${last.nodes.join(', ')}. These are the ancestors of ${last.start}, each commit counted as its own ancestor.`;
+    } else if (last.kind === 'common') text = `The commits marked by both walks are the common ancestors: ${last.common.join(', ')}. An older ancestor of a common ancestor is always common too.`;
+    else if (last.kind === 'scan') text = last.struck.length
+      ? `${last.node} is common, so its parent${last.struck.length > 1 ? 's' : ''} ${last.struck.join(' and ')} ${last.struck.length > 1 ? 'are' : 'is'} struck: ${last.struck.length > 1 ? 'they have' : 'it has'} a newer common ancestor, ${last.node}, and cannot be lowest.`
+      : `${last.node} is common but has no parent, so there is nothing to strike.`;
     else text = last.lowest.length > 1
-      ? `Left over: ${last.lowest.join(' and ')}. Neither is an ancestor of the other, so the pair has ${last.lowest.length} lowest common ancestors. This is the criss-cross merge.`
+      ? `Left over: ${last.lowest.join(' and ')}. Neither is an ancestor of the other, so ${x} and ${y} have ${last.lowest.length} lowest common ancestors. This is the criss-cross merge.`
       : `Left over: ${last.lowest.join(', ')}, the one lowest common ancestor of ${x} and ${y}.`;
     if (say.textContent !== text) say.textContent = text;
   }

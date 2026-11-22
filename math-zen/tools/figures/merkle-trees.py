@@ -59,7 +59,7 @@ def verify(root, i, data, pi, k=2):
 
 BLOCKS = [f'block {i}'.encode() for i in range(8)]
 def altered(i): return f'block {i}*'.encode()
-def short(h): return h.hex()[:6]
+def short(h): return h.hex()[:4]
 
 
 def live_data():
@@ -77,51 +77,56 @@ def live_data():
 
 
 # ---------- proof.svg: the plain version of the movable picture ----------
+# All three pictures are 340 units wide, so that they show at about their own size on a
+# phone as well as on a desktop, with text of 11 units or more.
+
+def short4(h): return h.hex()[:4]
+X8 = lambda lvl, j: 20 + 40 * (j * 2 ** lvl + (2 ** lvl - 1) / 2)
+Y8 = {3: 40, 2: 94, 1: 148, 0: 202}
+
 
 def proof_svg(fname, i=5):
     levels = build(BLOCKS)
-    W, H = 500, 336
+    W, H = 340, 290
     fig = Figure(W, H, f'The inclusion proof of block {i} in a Merkle tree over 8 blocks')
     o = fig.o
-    BW, BH = 54, 24
-    X = lambda lvl, j: 40 + 60 * (j * 2 ** lvl + (2 ** lvl - 1) / 2)
-    Y = {3: 62, 2: 122, 1: 182, 0: 242}
+    BW, BH = 36, 22
     path = {lvl: i >> lvl for lvl in range(4)}
     sib = {lvl: (i >> lvl) ^ 1 for lvl in range(3)}
     for lvl in range(1, 4):
         for j in range(len(levels[lvl])):
             for c in (2 * j, 2 * j + 1):
                 on = path.get(lvl) == j and path.get(lvl - 1) == c
-                o.append(f'<line x1="{X(lvl, j):.1f}" y1="{Y[lvl] + BH / 2}" x2="{X(lvl - 1, c):.1f}" y2="{Y[lvl - 1] - BH / 2}" stroke="{GOAL if on else RULE}" stroke-width="{2 if on else 1.2}"/>')
+                o.append(f'<line x1="{X8(lvl, j):.1f}" y1="{Y8[lvl] + BH / 2}" x2="{X8(lvl - 1, c):.1f}" y2="{Y8[lvl - 1] - BH / 2}" stroke="{GOAL if on else RULE}" stroke-width="{2 if on else 1.2}"/>')
     for j in range(8):
         on = j == i
-        o.append(f'<line x1="{X(0, j):.1f}" y1="{Y[0] + BH / 2}" x2="{X(0, j):.1f}" y2="{Y[0] + 30}" stroke="{GOAL if on else RULE}" stroke-width="{2 if on else 1.2}"/>')
-        o.append(f'<rect x="{X(0, j) - 25:.1f}" y="{Y[0] + 30}" width="50" height="22" rx="3" fill="{SOFT if on else PAPER}" stroke="{GOAL if on else RULE}" stroke-width="{1.6 if on else 1}"/>')
-        fig.text(X(0, j), Y[0] + 45, f'block {j}', anchor='middle', fill=INK if on else MUTED, halo=False, size=11)
+        o.append(f'<line x1="{X8(0, j):.1f}" y1="{Y8[0] + BH / 2}" x2="{X8(0, j):.1f}" y2="{Y8[0] + 24}" stroke="{GOAL if on else RULE}" stroke-width="{2 if on else 1.2}"/>')
+        o.append(f'<rect x="{X8(0, j) - 14:.1f}" y="{Y8[0] + 24}" width="28" height="20" rx="3" fill="{SOFT if on else PAPER}" stroke="{GOAL if on else RULE}" stroke-width="{1.6 if on else 1}"/>')
+        fig.text(X8(0, j), Y8[0] + 38, str(j), anchor='middle', fill=INK if on else MUTED, halo=False, size=12)
     for lvl in range(4):
         for j, h in enumerate(levels[lvl]):
             kind = 'path' if path[lvl] == j else ('proof' if sib.get(lvl) == j else 'off')
             fill = {'path': SOFT, 'proof': ICE, 'off': PAPER}[kind]
             stroke = {'path': GOAL, 'proof': BLUE, 'off': RULE}[kind]
-            o.append(f'<rect x="{X(lvl, j) - BW / 2:.1f}" y="{Y[lvl] - BH / 2}" width="{BW}" height="{BH}" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="{1.6 if kind != "off" else 1}"/>')
-            o.append(f'<text x="{X(lvl, j):.1f}" y="{Y[lvl] + 4}" text-anchor="middle" font-family="{MONO}" font-size="11" fill="{INK if kind != "off" else MUTED}">{short(h)}</text>')
-    fig.title(f'Inclusion proof of block {i}: three sibling hashes')
-    fig.text(X(3, 0) + 34, Y[3] + 4, 'trusted root r', halo=False, fill=INK)
-    y = H - 14
-    o.append(f'<rect x="12" y="{y - 10}" width="18" height="12" rx="3" fill="{ICE}" stroke="{BLUE}" stroke-width="1.4"/>')
-    fig.text(36, y, 'sent in the proof π', halo=False)
-    o.append(f'<rect x="170" y="{y - 10}" width="18" height="12" rx="3" fill="{SOFT}" stroke="{GOAL}" stroke-width="1.4"/>')
-    fig.text(194, y, 'recomputed by the verifier, equals r', halo=False)
+            o.append(f'<rect x="{X8(lvl, j) - BW / 2:.1f}" y="{Y8[lvl] - BH / 2}" width="{BW}" height="{BH}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="{1.6 if kind != "off" else 1}"/>')
+            o.append(f'<text x="{X8(lvl, j):.1f}" y="{Y8[lvl] + 4}" text-anchor="middle" font-family="{MONO}" font-size="11" fill="{INK if kind != "off" else MUTED}">{short4(h)}</text>')
+    fig.text(X8(3, 0) + 24, Y8[3] + 4, 'trusted root r', halo=False, fill=INK)
+    fig.text(X8(0, 0) - 14, Y8[0] + 58, 'blocks', halo=False, size=11)
+    y = H - 10
+    o.append(f'<rect x="12" y="{y - 10}" width="16" height="12" rx="3" fill="{ICE}" stroke="{BLUE}" stroke-width="1.4"/>')
+    fig.text(33, y, 'the proof', halo=False)
+    o.append(f'<rect x="110" y="{y - 10}" width="16" height="12" rx="3" fill="{SOFT}" stroke="{GOAL}" stroke-width="1.4"/>')
+    fig.text(131, y, 'recomputed, ends equal to r', halo=False)
     fig.save(fname)
 
 
 # ---------- walk.svg: why one root authenticates the tree ----------
 
 def walk_svg(fname):
-    W, H = 500, 292
-    fig = Figure(W, H, 'Two different trees with the same root label: walking down from the root finds a collision of the hash')
+    W, H = 340, 262
+    fig = Figure(W, H, 'Two different trees with the same root hash: walking down from the root finds a collision of the hash')
     o = fig.o
-    BW, BH = 50, 26
+    BW, BH = 36, 24
 
     def box(x, y, label, kind):
         fill = {'same': PAPER, 'path': SOFT, 'hit': BLUSH}[kind]
@@ -132,61 +137,55 @@ def walk_svg(fname):
     def edge(x1, y1, x2, y2, on):
         o.append(f'<line x1="{x1}" y1="{y1 + BH / 2}" x2="{x2}" y2="{y2 - BH / 2}" stroke="{GOAL if on else RULE}" stroke-width="{2 if on else 1.2}"/>')
 
-    for cx, name, last in ((79, 'T', 'u'), (395, 'T′', 'u′')):
-        fig.text(cx, 44, f'tree {name}', anchor='middle', fill=INK, weight=600, halo=False)
-        edge(cx, 72, cx - 44, 132, False); edge(cx, 72, cx + 44, 132, True)
-        edge(cx + 44, 132, cx + 10, 192, False); edge(cx + 44, 132, cx + 70, 192, True)
-        box(cx, 72, 'r', 'path')
-        box(cx - 44, 132, 'a', 'same')
-        box(cx + 44, 132, 'b', 'path')
-        box(cx + 10, 192, 'c', 'same')
-        box(cx + 70, 192, 'd', 'hit')
-        fig.text(cx + 70, 222, f'encoding {last}', anchor='middle', halo=False, size=11)
-    fig.text(250, 76, 'equal encodings', anchor='middle', halo=False, size=11)
-    fig.text(250, 136, 'equal encodings', anchor='middle', halo=False, size=11)
-    fig.text(250, 190, 'equal labels,', anchor='middle', halo=False, size=11, fill=LINE)
-    fig.text(250, 204, 'encodings differ', anchor='middle', halo=False, size=11, fill=LINE)
-    fig.title('Equal roots, different trees: the walk ends at a collision')
-    fig.text(250, 254, 'H(u) = d = H(u′) with u ≠ u′: a collision of H', anchor='middle', fill=INK, halo=False)
-    fig.text(250, 274, 'Above it, equal encodings give equal child labels, so the walk can go on.', anchor='middle', halo=False, size=11)
+    for cx, name in ((56, 'T'), (262, 'T′')):
+        fig.text(cx, 30, f'tree {name}', anchor='middle', fill=INK, weight=600, halo=False)
+        edge(cx, 56, cx - 30, 112, False); edge(cx, 56, cx + 30, 112, True)
+        edge(cx + 30, 112, cx + 6, 168, False); edge(cx + 30, 112, cx + 54, 168, True)
+        box(cx, 56, 'r', 'path')
+        box(cx - 30, 112, 'a', 'same')
+        box(cx + 30, 112, 'b', 'path')
+        box(cx + 6, 168, 'c', 'same')
+        box(cx + 54, 168, 'd', 'hit')
+    for y, a, b, col in ((60, 'same bytes', None, MUTED), (116, 'same bytes', None, MUTED), (166, 'same hash d,', 'other bytes', LINE)):
+        fig.text(171, y, a, anchor='middle', halo=False, size=11, fill=col)
+        if b: fig.text(171, y + 14, b, anchor='middle', halo=False, size=11, fill=col)
+    fig.text(170, 218, 'H(bytes of d in T) = H(bytes of d in T′):', anchor='middle', fill=INK, halo=False)
+    fig.text(170, 236, 'two different inputs, one hash, a collision', anchor='middle', fill=INK, halo=False)
     fig.save(fname)
 
 
 # ---------- update.svg: fanout 4, change one leaf ----------
 
 def update_svg(fname, k=4, n=16, i=6):
-    W, H = 500, 250
+    W, H = 340, 214
     fig = Figure(W, H, f'Changing leaf {i} in a Merkle tree of fanout {k} over {n} leaves rewrites the labels on its path')
     o = fig.o
-    lx = lambda j: 25 + 30 * j
-    Y = {2: 66, 1: 132, 0: 198}
+    lx = lambda j: 20 + 20 * j
+    Y = {2: 30, 1: 92, 0: 154}
     X = {0: lx, 1: lambda j: (lx(4 * j) + lx(4 * j + 3)) / 2, 2: lambda j: (lx(0) + lx(15)) / 2}
     path = {lvl: i // k ** lvl for lvl in range(3)}
     for lvl in (1, 2):
         for j in range(n // k ** lvl):
             for c in range(k * j, k * j + k):
                 on = path[lvl] == j and path[lvl - 1] == c
-                o.append(f'<line x1="{X[lvl](j):.1f}" y1="{Y[lvl] + 12}" x2="{X[lvl - 1](c):.1f}" y2="{Y[lvl - 1] - 12}" stroke="{GOAL if on else RULE}" stroke-width="{2 if on else 1.1}"/>')
+                o.append(f'<line x1="{X[lvl](j):.1f}" y1="{Y[lvl] + 11}" x2="{X[lvl - 1](c):.1f}" y2="{Y[lvl - 1] - 11}" stroke="{GOAL if on else RULE}" stroke-width="{2 if on else 1.1}"/>')
     for lvl in range(3):
-        cnt = n // k ** lvl
-        for j in range(cnt):
-            w = 24 if lvl == 0 else (60 if lvl == 1 else 70)
+        for j in range(n // k ** lvl):
+            w = 17 if lvl == 0 else (52 if lvl == 1 else 56)
             if path[lvl] == j: kind = 'new'
             elif lvl < 2 and j // k == path[lvl] // k: kind = 'read'
             else: kind = 'off'
-            fill = {'new': SOFT, 'read': PAPER, 'off': PAPER}[kind]
+            fill = SOFT if kind == 'new' else PAPER
             stroke = {'new': GOAL, 'read': INK, 'off': RULE}[kind]
-            o.append(f'<rect x="{X[lvl](j) - w / 2:.1f}" y="{Y[lvl] - 12}" width="{w}" height="24" rx="5" fill="{fill}" stroke="{stroke}" stroke-width="{1.6 if kind != "off" else 1}"/>')
+            o.append(f'<rect x="{X[lvl](j) - w / 2:.1f}" y="{Y[lvl] - 11}" width="{w}" height="22" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="{1.6 if kind != "off" else 1}"/>')
             if lvl == 0:
                 fig.text(X[lvl](j), Y[lvl] + 4, str(j), anchor='middle', fill=INK if kind != 'off' else MUTED, halo=False, size=11)
-    fig.text(X[2](0), Y[2] + 4, 'root', anchor='middle', fill=INK, halo=False, size=11)
-    fig.title(f'Fanout {k}, {n} leaves: change leaf {i}')
-    fig.text(X[2](0) + 46, Y[2] + 4, 'new label', halo=False, size=11, fill=GOAL)
-    y = H - 16
-    o.append(f'<rect x="12" y="{y - 10}" width="18" height="12" rx="3" fill="{SOFT}" stroke="{GOAL}" stroke-width="1.4"/>')
-    fig.text(36, y, 'rewritten: h + 1 = 3 labels', halo=False)
-    o.append(f'<rect x="216" y="{y - 10}" width="18" height="12" rx="3" fill="{PAPER}" stroke="{INK}" stroke-width="1.4"/>')
-    fig.text(240, y, 'read: k − 1 = 3 siblings at each of 2 levels', halo=False)
+    fig.text(X[2](0), Y[2] + 4, 'root', anchor='middle', fill=INK, halo=False)
+    y = H - 30
+    o.append(f'<rect x="12" y="{y - 10}" width="16" height="12" rx="3" fill="{SOFT}" stroke="{GOAL}" stroke-width="1.4"/>')
+    fig.text(33, y, 'rewritten: the 3 labels on the path', halo=False)
+    o.append(f'<rect x="12" y="{y + 8}" width="16" height="12" rx="3" fill="{PAPER}" stroke="{INK}" stroke-width="1.4"/>')
+    fig.text(33, y + 18, 'read: k − 1 = 3 siblings at each level', halo=False)
     fig.save(fname)
 
 

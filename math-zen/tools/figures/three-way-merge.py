@@ -3,8 +3,8 @@
 #   python3 tools/figures/three-way-merge.py ../find-peace-in-math/notes/three-way-merge/assets
 #
 # diff3.svg            the worked example: A, O and B side by side, cut into stable
-#                      and unstable chunks, with the matchings drawn between the
-#                      columns, and the merged file under them. assets/diff3.js is
+#                      and unstable chunks, with the matchings drawn in grey between
+#                      the columns, and the merged file under them. assets/diff3.js is
 #                      its movable version and holds the data printed below.
 # locality-conflict.svg  Khanna, Kunal and Pierce's counterexample to locality (n = 3)
 #                      with the matching that git and diff3 choose: a conflict
@@ -158,31 +158,31 @@ def diff3_svg(ex, fname):
     fig = Figure(W, H, f'diff3 on the recipe: chunks {", ".join(KIND[r[0]][1] for r in rows)}; the merged file takes flour 250 from A and sugar 50 from B, and marks a conflict at bake')
     o_ = fig.o
     fig.title('diff3: matchings, chunks, merge')
-    for c, name in zip(CX, ('A', 'O (base)', 'B')): fig.text(c, Y0 - 10, name, fill=INK, weight=600, halo=False)
+    for c, name in zip(CX, ('A', 'O (base)', 'B')): fig.text(c, Y0 - 10, name, fill=INK, weight=600, halo=False, size=13)
     pos = {'A': {}, 'O': {}, 'B': {}}
     for k, a, o, b, y, h in rows:
         col, label = KIND[k]
         o_.append(f'<rect x="{KX - 4}" y="{y}" width="{W - KX - 4}" height="{h}" rx="4" fill="{col}" fill-opacity="{0.05 if k == "stable" else 0.12}" stroke="{col}" stroke-opacity="0.5" stroke-width="1"/>')
-        fig.text(KX + 2, y + PAD + 13, label, fill=col if k != 'stable' else MUTED, weight=600 if k != 'stable' else None, halo=False, size=11)
+        fig.text(KX + 2, y + PAD + 13, label, fill=col if k != 'stable' else MUTED, weight=600 if k != 'stable' else None, halo=False, size=13)
         for side, span, cx in (('A', a, CX[0]), ('O', o, CX[1]), ('B', b, CX[2])):
             lst = {'A': A, 'O': O, 'B': B}[side]
             for j, idx in enumerate(range(*span)):
                 ty = y + PAD + j * LH
                 pos[side][idx + 1] = (cx, ty + LH / 2)
                 o_.append(f'<rect x="{cx}" y="{ty + 1}" width="{CW - 8}" height="{LH - 2}" rx="2" fill="{PAPER}" stroke="{RULE}" stroke-width="1"/>')
-                fig.text(cx + 5, ty + 13, lst[idx], fill=INK, halo=False, size=12.5)
+                fig.text(cx + 5, ty + 13, lst[idx], fill=INK, halo=False, size=13.5)
     for (oi, ai) in ex['MA']:
         (x1, y1), (x2, y2) = pos['A'][ai], pos['O'][oi]
-        o_.append(f'<line x1="{x1 + CW - 8}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{GOAL}" stroke-width="1.4"/>')
+        o_.append(f'<line x1="{x1 + CW - 8}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{MUTED}" stroke-width="1.4"/>')
     for (oi, bi) in ex['MB']:
         (x1, y1), (x2, y2) = pos['O'][oi], pos['B'][bi]
-        o_.append(f'<line x1="{x1 + CW - 8}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{BLUE}" stroke-width="1.4"/>')
+        o_.append(f'<line x1="{x1 + CW - 8}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{MUTED}" stroke-width="1.4"/>')
     fig.text(KX, OY - 12, 'merged file', fill=INK, weight=600, halo=False)
     for j, (line, kind) in enumerate(out_lines):
         col = KIND[kind][0]
         ty = OY + j * 17
         if kind != 'stable': o_.append(f'<rect x="{KX}" y="{ty}" width="3" height="15" fill="{col}"/>')
-        fig.text(KX + 12, ty + 12, html.escape(line), fill=col if kind == 'mark' else INK, halo=False, size=12.5)
+        fig.text(KX + 12, ty + 12, html.escape(line), fill=col if kind == 'mark' else INK, halo=False, size=13.5)
     fig.save(fname)
 
 diff3_svg(RECIPE, out + '/diff3.svg')
@@ -208,17 +208,17 @@ def locality(fname, MA, title, desc, note):
             if span[1] > span[0]:
                 o_.append(f'<rect x="{X0 + CELL * span[0] - 2}" y="{y - 3}" width="{CELL * (span[1] - span[0]) + 4}" height="{CELL}" rx="3" fill="{col}" fill-opacity="{0.06 if kind == "stable" else 0.16}" stroke="{col}" stroke-opacity="0.6" stroke-width="1"/>')
     for (oi, ai) in MA:
-        o_.append(f'<line x1="{X0 + CELL * (ai - 1) + CELL / 2 - 1}" y1="{YA + 18}" x2="{X0 + CELL * (oi - 1) + CELL / 2 - 1}" y2="{YO}" stroke="{GOAL}" stroke-width="1.3"/>')
+        o_.append(f'<line x1="{X0 + CELL * (ai - 1) + CELL / 2 - 1}" y1="{YA + 18}" x2="{X0 + CELL * (oi - 1) + CELL / 2 - 1}" y2="{YO}" stroke="{MUTED}" stroke-width="1.3"/>')
     for (oi, bi) in MB:
-        o_.append(f'<line x1="{X0 + CELL * (oi - 1) + CELL / 2 - 1}" y1="{YO + 18}" x2="{X0 + CELL * (bi - 1) + CELL / 2 - 1}" y2="{YB}" stroke="{BLUE}" stroke-width="1.3"/>')
+        o_.append(f'<line x1="{X0 + CELL * (oi - 1) + CELL / 2 - 1}" y1="{YO + 18}" x2="{X0 + CELL * (bi - 1) + CELL / 2 - 1}" y2="{YB}" stroke="{MUTED}" stroke-width="1.3"/>')
     for y, lst, name in ((YA, A, 'A'), (YO, O, 'O'), (YB, B, 'B')):
         fig.text(14, y + 14, name, fill=INK, weight=600, halo=False)
         for i, v in enumerate(lst):
             o_.append(f'<rect x="{X0 + CELL * i}" y="{y}" width="{CELL - 2}" height="18" rx="2" fill="{PAPER}" stroke="{RULE}" stroke-width="1"/>')
             fig.text(X0 + CELL * i + CELL / 2 - 1, y + 13, str(v), anchor='middle', fill=INK, halo=False, size=12)
     fig.title(title)
-    fig.text(12, 40, ' · '.join(KIND[c[0]][1] for c in ch), halo=False, size=11)
-    fig.text(12, 222, note, halo=False, size=11)
+    fig.text(12, 40, ' · '.join(KIND[c[0]][1] for c in ch), halo=False, size=12)
+    fig.text(12, 222, note, halo=False, size=12)
     fig.save(fname)
     return ch
 

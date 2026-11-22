@@ -120,6 +120,7 @@ function loadWikiPage(key) {
 const linksIn = (text) => [...(text ?? '').matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)].map((m) => ({ text: m[1], href: m[2] }));
 const wikiTarget = (fromKey, href) => path.posix.normalize(path.posix.join(fromKey, decodeURI(href.split('#')[0]))).replace(/\/index\.md$/, '');
 const yearOf = (data) => {
+  if (data.paper_year) return String(data.paper_year);
   const m = (data.paper_url ?? '').match(/arxiv\.org\/abs\/(\d{2})\d{2}\./);
   return m ? `20${m[1]}` : '';
 };

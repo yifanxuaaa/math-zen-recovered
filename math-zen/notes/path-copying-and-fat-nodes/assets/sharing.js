@@ -15,15 +15,15 @@
 const NS = 'http://www.w3.org/2000/svg';
 // id: [key, x, y, left, right, the update that made it]
 const NODES = {
-  40: [40, 246, 140, '20', '60', 0], 20: [20, 84, 204, '10', '30', 0], 60: [60, 408, 204, '50', '70', 0],
-  10: [10, 30, 268, null, null, 0], 30: [30, 138, 268, null, null, 0], 50: [50, 300, 268, null, null, 0], 70: [70, 516, 268, null, null, 0],
-  35: [35, 192, 332, null, null, 1], '30a': [30, 138, 234, null, '35', 1], '20a': [20, 84, 170, '10', '30a', 1], '40a': [40, 246, 106, '20a', '60', 1],
-  55: [55, 354, 332, null, null, 2], '50b': [50, 300, 234, null, '55', 2], '60b': [60, 408, 170, '50b', '70', 2], '40b': [40, 246, 72, '20a', '60b', 2],
-  65: [65, 462, 332, null, null, 3], '70c': [70, 516, 234, '65', null, 3], '60c': [60, 408, 136, '50', '70c', 3], '40c': [40, 246, 38, '20a', '60c', 3],
+  40: [40, 182, 176, '20', '60', 0], 20: [20, 62, 246, '10', '30', 0], 60: [60, 302, 246, '50', '70', 0],
+  10: [10, 22, 316, null, null, 0], 30: [30, 102, 316, null, null, 0], 50: [50, 222, 316, null, null, 0], 70: [70, 382, 316, null, null, 0],
+  35: [35, 142, 386, null, null, 1], '30a': [30, 108, 266, null, '35', 1], '20a': [20, 56, 196, '10', '30a', 1], '40a': [40, 182, 126, '20a', '60', 1],
+  55: [55, 262, 386, null, null, 2], '50b': [50, 228, 266, null, '55', 2], '60b': [60, 310, 196, '50b', '70', 2], '40b': [40, 182, 76, '20a', '60b', 2],
+  65: [65, 342, 386, null, null, 3], '70c': [70, 376, 266, '65', null, 3], '60c': [60, 314, 146, '50', '70c', 3], '40c': [40, 182, 26, '20a', '60c', 3],
 };
 const ROOTS = ['40', '40a', '40b', '40c'];
 const COL = ['var(--color-ink)', 'var(--color-plot-goal)', 'var(--color-plot-rule)', 'var(--color-plot-blue)'];
-const RAD = 12;
+const RAD = 13;
 const GAP = 1150; // between moves while playing, ms
 
 // The moves. A path move shows the search in the version the update starts from.
@@ -73,8 +73,8 @@ function reach(root, shown) {
 }
 
 function mount(img) {
-  const figure = html('figure', 'live live-wide');
-  const view = svg('svg', { viewBox: '0 0 548 352', role: 'img', 'aria-label': 'Path copying on a binary search tree of seven keys: three insertions, each copying the nodes on its search path, so that four versions share one set of nodes.' });
+  const figure = html('figure', 'live');
+  const view = svg('svg', { viewBox: '0 0 404 404', role: 'img', 'aria-label': 'Path copying on a binary search tree of seven keys: three insertions, each copying the nodes on its search path, so that four versions share one set of nodes.' });
   const edgeLayer = svg('g');
   const nodeLayer = svg('g');
   view.append(edgeLayer, nodeLayer);
@@ -107,7 +107,7 @@ function mount(img) {
     const ring = svg('circle', { cx: x, cy: y, r: RAD + 4.5, style: 'fill: none; stroke: var(--color-accent); stroke-width: 2' });
     const disc = svg('circle', { cx: x, cy: y, r: RAD, style: `fill: var(--color-figure); stroke: ${COL[made]}; stroke-width: 1.5` });
     const tint = svg('circle', { cx: x, cy: y, r: RAD - 0.75, style: `fill: ${COL[made]}; fill-opacity: ${made ? 0.16 : 0}; stroke: none` });
-    const label = svg('text', { x, y: y + 4, 'text-anchor': 'middle', style: 'font-size: 12px; fill: var(--color-ink)' }, String(key));
+    const label = svg('text', { x, y: y + 5, 'text-anchor': 'middle', style: 'font-size: 14px; fill: var(--color-ink)' }, String(key));
     g.append(ring, disc, tint, label);
     nodeLayer.append(g);
     nodes[id] = { g, ring };
@@ -116,8 +116,8 @@ function mount(img) {
     const [, x, y] = NODES[id];
     const g = svg('g', { style: `color: ${COL[v]}` });
     g.append(
-      svg('text', { x: x - RAD - 24, y: y + 4, 'text-anchor': 'end', style: 'fill: currentColor; font-weight: 600; font-size: 13px; paint-order: stroke; stroke: var(--color-figure); stroke-width: 4px; stroke-linejoin: round' }, `v${v}`),
-      svg('line', { x1: x - RAD - 20, y1: y, x2: x - RAD - 6, y2: y, style: 'stroke: currentColor; stroke-width: 1.3' }),
+      svg('text', { x: x - RAD - 22, y: y + 5, 'text-anchor': 'end', style: 'fill: currentColor; font-weight: 600; font-size: 15px; paint-order: stroke; stroke: var(--color-figure); stroke-width: 4px; stroke-linejoin: round' }, `v${v}`),
+      svg('line', { x1: x - RAD - 18, y1: y, x2: x - RAD - 6, y2: y, style: 'stroke: currentColor; stroke-width: 1.3' }),
       svg('path', { d: `M${x - RAD - 1} ${y}L${x - RAD - 7} ${y - 3.5}L${x - RAD - 7} ${y + 3.5}Z`, style: 'fill: currentColor' }),
     );
     nodeLayer.append(g);
@@ -187,14 +187,14 @@ function mount(img) {
     for (const [id, { g, ring }] of Object.entries(nodes)) {
       const on = shown(id);
       g.style.transition = fade;
-      g.style.opacity = !on ? '0' : lit.has(id) || NODES[id][5] === building ? '1' : '0.25';
+      g.style.opacity = !on ? '0' : lit.has(id) || NODES[id][5] === building ? '1' : '0.22';
       g.style.visibility = on ? 'visible' : 'hidden';
       ring.style.display = current.has(id) ? '' : 'none';
     }
     for (const { from, to, g } of edges) {
       const on = shown(from) && shown(to);
       g.style.transition = fade;
-      g.style.opacity = !on ? '0' : lit.has(from) || NODES[from][5] === building ? '1' : '0.2';
+      g.style.opacity = !on ? '0' : lit.has(from) || NODES[from][5] === building ? '1' : '0.1';
       g.style.visibility = on ? 'visible' : 'hidden';
     }
     roots.forEach((g, v) => {

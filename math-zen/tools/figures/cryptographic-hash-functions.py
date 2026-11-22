@@ -67,13 +67,15 @@ def birthday(fname):
     up = [(k, min(1.0, k * (k - 1) / (2 * N))) for k in range(0, NMAX + 1)]
     lo = [(k, 1 - math.exp(-k * (k - 1) / (2 * N))) for k in range(0, NMAX + 1)]
     ex = [(k, exact(k)) for k in range(0, NMAX + 1)]
+    o.append(f'<line x1="232" y1="{p.Y(0.5):.1f}" x2="330" y2="{p.Y(0.5):.1f}" stroke="{RULE}"/>')
+    o.append(f'<line x1="{p.X(20):.1f}" y1="{p.Y(0):.1f}" x2="{p.X(20):.1f}" y2="{p.Y(0.5):.1f}" stroke="{RULE}" stroke-dasharray="3 3"/>')
     p.curve(up, LINE, 1.4)
-    p.curve(lo, INK, 1.2, dash='3 3')
     p.curve(ex, GOAL, 2.4)
+    p.curve(lo, INK, 1.2, dash='3 3')
     p.dot(n, exact(n), col=LINE, r=3.5)
-    for t in (0, 0.5, 1):
-        fig.text(228, p.Y(t) + 4, f'{t:g}', anchor='end', halo=False, size=10)
-    for t in (0, 32, 64):
+    for t, lab in ((0, '0'), (0.5, '½'), (1, '1')):
+        fig.text(228, p.Y(t) + 4, lab, anchor='end', halo=False, size=10)
+    for t in (0, 20, 64):
         fig.text(p.X(t), 278, str(t), anchor='middle', halo=False, size=10)
     fig.text(281, 291, 'messages n', anchor='middle', halo=False, size=10)
     # stats under the grid

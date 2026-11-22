@@ -1,48 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 228" width="500" height="228" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 214" width="360" height="214" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
 <title>The rolling hash: the window of m characters moves one place to the right; its hash loses the term of the character that leaves, is multiplied by r, and gains the character that enters</title>
-<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Rolling the hash one place: O(1) operations modulo p</text>
-<rect x="80" y="84" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
-<text x="91.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">t</text>
-<rect x="102" y="84" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
-<text x="113.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">w</text>
-<rect x="124" y="84" width="22" height="26" fill="#b2573f" fill-opacity="0.28" stroke="#d3d9c6" stroke-width="1"/>
-<text x="135.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">o</text>
-<rect x="146" y="84" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
-<text x="157.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">r</text>
-<rect x="168" y="84" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
-<text x="179.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">e</text>
-<rect x="190" y="84" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
-<text x="201.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">d</text>
-<rect x="212" y="84" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
-<text x="223.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">f</text>
-<rect x="234" y="84" width="22" height="26" fill="#2d6a4f" fill-opacity="0.34" stroke="#d3d9c6" stroke-width="1"/>
-<text x="245.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">i</text>
-<rect x="256" y="84" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
-<text x="267.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">s</text>
-<rect x="278" y="84" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
-<text x="289.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">h</text>
-<rect x="300" y="84" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
-<text x="311.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">e</text>
-<rect x="322" y="84" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
-<text x="333.0" y="102" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">s</text>
-<text x="91.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">1</text>
-<text x="113.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">2</text>
-<text x="135.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">3</text>
-<text x="157.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">4</text>
-<text x="179.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">5</text>
-<text x="201.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">6</text>
-<text x="223.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">7</text>
-<text x="245.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">8</text>
-<text x="267.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">9</text>
-<text x="289.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">10</text>
-<text x="311.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">11</text>
-<text x="333.0" y="78.0" text-anchor="middle" fill="#5d6b60" font-size="10">12</text>
-<path d="M126 66L126 60L232 60L232 66" fill="none" stroke="#5d6b60" stroke-width="1.6"/>
-<text x="179.0" y="50.0" text-anchor="middle" fill="#26392f">window at shift s: h<tspan baseline-shift="sub" font-size="10">s</tspan></text>
-<path d="M148 112L148 118L254 118L254 112" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
-<text x="201.0" y="134.0" text-anchor="middle" fill="#2d6a4f">window at shift s+1: h<tspan baseline-shift="sub" font-size="10">s+1</tspan></text>
-<text x="135.0" y="156.0" text-anchor="middle" fill="#b2573f">leaves: t<tspan baseline-shift="sub" font-size="10">s+1</tspan></text>
-<text x="275.0" y="156.0" text-anchor="middle" fill="#2d6a4f">enters: t<tspan baseline-shift="sub" font-size="10">s+m+1</tspan></text>
-<text x="16.0" y="188.0" text-anchor="start" fill="#26392f" font-size="14">h<tspan baseline-shift="sub" font-size="10">s+1</tspan> = ( (h<tspan baseline-shift="sub" font-size="10">s</tspan> − t<tspan baseline-shift="sub" font-size="10">s+1</tspan> · r<tspan baseline-shift="super" font-size="10">m−1</tspan>) · r + t<tspan baseline-shift="sub" font-size="10">s+m+1</tspan> ) mod p</text>
-<text x="16.0" y="216.0" text-anchor="start" fill="#5d6b60">The power r<tspan baseline-shift="super" font-size="10">m−1</tspan> mod p is computed once; then each move is a few operations.</text>
+<text x="12.0" y="22.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Rolling the fingerprint one place</text>
+<rect x="48" y="80" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="59.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">t</text>
+<rect x="70" y="80" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="81.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">w</text>
+<rect x="92" y="80" width="22" height="26" fill="#b2573f" fill-opacity="0.28" stroke="#d3d9c6" stroke-width="1"/>
+<text x="103.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">o</text>
+<rect x="114" y="80" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
+<text x="125.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">r</text>
+<rect x="136" y="80" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
+<text x="147.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">e</text>
+<rect x="158" y="80" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
+<text x="169.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">d</text>
+<rect x="180" y="80" width="22" height="26" fill="#2d6a4f" fill-opacity="0.14" stroke="#d3d9c6" stroke-width="1"/>
+<text x="191.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">f</text>
+<rect x="202" y="80" width="22" height="26" fill="#2d6a4f" fill-opacity="0.34" stroke="#d3d9c6" stroke-width="1"/>
+<text x="213.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">i</text>
+<rect x="224" y="80" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="235.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">s</text>
+<rect x="246" y="80" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="257.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">h</text>
+<rect x="268" y="80" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="279.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">e</text>
+<rect x="290" y="80" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.0" y="98" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">s</text>
+<text x="59.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">1</text>
+<text x="81.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">2</text>
+<text x="103.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">3</text>
+<text x="125.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">4</text>
+<text x="147.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">5</text>
+<text x="169.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">6</text>
+<text x="191.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">7</text>
+<text x="213.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">8</text>
+<text x="235.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">9</text>
+<text x="257.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">10</text>
+<text x="279.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">11</text>
+<text x="301.0" y="74.0" text-anchor="middle" fill="#5d6b60" font-size="11">12</text>
+<path d="M94 60L94 54L200 54L200 60" fill="none" stroke="#5d6b60" stroke-width="1.6"/>
+<text x="147.0" y="48.0" text-anchor="middle" fill="#26392f" font-size="14">window at s: h<tspan baseline-shift="sub" font-size="11">s</tspan></text>
+<path d="M116 108L116 114L222 114L222 108" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="169.0" y="130.0" text-anchor="middle" fill="#2d6a4f" font-size="14">window at s+1: h<tspan baseline-shift="sub" font-size="11">s+1</tspan></text>
+<text x="103.0" y="154.0" text-anchor="middle" fill="#b2573f" font-size="14">leaves</text>
+<text x="213.0" y="154.0" text-anchor="middle" fill="#2d6a4f" font-size="14">enters</text>
+<text x="12.0" y="196.0" text-anchor="start" fill="#26392f" font-size="15">h<tspan baseline-shift="sub" font-size="11">s+1</tspan> = ((h<tspan baseline-shift="sub" font-size="11">s</tspan> − t<tspan baseline-shift="sub" font-size="11">s+1</tspan>r<tspan baseline-shift="super" font-size="11">m−1</tspan>) r + t<tspan baseline-shift="sub" font-size="11">s+m+1</tspan>) mod p</text>
 </svg>

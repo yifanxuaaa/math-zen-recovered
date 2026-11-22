@@ -8,7 +8,9 @@
 # archive/ai-study-note/ folder, in sorted path order, joined into one stream
 # (as a tar of the folder would be), except the single 34.5 MB PDF Beta-VAE.pdf,
 # which is left out to keep the run short. The output is the Markdown of the
-# note's tables. The figure script imports this file for the chunk lengths.
+# note's tables (the edit table keeps the two insertions and the append; the
+# delete and paragraph rewrite are still built by edits()). The figure script
+# imports this file for the chunk lengths.
 import bisect, hashlib, math, os, sys
 import numpy as np
 
@@ -170,31 +172,32 @@ def main():
     print(f'Corpus: {len(paths)} files ({sum(p.endswith(".md") for p in paths)} Markdown, {sum(p.endswith(".pdf") for p in paths)} PDF), {n:,} bytes.')
     print(f'Gear hash, 64-byte window, top {K} bits of the mask; {len(cand):,} candidate positions = 1 in {n / len(cand):,.1f} (theory 1 in {2 ** K:,}).')
     print()
-    a, b = measured(lengths(plain)), law()
+    a = measured(lengths(plain))
     c, d = measured(lengths(bounded), MAX), law(MIN, MAX)
-    print('| | Plain rule | Law | 2–16 KiB | Law |')
-    print('| --- | ---: | ---: | ---: | ---: |')
-    print(f'| Chunks | {a["n"]:,} | | {c["n"]:,} | |')
-    for key, name in [('mean', 'Mean'), ('sd', 'Standard deviation'), ('min', 'Smallest'), ('p10', '10th percentile'),
-                      ('p50', 'Median'), ('p90', '90th percentile'), ('p99', '99th percentile'), ('max', 'Largest')]:
-        print(f'| {name} | {fmt(a[key])} | {fmt(b[key])} | {fmt(c[key])} | {fmt(d[key])} |')
-    print(f'| Cut forced at 16 KiB | | | {100 * c["forced"]:.1f} % | {100 * d["forced"]:.1f} % |')
+    tail = a['n'] * (1 - 2.0 ** -K) ** (a['max'] - 1)
+    print(f'Plain rule: {a["n"]:,} chunks, mean {fmt(a["mean"])}, longest {a["max"]:,} bytes; '
+          f'the geometric law expects {tail:.4f} chunks at least that long among {a["n"]:,}.')
+    print()
+    print('| 2–16 KiB chunks | Measured | Law |')
+    print('| --- | ---: | ---: |')
+    print(f'| Mean | {fmt(c["mean"])} | {fmt(d["mean"])} |')
+    print(f'| Median | {fmt(c["p50"])} | {fmt(d["p50"])} |')
+    print(f'| Cut forced at 16 KiB | {100 * c["forced"]:.1f} % | {100 * d["forced"]:.1f} % |')
     print()
     versions, pa = edits(data, paths)
-    print(f'Middle of the stream: byte {n // 2:,}; the paragraph starts at byte {pa:,} ({100 * pa / n:.1f} % of the way).')
-    print()
     old_f = pieces(data, fixed(n))
     old_c = pieces(data, bounded)
-    print(f'Before the edit: {len(old_f):,} fixed-size chunks, {len(old_c):,} content-defined chunks.')
+    print(f'Before the edit: {len(old_f):,} fixed-size chunks, {len(old_c):,} content-defined chunks; the middle is byte {n // 2:,}.')
     print()
     print('| Edit | Fixed: reused | Fixed: new | CDC: reused | CDC: new |')
     print('| --- | ---: | ---: | ---: | ---: |')
     for name, new in versions:
+        if not name.startswith(('Insert', 'Append')):
+            continue
         kf, tf, bf = reuse(old_f, pieces(new, fixed(len(new))))
         kc, tc, bc = reuse(old_c, pieces(new, cuts(len(new), candidates(new), MIN, MAX)))
         print(f'| {name} | {100 * kf / tf:.2f} % | {bf / 1024:,.1f} KiB | {100 * kc / tc:.2f} % | {bc / 1024:,.1f} KiB |')
         print(f'<!-- {name}: fixed {kf}/{tf}, content-defined {kc}/{tc} -->', file=sys.stderr)
-
 
 if __name__ == '__main__':
     main()

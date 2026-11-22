@@ -14,14 +14,14 @@
 // H(0x00 ‖ block), an inner node H(0x01 ‖ left ‖ right). They are printed by
 // math-zen/tools/figures/merkle-trees.py.
 const NS = 'http://www.w3.org/2000/svg';
-const DATA = {"blocks": ["block 0", "block 1", "block 2", "block 3", "block 4", "block 5", "block 6", "block 7"], "altered": ["block 0*", "block 1*", "block 2*", "block 3*", "block 4*", "block 5*", "block 6*", "block 7*"], "labels": [["2cc12f", "ddcd1b", "452b8f", "9df004", "749f0e", "123016", "4c1e21", "c3ac4c"], ["8e2e6e", "bc734b", "464771", "4bc48a"], ["946124", "229a17"], ["2de6bc"]], "forged": [["6ce7c4", "3ce33e", "b449c9", "faf71c"], ["be5833", "d904eb", "f5075d", "b217a1"], ["a2bc8c", "59f02b", "7b2889", "02b818"], ["2af149", "8181fc", "f09414", "1e4f88"], ["42ee9f", "02a83d", "4d1a43", "dfb6bb"], ["b2fbf7", "6036a8", "af6f3b", "e38a20"], ["4e7f5a", "5c4585", "033a50", "79230e"], ["32a010", "70d875", "e7d595", "360213"]]};
+const DATA = {"blocks": ["block 0", "block 1", "block 2", "block 3", "block 4", "block 5", "block 6", "block 7"], "altered": ["block 0*", "block 1*", "block 2*", "block 3*", "block 4*", "block 5*", "block 6*", "block 7*"], "labels": [["2cc1", "ddcd", "452b", "9df0", "749f", "1230", "4c1e", "c3ac"], ["8e2e", "bc73", "4647", "4bc4"], ["9461", "229a"], ["2de6"]], "forged": [["6ce7", "3ce3", "b449", "faf7"], ["be58", "d904", "f507", "b217"], ["a2bc", "59f0", "7b28", "02b8"], ["2af1", "8181", "f094", "1e4f"], ["42ee", "02a8", "4d1a", "dfb6"], ["b2fb", "6036", "af6f", "e38a"], ["4e7f", "5c45", "033a", "7923"], ["32a0", "70d8", "e7d5", "3602"]]};
 const H = 3; // levels above the leaves
 const LAST = H + 2; // stages: 0 sent, 1 leaf hash, 2..4 inner labels, 5 compare
-const BW = 54;
-const BH = 24;
-const X = (lvl, j) => 40 + 60 * (j * 2 ** lvl + (2 ** lvl - 1) / 2);
-const Y = [232, 172, 112, 52];
-const BLOCK_Y = Y[0] + 30;
+const BW = 36;
+const BH = 22;
+const X = (lvl, j) => 20 + 40 * (j * 2 ** lvl + (2 ** lvl - 1) / 2);
+const Y = [206, 150, 94, 38];
+const BLOCK_Y = Y[0] + 24;
 const GAP = 1100; // between steps while playing, ms
 const GROW = 500; // how long the hashes take to travel up, ms
 
@@ -37,11 +37,10 @@ const html = (tag, cls, text) => {
   if (text != null) node.textContent = text;
   return node;
 };
-const SUB = ['₀', '₁', '₂', '₃'];
 
 function mount(img) {
-  const figure = html('figure', 'live live-wide');
-  const view = svg('svg', { viewBox: '0 0 500 292', role: 'img', 'aria-label': 'A binary Merkle tree over 8 blocks with SHA-256 labels. The verifier recomputes the path from one block to the root using the three sibling hashes of its inclusion proof, and compares the result with the trusted root.' });
+  const figure = html('figure', 'live');
+  const view = svg('svg', { viewBox: '0 0 340 254', role: 'img', 'aria-label': 'A binary Merkle tree over 8 blocks with SHA-256 labels. The verifier recomputes the path from one block to the root using the three sibling hashes of its inclusion proof, and compares the result with the trusted root.' });
 
   const edges = svg('g');
   view.append(edges);
@@ -61,28 +60,29 @@ function mount(img) {
     edges.append(stem);
     stems.push(stem);
     const g = svg('g', { tabindex: '0', role: 'button', 'aria-label': `Prove ${name}`, style: 'cursor: pointer' });
-    const rect = svg('rect', { x: X(0, j) - 25, y: BLOCK_Y, width: 50, height: 22, rx: 3 });
-    const text = svg('text', { x: X(0, j), y: BLOCK_Y + 15, 'text-anchor': 'middle', style: 'font-size: 11px' }, name);
+    const rect = svg('rect', { x: X(0, j) - 15, y: BLOCK_Y, width: 30, height: 22, rx: 3 });
+    const text = svg('text', { x: X(0, j), y: BLOCK_Y + 15.5, 'text-anchor': 'middle', style: 'font-size: 12px' }, String(j));
     g.append(rect, text);
     view.append(g);
     return { g, rect, text };
   });
   const nodes = DATA.labels.map((row, lvl) => row.map((label, j) => {
-    const rect = svg('rect', { x: X(lvl, j) - BW / 2, y: Y[lvl] - BH / 2, width: BW, height: BH, rx: 5 });
-    const text = svg('text', { x: X(lvl, j), y: Y[lvl] + 4, 'text-anchor': 'middle', style: 'font-family: var(--font-mono); font-size: 11px' }, label);
-    view.append(rect, text);
-    return { rect, text };
+    const rect = svg('rect', { x: X(lvl, j) - BW / 2, y: Y[lvl] - BH / 2, width: BW, height: BH, rx: 4 });
+    const text = svg('text', { x: X(lvl, j), y: Y[lvl] + 4, 'text-anchor': 'middle', style: 'font-family: var(--font-mono); font-size: 11.5px' }, label);
+    const was = svg('text', { x: X(lvl, j), y: Y[lvl] + BH / 2 + 12, 'text-anchor': 'middle', style: 'font-family: var(--font-mono); font-size: 10.5px; text-decoration: line-through; paint-order: stroke; stroke: var(--color-figure); stroke-width: 3px' });
+    view.append(rect, text, was);
+    return { rect, text, was };
   }));
-  view.append(svg('text', { x: X(H, 0) + 34, y: Y[H] + 4, style: 'fill: var(--color-ink)' }, 'trusted root r'));
+  view.append(svg('text', { x: X(H, 0) + 24, y: Y[H] + 4, style: 'font-size: 12px; fill: var(--color-ink)' }, 'trusted root r'));
   const mine = svg('g');
-  const mineRect = svg('rect', { x: X(H, 0) - 150, y: Y[H] - BH / 2, width: BW, height: BH, rx: 5 });
-  const mineText = svg('text', { x: X(H, 0) - 123, y: Y[H] + 4, 'text-anchor': 'middle', style: 'font-family: var(--font-mono); font-size: 11px' });
-  const mineSign = svg('text', { x: X(H, 0) - 60, y: Y[H] + 5, 'text-anchor': 'middle', style: 'font-size: 15px; font-weight: 600' });
-  const mineName = svg('text', { x: X(H, 0) - 123, y: Y[H] - 18, 'text-anchor': 'middle', style: 'font-size: 11px' }, 'computed root');
+  const mineRect = svg('rect', { x: X(H, 0) - 118, y: Y[H] - BH / 2, width: BW, height: BH, rx: 4 });
+  const mineText = svg('text', { x: X(H, 0) - 100, y: Y[H] + 4, 'text-anchor': 'middle', style: 'font-family: var(--font-mono); font-size: 11.5px' });
+  const mineSign = svg('text', { x: X(H, 0) - 50, y: Y[H] + 5, 'text-anchor': 'middle', style: 'font-size: 16px; font-weight: 600' });
+  const mineName = svg('text', { x: X(H, 0) - 100, y: Y[H] - 17, 'text-anchor': 'middle', style: 'font-size: 11px' }, 'computed');
   mine.append(mineRect, mineText, mineSign, mineName);
   view.append(mine);
   const dots = [0, 1].map(() => {
-    const dot = svg('circle', { r: 5, style: 'fill: var(--color-plot-goal); stroke: var(--color-figure); stroke-width: 1.5' });
+    const dot = svg('circle', { r: 4.5, style: 'fill: var(--color-plot-goal); stroke: var(--color-figure); stroke-width: 1.5' });
     view.append(dot);
     return dot;
   });
@@ -170,12 +170,14 @@ function mount(img) {
       } else if (j === path(lvl)) {
         const known = lvl < shown;
         look(n.rect, known ? `color-mix(in oklab, var(--color-plot-${altered ? 'red' : 'goal'}) 14%, var(--color-figure))` : 'var(--color-figure)', known ? `var(--color-plot-${altered ? 'red' : 'goal'})` : 'var(--color-rule)', known ? 1.8 : 1, 1);
-        text = known ? computed(lvl) : '······';
+        text = known ? computed(lvl) : '····';
+        n.was.textContent = known && altered ? DATA.labels[lvl][j] : '';
         n.text.style.fill = known ? 'var(--color-ink)' : 'var(--color-muted)';
       } else {
         look(n.rect, 'var(--color-figure)', 'var(--color-rule)', 1, 0.35);
         n.text.style.fill = 'var(--color-muted)';
       }
+      if (!(lvl < H && j === path(lvl))) n.was.textContent = '';
       n.text.style.opacity = n.rect.style.opacity;
       n.text.textContent = text;
     }));
@@ -213,19 +215,19 @@ function mount(img) {
 
     let text;
     if (stage === 0) {
-      text = `The verifier holds only the trusted root r = ${DATA.labels[H][0]}. The prover sends “${blockName}” and its proof π: the ${H} sibling hashes in blue, one per level. Press Step to hash the block, or click another block.`;
+      text = `You trust only the root r = ${DATA.labels[H][0]}. Someone sends “${blockName}” and its proof: the ${H} blue sibling hashes, one per level. Press Step to hash the block, or click another block.`;
     } else if (stage === 1) {
-      text = `a₀ = H(0x00 ‖ “${blockName}”) = ${computed(0)}.${altered ? ' The block was altered, so this is not the stored leaf label ' + DATA.labels[0][leaf] + '.' : ''}`;
+      text = `Hash the block: H(00 ‖ “${blockName}”) = ${computed(0)}.${altered ? ` The block was altered, so this is not the stored label ${DATA.labels[0][leaf]} (struck through below).` : ''}`;
     } else if (stage <= H + 1) {
       const lvl = stage - 1;
       const right = (path(lvl - 1) & 1) === 1;
       const mineLabel = computed(lvl - 1);
       const sib = DATA.labels[lvl - 1][sibling(lvl - 1)];
-      text = `Bit ${lvl - 1} of ${leaf} is ${right ? 1 : 0}, so the path node is a ${right ? 'right' : 'left'} child: a${SUB[lvl]} = H(0x01 ‖ ${right ? `${sib} ‖ ${mineLabel}` : `${mineLabel} ‖ ${sib}`}) = ${computed(lvl)}.`;
+      text = `Bit ${lvl - 1} of ${leaf} is ${right ? 1 : 0}, so our hash goes on the ${right ? 'right' : 'left'}: H(01 ‖ ${right ? `${sib} ‖ ${mineLabel}` : `${mineLabel} ‖ ${sib}`}) = ${computed(lvl)}.${altered ? ` The tree stores ${DATA.labels[lvl][path(lvl)]} here.` : ''}`;
     } else if (match) {
-      text = `a₃ = r: accept. Four hashes and three proof hashes showed that “${blockName}” is block ${leaf} of the tree, without the other seven blocks.`;
+      text = `The computed root equals r: accept. Four hashes and the three proof hashes showed that “${blockName}” is block ${leaf}, without the other seven blocks.`;
     } else {
-      text = `a₃ = ${computed(H)} ≠ r: reject. Forging this proof would need a level where two different inputs give the same hash, a collision of H.`;
+      text = `The computed root ${computed(H)} differs from r: reject. To be accepted, the altered block would need two different inputs with the same hash somewhere on the path: a collision.`;
     }
     if (say.textContent !== text) say.textContent = text;
     step.disabled = stage >= LAST && !growing;

@@ -12,10 +12,11 @@
 // the plain picture stays.
 //
 // The paths are those of math-zen/tools/figures/tries-and-radix-trees.py, which draws
-// the final tree as paths.svg and prints its node counts.
+// the final tree as paths.svg and prints its node counts. The picture is 290 units
+// wide and the queue of keys is ordinary text under it, so both read on a phone.
 const NS = 'http://www.w3.org/2000/svg';
-const PATHS = ['usr/bin/env', 'usr/bin/git', 'usr/lib/libz', 'var/log/syslog', 'usr/local/bin/node', 'var/lib/dpkg', 'etc/hosts'];
-const X0 = 20;
+const PATHS = ['etc/hosts', 'usr/bin/env', 'usr/bin/git', 'usr/lib/libz', 'usr/local/bin/node', 'var/lib/dpkg', 'var/log/syslog']; // in sorted order, so each new key gets the bottom row
+const X0 = 14;
 const CW = 13;
 const Y0 = 30;
 const RH = 27;
@@ -109,17 +110,20 @@ function counts(snap, n) {
 function mount(img) {
   const events = buildEvents();
   const layouts = events.map((e) => layout(e.snap));
-  const figure = html('figure', 'live live-wide');
-  const view = svg('svg', { viewBox: '0 0 500 236', role: 'img', 'aria-label': 'A radix tree of file paths drawn as a listing, built by inserting seven paths one at a time; each insertion walks the shared prefix and adds one new edge, splitting an edge at a new branching node when needed.' });
+  const figure = html('figure', 'live');
+  const view = svg('svg', { viewBox: '0 0 290 214', role: 'img', 'aria-label': 'A radix tree of file paths drawn as a listing, built by inserting seven paths one at a time; each insertion walks the shared prefix and adds one new edge, splitting an edge at a new branching node when needed.' });
   const stage = svg('g');
   view.append(stage);
-  view.append(svg('text', { x: 318, y: 26, style: 'font-size: 11px' }, 'keys to insert, in order'));
-  const queue = PATHS.map((k, j) => {
-    const t = svg('text', { x: 318, y: 50 + 22 * j, style: 'font-family: var(--font-mono); font-size: 12px' }, k);
-    view.append(t);
-    return t;
+  const queueLine = html('p', 'live-say');
+  queueLine.append(html('span', null, 'Keys, in order: '));
+  const queue = PATHS.map((k) => {
+    const span = html('span', null, k);
+    span.style.fontFamily = 'var(--font-mono)';
+    span.style.marginRight = '0.9em';
+    span.style.whiteSpace = 'nowrap';
+    queueLine.append(span);
+    return span;
   });
-
   const key = html('ul', 'live-key');
   for (const [cls, label] of [['live-rule', 'characters the key shares with the tree: the walk'], ['live-goal', 'the new edge'], ['live-pip', 'branching node']]) {
     const item = html('li');
@@ -151,7 +155,7 @@ function mount(img) {
   const trieOut = stat('trie nodes');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
-  figure.append(view, key, controls, options, stats, say);
+  figure.append(view, queueLine, key, controls, options, stats, say);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let at = 0;
@@ -221,7 +225,7 @@ function mount(img) {
         return lay.row.get(id);
       };
       stage.append(drawTree(e.snap, lay, (id) => oldRow(id) + (lay.row.get(id) - oldRow(id)) * ease, {
-        look: (c, id) => (key && onPath(e.snap, id) ? (c < e.matched ? 'walk' : 'new') : null),
+        look: (c, id) => (key && progress < 1 && onPath(e.snap, id) ? (c < e.matched ? 'walk' : 'new') : null),
         part: (id) => (id === e.leaf ? grow : 1),
         hideLeaf: grow < 1 ? e.leaf : null,
         newEdge: key ? e.leaf : null,
@@ -231,9 +235,9 @@ function mount(img) {
     }
     const n = at;
     queue.forEach((q, j) => {
-      q.style.fill = j === n - 1 ? 'var(--color-plot-rule)' : j < n - 1 ? 'var(--color-muted)' : 'var(--color-ink)';
+      q.style.color = j === n - 1 ? 'var(--color-plot-rule)' : j < n - 1 ? 'var(--color-muted)' : 'var(--color-ink)';
       q.style.fontWeight = j === n - 1 ? '700' : '400';
-      q.style.opacity = j < n - 1 ? '0.55' : '1';
+      q.style.textDecoration = j < n - 1 ? 'line-through' : 'none';
     });
     const c = counts(e.snap, n);
     keysOut.textContent = String(n);
@@ -246,10 +250,12 @@ function mount(img) {
     else {
       const shared = key.slice(0, e.matched);
       const rest = key.slice(e.matched);
-      if (e.split) text = `Insert ${key}: the walk matches “${shared}”, then the edge “${e.oldLabel}” disagrees at “${e.oldLabel[e.split.at]}” against “${key[e.matched]}”. The edge splits at a new branching node, and the rest, “${rest}”, hangs from it as one new edge.`;
-      else if (e.matched) text = `Insert ${key}: the walk matches “${shared}” and ends at a node with no edge starting with “${key[e.matched]}”. The rest, “${rest}”, becomes one new edge.`;
+      const read = e.matched + 1; // the matched characters and the one that did not match
+      if (at === 1) text = `Insert ${key}: the tree is empty, so the whole key becomes one edge from the root.`;
+      else if (e.split) text = `Insert ${key}: the walk matches “${shared}”, then the edge “${e.oldLabel}” has “${e.oldLabel[e.split.at]}” where the key has “${key[e.matched]}”. The edge splits at a new branching node, and the rest, “${rest}”, hangs from it as one new edge.`;
+      else if (e.matched) text = `Insert ${key}: the walk matches “${shared}” and reaches a node with no edge starting with “${key[e.matched]}”. The rest, “${rest}”, becomes one new edge.`;
       else text = `Insert ${key}: no edge of the root starts with “${key[0]}”, so the whole key becomes one new edge.`;
-      text += ` The walk compared ${e.matched} characters, however many keys the tree holds.`;
+      if (at > 1) text += ` The walk read ${read} character${read === 1 ? '' : 's'} of the key${at === 2 ? ', however many keys the tree holds' : ''}.`;
       if (at === events.length - 1) text += ` Done: ${c.radix} nodes where a trie would need ${c.trie}.`;
     }
     if (say.textContent !== text) say.textContent = text;

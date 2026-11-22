@@ -20,7 +20,7 @@ const COLS = 16;
 const CW = 20;
 const X0 = 10;
 const TOP = 72;
-const PITCH = 32;
+const PITCH = 34;
 
 const svg = (tag, attrs = {}, text) => {
   const node = document.createElementNS(NS, tag);
@@ -61,6 +61,7 @@ function mount(img) {
   }
   const cells = [];
   const marks = [];
+  const fakes = [];
   for (let k = 0; k < TEXT.length; k += 1) {
     const x = X0 + (k % COLS) * CW;
     const y = TOP + Math.floor(k / COLS) * PITCH;
@@ -68,11 +69,16 @@ function mount(img) {
     const letter = svg('text', { x: x + CW / 2, y: y + 14, 'text-anchor': 'middle' }, show(TEXT[k]));
     letter.style.fill = 'var(--color-ink)';
     letter.style.fontFamily = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
-    const mark = svg('line', { x1: x + 2, y1: y + 24, x2: x + CW - 2, y2: y + 24 });
+    // Real matches are underlined just below the cell, false ones a little lower,
+    // so that overlapping real and false matches both stay visible.
+    const mark = svg('line', { x1: x + 2, y1: y + 23, x2: x + CW - 2, y2: y + 23 });
+    const fake = svg('line', { x1: x + 2, y1: y + 28, x2: x + CW - 2, y2: y + 28 });
     mark.style.strokeWidth = '2.4';
-    view.append(cell, letter, mark);
+    fake.style.strokeWidth = '2.4';
+    view.append(cell, letter, mark, fake);
     cells.push(cell);
     marks.push(mark);
+    fakes.push(fake);
   }
   figure.append(view);
 
@@ -130,9 +136,9 @@ function mount(img) {
     const top = power(base, W - 1);
     const target = hashOf(PATTERN, base);
     const h = hashOf(TEXT.slice(at, at + W), base);
-    title.textContent = `Window of ${W} bytes, H mod ${P}, base ${base}`;
+    title.textContent = `Window of ${W} bytes, mod ${P}, base ${base}, c = ${top}`;
     if (at === 0) {
-      lineA.textContent = `pattern “${PATTERN}” hashes to ${target}`;
+      lineA.textContent = `pattern “${PATTERN}” hashes to ${target}; c = ${base}⁵ mod ${P} = ${top}`;
       lineB.textContent = `first window, by Horner: H = ${h}`;
     } else {
       const prev = hashOf(TEXT.slice(at - 1, at - 1 + W), base);
@@ -146,18 +152,19 @@ function mount(img) {
     let fake = 0;
     for (let k = 0; k < TEXT.length; k += 1) {
       const inwin = k >= at && k < at + W;
-      cells[k].style.fill = inwin ? 'var(--color-plot-rule)' : 'var(--color-figure)';
-      cells[k].style.fillOpacity = inwin ? '0.2' : '1';
-      cells[k].style.stroke = inwin ? 'var(--color-plot-rule)' : 'var(--color-rule)';
-      cells[k].style.strokeWidth = inwin ? '1.3' : '0.8';
+      cells[k].style.fill = inwin ? 'var(--color-ink)' : 'var(--color-figure)';
+      cells[k].style.fillOpacity = inwin ? '0.1' : '1';
+      cells[k].style.stroke = inwin ? 'var(--color-ink)' : 'var(--color-rule)';
+      cells[k].style.strokeWidth = inwin ? '1.4' : '0.8';
       marks[k].style.stroke = 'none';
+      fakes[k].style.stroke = 'none';
     }
     for (let j = 0; j <= at; j += 1) {
       if (hashOf(TEXT.slice(j, j + W), base) !== target) continue;
       const ok = TEXT.slice(j, j + W) === PATTERN;
       if (ok) real += 1;
       else fake += 1;
-      for (let k = j; k < j + W; k += 1) marks[k].style.stroke = ok ? 'var(--color-plot-goal)' : 'var(--color-plot-rule)';
+      for (let k = j; k < j + W; k += 1) (ok ? marks : fakes)[k].style.stroke = ok ? 'var(--color-plot-goal)' : 'var(--color-plot-rule)';
     }
     valueAt.textContent = String(at);
     valueH.textContent = String(h);
@@ -170,7 +177,7 @@ function mount(img) {
     if (h === target && bytes === PATTERN) text = `Window ${at} hashes to ${h}, the pattern's hash, and its bytes are “${PATTERN}”: a real match.`;
     else if (h === target) text = `Window ${at}, “${bytes}”, hashes to ${h} like “${PATTERN}”, but its bytes differ: a false match. Base ${base} is a root of the difference of the two polynomials, one of at most ${W - 1} bad bases out of ${P}. Checking the bytes catches it.`;
     else if (at === 0) text = `Press Play or Step to slide the window one byte at a time. Each step costs two multiplications, whatever the window length.`;
-    else if (at === last) text = `Done: ${real} real and ${fake} false match${fake === 1 ? '' : 'es'} for base ${base}. Rolling cost ${W + 2 * at} multiplications, hashing every window afresh ${W * (at + 1)}. Try another base.`;
+    else if (at === last) text = `Done: ${real} real and ${fake} false match${fake === 1 ? '' : 'es'} for base ${base}. Rolling cost ${W + 2 * at} multiplications, hashing every window afresh ${W * (at + 1)}; the gap grows with the window length. ${base === 34 ? 'Try base 7, which matches “he win” twice, or 35, which has no false match.' : base === 7 ? '“he win” occurs twice, so a bad base for it fails twice.' : 'No false match: for any given pair of windows, almost every base is good.'}`;
     else text = `Window ${at}: H = ${h}, not ${target}, so no byte comparison is needed.`;
     if (say.textContent !== text) say.textContent = text;
   }

@@ -21,8 +21,8 @@ from decimal import Decimal, getcontext
 
 getcontext().prec = 60
 
-NS = [10**6, 10**9, 10**12, 10**15]
-BS = [64, 128, 160, 256]
+NS = [10**6, 10**9, 10**12]
+BS = [64, 128, 256]
 SUP = str.maketrans('0123456789-', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻')
 
 
@@ -38,9 +38,7 @@ def collision(n, b):
 def tex(p, x):
     """a probability as KaTeX, two significant digits"""
     if p >= 0.9999:
-        # P >= 1 - e^-x > 1 - 10^-k with k = floor(x log10 e)
-        k = math.floor(float(x) / math.log(10))
-        return f'$> 1 - 10^{{-{k:,}}}$'.replace(',', '{,}') if k >= 4 else f'${p:.4f}$'
+        return '$\\approx 1$'  # P >= 1 - e^-x, and x is in the thousands here
     if p >= 1e-3:
         return f'${p:.2g}$'
     m, e = f'{p:.1e}'.split('e')

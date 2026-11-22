@@ -135,5 +135,5 @@
 <line x1="247.0" y1="241.0" x2="273.0" y2="267.0" stroke="#b2573f" stroke-width="2"/>
 <line x1="285.0" y1="279.0" x2="311.0" y2="305.0" stroke="#2d6a4f" stroke-width="2"/>
 <line x1="323.0" y1="311.0" x2="349.0" y2="311.0" stroke="#b2573f" stroke-width="2"/>
-<text x="20.0" y="352.0" text-anchor="start" fill="#5d6b60">Green: keep a letter (cost 0). Rust: substitute or insert (cost 1).</text>
+<text x="20.0" y="354.0" text-anchor="start" fill="#5d6b60" font-size="15">Green: keep (0). Rust: substitute or insert (1).</text>
 </svg>

@@ -113,10 +113,10 @@ def filter_figure(fname):
             bits[b] = True
     q = 'olive'
     pos = positions(q, k)
-    W, H = 340, 200
+    W, H = 340, 222
     fig = Figure(W, H, 'A Bloom filter of 32 bits after six names, and a false positive')
     o = fig.o
-    COLS, CW, CH, X0, ROWS = 16, 19, 22, 18, (118, 158)
+    COLS, CW, CH, X0, ROWS = 16, 19, 22, 18, (104, 164)
     cx = lambda b: X0 + (b % COLS) * CW
     cy = lambda b: ROWS[b // COLS]
     wx, wy = 170, 62
@@ -129,14 +129,20 @@ def filter_figure(fname):
         o.append(f'<text x="{x + CW / 2}" y="{y + 15}" text-anchor="middle" font-size="11" fill="{PAPER if bits[b] else MUTED}">{1 if bits[b] else 0}</text>')
     for b in pos:
         o.append(f'<rect x="{cx(b) - 1}" y="{cy(b) - 1}" width="{CW + 2}" height="{CH + 2}" fill="none" stroke="{INK}" stroke-width="1.8"/>')
-    for b in (0, 15, 16, 31):
-        o.append(f'<text x="{cx(b) + CW / 2}" y="{cy(b) + CH + 11}" text-anchor="middle" font-size="9">{b}</text>')
+    for b in range(0, m, 4):
+        o.append(f'<text x="{cx(b) + CW / 2}" y="{cy(b) + CH + 11}" text-anchor="middle" font-size="10">{b}</text>')
+    set_by = {}
+    for w in INSERT:
+        for b in positions(w, k):
+            set_by.setdefault(b, w)
+    for b in set(pos):
+        o.append(f'<text x="{cx(b) + CW / 2}" y="{cy(b) + CH + 23}" text-anchor="middle" font-size="10" font-weight="600" fill="{INK}">{set_by[b]}</text>')
     o.append(f'<rect x="{wx - 44}" y="{wy - 15}" width="88" height="24" rx="12" fill="{PAPER}" stroke="{INK}" stroke-width="1.5"/>')
     fig.text(wx, wy + 2, q, anchor='middle', fill=INK, weight=600, halo=False)
     fig.text(wx, wy - 22, 'look up', anchor='middle', halo=False)
     fig.title('A Bloom filter, m = 32 bits')
     set_ = sum(bits)
-    fig.text(12, 196, f'k = 3; apple, pear, plum, fig, kiwi, lime inserted; {set_} bits set; “{q}”: bits {", ".join(map(str, pos))} all 1', halo=False, size=10)
+    fig.text(12, 216, f'k = 3; apple, pear, plum, fig, kiwi, lime inserted; {set_} bits set; “{q}”: bits {", ".join(map(str, pos))} all 1', halo=False, size=10)
     fig.save(os.path.join(OUT, fname))
     return pos, set_
 

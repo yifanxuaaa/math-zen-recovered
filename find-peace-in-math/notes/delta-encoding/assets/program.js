@@ -3,9 +3,13 @@
 // A delta of the target against the base, run one instruction at a time. Step
 // applies the next instruction: a COPY draws a ribbon from its base range to the
 // target and writes those bytes, an INSERT writes new bytes. Play steps through
-// the rest; Reset empties the target. Nothing moves until a button is pressed,
-// and with reduced motion each step appears at once. Without JavaScript the plain
+// the rest; Reset empties the target. The target's bytes are shown faintly from
+// the start, so the goal is visible. Nothing moves until a button is pressed, and
+// with reduced motion each step appears at once. Without JavaScript the plain
 // picture stays.
+//
+// On a narrow screen the strips are drawn in two rows of 13 bytes with wider
+// cells, so the letters stay readable; ribbons then pass behind the cells.
 //
 // The base, target and program are those printed by
 // math-zen/tools/figures/delta-encoding.py (the greedy encoder of
@@ -16,10 +20,8 @@ const TARGET = 'red fish one fish new fish';
 const PROGRAM = [['C', 18, 8], ['I', ' '], ['C', 0, 9], ['I', 'new'], ['C', 12, 5]];
 
 const X0 = 16;
-const CELL = 18;
-const BY = 30; // top of the base strip
-const TY = 148; // top of the target strip
-const CH = 24;
+const CH = 24; // cell height
+const NARROW = 480; // below this figure width, two rows
 const GAP = 1100; // between instructions while playing, ms
 const GROW = 450; // how long one instruction takes to draw, ms
 
@@ -35,11 +37,11 @@ const html = (tag, cls, text) => {
   if (text != null) node.textContent = text;
   return node;
 };
-const x = (i) => X0 + CELL * i;
 const leb = (v) => { let n = 1; while (v >= 128) { v = Math.floor(v / 128); n += 1; } return n; };
 const cost = (op) => (op[0] === 'C' ? 1 + leb(op[1]) + leb(op[2]) : 1 + leb(op[1].length) + op[1].length);
 const shown = (c) => (c === ' ' ? '·' : c);
-const words = (op) => (op[0] === 'C' ? `COPY ${op[1]},${op[2]}` : `INSERT “${shown(op[1]).replace(/ /g, '·')}”`);
+const words = (op) => (op[0] === 'C' ? `COPY ${op[1]},${op[2]}` : `INSERT “${op[1].replace(/ /g, '·')}”`);
+const tone = (op) => `var(--color-plot-${op[0] === 'C' ? 'goal' : 'rule'})`;
 
 // Where each instruction writes in the target.
 const SPANS = [];
@@ -52,56 +54,117 @@ const SPANS = [];
   }
 }
 
-function strip(view, y, text, label) {
-  if (label) view.append(svg('text', { x: X0, y: y - 8, style: 'fill: var(--color-ink)' }, label));
-  return [...text].map((c, i) => {
-    const rect = svg('rect', { x: x(i), y, width: CELL, height: CH, style: 'fill: var(--color-figure); stroke: var(--color-rule); stroke-width: 1' });
-    const glyph = svg('text', { x: x(i) + CELL / 2, y: y + 17, 'text-anchor': 'middle', style: `font-family: var(--font-mono); font-size: 15px; fill: var(--color-${c === ' ' ? 'muted' : 'ink'})` }, shown(c));
-    view.append(rect, glyph);
+// The geometry of one layout: one row of 26 cells, or two rows of 13.
+function geometry(rows) {
+  const per = Math.ceil(BASE.length / rows);
+  const cell = rows === 1 ? 18 : 22;
+  const font = rows === 1 ? 15 : 17;
+  const baseRow = (r) => 30 + r * (CH + 18);
+  const baseEnd = baseRow(rows - 1) + CH;
+  const targetTop = baseEnd + (rows === 1 ? 94 : 104);
+  const targetRow = (r) => targetTop + r * (CH + 22);
+  const targetEnd = targetRow(rows - 1) + CH;
+  const lines = rows === 1 ? [[0, 1, 2, 3, 4]] : [[0, 1, 2], [3, 4]];
+  return {
+    rows, per, cell, font, baseRow, targetRow, baseEnd, targetEnd, lines,
+    width: 2 * X0 + per * cell,
+    height: targetEnd + 30 + 18 * lines.length,
+    col: (i) => i % per,
+    row: (i) => Math.floor(i / per),
+    x: (i) => X0 + (i % per) * cell,
+  };
+}
+
+// A range [a, b) of the strip cut where it changes row.
+function pieces(g, a, b) {
+  const out = [];
+  for (let s = a; s < b;) {
+    const e = Math.min(b, (g.row(s) + 1) * g.per);
+    out.push([s, e]);
+    s = e;
+  }
+  return out;
+}
+
+function build(g) {
+  const view = svg('svg', { viewBox: `0 0 ${g.width} ${g.height}`, role: 'img', 'aria-label': `A 26-byte base and a 26-byte target as strips of bytes. Five instructions rebuild the target: ${PROGRAM.map(words).join(', ')}.` });
+  const ribbons = svg('g');
+  view.append(ribbons);
+  // In two rows, ribbons pass behind the strips: cover the gaps between rows too.
+  for (let r = 0; r + 1 < g.rows; r += 1) {
+    for (const row of [g.baseRow, g.targetRow]) {
+      view.append(svg('rect', { x: 0, y: row(r) + CH, width: g.width, height: row(r + 1) - row(r) - CH, style: 'fill: var(--color-figure); stroke: none' }));
+    }
+  }
+
+  const strip = (text, top) => [...text].map((c, i) => {
+    const y = top(g.row(i));
+    const back = svg('rect', { x: g.x(i), y, width: g.cell, height: CH, style: 'fill: var(--color-figure)' });
+    const rect = svg('rect', { x: g.x(i), y, width: g.cell, height: CH, style: 'fill: var(--color-figure); stroke: var(--color-rule); stroke-width: 1' });
+    const glyph = svg('text', { x: g.x(i) + g.cell / 2, y: y + CH / 2 + g.font * 0.36, 'text-anchor': 'middle', style: `font-family: var(--font-mono); font-size: ${g.font}px; fill: var(--color-${c === ' ' ? 'muted' : 'ink'})` }, shown(c));
+    view.append(back, rect, glyph);
     return { rect, glyph };
   });
+
+  view.append(svg('text', { x: X0, y: 20, style: 'fill: var(--color-ink); font-size: 13px' }, `base B · ${BASE.length} bytes`));
+  const base = strip(BASE, g.baseRow);
+  for (let t = 0; t < BASE.length; t += 5) {
+    view.append(svg('text', { x: g.x(t) + g.cell / 2, y: g.baseRow(g.row(t)) + CH + 13, 'text-anchor': 'middle', style: 'font-size: 11px; paint-order: stroke; stroke: var(--color-figure); stroke-width: 4px; stroke-linejoin: round' }, String(t)));
+  }
+  const target = strip(TARGET, g.targetRow);
+  view.append(svg('text', { x: X0, y: g.targetEnd + 18, style: 'fill: var(--color-ink); font-size: 13px' }, `target T · ${TARGET.length} bytes`));
+
+  // A COPY is one ribbon per piece that stays within one base row and one target row.
+  const paths = PROGRAM.map((op, n) => {
+    if (op[0] !== 'C') return [];
+    const out = [];
+    const [a] = SPANS[n];
+    let s = 0;
+    while (s < op[2]) {
+      const bi = op[1] + s;
+      const ti = a + s;
+      const run = Math.min(op[2] - s, g.per - g.col(bi), g.per - g.col(ti));
+      const yb = g.baseRow(g.row(bi)) + CH;
+      const yt = g.targetRow(g.row(ti));
+      const m = (yb + yt) / 2;
+      const [bx0, bx1, tx0, tx1] = [g.x(bi), g.x(bi) + run * g.cell, g.x(ti), g.x(ti) + run * g.cell];
+      const path = svg('path', { d: `M${bx0} ${yb}C${bx0} ${m} ${tx0} ${m} ${tx0} ${yt}L${tx1} ${yt}C${tx1} ${m} ${bx1} ${m} ${bx1} ${yb}Z`, style: 'fill: var(--color-plot-goal); stroke: var(--color-plot-goal); stroke-width: 1' });
+      ribbons.append(path);
+      out.push(path);
+      s += run;
+    }
+    return out;
+  });
+
+  const numbers = PROGRAM.map((op, n) => {
+    const [a, b] = pieces(g, ...SPANS[n])[0];
+    const label = svg('text', { x: (g.x(a) + g.x(b - 1) + g.cell) / 2, y: g.targetRow(g.row(a)) - 6, 'text-anchor': 'middle', style: `font-weight: 600; font-size: 13px; fill: ${tone(op)}; paint-order: stroke; stroke: var(--color-figure); stroke-width: 4px; stroke-linejoin: round` }, String(n + 1));
+    view.append(label);
+    return label;
+  });
+
+  const items = [];
+  g.lines.forEach((ops, k) => {
+    const line = svg('text', { x: X0, y: g.targetEnd + 40 + 18 * k, style: 'font-size: 13px' });
+    ops.forEach((n, j) => {
+      const item = svg('tspan', { dx: j ? 12 : 0 }, `${n + 1} ${words(PROGRAM[n])}`);
+      line.append(item);
+      items[n] = item;
+    });
+    view.append(line);
+  });
+  return { view, base, target, paths, numbers, items };
 }
 
 function mount(img) {
   const figure = html('figure', 'live live-wide');
-  const view = svg('svg', { viewBox: '0 0 500 232', role: 'img', 'aria-label': `A 26-byte base and a 26-byte target as strips of bytes. Five instructions rebuild the target: ${PROGRAM.map(words).join(', ')}.` });
-
-  const ribbons = svg('g');
-  view.append(ribbons);
-  const base = strip(view, BY, BASE, `base B · ${BASE.length} bytes`);
-  for (let t = 0; t <= BASE.length; t += 5) {
-    view.append(svg('text', { x: x(t), y: BY + CH + 13, 'text-anchor': 'middle', style: 'font-size: 10px; paint-order: stroke; stroke: var(--color-figure); stroke-width: 4px; stroke-linejoin: round' }, String(t)));
-  }
-  const target = strip(view, TY, TARGET, null);
-  view.append(svg('text', { x: X0, y: TY + CH + 18, style: 'fill: var(--color-ink)' }, `target T · ${TARGET.length} bytes`));
-
-  const paths = PROGRAM.map((op, n) => {
-    if (op[0] !== 'C') return null;
-    const [a, b] = SPANS[n];
-    const m = (BY + CH + TY) / 2;
-    const [bx0, bx1, tx0, tx1] = [x(op[1]), x(op[1] + op[2]), x(a), x(b)];
-    const path = svg('path', { d: `M${bx0} ${BY + CH}C${bx0} ${m} ${tx0} ${m} ${tx0} ${TY}L${tx1} ${TY}C${tx1} ${m} ${bx1} ${m} ${bx1} ${BY + CH}Z`, style: 'fill: var(--color-plot-goal); stroke: var(--color-plot-goal); stroke-width: 1' });
-    ribbons.append(path);
-    return path;
-  });
-  const numbers = PROGRAM.map((op, n) => {
-    const [a, b] = SPANS[n];
-    const label = svg('text', { x: (x(a) + x(b)) / 2, y: TY - 7, 'text-anchor': 'middle', style: `font-weight: 600; fill: var(--color-plot-${op[0] === 'C' ? 'goal' : 'rule'})` }, String(n + 1));
-    view.append(label);
-    return label;
-  });
-  const line = svg('text', { x: X0, y: 222, style: 'font-size: 13px' });
-  const items = PROGRAM.map((op, n) => {
-    const item = svg('tspan', { dx: n ? 14 : 0 }, `${n + 1} ${words(op)}`);
-    line.append(item);
-    return item;
-  });
-  view.append(line);
+  let parts = build(geometry(1));
 
   const key = html('ul', 'live-key');
-  for (const [cls, label] of [['live-goal', 'COPY: bytes taken from a range of the base'], ['live-rule', 'INSERT: new bytes, carried in the delta']]) {
+  for (const [cls, label] of [['live-goal', 'COPY: bytes taken from a range of the base'], ['live-rule', 'INSERT: new bytes, carried in the delta'], [null, '· a space']]) {
     const item = html('li');
-    item.append(html('i', cls), label);
+    if (cls) item.append(html('i', cls));
+    item.append(label);
     key.append(item);
   }
 
@@ -125,7 +188,7 @@ function mount(img) {
   const writtenOut = stat('target written');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
-  figure.append(view, key, controls, stats, say);
+  figure.append(parts.view, key, controls, stats, say);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let done = 0; // instructions fully applied
@@ -136,6 +199,7 @@ function mount(img) {
   let frame = 0;
 
   function draw() {
+    const { base, target, paths, numbers, items } = parts;
     const upto = growing >= 0 ? growing + 1 : done;
     const used = new Array(BASE.length).fill(0); // 0 unused, 1 copied earlier, 2 the current copy
     let copied = 0;
@@ -151,20 +215,19 @@ function mount(img) {
       const reach = a + Math.round((b - a) * part);
       for (let i = a; i < b; i += 1) {
         const visible = on && i < reach;
-        target[i].rect.style.fill = visible ? `var(--color-plot-${op[0] === 'C' ? 'goal' : 'rule'})` : 'var(--color-figure)';
+        target[i].rect.style.fill = visible ? tone(op) : 'var(--color-figure)';
         target[i].rect.style.fillOpacity = visible ? (op[0] === 'C' ? '0.2' : '0.24') : '1';
-        target[i].glyph.style.opacity = visible ? '1' : '0';
+        target[i].glyph.style.opacity = visible ? '1' : '0.25'; // the goal, faint until written
       }
-      if (paths[n]) {
-        paths[n].style.display = on ? '' : 'none';
-        paths[n].style.fillOpacity = String((current ? 0.26 : 0.1) * part);
-        paths[n].style.strokeOpacity = String(part);
-        if (on) for (let i = op[1]; i < op[1] + op[2]; i += 1) used[i] = Math.max(used[i], current ? 2 : 1);
+      for (const path of paths[n]) {
+        path.style.display = on ? '' : 'none';
+        path.style.fillOpacity = String((current ? 0.26 : 0.1) * part);
+        path.style.strokeOpacity = String(part);
       }
+      if (on && op[0] === 'C') for (let i = op[1]; i < op[1] + op[2]; i += 1) used[i] = Math.max(used[i], current ? 2 : 1);
       numbers[n].style.display = on ? '' : 'none';
-      items[n].style.fill = current ? `var(--color-plot-${op[0] === 'C' ? 'goal' : 'rule'})` : on ? 'var(--color-ink)' : 'var(--color-muted)';
+      items[n].style.fill = current ? tone(op) : on ? 'var(--color-ink)' : 'var(--color-muted)';
       items[n].style.fontWeight = current ? '600' : '400';
-      items[n].style.opacity = on ? '1' : '0.6';
       if (on) {
         if (op[0] === 'C') copied += op[2];
         else inserted += op[1].length;
@@ -182,7 +245,7 @@ function mount(img) {
     writtenOut.textContent = `${written} / ${TARGET.length}`;
 
     let text;
-    if (upto === 0) text = `The target is empty. The delta has ${PROGRAM.length} instructions; press Step to apply the first, or Play to run them all.`;
+    if (upto === 0) text = `The target, shown faintly, is still empty. The delta has ${PROGRAM.length} instructions; press Step to apply the first, or Play to run them all.`;
     else {
       const op = PROGRAM[upto - 1];
       const [a, b] = SPANS[upto - 1];
@@ -259,8 +322,21 @@ function mount(img) {
     draw();
   });
 
+  // Two rows on a narrow figure, one row otherwise; redrawn when that changes.
+  function fit() {
+    const rows = figure.clientWidth && figure.clientWidth < NARROW ? 2 : 1;
+    if (rows === parts.rows) return;
+    const next = build(geometry(rows));
+    next.rows = rows;
+    parts.view.replaceWith(next.view);
+    parts = next;
+    draw();
+  }
+  parts.rows = 1;
   draw();
   (img.closest('p') ?? img).replaceWith(figure);
+  fit();
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(figure);
 }
 
 for (const img of document.querySelectorAll('img[data-live="program"]')) mount(img);

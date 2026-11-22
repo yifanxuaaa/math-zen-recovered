@@ -3,19 +3,17 @@
 #   python3 tools/figures/delta-compression.py ../find-peace-in-math/notes/delta-compression/assets
 #
 # greedy.svg   the greedy cover of a 26-byte target by a 26-byte base: each piece
-#              as a ribbon from the base, and under the target the greedy cuts
-#              beside the cuts of the word-by-word cover. assets/greedy.js is its
-#              movable version and holds the same strings (printed below).
+#              as a ribbon from the base, and the delta it gives. assets/greedy.js
+#              is its movable version and holds the same strings (printed below).
 # moves.svg    a target made of the base's four blocks in reverse order, rebuilt
 #              with four block moves
 # lcs.svg      the same pair through a longest common subsequence: one block kept,
 #              three deleted and three inserted again
 #
-# It also prints the two Markdown tables of the note: block moves against a line
-# diff on edits of a real file (lines as atoms), and the fewest COPYs against the
-# block-hash encoder of the Delta Encoding note (bytes as atoms, b = 16). The file is
-# math.md at commit a282b44, read with `git show`, as in delta-encoding-stats.py.
-import importlib.util, json, random, sys
+# It also prints the Markdown table of the note: block moves against a line diff on
+# edits of a real file, lines as atoms. The file is math.md at commit a282b44, read
+# with `git show`, as in delta-encoding-stats.py.
+import importlib.util, json, sys
 from pathlib import Path
 from plot import *
 
@@ -83,19 +81,19 @@ def lcs(x, y):
 
 BASE = 'one fish two fish red fish'
 TARGET = 'two fish red fish one fish'
-WORDS = [8, 17, 18, 26]  # the cuts of the word-by-word cover: "two fish", " red fish", " ", "one fish"
 prog = greedy(BASE, TARGET)
 cuts, at = [0], 0
 for op in prog: at += op[2]; cuts.append(at)
-print('greedy.js data:', json.dumps({'base': BASE, 'target': TARGET, 'greedy': [[o[1], o[2]] for o in prog], 'words': WORDS}))
+print('greedy.js data:', json.dumps({'base': BASE, 'target': TARGET, 'greedy': [[o[1], o[2]] for o in prog]}))
 
 if len(sys.argv) > 1:
     out = sys.argv[1]
-    W, H = 500, 310
-    X0, CELL = 16, 18
-    BY, TY, CH = 52, 160, 24
+    # 440 wide with 16-pixel cells, so that the text stays about 10 px on a phone
+    W, H = 440, 262
+    X0, CELL = 12, 16
+    BY, TY, CH = 52, 166, 24
     def cx(i): return X0 + CELL * i
-    fig = Figure(W, H, 'The greedy cover of the target two fish red fish one fish by the base one fish two fish red fish: three pieces, against four for the word-by-word cover')
+    fig = Figure(W, H, 'The greedy cover of the target two fish red fish one fish by the base one fish two fish red fish: three pieces, copied from offsets 9, 3 and 0')
     o = fig.o
     used = [False] * len(BASE)
     for n, op in enumerate(prog):
@@ -107,22 +105,16 @@ if len(sys.argv) > 1:
         for i, c in enumerate(text):
             fill, op = fills[i]
             o.append(f'<rect x="{cx(i)}" y="{y}" width="{CELL}" height="{CH}" fill="{fill}" fill-opacity="{op}" stroke="{RULE}" stroke-width="1"/>')
-            o.append(f'<text x="{cx(i) + CELL / 2}" y="{y + 16.5}" text-anchor="middle" font-family="{MONO}" font-size="13" fill="{MUTED if c == " " else INK}">{"·" if c == " " else c}</text>')
+            o.append(f'<text x="{cx(i) + CELL / 2}" y="{y + 17}" text-anchor="middle" font-family="{MONO}" font-size="15" fill="{MUTED if c == " " else INK}">{"·" if c == " " else c}</text>')
     strip(BY, BASE, [(GOAL, 0.16) if u else (PAPER, 1) for u in used])
     strip(TY, TARGET, [(GOAL, 0.2)] * len(TARGET))
-    for t in range(0, len(BASE) + 1, 5): fig.text(cx(t), BY + CH + 13, str(t), anchor='middle', size=10)
-    for n in range(len(prog)): fig.text((cx(cuts[n]) + cx(cuts[n + 1])) / 2, TY - 7, str(n + 1), anchor='middle', fill=GOAL, weight=600)
+    for t in range(0, len(BASE) + 1, 10): fig.text(cx(t), BY + CH + 15, str(t), anchor='middle', size=14)
+    for n in range(len(prog)): fig.text((cx(cuts[n]) + cx(cuts[n + 1])) / 2, TY - 8, str(n + 1), anchor='middle', fill=GOAL, weight=600, size=15)
     fig.title('The greedy cover: the longest piece at each cut')
-    fig.text(X0, BY - 8, f'base B · {len(BASE)} bytes', fill=INK, halo=False)
-    # the two rows of cuts under the target
-    rows = ((TY + CH + 30, cuts[1:], GOAL, 'g', f'greedy cuts · {len(prog)} pieces'), (TY + CH + 78, WORDS, LINE, 'c', f'word-by-word cuts · {len(WORDS)} pieces'))
-    for y, cs, col, name, label in rows:
-        fig.text(X0, y - 12, label, fill=col, weight=600, halo=False)
-        o.append(f'<line x1="{cx(0)}" y1="{y}" x2="{cx(len(TARGET))}" y2="{y}" stroke="{RULE}" stroke-width="1"/>')
-        for k, c in enumerate(cs, 1):
-            o.append(f'<line x1="{cx(c)}" y1="{y - 6}" x2="{cx(c)}" y2="{y + 6}" stroke="{col}" stroke-width="2"/>')
-            close = k > 1 and c - cs[k - 2] < 3  # a cut right after the last one: its label goes on the other side
-            fig.text(cx(c) + (8 if close else 0), y + 19, f'{name}{k} = {c}', anchor='start' if close else ('end' if c > 22 else 'middle'), fill=col, size=11, halo=False)
+    fig.text(X0, BY - 8, f'base B · {len(BASE)} bytes', fill=INK, halo=False, size=15)
+    fig.text(X0, TY + CH + 20, f'target T · {len(TARGET)} bytes', fill=INK, halo=False, size=15)
+    words = ' · '.join(f'COPY {op[1]},{op[2]}' for op in prog)
+    fig.text(X0, TY + CH + 50, f'delta: {words}', fill=GOAL, weight=600, halo=False, size=15)
     fig.save(out + '/greedy.svg')
 
     # --- block moves against a longest common subsequence --------------------------
@@ -167,42 +159,24 @@ if len(sys.argv) > 1:
     fig.text(12, 222, 'cost: 2(m − 1)k line operations, (m − 1)k lines carried', halo=False)
     fig.save(out + '/lcs.svg')
 
-# --- table 1: block moves against a line diff, lines as atoms -------------------
+# --- the table: block moves against a line diff, lines as atoms -------------------
 
 base_bytes = stats.show(stats.A, 'find-peace-in-math/archive/ai-study-note/math.md')
 base = base_bytes.decode().split('\n')[:-1]  # the file ends with a newline
 nL = len(base)
-rng = random.Random(11)
-def cut(n, parts): return [n * k // parts for k in range(parts + 1)]
-c8 = cut(nL, 8)
+c8 = [nL * k // 8 for k in range(9)]
 blk = [base[c8[k]:c8[k + 1]] for k in range(8)]
 mid = nL // 2
 edits = [
-    ('One line changed', f'line {mid + 1} replaced', base[:mid] + ['a new line'] + base[mid + 1:]),
-    ('Block moved', 'lines 101 to 140 moved to the end', base[:100] + base[140:] + base[100:140]),
-    ('Halves swapped', 'second half first', base[mid:] + base[:mid]),
-    ('Blocks reversed', f'8 blocks of about {nL // 8} lines, last first', sum(reversed(blk), [])),
-    ('Block repeated', 'lines 101 to 140 copied to the end too', base + base[100:140]),
+    ('One line changed', base[:mid] + ['a new line'] + base[mid + 1:]),
+    ('Lines 101 to 140 moved to the end', base[:100] + base[140:] + base[100:140]),
+    (f'8 blocks of about {nL // 8} lines reversed', sum(reversed(blk), [])),
 ]
 print()
-print('| Edit | What changed | Line diff: lines deleted + inserted | Line diff: lines carried | Block moves: COPY | Block moves: lines carried |')
-print('| --- | --- | ---: | ---: | ---: | ---: |')
-for name, what, t in edits:
+print(f'base: math.md, {nL} lines')
+print('| Edit | Line diff: lines deleted + inserted | Block moves: instructions |')
+print('| --- | ---: | ---: |')
+for name, t in edits:
     L = lcs(base, t)
     p = greedy(base, t)
-    nc = sum(op[0] == 'C' for op in p)
-    ni = sum(len(op[1]) for op in p if op[0] == 'I')
-    print(f'| {name} | {what} | {len(base) - L + len(t) - L:,} | {len(t) - L:,} | {nc} | {ni} |')
-
-# --- table 2: the fewest COPYs against the block-hash encoder, bytes as atoms ------
-
-base_b, kinds = stats.edit_kinds()
-print()
-print('| Edit | Target bytes | Greedy: COPY | Greedy: delta bytes | Block hash: COPY | Block hash: bytes inserted | Block hash: delta bytes |')
-print('| --- | ---: | ---: | ---: | ---: | ---: | ---: |')
-for name, what, t in kinds:
-    g = greedy(base_b, t)
-    gc = sum(op[0] == 'C' for op in g); gi = sum(len(op[1]) for op in g if op[0] == 'I')
-    h = stats.encode(base_b, t)
-    hc, hi = sum(op[0] == 'C' for op in h), sum(len(op[1]) for op in h if op[0] == 'I')
-    print(f'| {name} | {len(t):,} | {gc:,} | {stats.size(g):,} | {hc:,} | {hi:,} | {stats.size(h):,} |')
+    print(f'| {name} | {len(base) - L + len(t) - L:,} | {len(p)} ({sum(op[0] == "C" for op in p)} COPY) |')

@@ -4,10 +4,9 @@
 #   python3 tools/figures/geometric-waiting-times.py --table   # print the formula-vs-simulation table
 #
 # law.svg: the geometric law for p = 1/8, with its mean and one standard deviation.
-# truncated.svg: the law of the chunk length with minimum 4 and maximum 16.
 # memoryless.svg: the tail P(T > t) on a log scale, and the tail after s failures.
 # waiting.svg: the plain version of waiting.js, the same generator and rule run
-#   for 300 chunks under the bounded rule.
+#   for 300 chunks under the plain rule.
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot import Figure, Plot, INK, MUTED, RULE, GOAL, LINE, PAPER
@@ -97,7 +96,7 @@ def memoryless(fname):
     path = os.path.join(OUT, fname)
     text = open(path).read()
     for k in range(-3, 1):
-        text = text.replace(f'text-anchor="end" fill="{MUTED}">{k}</text>', f'text-anchor="end" fill="{MUTED}">{"1" if k == 0 else f"10<tspan dy=\"-5\" font-size=\"9\">{k}</tspan>"}</text>')
+        text = text.replace(f'text-anchor="end" fill="{MUTED}">{k}</text>', f'text-anchor="end" fill="{MUTED}">{"1" if k == 0 else f"10<tspan dy=\"-5\" font-size=\"11\">{k}</tspan>"}</text>')
     open(path, 'w').write(text)
 
 
@@ -114,7 +113,10 @@ def generator(seed):
     return nxt
 
 
-def run(m, M, chunks, seed=7):
+SEED = 249  # the seed of waiting.js
+
+
+def run(m, M, chunks, seed=SEED):
     rand = generator(seed)
     trials, lengths, pos = [], [], 1
     while len(lengths) < chunks:
@@ -131,10 +133,10 @@ def run(m, M, chunks, seed=7):
 
 
 def waiting(fname):
-    m, M, n = 4, 16, 300
-    trials, lengths = run(m, M, n)
+    m, M, n = 1, None, 300
+    trials, lengths = run(m, M, n, seed=SEED)
     W, H = 340, 250
-    fig = Figure(W, H, 'Trials with p = 1/8 cut into chunks, minimum 4, maximum 16')
+    fig = Figure(W, H, 'Trials with p = 1/8 cut into chunks at each success')
     o = fig.o
     COLS, PAGE, CW, CH, X0, TOPS = 20, 40, 15.5, 20, 15, (32, 60)
     first = (len(trials) - 1) // PAGE * PAGE
@@ -160,7 +162,7 @@ def waiting(fname):
     counts = [0] * (TOP + 1)
     for l in lengths:
         counts[min(l, TOP)] += 1
-    expect = [n * law(P, m, M, l) for l in range(TOP + 1)]
+    expect = [n * law(P, m, M, l) for l in range(TOP)] + [n * (1 - P) ** (TOP - 1)]
     ymax = max(max(counts), max(expect)) * 1.08
     PX0, PX1, PY0, PY1 = 40, 328, 112, 222
     bw = (PX1 - PX0) / TOP
@@ -170,9 +172,9 @@ def waiting(fname):
         if counts[l]:
             col = LINE if l == M else GOAL
             o.append(f'<rect x="{X(l) + 0.8:.1f}" y="{Y(counts[l]):.1f}" width="{bw - 1.6:.1f}" height="{PY1 - Y(counts[l]):.1f}" fill="{col}" fill-opacity="{0.45 if l == M else 0.25}" stroke="{col}" stroke-width="0.8"/>')
-    pts = [(X(l) + bw / 2, Y(expect[l])) for l in range(m, M + 1)]
+    pts = [(X(l) + bw / 2, Y(expect[l])) for l in range(1, TOP + 1)]
     o.append('<path d="M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + f'" fill="none" stroke="{LINE}" stroke-width="1.3"/>')
-    for l in range(m, M + 1):
+    for l in range(1, TOP + 1):
         o.append(f'<circle cx="{X(l) + bw / 2:.1f}" cy="{Y(expect[l]):.1f}" r="1.8" fill="{LINE}"/>')
     o.append(f'<line x1="{PX0}" y1="{PY1}" x2="{PX1}" y2="{PY1}" stroke="{MUTED}" stroke-width="1.2"/>')
     for l in (1, 4, 8, 12, 16, 20, 24, 28, 32):
@@ -224,27 +226,19 @@ def simulate(k, m, M, chunks, seed):
 
 def table():
     import numpy as np
+    # (k, m, M, name, seed); the seeds are those of the first version of the table
     rows = [
-        (3, 1, None, 'p = 1/8, plain'),
-        (3, 4, 16, 'p = 1/8, minimum 4, maximum 16'),
-        (12, 1, None, 'p = 2⁻¹², plain'),
-        (12, 2048, 16384, 'p = 2⁻¹², minimum 2 KiB, maximum 16 KiB'),
-        (12, 2048, 8192, 'p = 2⁻¹², minimum 2 KiB, maximum 8 KiB'),
-        (13, 2048, 65536, 'p = 2⁻¹³, minimum 2 KiB, maximum 64 KiB'),
+        (3, 4, 16, 'p = 1/8, minimum 4, maximum 16', 20261124),
+        (12, 2048, 16384, 'p = 2⁻¹², minimum 2 KiB, maximum 16 KiB', 20261126),
+        (12, 2048, 8192, 'p = 2⁻¹², minimum 2 KiB, maximum 8 KiB', 20261127),
     ]
     N = 400_000
-    print('| Trials | Mean: law | Mean: simulated | sd: law | sd: simulated | At the maximum: law | At the maximum: simulated |')
-    print('| --- | ---: | ---: | ---: | ---: | ---: | ---: |')
-    for i, (k, m, M, name) in enumerate(rows):
+    print('| Rule | Mean: law | Mean: simulated | At the maximum: law | At the maximum: simulated |')
+    print('| --- | ---: | ---: | ---: | ---: |')
+    for k, m, M, name, seed in rows:
         p = 2.0 ** -k
-        ls = np.array(simulate(k, m, M, N, seed=20261123 + i), dtype=np.float64)
-        mu, sd = law_mean(p, m, M), law_sd(p, m, M)
-        if M is None:
-            at, atsim = '', ''
-        else:
-            at = f'{100 * (1 - p) ** (M - m):.2f} %'
-            atsim = f'{100 * float(np.mean(ls == M)):.2f} %'
-        print(f'| {name} | {mu:,.2f} | {ls.mean():,.2f} | {sd:,.2f} | {ls.std():,.2f} | {at} | {atsim} |')
+        ls = np.array(simulate(k, m, M, N, seed=seed), dtype=np.float64)
+        print(f'| {name} | {law_mean(p, m, M):,.2f} | {ls.mean():,.2f} | {100 * (1 - p) ** (M - m):.2f} % | {100 * float(np.mean(ls == M)):.2f} % |')
 
 
 if __name__ == '__main__':
@@ -253,6 +247,5 @@ if __name__ == '__main__':
         sys.exit()
     OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
     bars('law.svg', 'Geometric law, p = 1/8', 1, None, 'P(T = t) = (1 − p)ᵗ⁻¹ p')
-    bars('truncated.svg', 'Minimum 4, maximum 16, p = 1/8', 4, 16, '')
     memoryless('memoryless.svg')
     waiting('waiting.svg')

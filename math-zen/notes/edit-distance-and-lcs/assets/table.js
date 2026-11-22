@@ -1,7 +1,7 @@
 // The movable version of table.svg.
 //
 // The dynamic-programming table of kitten (rows) and sitting (columns), filled one
-// cell per Step from its three neighbours, then traced back from the bottom-right
+// cell per Step (or a row at a time with Fill row) from its three neighbours, then traced back from the bottom-right
 // corner to read off an alignment. Two tables: Levenshtein distance and longest
 // common subsequence. Play runs the rest; Reset empties the table. Nothing moves
 // until a button is pressed; reduced motion changes nothing here, since every step
@@ -18,7 +18,8 @@ const m = B.length;
 const C = 36;
 const GX = 44;
 const GY = 44;
-const GAP = 420; // between steps while playing, ms
+const GAP = 260; // between fill steps while playing, ms
+const GAP_BACK = 750; // between trace-back steps
 
 function compute(mode) {
   const T = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
@@ -90,8 +91,8 @@ function mount(img) {
   }
   const marks = svg('g');
   view.append(marks);
-  const lineA = svg('text', { x: GX, y: GY + C * (n + 1) + 32, style: 'font-family: var(--font-mono); font-size: 15px; fill: var(--color-ink)' });
-  const lineB = svg('text', { x: GX, y: GY + C * (n + 1) + 52, style: 'font-family: var(--font-mono); font-size: 15px; fill: var(--color-ink)' });
+  const lineA = svg('text', { x: GX + C * (m + 1), y: GY + C * (n + 1) + 30, 'text-anchor': 'end', style: 'font-family: var(--font-mono); font-size: 17px; white-space: pre; fill: var(--color-ink)' });
+  const lineB = svg('text', { x: GX + C * (m + 1), y: GY + C * (n + 1) + 52, 'text-anchor': 'end', style: 'font-family: var(--font-mono); font-size: 17px; white-space: pre; fill: var(--color-ink)' });
   view.append(lineA, lineB);
 
   const options = html('div', 'live-options');
@@ -108,6 +109,7 @@ function mount(img) {
   const controls = html('div', 'live-controls');
   const button = (label) => { const b = html('button', null, label); b.type = 'button'; controls.append(b); return b; };
   const step = button('Step');
+  const rowButton = button('Fill row');
   const play = button('Play');
   const reset = button('Reset');
   const say = html('p', 'live-say');
@@ -168,7 +170,7 @@ function mount(img) {
         if (f.diag === best) arrow(i - 1, j - 1, i, j, a === b ? 'goal' : 'rule');
         if (f.up === best) arrow(i - 1, j, i, j, 'rule');
         if (f.left === best) arrow(i, j - 1, i, j, 'rule');
-        words = `D[${i}][${j}], ${A.slice(0, i)} against ${B.slice(0, j)}: ${a === b ? `keep ${a}` : `substitute ${a} by ${b}`} ${f.diag}, delete ${a} ${f.up}, insert ${b} ${f.left}. The minimum is ${best}.`;
+        words = `D[${i}][${j}], ${A.slice(0, i)} against ${B.slice(0, j)}: ${a === b ? `keep ${a}` : `substitute ${a} by ${b}`} → ${f.diag}, delete ${a} → ${f.up}, insert ${b} → ${f.left}. The minimum is ${best}.`;
       } else {
         if (f.same) arrow(i - 1, j - 1, i, j, 'goal');
         else {
@@ -181,41 +183,53 @@ function mount(img) {
       }
       if (at === FILL) words += ` The corner holds ${mode === 'lev' ? 'the edit distance' : 'the LCS length'}, ${T[n][m]}. Step on to trace an optimal path back.`;
     }
+    let top = '';
+    let bottom = '';
     if (traced > 0) {
-      const part = path.slice(path.length - traced);
+      const first = path.length - traced; // the earliest path cell shown
+      const part = path.slice(first);
       for (const [i, j] of part) {
         cells[i][j].rect.style.fill = 'var(--color-plot-goal)';
         cells[i][j].rect.style.fillOpacity = '0.22';
       }
-      for (let k = path.length - traced; k + 1 < path.length; k += 1) {
+      let kept = '';
+      for (let k = first; k + 1 < path.length; k += 1) {
         const [i0, j0] = path[k];
         const [i1, j1] = path[k + 1];
         const keep = i1 > i0 && j1 > j0 && A[i1 - 1] === B[j1 - 1];
         arrow(i0, j0, i1, j1, keep ? 'goal' : 'rule');
-      }
-      words = traced < path.length
-        ? 'Trace back: from each cell, go to a neighbour it was computed from. A diagonal step pairs two letters; a vertical step deletes a letter of kitten, a horizontal one inserts a letter of sitting.'
-        : '';
-    }
-    let top = '';
-    let bottom = '';
-    if (traced === path.length) {
-      let kept = '';
-      for (let k = 0; k + 1 < path.length; k += 1) {
-        const [i0, j0] = path[k];
-        const [i1, j1] = path[k + 1];
         top += i1 > i0 ? A[i1 - 1] : '-';
         bottom += j1 > j0 ? B[j1 - 1] : '-';
-        if (i1 > i0 && j1 > j0 && A[i1 - 1] === B[j1 - 1]) kept += A[i1 - 1];
+        if (keep) kept += A[i1 - 1];
       }
-      words = mode === 'lev'
-        ? `The path is an alignment of cost ${data.T[n][m]}: two substitutions (k→s, e→i) and one insertion (g).`
-        : `The diagonal steps on equal letters spell a longest common subsequence, ${kept}, of length ${data.T[n][m]}.`;
+      if (traced === 1) {
+        words = `Walk back from the corner, ${mode === 'lev' ? 'D' : 'L'}[${n}][${m}] = ${T[n][m]}, each time to a neighbour this cell was computed from. The line-up grows below, from its last column.`;
+      } else {
+        const [i0, j0] = path[first];
+        const [i1, j1] = path[first + 1];
+        const a = A[i1 - 1];
+        const b = B[j1 - 1];
+        let what;
+        if (i1 > i0 && j1 > j0) {
+          what = a === b ? (mode === 'lev' ? `diagonal: keep ${a}` : `diagonal: ${a} is in the LCS`) : `diagonal: substitute ${a} by ${b}`;
+        } else if (i1 > i0) {
+          what = mode === 'lev' ? `up: delete ${a}` : `up: ${a} is left out`;
+        } else {
+          what = mode === 'lev' ? `left: insert ${b}` : `left: ${b} is left out`;
+        }
+        words = `${what}.`;
+        if (traced === path.length) {
+          words += mode === 'lev'
+            ? ` Done: an alignment of cost ${T[n][m]}, two substitutions (k→s, e→i) and one insertion (g).`
+            : ` Done: the diagonal steps on equal letters spell an LCS, ${kept}, of length ${T[n][m]}.`;
+        }
+      }
     }
     lineA.textContent = top ? `A  ${top}` : '';
     lineB.textContent = bottom ? `B  ${bottom}` : '';
     if (say.textContent !== words) say.textContent = words;
     step.disabled = at >= total;
+    rowButton.disabled = at >= FILL;
   }
 
   function stop() { playing = false; clearTimeout(timer); play.textContent = 'Play'; }
@@ -224,8 +238,9 @@ function mount(img) {
     at += 1;
     draw();
     if (at >= total) { stop(); draw(); return; }
-    timer = setTimeout(tick, GAP);
+    timer = setTimeout(tick, at >= FILL ? GAP_BACK : GAP);
   }
+  rowButton.addEventListener('click', () => { stop(); if (at < FILL) at = Math.min(FILL, (Math.floor(at / m) + 1) * m); draw(); });
   step.addEventListener('click', () => { stop(); if (at < total) at += 1; draw(); });
   play.addEventListener('click', () => {
     if (playing) { stop(); return; }

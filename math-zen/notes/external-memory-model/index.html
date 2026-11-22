@@ -14,6 +14,10 @@
     <link rel="stylesheet" href="../../styles.css">
     <script src="../../assets/peek.js" defer></script>
     <script src="../../assets/zen.js" defer></script>
+    <script type="module" src="assets/ladder.js"></script>
+    <script type="module" src="assets/scan.js"></script>
+    <script type="module" src="assets/search.js"></script>
+    <script type="module" src="assets/timeline.js"></script>
   </head>
   <body class="math">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,9 +39,9 @@
         <div>
           <p class="eyebrow">Note</p>
           <h1>The External-Memory Model</h1>
-          <p class="page-tags"><span class="tag tag-planned">Planned</span></p>
+          <p class="page-tags"><span class="tag tag-draft">Draft</span></p>
           <p class="paper-meta"><span>Algorithms &amp; Data Structures</span></p>
-          <p class="draft-note">Memory and Disk, Algorithms corner. A placeholder: what the note will cover.</p>
+          <p class="draft-note">Why programs that work on data from disk count block reads instead of instructions: the memory hierarchy in real numbers, blocks of B items, the cost of a scan and of a search, sequential against random reads, and why databases use fixed-size pages.</p>
         </div>
         <!-- This page's one mascot gesture. -->
         <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
@@ -45,55 +49,290 @@
 
       <div class="paper-layout container">
         <article class="prose">
-          <h2 id="what-it-is">What it is</h2>
-          <p>Cost counted in blocks moved between disk and memory, not in instructions: memory of M bytes, blocks of B bytes, and why a tree on disk should be wide and shallow.</p>
-          <h2 id="picture">Picture</h2>
-          <p>Play a lookup in a binary tree and in a B-tree over the same strip of disk blocks, counting block reads; a slider changes the block size. It moves only when you press Play.</p>
+          <h2 id="the-idea">The idea</h2>
+          <p>The usual way to judge an algorithm is to count its steps: comparisons, additions, loads from memory. That works while the data is in memory. Once it is on a disk, one read from the disk costs as much as about 450 loads from RAM, or 55,000 loads from the fastest cache, and the steps stop mattering. What matters is how many times the program goes to the disk, and the disk always answers with a whole block.</p>
+          <p>So the <strong>external-memory model</strong> counts only that: blocks moved between disk and memory. This note shows where the model comes from, with numbers measured on a Mac, and what it says about scanning and searching. The database lessons, &quot;Building a SQLite&quot;, count their cost in page reads for this reason, and link here.</p>
+          <h2 id="the-memory-hierarchy">The memory hierarchy</h2>
+          <p>A computer keeps data in several places at once, each larger and slower than the one before: small caches beside each processor core, RAM, and storage, today usually an SSD. The operating system also keeps recently read parts of files in spare RAM, its <strong>page cache</strong>, so that reading them again does not go to the SSD.</p>
+          <p>Press Step to go down the ladder. The bars are on a log scale: each grid line is ten times slower than the one before.</p>
+          <p><img src="assets/ladder.svg" alt="The memory hierarchy on a log scale, top to bottom: L1 cache, 128 KiB a core, 1.5 ns a random load; L2 cache, 16 MiB, 9 ns; RAM, 36 GiB, about 0.2 µs; the OS page cache, part of RAM, 1.6 µs for a 4 KiB pread; the SSD, 1 TB, 86 µs for a random 4 KiB pread; a hard disk, about 8 ms a seek. All but the disk are measured on an Apple M3 Max in 2026; open marks are the classic table of 2001 (0.5 ns, 7 ns, 100 ns, 8 ms) and about 2012 for the SSD (150 µs)." width="340" height="316" data-live="ladder" decoding="async"></p>
+          <section class="result" aria-labelledby="latency-numbers">
+          <blockquote>
+          <p id="latency-numbers" class="point"><strong>Latency numbers:</strong> one access at a random place costs about 1 ns in the L1 cache, 10 ns in L2, 100 to 200 ns in RAM, a few µs for a file read served by the OS page cache, about 100 µs from an SSD and about 10 ms from a hard disk. Each step down is roughly 10 to 100 times slower; from RAM to the SSD it is about 450 times.</p>
+          </blockquote>
+          <p>If an L1 load took one second, a RAM load would take about 2 minutes, a read from the page cache 17 minutes, a read from the SSD 15 hours, and a hard disk seek 60 days.</p>
+          <p><strong>SSDs changed the numbers.</strong> The models and the databases were designed for spinning disks, where each random read waits for an arm to move and the platter to turn: milliseconds. An SSD has no moving parts and answers a random read in tens of microseconds, about a hundred times sooner. But RAM did not get faster by the same factor, so a read from storage still costs hundreds of RAM loads, and the model still holds.</p>
+          <p><strong>Where the OS page cache fits.</strong> A <code>pread</code> does not go straight to the SSD: the kernel first looks in its page cache. If the page is there because something read it recently, the call copies it from RAM, 1.4 to 1.8 µs here, fifty times less than the 86 µs of a read from the SSD. In the model below, M is then all the RAM that holds the data, and only a read that misses every cache is a block read. That is why the lessons count page reads, the calls that may go to the disk, and say whether a timing was taken with a cold or a warm cache. Even a cache hit in the kernel costs a system call and a 4 KiB copy, so <a class="note-link" id="uses-building-sqlite-09-pager-and-page-cache" href="../../notes/building-sqlite-09-pager-and-page-cache/">Lesson 9</a> builds minisql's own cache, the pager, which hands back a page it already holds without either.</p>
+          <details>
+          <summary>The numbers in a table, and how they were measured</summary>
+          <table>
+          <thead>
+          <tr>
+          <th>Level</th>
+          <th>Size on this Mac</th>
+          <th>Moves data in</th>
+          <th>One access, measured here</th>
+          <th>Classic table</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>L1 cache</td>
+          <td>128 KiB a core</td>
+          <td>lines of 128 B</td>
+          <td>1.5 ns, random load</td>
+          <td>0.5 ns (2001)</td>
+          </tr>
+          <tr>
+          <td>L2 cache</td>
+          <td>16 MiB for 5 cores</td>
+          <td>lines of 128 B</td>
+          <td>9.3 ns, random load</td>
+          <td>7 ns (2001)</td>
+          </tr>
+          <tr>
+          <td>RAM</td>
+          <td>36 GiB</td>
+          <td>lines of 128 B</td>
+          <td>150 to 230 ns, random load</td>
+          <td>100 ns (2001)</td>
+          </tr>
+          <tr>
+          <td>OS page cache</td>
+          <td>part of RAM</td>
+          <td>pages of 16 KiB</td>
+          <td>1.4 to 1.8 µs, 4 KiB <code>pread</code></td>
+          <td>none</td>
+          </tr>
+          <tr>
+          <td>SSD</td>
+          <td>1 TB</td>
+          <td>blocks of 4 KiB</td>
+          <td>86 µs, random 4 KiB <code>pread</code></td>
+          <td>150 µs (~2012)</td>
+          </tr>
+          <tr>
+          <td>Hard disk</td>
+          <td>none here</td>
+          <td>sectors</td>
+          <td>not measured</td>
+          <td>8 ms a seek (2001), 10 ms (~2012)</td>
+          </tr>
+          </tbody>
+          </table>
+          <p><strong>Where the numbers come from.</strong> The &quot;classic&quot; column is the table in Peter Norvig's essay &quot;Teach Yourself Programming in Ten Years&quot; (2001), and, for the SSD, the &quot;Latency Numbers Every Programmer Should Know&quot; table credited to Jeff Dean, with figures from about 2012. The measured column is a small C program run twice on an Apple M3 Max with 36 GiB of RAM and a 1 TB Apple SSD, macOS 26.4.1, on 23 November 2026, each figure the median of three runs. The cache and RAM rows follow a chain of pointers in random order through 32 KiB, 2 MiB and 1 GiB of memory, so that each load must wait for the one before; the RAM figure includes finding the memory page as well as the load. The SSD rows read a 2 GiB file with <code>pread</code> after <code>fcntl(F_NOCACHE)</code>, which asks macOS not to keep the file's data in its page cache, so each read goes to the drive; they issue one read at a time, while an SSD can serve many at once. The page cache row reads the same file after reading it whole twice.</p>
+          </details>
+          </section>
+          <h2 id="memory-moves-in-blocks">Memory moves in blocks</h2>
+          <p>No level of the ladder hands over a single byte. The caches move <strong>lines</strong> of 128 bytes; the operating system manages memory and its page cache in <strong>pages</strong> of 16 KiB on this Mac; the SSD reads and writes <strong>blocks</strong> of 4 KiB; a SQLite file is cut into pages of 4 KiB. Ask for one byte, and the whole block that holds it comes along.</p>
+          <section class="result" aria-labelledby="blocks">
+          <blockquote>
+          <p id="blocks" class="point"><strong>Blocks:</strong> memory and storage move data in fixed-size blocks of B bytes. Reading one byte brings in the whole block that holds it, so one block read costs about the same whether the program uses 1 byte of it or all B.</p>
+          </blockquote>
+          <p>Measured on the same SSD, reads at random places with the page cache bypassed:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Bytes asked for</th>
+          <th>Time per read</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>1</td>
+          <td>113 to 116 µs</td>
+          </tr>
+          <tr>
+          <td>4 KiB</td>
+          <td>86 µs</td>
+          </tr>
+          <tr>
+          <td>16 KiB</td>
+          <td>111 to 113 µs</td>
+          </tr>
+          <tr>
+          <td>64 KiB</td>
+          <td>161 µs</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Asking for one byte was slower than asking for 4 KiB: 113 to 116 µs against 86 µs, about what 16 KiB cost. Why is a guess: perhaps the system fetched a whole 16 KiB memory page to hand back one byte. Either way a byte never came cheaper than a block. Sixteen times the bytes, from 4 KiB to 64 KiB, cost less than twice the time. What a read costs is mostly the trip, not the bytes it carries.</p>
+          </section>
+          <h2 id="the-model">The model</h2>
+          <p><img src="assets/model.svg" alt="The external-memory model. Above, the CPU and a memory that holds M items, drawn as M/B = 4 slots of one block each. Below, the disk: N items in N/B blocks of B items. An arrow carries one whole block between them; each block moved costs 1. Work on items already in memory costs nothing." width="340" height="214" loading="lazy" decoding="async"></p>
+          <p>Alok Aggarwal and Jeffrey Vitter turned this into a model in 1988. It keeps only two levels, a memory and a disk, and only what makes the disk different: it is read in blocks, and reading is what costs.</p>
+          <section class="result" aria-labelledby="io-cost">
+          <blockquote>
+          <p id="io-cost" class="point"><strong>I/O cost:</strong> in the external-memory model, the data is N items on a disk, stored in blocks of B items, and memory holds M items, that is M/B blocks. An algorithm's cost is the number of blocks it moves between disk and memory, reads and writes; anything it does with items already in memory is free.</p>
+          </blockquote>
+          <p>N, M and B are counted in the same unit, items: with bytes as items, memory is M bytes and a block is B bytes; with rows of a table, a block is a page and B the rows that fit in it. The model ignores the CPU entirely, which is fair when one block read costs as much as tens of thousands of loads from the cache. The paper also lets several blocks move at once; here one block moves at a time. Its main result is the cost of sorting, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mfrac><mi>N</mi><mi>B</mi></mfrac><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mrow><mi>M</mi><mi mathvariant="normal">/</mi><mi>B</mi></mrow></msub><mfrac><mi>N</mi><mi>B</mi></mfrac><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\Theta\big(\frac{N}{B}\log_{M/B}\frac{N}{B}\big)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.2915em;vertical-align:-0.4191em;"></span><span class="mord">Θ</span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2809em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">M</span><span class="mord mtight">/</span><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4191em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span> block moves, which is what an external merge sort achieves.</p>
+          <p><strong>Letters in the database lessons.</strong> There a block is a page of P bytes, 4,096 by default, and some letters mean other things:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>This note</th>
+          <th>In the lessons</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>B, items in a block</td>
+          <td>r, rows in a leaf page, or f, children of an interior page</td>
+          </tr>
+          <tr>
+          <td>M/B, memory counted in blocks</td>
+          <td>B, pages in minisql's own cache</td>
+          </tr>
+          <tr>
+          <td>N/B, the data counted in blocks</td>
+          <td>about M, pages in the file</td>
+          </tr>
+          </tbody>
+          </table>
+          </section>
+          <h2 id="scanning">Scanning</h2>
+          <p>The simplest thing to do with data on disk is to read all of it, in order. Press Step to read one block in both rows: the top scan uses every item, the bottom one only one item per block.</p>
+          <p><img src="assets/scan.svg" alt="A scan of 48 items stored 8 to a block, 6 blocks. Top: every item is used, 48 items. Bottom: one item per block is used, 6 items. Both read the same 6 blocks, because a block is read whole either way." width="340" height="202" data-live="scan" decoding="async"></p>
+          <section class="result" aria-labelledby="scan">
+          <blockquote>
+          <p id="scan" class="point"><strong>Scan:</strong> reading N items stored one after another costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil N/B \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">⌉</span></span></span></span> block reads, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(N/B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span>, whatever the program does with each item, and needs only one block of memory at a time.</p>
+          </blockquote>
+          <p>In the 45 MB test file of the database lessons, big.db, a table of 400,000 rows fills 11,111 leaf pages of 36 or 37 rows each, plus 29 interior pages. Counting its rows reads those 11,140 pages, not 400,000: B is about 36 here. The bottom row of the picture is the other lesson: a query that wants one value from each page still reads every page.</p>
+          </section>
+          <h2 id="searching">Searching</h2>
+          <p>Finding one item in a sorted file is where block counting changes the answer. Binary search halves the range at every probe, so in memory it needs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>N</mi></mrow><annotation encoding="application/x-tex">\log_2 N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> probes. On disk, each probe that lands in a block not yet read costs a read, and the first probes are far apart. Only near the end, once the range is narrower than one block, do the probes fall into a block already in memory.</p>
+          <p>A <a class="note-link" id="uses-b-trees" href="../../notes/b-trees/">B-tree</a> puts many keys in each node and makes each node one block, so one read chooses among B subtrees instead of two. Press Play to run the same lookup both ways over the same blocks, and move the sliders to change the block size and the key.</p>
+          <p><img src="assets/search.svg" alt="Finding key 45 among keys 1 to 64 stored 4 to a block, 16 blocks. Top: binary search over the sorted file probes positions 32, 48, 40, 44, 46 and 45; the first four probes land in four different blocks, and the last two in a block already read, so it reads 4 blocks. Bottom: a B-tree whose nodes are blocks of 4: the root, one block of the level below, and one leaf, 3 block reads." width="340" height="304" data-live="search" decoding="async"></p>
+          <section class="result" aria-labelledby="search">
+          <blockquote>
+          <p id="search" class="point"><strong>Search:</strong> binary search over a sorted file of N items reads about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log_2(N/B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span> blocks, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(\log_2(N/B))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">))</span></span></span></span>: only its last <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>B</mi></mrow><annotation encoding="application/x-tex">\log_2 B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> probes share a block. A B-tree whose nodes are blocks of about B keys reads one block per level, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(\log_B N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span></span></span></span>.</p>
+          </blockquote>
+          <p>With 64 keys the two are close. With real sizes they are not. Take rows that fit 36 to a 4 KiB page, as in big.db, and interior pages with about 384 children, which is what big.db's 29 interior pages hold on average. With r = 36 rows per leaf and f = 384 children, binary search reads <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>r</mi><mo stretchy="false">)</mo><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil \log_2(N/r) \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)⌉</span></span></span></span> pages and the B-tree <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mo stretchy="false">⌈</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>f</mi></msub><mo stretchy="false">(</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>r</mi><mo stretchy="false">)</mo><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">1 + \lceil \log_f(N/r) \rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1302em;vertical-align:-0.3802em;"></span><span class="mopen">⌈</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3802em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)⌉</span></span></span></span>, one per interior level and one leaf:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Rows N</th>
+          <th>Leaf pages</th>
+          <th>Binary search over the sorted rows</th>
+          <th>B-tree</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>400,000 (big.db)</td>
+          <td>11,111</td>
+          <td>14</td>
+          <td>3</td>
+          </tr>
+          <tr>
+          <td>10,000,000</td>
+          <td>277,778</td>
+          <td>19</td>
+          <td>4</td>
+          </tr>
+          <tr>
+          <td>1,000,000,000</td>
+          <td>27,777,778</td>
+          <td>25</td>
+          <td>4</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>For big.db the B-tree height of 3 is also the real one, read from SQLite's <code>dbstat</code> table, and running the binary search over all 400,000 rows reads 13.3 pages on average and 15 at most. At 86 µs per read from the SSD, 14 reads take 1.2 ms and 3 take 0.26 ms. In practice the root and the interior level are almost always in a cache, so a lookup in big.db reads one page from the disk.</p>
+          <p><strong>Why wide and shallow wins.</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo>=</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>N</mi><mi mathvariant="normal">/</mi><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>B</mi></mrow><annotation encoding="application/x-tex">\log_B N = \log_2 N / \log_2 B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span>, so a node with 384 children does the work of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mn>384</mn><mo>≈</mo><mn>8.6</mn></mrow><annotation encoding="application/x-tex">\log_2 384 \approx 8.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">384</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8.6</span></span></span></span> halvings in one read. The search among the 384 keys inside the node is a binary search in memory, about 9 comparisons, which the model counts as free and which takes nanoseconds next to the microseconds of the read. So a disk-based tree should be as wide as a block allows, and its height grows by one only when N grows by a factor of B. The B-trees note gives the exact <a class="note-link" href="../../notes/b-trees/#height-bound">height bound</a>, how <a class="note-link" href="../../notes/b-trees/#insert-split">splits</a> keep every leaf at the same depth as the tree grows, and why the <a class="note-link" href="../../notes/b-trees/#b-plus-tree">B+ tree</a> keeps rows only in its leaves, which makes interior pages hold more children still.</p>
+          <p>A range query also profits: after one descent the m results sit next to each other in the leaves, so it reads <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo>+</mo><mi>m</mi><mi mathvariant="normal">/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">\log_B N + m/B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> blocks, not <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> separate lookups.</p>
+          </section>
+          <h2 id="sequential-and-random-reads">Sequential and random reads</h2>
+          <p>The model charges one for every block. Real devices do not: reading blocks in the order they sit on the device costs much less per block than reading the same blocks at scattered places. Press Play to read the same 1 MiB from the SSD three ways.</p>
+          <p><img src="assets/timeline.svg" alt="One MiB read from the SSD three ways, with the OS cache bypassed. 256 random 4 KiB reads take 22 ms; 256 sequential 4 KiB reads take 6.9 ms; one sequential 1 MiB read takes 0.36 ms, 60 times faster than the random reads." width="340" height="244" data-live="timeline" decoding="async"></p>
+          <section class="result" aria-labelledby="sequential-vs-random">
+          <blockquote>
+          <p id="sequential-vs-random" class="point"><strong>Sequential against random:</strong> a read at a random place pays a fixed price, the trip, before any data moves; reads in order pay it once for many blocks. On this SSD a random 4 KiB read took 86 µs, a sequential one 27 µs, and a 4 KiB share of one sequential 1 MiB read 1.4 µs, sixty times less than the random read.</p>
+          </blockquote>
+          <p>Measured: 4 KiB reads in order, 25 to 30 µs each; a 1 MiB read, 358 to 369 µs, which is 2.8 to 2.9 GB/s. Read whole in 1 MiB pieces, big.db's 45 MB take about 16 ms; read as 11,141 pages in random order, one at a time, they take about a second. On a hard disk the gap is wider, and every number is larger: with the 2001 table's figures a seek costs 8 ms, while reading a whole megabyte in order costs 20 ms, so a random 4 KiB read costs about a hundred times its share of a sequential one.</p>
+          <p>So external-memory algorithms read in order when they can. A scan reads its blocks one after another, and the operating system notices and reads ahead. A B+ tree's leaves hold neighbouring keys, so a range is a run of leaf reads. And a plan that reads many scattered pages, such as going back from an index to the table once for every row it finds, can lose to a plain scan that reads more pages, but in order.</p>
+          </section>
+          <h2 id="why-pages-have-a-fixed-size">Why pages have a fixed size</h2>
+          <p>A database or a file system cuts its storage into pages of one size, a power of two, aligned to the device's blocks. SQLite's page is 4,096 bytes by default, one SSD block; APFS, the file system of this Mac, allocates in blocks of 4,096 bytes as well. The reasons follow from the model:</p>
+          <ul>
+          <li><strong>One page, one read.</strong> A page that is a whole number of device blocks and starts on a block boundary never straddles two blocks, so reading it is one read, never two. A page of 4,000 bytes would sometimes cross a block boundary and cost two.</li>
+          <li><strong>A page number is an address.</strong> With one size P, page p starts at byte <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">(p - 1)P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>, found by arithmetic, with no table of where each page begins (<a class="note-link" id="uses-building-sqlite-01-file-and-pages" href="../../notes/building-sqlite-01-file-and-pages/#pages">Lesson 1</a>).</li>
+          <li><strong>Every page fits every slot.</strong> A cache of pages, the operating system's or the program's own, is an array of equal slots; any page can go in any slot, and a freed page can be reused for anything.</li>
+          </ul>
+          <p>The size is a trade-off. Bigger pages make the tree wider and lower and a scan cheaper per byte, but every random read then moves more bytes the query does not need, and every change rewrites a bigger page: a random 64 KiB read took 161 µs here, against 86 µs for 4 KiB.</p>
           <h2 id="cost">Cost</h2>
+          <p>Sizes: N items, stored B to a block; memory of M items; m results of a range query; k items fetched one by one. Time is counted in blocks moved between disk and memory; work on items in memory is free in the model, and nanoseconds against the microseconds of a read in practice.</p>
           <table>
           <thead>
           <tr>
           <th>Operation</th>
-          <th>Time</th>
+          <th>Time (block reads)</th>
           <th>Space</th>
           <th>Case</th>
           </tr>
           </thead>
           <tbody>
           <tr>
+          <td>Read the block at a known position, such as page p</td>
+          <td>1</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span></td>
+          <td>exact</td>
+          </tr>
+          <tr>
           <td>Scan N items</td>
-          <td>Θ(N/B) block reads</td>
-          <td>O(B)</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(N/B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span></td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span></td>
           <td>worst</td>
           </tr>
           <tr>
-          <td>Binary search of a sorted file</td>
-          <td>Θ(log(N/B)) block reads</td>
-          <td>O(B)</td>
+          <td>Binary search a sorted file</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>N</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(\log_2(N/B))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">))</span></span></span></span></td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span></td>
           <td>worst</td>
           </tr>
           <tr>
           <td>B-tree search</td>
-          <td>Θ(log_B N) block reads</td>
-          <td>O(B log_B N)</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(\log_B N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span></span></span></span></td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>B</mi><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(B \log_B N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span></span></span></span> if the path is kept, else <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span></td>
           <td>worst</td>
           </tr>
           <tr>
-          <td>Range of m results</td>
-          <td>Θ(log_B N + m/B) block reads</td>
-          <td>O(B log_B N)</td>
+          <td>Range of m results from a B-tree</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo>+</mo><mi>m</mi><mi mathvariant="normal">/</mi><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Theta(\log_B N + m/B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Θ</span><span class="mopen">(</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span></td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>B</mi><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(B \log_B N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span></span></span></span></td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Fetch k items stored at scattered places</td>
+          <td>up to k</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span></td>
+          <td>worst</td>
+          </tr>
+          <tr>
+          <td>Sort N items (Aggarwal and Vitter)</td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mfrac><mi>N</mi><mi>B</mi></mfrac><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mrow><mi>M</mi><mi mathvariant="normal">/</mi><mi>B</mi></mrow></msub><mfrac><mi>N</mi><mi>B</mi></mfrac><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\Theta\big(\frac{N}{B}\log_{M/B}\frac{N}{B}\big)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.2915em;vertical-align:-0.4191em;"></span><span class="mord">Θ</span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2809em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">M</span><span class="mord mtight">/</span><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4191em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span></td>
+          <td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(M)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mclose">)</span></span></span></span></td>
           <td>worst</td>
           </tr>
           </tbody>
           </table>
+          <p>The reads dominate everything else, and among reads the random ones dominate: on this SSD one random 4 KiB read costs 86 µs, sixty times its share of a sequential read; on a hard disk a seek alone costs milliseconds. A warm cache can make a read cost a microsecond or less, which is why a measurement always says whether the cache was cold.</p>
+          <h2 id="references">References</h2>
+          <ol>
+          <li>Alok Aggarwal and Jeffrey Scott Vitter. &quot;The Input/Output Complexity of Sorting and Related Problems.&quot; <em>Communications of the ACM</em> 31(9), 1988, pp. 1116–1127. <a href="https://doi.org/10.1145/48529.48535" target="_blank" rel="noopener noreferrer">doi:10.1145/48529.48535</a></li>
+          <li>Peter Norvig. &quot;Teach Yourself Programming in Ten Years.&quot; 2001, the table &quot;Approximate timing for various operations on a typical PC&quot;. <a href="https://norvig.com/21-days.html" target="_blank" rel="noopener noreferrer">norvig.com/21-days.html</a></li>
+          <li>&quot;Latency Numbers Every Programmer Should Know&quot;, credited to Jeff Dean, originally by Peter Norvig; figures from about 2012. <a href="https://gist.github.com/jboner/2841832" target="_blank" rel="noopener noreferrer">gist.github.com/jboner/2841832</a></li>
+          <li>SQLite. <em>Database File Format</em>, section 1.3, &quot;Pages&quot;. <a href="https://www.sqlite.org/fileformat2.html" target="_blank" rel="noopener noreferrer">sqlite.org/fileformat2.html</a></li>
+          </ol>
           <h2 id="where-it-is-used">Where it is used</h2>
           <ul>
-          <li><a class="note-link" href="../../notes/building-sqlite-01-file-and-pages/">The Database File</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-03-b-tree-pages/">B-Tree Pages</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-05-full-table-scan/">A Full Table Scan</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-08-index-lookup/">Looking Up Rows with an Index</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-09-pager-and-page-cache/">The Pager and the Page Cache</a></li>
-          <li><a class="note-link" href="../../notes/building-sqlite-18-query-planner/">A Simple Query Planner</a></li>
+          <li><a class="note-link" href="../../notes/building-sqlite-01-file-and-pages/#pages">The Database File</a>: cuts the file into pages of one size P because storage is read in <a class="self-link" href="#blocks">blocks</a>; page p starts at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">(p - 1)P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>, so reading any page is one block read at a known position.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-03-b-tree-pages/">B-Tree Pages</a>: interior pages hold about 384 children, so the table of 400,000 rows is a tree only 3 pages tall, wide and shallow because a B-tree <a class="self-link" href="#search">search</a> costs <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi></mrow><annotation encoding="application/x-tex">\log_B N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> reads; counting its rows reads all 11,140 pages, a <a class="self-link" href="#scan">scan</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-05-full-table-scan/">A Full Table Scan</a>: reads every leaf once, about N/r page reads, the cost of a <a class="self-link" href="#scan">scan</a>, and reads them in order, the cheap side of <a class="self-link" href="#sequential-vs-random">sequential against random</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-08-index-lookup/">Looking Up Rows with an Index</a>: a lookup costs one descent of the index tree and one of the table tree, B-tree <a class="self-link" href="#search">searches</a>; a range through an index goes back to the table for every row, scattered reads that make it <a class="self-link" href="#sequential-vs-random">random</a>.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-09-pager-and-page-cache/">The Pager and the Page Cache</a>: counts page reads as the model's <a class="self-link" href="#io-cost">block reads</a>, and keeps pages in its own cache because even a read served by the OS page cache costs a system call and a copy (<a class="self-link" href="#latency-numbers">latency numbers</a>).</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-18-query-planner/">A Simple Query Planner</a>: estimates the page reads of a <a class="self-link" href="#scan">scan</a> and of an index plan, made of B-tree <a class="self-link" href="#search">searches</a> and one random read per row, and picks the plan with fewer reads.</li>
+          <li><a class="note-link" href="../../notes/b-trees/#height-bound">B-Trees</a>: the height bound is this note's <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi></mrow><annotation encoding="application/x-tex">\log_B N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> search cost, with B the number of children of a node, between t and 2t; the B+ tree's range query is the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mi>B</mi></msub><mi>N</mi><mo>+</mo><mi>m</mi><mi mathvariant="normal">/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">\log_B N + m/B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2342em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> row of the <a class="self-link" href="#cost">Cost</a> table.</li>
           </ul>
         </article>
 
@@ -101,9 +340,40 @@
           <nav aria-labelledby="on-this-page">
             <h2 id="on-this-page">On this page</h2>
             <ol>
-              <li><a href="#what-it-is">What it is</a></li>
-              <li><a href="#picture">Picture</a></li>
+              <li><a href="#the-idea">The idea</a></li>
+              <li><a href="#the-memory-hierarchy">The memory hierarchy</a>
+                <ol>
+                  <li><a href="#latency-numbers">Latency numbers</a></li>
+                </ol>
+              </li>
+              <li><a href="#memory-moves-in-blocks">Memory moves in blocks</a>
+                <ol>
+                  <li><a href="#blocks">Blocks</a></li>
+                </ol>
+              </li>
+              <li><a href="#the-model">The model</a>
+                <ol>
+                  <li><a href="#io-cost">I/O cost</a></li>
+                </ol>
+              </li>
+              <li><a href="#scanning">Scanning</a>
+                <ol>
+                  <li><a href="#scan">Scan</a></li>
+                </ol>
+              </li>
+              <li><a href="#searching">Searching</a>
+                <ol>
+                  <li><a href="#search">Search</a></li>
+                </ol>
+              </li>
+              <li><a href="#sequential-and-random-reads">Sequential and random reads</a>
+                <ol>
+                  <li><a href="#sequential-vs-random">Sequential against random</a></li>
+                </ol>
+              </li>
+              <li><a href="#why-pages-have-a-fixed-size">Why pages have a fixed size</a></li>
               <li><a href="#cost">Cost</a></li>
+              <li><a href="#references">References</a></li>
               <li><a href="#where-it-is-used">Where it is used</a></li>
             </ol>
           </nav>

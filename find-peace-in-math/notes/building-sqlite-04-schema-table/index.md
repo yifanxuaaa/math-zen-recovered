@@ -61,6 +61,11 @@ Reading: File format: "Storage Of The SQL Database Schema".
 ## Items to Recheck
 
 - Placeholder. Nothing is written yet; the lesson outline is a proposal.
+- Carried over from the Lesson 3 review (the code at `minisql-03` stays as tagged):
+  - Refuse a table-interior page with no cells unless it is page 1, as `sqlite3` does. At `minisql-03`, an empty interior root counts and prints only its right-most child. Add the case to `tests/lesson-04.sh`.
+  - `btree.c` forms pointers past the page buffer before checking (`f->page + at`, `hdr + … + 2*cells`). Compare integer offsets first.
+  - The comment on `btree.c` line 32 says the read cap catches "a cycle"; the depth limit stops cycles, the read cap stops a page reached from two parents. Lesson 3's page says this is corrected in Lesson 4.
+  - `file.c` (Lesson 1) trusts a header page count larger than the file. `sqlite3` says "malformed"; refuse it too.
 
 ## Topic
 

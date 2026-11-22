@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 336" width="400" height="336" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A payload of 10,014 bytes on pages of 4,096 bytes: 1,854 on the leaf, the rest on 2 overflow pages</title>
+<desc>Row 700 of pets.db, the pet with a photo: its payload is 10,014 bytes. X = U − 35 = 4,049, M = 487, K = M + (L − M) mod (U − 4) = 1,854. So 1,854 bytes stay in the cell on page 6, followed by the number of the first overflow page, 7; page 7 holds 4,080 bytes and points to page 8, which holds the last 4,080 and points to 0.</desc>
+<defs><marker id="ovf-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5d6b60"/></marker></defs>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" id="ovf-title" font-size="15" font-weight="600">A payload of L bytes, U = 4,084</text>
+<text x="8.0" y="44.0" text-anchor="start" fill="#26392f" id="ovf-l0" font-size="13"></text>
+<text x="8.0" y="63.0" text-anchor="start" fill="#26392f" id="ovf-l1" font-size="13"></text>
+<text x="8.0" y="82.0" text-anchor="start" fill="#26392f" id="ovf-l2" font-size="13"></text>
+<text x="8.0" y="101.0" text-anchor="start" fill="#26392f" id="ovf-l3" font-size="13"></text>
+<text x="8.0" y="120.0" text-anchor="start" fill="#26392f" id="ovf-l4" font-size="13"></text>
+<text x="8.0" y="139.0" text-anchor="start" fill="#26392f" id="ovf-l5" font-size="13"></text>
+<text x="8.0" y="158.0" text-anchor="start" fill="#26392f" id="ovf-l6" font-size="13"></text>
+<text x="8.0" y="184.0" text-anchor="start" fill="#5d6b60" font-size="13">the payload, to scale:</text>
+<rect x="8.0" y="192.0" width="384.0" height="20.0" fill="#f2f4ee" id="ovf-bar" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<g id="ovf-parts"></g>
+<g id="ovf-chain"></g>
+<text x="8.0" y="328.0" text-anchor="start" fill="#5d6b60" id="ovf-foot" font-size="13"></text>
+</svg>

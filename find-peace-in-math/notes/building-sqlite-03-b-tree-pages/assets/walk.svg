@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" width="400" height="284" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The table pets as a tree: the root, page 2, above 8 leaves; the photo of row 700 on pages 7 and 8</title>
+<desc>Page 2 holds 8 child page numbers, 3, 4, 5, 6, 9, 10, 11, 12. Below it, the 8 leaves in two rows of four, with their rowids, and beside page 6 the overflow pages 7 and 8, which hold the rest of the photo of row 700.</desc>
+<defs><marker id="walk-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5d6b60"/></marker></defs>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">Table pets: a root, 8 leaves</text>
+<text x="392.0" y="20.0" text-anchor="end" fill="#26392f" id="walk-reads" font-size="13" font-weight="600">page reads: 0</text>
+<path id="walk-edge" d="" stroke="#2d6a4f" stroke-width="2.2" fill="none" opacity="0"/>
+<rect x="120.0" y="36.0" width="272.0" height="28.0" fill="#e5efe6" id="walk-p2" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="114.0" y="55.0" text-anchor="end" fill="#26392f" font-size="13" font-weight="600">page 2</text>
+<rect x="122.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot0" stroke="none" rx="2"/>
+<text x="137.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">3</text>
+<line x1="154.0" y1="40.0" x2="154.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="156.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot1" stroke="none" rx="2"/>
+<text x="171.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">4</text>
+<line x1="188.0" y1="40.0" x2="188.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="190.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot2" stroke="none" rx="2"/>
+<text x="205.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">5</text>
+<line x1="222.0" y1="40.0" x2="222.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="224.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot3" stroke="none" rx="2"/>
+<text x="239.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">6</text>
+<line x1="256.0" y1="40.0" x2="256.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="258.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot4" stroke="none" rx="2"/>
+<text x="273.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">9</text>
+<line x1="290.0" y1="40.0" x2="290.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="292.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot5" stroke="none" rx="2"/>
+<text x="307.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">10</text>
+<line x1="324.0" y1="40.0" x2="324.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="326.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot6" stroke="none" rx="2"/>
+<text x="341.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">11</text>
+<line x1="358.0" y1="40.0" x2="358.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="360.0" y="39.0" width="30.0" height="22.0" fill="none" id="walk-slot7" stroke="none" rx="2"/>
+<text x="375.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">12</text>
+<rect x="6.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p3" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="42.5" y="102.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 3</text>
+<text x="42.5" y="120.0" text-anchor="middle" fill="#26392f" font-size="13">1–222</text>
+<rect x="82.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p4" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="118.5" y="102.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 4</text>
+<text x="118.5" y="120.0" text-anchor="middle" fill="#26392f" font-size="13">223–437</text>
+<rect x="158.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p5" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="194.5" y="102.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 5</text>
+<text x="194.5" y="120.0" text-anchor="middle" fill="#26392f" font-size="13">438–653</text>
+<rect x="234.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p6" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="270.5" y="102.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 6</text>
+<text x="270.5" y="120.0" text-anchor="middle" fill="#26392f" font-size="13">654–771</text>
+<rect x="6.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p9" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="42.5" y="154.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 9</text>
+<text x="42.5" y="172.0" text-anchor="middle" fill="#26392f" font-size="13">772–986</text>
+<rect x="82.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p10" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="118.5" y="154.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 10</text>
+<text x="118.5" y="172.0" text-anchor="middle" fill="#26392f" font-size="13">987–1201</text>
+<rect x="158.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p11" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="194.5" y="154.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 11</text>
+<text x="194.5" y="172.0" text-anchor="middle" fill="#26392f" font-size="13">1202–1416</text>
+<rect x="234.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="walk-p12" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="270.5" y="154.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 12</text>
+<text x="270.5" y="172.0" text-anchor="middle" fill="#26392f" font-size="13">1417–1600</text>
+<rect x="318.0" y="84.0" width="74.0" height="44.0" fill="#f3e6d4" id="walk-p7" stroke="#5d6b60" stroke-width="1" rx="3" stroke-dasharray="3 2"/>
+<text x="355.0" y="102.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 7</text>
+<text x="355.0" y="120.0" text-anchor="middle" fill="#26392f" font-size="13">overflow</text>
+<rect x="318.0" y="136.0" width="74.0" height="44.0" fill="#f3e6d4" id="walk-p8" stroke="#5d6b60" stroke-width="1" rx="3" stroke-dasharray="3 2"/>
+<text x="355.0" y="154.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 8</text>
+<text x="355.0" y="172.0" text-anchor="middle" fill="#26392f" font-size="13">overflow</text>
+<path d="M307.0 106.0 L316.0 106.0" stroke="#5d6b60" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#walk-arrow)"/>
+<path d="M355.0 128.0 L355.0 134.0" stroke="#5d6b60" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#walk-arrow)"/>
+<text x="8.0" y="210.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">the cursor's stack</text>
+<rect x="8.0" y="248.0" width="194.0" height="24.0" fill="#ffffff" id="walk-f0" stroke="#d3d9c6" stroke-width="1" rx="3" opacity="0.35"/>
+<text x="14.0" y="265.0" text-anchor="start" fill="#26392f" id="walk-ft0" font-size="13"></text>
+<rect x="8.0" y="220.0" width="194.0" height="24.0" fill="#ffffff" id="walk-f1" stroke="#d3d9c6" stroke-width="1" rx="3" opacity="0.35"/>
+<text x="14.0" y="237.0" text-anchor="start" fill="#26392f" id="walk-ft1" font-size="13"></text>
+<text x="212.0" y="210.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">printed by .rows</text>
+<text x="212.0" y="234.0" text-anchor="start" fill="#26392f" id="walk-rows" font-size="13">rows: 0</text>
+<text x="212.0" y="254.0" text-anchor="start" fill="#2d6a4f" id="walk-line" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+<text x="212.0" y="274.0" text-anchor="start" fill="#5d6b60" id="walk-note" font-size="13"></text>
+</svg>

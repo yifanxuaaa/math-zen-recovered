@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 316" width="340" height="316" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The memory hierarchy on a log scale, top to bottom: L1 cache, 128 KiB a core, 1.5 ns a random load; L2 cache, 16 MiB, 9 ns; RAM, 36 GiB, about 0.2 µs; the OS page cache, part of RAM, 1.6 µs for a 4 KiB pread; the SSD, 1 TB, 86 µs for a random 4 KiB pread; a hard disk, about 8 ms a seek. All but the disk are measured on an Apple M3 Max in 2026; open marks are the classic table of 2001 (0.5 ns, 7 ns, 100 ns, 8 ms) and about 2012 for the SSD (150 µs). Each rung is 6 to 50 times slower than the one above.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">The memory hierarchy, fast to slow</text>
+<line x1="112.0" y1="44.0" x2="112.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<line x1="136.0" y1="44.0" x2="136.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="136.0" y="40.0" text-anchor="middle" fill="#5d6b60" font-size="9">1 ns</text>
+<line x1="160.0" y1="44.0" x2="160.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<line x1="184.0" y1="44.0" x2="184.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<line x1="208.0" y1="44.0" x2="208.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="208.0" y="40.0" text-anchor="middle" fill="#5d6b60" font-size="9">1 µs</text>
+<line x1="232.0" y1="44.0" x2="232.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<line x1="256.0" y1="44.0" x2="256.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<line x1="280.0" y1="44.0" x2="280.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="280.0" y="40.0" text-anchor="middle" fill="#5d6b60" font-size="9">1 ms</text>
+<line x1="304.0" y1="44.0" x2="304.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<line x1="328.0" y1="44.0" x2="328.0" y2="284.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="12.0" y="60.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">L1 cache</text>
+<text x="12.0" y="73.0" text-anchor="start" fill="#5d6b60" font-size="9">128 KiB a core</text>
+<rect x="112.0" y="51.0" width="28.6" height="11.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<path d="M128.8 49.0L132.8 56.5L128.8 64.0L124.8 56.5Z" fill="#ffffff" stroke="#b2573f" stroke-width="1.3"/>
+<text x="112.0" y="75.0" text-anchor="start" fill="#26392f" font-size="9">1.55 ns a random load   (then: 0.5 ns)</text>
+<text x="12.0" y="100.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">L2 cache</text>
+<text x="12.0" y="113.0" text-anchor="start" fill="#5d6b60" font-size="9">16 MiB</text>
+<rect x="112.0" y="91.0" width="47.2" height="11.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<path d="M156.3 89.0L160.3 96.5L156.3 104.0L152.3 96.5Z" fill="#ffffff" stroke="#b2573f" stroke-width="1.3"/>
+<text x="112.0" y="115.0" text-anchor="start" fill="#26392f" font-size="9">9.3 ns a random load   (then: 7 ns)</text>
+<text x="12.0" y="140.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">RAM</text>
+<text x="12.0" y="153.0" text-anchor="start" fill="#5d6b60" font-size="9">36 GiB</text>
+<rect x="112.0" y="131.0" width="78.7" height="11.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<path d="M184.0 129.0L188.0 136.5L184.0 144.0L180.0 136.5Z" fill="#ffffff" stroke="#b2573f" stroke-width="1.3"/>
+<text x="112.0" y="155.0" text-anchor="start" fill="#26392f" font-size="9">190 ns a random load   (then: 100 ns)</text>
+<text x="12.0" y="180.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">OS page cache</text>
+<text x="12.0" y="193.0" text-anchor="start" fill="#5d6b60" font-size="9">part of RAM</text>
+<rect x="112.0" y="171.0" width="100.9" height="11.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<text x="112.0" y="195.0" text-anchor="start" fill="#26392f" font-size="9">1.6 µs a 4 KiB pread</text>
+<text x="12.0" y="220.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">SSD</text>
+<text x="12.0" y="233.0" text-anchor="start" fill="#5d6b60" font-size="9">1 TB</text>
+<rect x="112.0" y="211.0" width="142.4" height="11.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<path d="M260.2 209.0L264.2 216.5L260.2 224.0L256.2 216.5Z" fill="#ffffff" stroke="#b2573f" stroke-width="1.3"/>
+<text x="112.0" y="235.0" text-anchor="start" fill="#26392f" font-size="9">86 µs a 4 KiB pread   (then: 150 µs)</text>
+<text x="12.0" y="260.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">Hard disk</text>
+<text x="12.0" y="273.0" text-anchor="start" fill="#5d6b60" font-size="9">not in this Mac</text>
+<path d="M301.7 249.0L305.7 256.5L301.7 264.0L297.7 256.5Z" fill="#ffffff" stroke="#b2573f" stroke-width="1.3"/>
+<text x="112.0" y="275.0" text-anchor="start" fill="#5d6b60" font-size="9">about 8 ms a seek (cited)</text>
+<rect x="12.0" y="294.0" width="14.0" height="9.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1"/>
+<text x="30.0" y="302.0" text-anchor="start" fill="#5d6b60" font-size="9">measured on this Mac, 2026</text>
+<path d="M186.0 293.0L190.0 298.5L186.0 304.0L182.0 298.5Z" fill="#ffffff" stroke="#b2573f" stroke-width="1.3"/>
+<text x="194.0" y="302.0" text-anchor="start" fill="#5d6b60" font-size="9">classic table, 2001 (SSD ~2012)</text>
+</svg>

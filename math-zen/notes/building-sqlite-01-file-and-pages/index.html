@@ -72,7 +72,7 @@
           <p>Three choices make the arithmetic work:</p>
           <ul>
           <li><strong>All pages are the same size.</strong> If sizes varied, you would need a list of where each page starts, and you would have to read that list first.</li>
-          <li><strong>A page is what gets read, written and cached.</strong> Disks and the operating system already move data in fixed-size blocks, so reading a whole page costs about the same as reading a few bytes of it (<a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/">The External-Memory Model</a>). P is a power of two from 512 to 65,536 bytes (4,096 by default), and every later lesson counts its cost in pages.</li>
+          <li><strong>A page is what gets read, written and cached.</strong> Disks and the operating system already move data in fixed-size blocks, so reading a whole page costs about the same as reading a few bytes of it (<a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/#blocks">The External-Memory Model</a>). P is a power of two from 512 to 65,536 bytes (4,096 by default), and every later lesson counts its cost in pages.</li>
           <li><strong>Numbering starts at 1.</strong> A page that refers to another page stores its number, and 0 is kept to mean &quot;no page&quot;.</li>
           </ul>
           <p>The file then holds a whole number of pages, so M = file size / P. test.db is 8,192 / 4,096 = 2 pages, and rows.db is 24,576 / 4,096 = 6.</p>
@@ -388,6 +388,9 @@
           <ul>
           <li><a class="note-link" href="../../notes/building-sqlite-03-b-tree-pages/">B-Tree Pages</a>: every page is read from start(p), and its cells fill at most U bytes.</li>
           <li><a class="note-link" href="../../notes/building-sqlite-09-pager-and-page-cache/">The Pager and the Page Cache</a>: the pager reads and writes whole pages at start(p).</li>
+          </ul>
+          <ul class="rows">
+            <li><a class="row-title" href="../../notes/external-memory-model/#uses-building-sqlite-01-file-and-pages">The External-Memory Model</a><span class="row-meta">Note · in Why pages have a fixed size</span></li>
           </ul>
         </article>
 

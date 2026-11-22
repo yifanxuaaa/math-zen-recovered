@@ -14,6 +14,11 @@
     <link rel="stylesheet" href="../../styles.css">
     <script src="../../assets/peek.js" defer></script>
     <script src="../../assets/zen.js" defer></script>
+    <script type="module" src="assets/find.js"></script>
+    <script type="module" src="assets/anatomy.js"></script>
+    <script type="module" src="assets/walk.js"></script>
+    <script type="module" src="assets/count.js"></script>
+    <script type="module" src="assets/overflow.js"></script>
   </head>
   <body class="language">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,9 +40,9 @@
         <div>
           <p class="eyebrow">Note</p>
           <h1>B-Tree Pages: Cells, Leaves and Interior Pages</h1>
-          <p class="page-tags"><span class="tag tag-planned">Planned</span></p>
+          <p class="page-tags"><span class="tag tag-draft">Draft</span></p>
           <p class="paper-meta"><span>Databases</span></p>
-          <p class="draft-note">Building a SQLite, lesson 3 of 18 (Reading a database file). A placeholder: what the lesson will cover.</p>
+          <p class="draft-note">Building a SQLite, lesson 3 of 18 (Reading a database file): how a table bigger than a page is kept as a tree of pages, and how minisql walks that tree to print, count and draw the rows of a whole table.</p>
         </div>
         <!-- This page's one mascot gesture. -->
         <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
@@ -46,19 +51,117 @@
       <div class="paper-layout container">
         <article class="prose">
           <h2 id="goal">Goal</h2>
-          <p>Walk every page of a table and count its rows, matching <code>SELECT count(*)</code> in <code>sqlite3</code>.</p>
+          <p>In <a class="note-link" id="uses-building-sqlite-02-varints-and-records" href="../../notes/building-sqlite-02-varints-and-records/">Lesson 2</a>, pets.db held three pets and all of them fitted on page 2. Now give it 1,600 pets, and give one of them, rowid 700, a 10,000-byte photo. A page still holds 4,096 bytes. Where do the rows go, and how does a reader find all of them, in order?</p>
+          <p>The test script <code>tests/fixtures/make.sh</code> builds this pets.db with <code>sqlite3</code>: Lesson 2's Rex, Tom and Pip, then 1,597 generated pets, with a fourth column, photo, that is NULL except for row 700. <code>sqlite3 -cmd '.mode quote' pets.db 'SELECT rowid, * FROM pets'</code> prints its 1,600 rows, and <code>SELECT count(*)</code> says 1600.</p>
+          <p>The goal of this lesson is three commands that read the same file:</p>
+          <figure class="code" data-lang="text"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">$ ./minisql pets.db .count 2</span></span><span class="code-line"><span class="code-text">1600</span></span><span class="code-line"><span class="code-text">$ ./minisql pets.db .rows 2          # the same 1,600 lines as sqlite3, photo and all</span></span><span class="code-line"><span class="code-text">$ ./minisql pets.db .tree 2</span></span><span class="code-line"><span class="code-text">page 2: interior, 7 cells, children 3 4 5 6 9 10 11 12</span></span><span class="code-line"><span class="code-text">  page 3: leaf, 222 cells</span></span><span class="code-line"><span class="code-text">  page 4: leaf, 215 cells</span></span><span class="code-line"><span class="code-text">  page 5: leaf, 216 cells</span></span><span class="code-line"><span class="code-text">  page 6: leaf, 118 cells</span></span><span class="code-line"><span class="code-text">  page 9: leaf, 215 cells</span></span><span class="code-line"><span class="code-text">  page 10: leaf, 215 cells</span></span><span class="code-line"><span class="code-text">  page 11: leaf, 215 cells</span></span><span class="code-line"><span class="code-text">  page 12: leaf, 184 cells</span></span></code></pre></figure>
+          <p>The 2 is the table's root page, where its tree starts: the first table made in a file starts on page 2 (without auto-vacuum). (<a class="note-link" id="uses-building-sqlite-04-schema-table" href="../../notes/building-sqlite-04-schema-table/">Lesson 4</a> finds it by name.) <code>.tree</code> shows the shape: one page on top that points to eight pages below, which hold the rows. The rest of this page is about that shape.</p>
           <h2 id="the-idea">The idea</h2>
+          <p id="find" class="point"><strong>Try it yourself first:</strong> pets.db has 12 pages. Before looking at SQLite's answer, try to find the row with rowid 300 the obvious ways, and count the page reads. Pick a way and a row, and Step:</p>
+          <p><img src="assets/find.svg" alt="The 12 pages of pets.db in file order: page 1 holds the schema, page 2 the root of table pets, pages 3 to 6 and 9 to 12 its leaves, and pages 7 and 8 the overflow pages of row 700, extra pages that hold the part of its photo that does not fit in a leaf." width="400" height="336" data-live="find" decoding="async"></p>
+          <p>Reading every page works, but can cost a read of every page of the table: on big.db, the 45 MB test file of <a class="note-link" id="uses-building-sqlite-01-file-and-pages" href="../../notes/building-sqlite-01-file-and-pages/">Lesson 1</a>, 11,140 reads to find one row. Working out the page fails twice: pages hold different numbers of rows (page 6 holds only 118, because the photo takes room), and pages are not in order in the file (pages 7 and 8, between two leaves, are <strong>overflow pages</strong>: they hold the rest of the photo, which does not fit in a leaf). A reader cannot compute where a row is. It has to be told.</p>
+          <p id="directory" class="point"><strong>A page of directions:</strong> so SQLite keeps a page that tells. Page 2, the <strong>root</strong>, holds no rows. It holds the page numbers of the eight pages that do, and between each two, a rowid that separates them. To find row 300, read the root, see that 300 is at most 437, the largest rowid on page 4, and read page 4. Two reads, for any of the 1,600 rows.</p>
+          <p>A page that points to other pages is an <strong>interior page</strong>; a page that holds rows is a <strong>leaf</strong>. Together they make a tree of pages, a <strong>B+ tree</strong>: every row is in a leaf, interior pages only direct the search (<a class="note-link" id="uses-b-trees" href="../../notes/b-trees/#b-plus-tree">B-Trees</a>). A page can point to hundreds of pages, so the tree is wide and shallow: each of big.db's 400,000 rows is on a path of three pages, root included (<a class="note-link" href="../../notes/b-trees/#height-bound">how tall it gets</a>). One search costs one page read per level, and pages are what a disk reads (<a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/#search">The External-Memory Model, search</a>).</p>
+          <p id="anatomy" class="point"><strong>Inside a page:</strong> both kinds of page are laid out the same way. A small <strong>header</strong> at the front says what kind of page it is and how many cells it holds (a <strong>cell</strong> is one entry: a row on a leaf, a page number and a rowid on an interior page). Right after the header comes the <strong>cell pointer array</strong>, one 2-byte offset per cell, in rowid order. The cells themselves are written from the end of the page backwards. The free space is the gap in the middle, and it shrinks from both sides. Step through three real pages of pets.db:</p>
+          <p><img src="assets/anatomy.svg" alt="Page 3 of pets.db drawn as 8 rows of 512 bytes: an 8-byte header, 222 cell pointers (444 bytes) right after it, 12 free bytes, then 222 cells from byte 464 to the end of the usable space, and 12 reserved bytes." width="400" height="384" data-live="anatomy" decoding="async"></p>
+          <p>Why the indirection? The pointers can be kept in rowid order while the cells sit wherever there was room. Inserting a row in the middle moves a few 2-byte pointers, not the rows. And the reader still gets cell i in one step: read pointer i, jump.</p>
+          <details>
+          <summary>The header, byte by byte</summary>
+          <table>
+          <thead>
+          <tr>
+          <th>Bytes</th>
+          <th>The page header</th>
+          <th>Page 3 (a leaf)</th>
+          <th>Page 2 (the root)</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>0</td>
+          <td>the page type: <code>0d</code> table leaf, <code>05</code> table interior</td>
+          <td><code>0d</code></td>
+          <td><code>05</code></td>
+          </tr>
+          <tr>
+          <td>1–2</td>
+          <td>the first free block, left when rows are deleted (0: none)</td>
+          <td><code>00 00</code></td>
+          <td><code>00 00</code></td>
+          </tr>
+          <tr>
+          <td>3–4</td>
+          <td>the number of cells</td>
+          <td><code>00 de</code> = 222</td>
+          <td><code>00 07</code> = 7</td>
+          </tr>
+          <tr>
+          <td>5–6</td>
+          <td>where the cell content starts</td>
+          <td><code>01 d0</code> = 464</td>
+          <td><code>0f ca</code> = 4,042</td>
+          </tr>
+          <tr>
+          <td>7</td>
+          <td>free bytes too small to reuse, &quot;fragments&quot;</td>
+          <td><code>00</code></td>
+          <td><code>00</code></td>
+          </tr>
+          <tr>
+          <td>8–11</td>
+          <td>interior pages only: the <strong>right-most child</strong></td>
+          <td></td>
+          <td><code>00 00 00 0c</code> = page 12</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Two more types, <code>02</code> and <code>0a</code>, are the interior and leaf pages of an <strong>index</strong>, a second tree kept for lookups by value. This lesson reads tables only; <a class="note-link" id="uses-building-sqlite-08-index-lookup" href="../../notes/building-sqlite-08-index-lookup/">Lesson 8</a> reads indexes.</p>
+          </details>
+          <p id="cells" class="point"><strong>Leaf cells and interior cells:</strong> a leaf cell is Lesson 2's: the payload size and the rowid as varints (<a class="note-link" id="uses-variable-length-codes" href="../../notes/variable-length-codes/#sqlite-varint">Variable-Length Codes</a>), then the record. An interior cell is shorter: a 4-byte <strong>left child</strong> page number, then a rowid as a varint, the <strong>divider</strong>. The root's first cell is the 6 bytes <code>00 00 00 03 81 5e</code>: child page 3, rowid 222. Every row in the left child has a rowid at most its divider; rows beyond the last divider are in the right-most child, page 12. So an interior page with c cells has c + 1 children.</p>
+          <p id="walk" class="point"><strong>Walking the whole tree:</strong> to print every row, a reader must visit every leaf, left to right. minisql walks the tree with a <strong>cursor</strong>: a stack with one frame per level, each holding a page and which of its children to visit next. Push the root. Then, again and again: if the page on top has a child left, read that child and push it; if not, pop it. A leaf has no children, so it is popped as soon as its rows are printed. Play the real run of <code>.rows 2</code>:</p>
+          <p><img src="assets/walk.svg" alt="The table pets as a tree: the root, page 2, with 8 child page numbers, above the 8 leaves in two rows of four with their rowids; beside page 6, the two overflow pages of row 700's photo. Below, the cursor's stack and the rows printed so far." width="400" height="284" data-live="walk" decoding="async"></p>
+          <p>Each page of the tree is read exactly once, so the trace has 9 tree-page reads, plus the 2 overflow pages of the photo. Because children are visited left to right and every row of a left child has a smaller rowid, the rows come out in rowid order without any sorting. The stack never holds more than h pages, where h is the height: 2 here, 3 on big.db.</p>
+          <p id="count" class="point"><strong>Counting without reading rows:</strong> <code>SELECT count(*)</code> does not need the rows, only how many there are. A leaf's header already says that, in bytes 3–4. So <code>.count</code> walks the same tree, reads each page once, and adds up two bytes per leaf; it decodes no cell and never touches an overflow page:</p>
+          <p><img src="assets/count.svg" alt="For each of the 8 leaves of pets.db, its cell count in bytes 3–4 (00 de, 00 d7, ...) that .count adds up, beside a bar of the cells .rows decodes. Below, the totals: page reads, cells decoded, rows." width="400" height="364" data-live="count" decoding="async"></p>
+          <p>It still reads every page of the tree: the count of a leaf is written nowhere but in that leaf. <code>sqlite3</code> counts the same way (see <a class="self-link" href="#how-sqlite-does-it">How SQLite does it</a>).</p>
+          <p id="overflow" class="point"><strong>A row too big for its page:</strong> the photo row has a payload of 10,014 bytes, more than a page. Its cell keeps the first part on the leaf and ends with the number of an <strong>overflow page</strong>; each overflow page starts with the number of the next one (0 on the last) and holds U − 4 payload bytes, where U = 4,084 is the page's usable size (4,096 less 12 reserved bytes; <a class="note-link" href="../../notes/building-sqlite-01-file-and-pages/">Lesson 1</a>). How much stays on the leaf is fixed by the file format: just enough that the rest fills whole overflow pages, when that fits. Move L, or pick a preset, and Step:</p>
+          <p><img src="assets/overflow.svg" alt="Row 700 of pets.db, payload L = 10,014 bytes: X = U − 35 = 4,049, M = 487, K = M + (L − M) mod (U − 4) = 1,854. So 1,854 bytes stay in the cell on page 6, which ends with page number 7; page 7 holds 4,080 bytes and points to page 8, which holds the last 4,080 and points to 0." width="400" height="336" data-live="overflow" decoding="async"></p>
+          <details>
+          <summary>The three numbers: X, M and K</summary>
           <ul>
-          <li><strong>Cell</strong>: one entry in a page. On a table leaf it is a rowid (the row's number) and the row's record; on an interior page it is a child page number and a key that separates that child from the next.</li>
-          <li><strong>Page header</strong>: the first 8 bytes of a page (12 on an interior page): what kind of page it is, how many cells it has, and where its free space is. <strong>Cell pointer array</strong>: 2-byte offsets right after the header, one per cell, in key order, so the cells themselves can sit anywhere in the page.</li>
-          <li><strong>Leaf and interior pages</strong>: leaves hold the entries; interior pages only point down to other pages. A <strong>table B-tree</strong> is keyed by rowid and keeps its rows in the leaves; an <strong>index B-tree</strong> is keyed by (value, rowid) and keeps keys in its interior pages too.</li>
-          <li><strong>Overflow</strong>: a payload too big for its page keeps its first part in the page and the rest in a chain of overflow pages. Each overflow page starts with the number of the next, so it holds U − 4 bytes, and the chain can only be read one page after another.</li>
+          <li><strong>X = U − 35</strong> is the most a leaf cell keeps: nearly the whole page, less a few bytes for the page header, the cell pointer and the cell's own numbers. A payload of X bytes or less stays whole.</li>
+          <li><strong>M = (U − 12) · 32 / 255 − 23</strong> (integer division) is the least a spilling cell keeps, about an eighth of the page: 487 bytes here.</li>
+          <li><strong>K = M + (L − M) mod (U − 4)</strong> is the amount that makes the spilled part a whole number of overflow pages. If K ≤ X the cell keeps K, else M.</li>
           </ul>
-          <p><strong>Picture:</strong> A real page of the test database drawn as a strip of U bytes: the header, the cell pointer array growing from the front, the cells growing from the back and the free gap between them. Step follows each pointer to its cell; then the walk visits the table's pages one by one and adds up the cell counts of the leaves. It moves only when you press Play, and replays a real minisql run.</p>
-          <p>Builds on: B-Trees (Algorithms corner), <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/">The External-Memory Model</a>.</p>
+          </details>
+          <p>For the photo, the leaf keeps 1,854 bytes and the other 8,160 fill pages 7 and 8 exactly. Reading the row costs two more page reads, one after another: page 8's number is in page 7.</p>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/btree.c</code> (reading). The code blocks come from the tag <code>minisql-03</code>: the lines this lesson adds to <code>minisql-02</code> are marked, and numbered notes give the reason for each step.</p>
+          <p>The lesson adds <code>src/btree.c</code> (128 lines) and its header, and the commands <code>.rows</code>, <code>.count</code> and <code>.tree</code> in <code>src/main.c</code>, all three walking the tree with the same function. Its loop is the cursor from <a class="self-link" href="#walk">The idea</a>:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/btree.c</span><span class="code-tag">minisql-03</span><span class="code-range">lines 62–71</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">62</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">if</span> (err == NULL) err = visit(&amp;c, &amp;c.stack[<span class="c-num">0</span>], arg);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">63</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">while</span> (err == NULL &amp;&amp; c.depth &gt; <span class="c-num">0</span>) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">64</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">        <span class="c-key">struct</span> frame *f = &amp;c.stack[c.depth - <span class="c-num">1</span>];        <span class="c-com">/* the page on top of the stack */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">65</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">        <span class="c-key">if</span> (f-&gt;type == LEAF_TABLE || f-&gt;next &gt; f-&gt;cells) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">66</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">            c.depth--;                                  <span class="c-com">/* nothing left below it: back up */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">67</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">continue</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">68</span><span class="code-gutter"></span><span class="code-text">        }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">69</span><span class="code-gutter"><span class="code-mark" aria-label="note 5">5</span></span><span class="code-text">        err = push(&amp;c, btree_child(&amp;c, f, f-&gt;next++));  <span class="c-com">/* down to its next child */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">70</span><span class="code-gutter"><span class="code-mark" aria-label="note 6">6</span></span><span class="code-text">        <span class="c-key">if</span> (err == NULL) err = visit(&amp;c, &amp;c.stack[c.depth - <span class="c-num">1</span>], arg);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">71</span><span class="code-gutter"></span><span class="code-text">    }</span></span></code></pre>
+          <ol class="code-notes"><li>Visit the root, already read and pushed by <code>push</code> (below). The visitor is what differs between the commands: print the rows, add up the counts, or print the shape.</li><li>The frame on top of the stack: a page, its type and cell count from the header, and <code>next</code>, the child to visit next.</li><li>A leaf has no children, and an interior page whose <code>next</code> has passed the right-most child has no more: either way it is done.</li><li>Pop it. The frame below is its parent, whose <code>next</code> already points past it.</li><li>Otherwise read the next child and push it. <code>btree_child</code> returns the left child of cell <code>next</code>, or the right-most child (header bytes 8–11) when <code>next</code> equals the cell count.</li><li>Visit the child as soon as it is pushed, before its own children: so pages are visited top down and left to right, and the leaves in rowid order.</li></ol></figure>
+          <p><code>push</code> reads one page into the frame above the top, and checks everything a damaged file could get wrong before the page is used:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/btree.c</span><span class="code-tag">minisql-03</span><span class="code-range">lines 29–48</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">29</span><span class="code-gutter"></span><span class="code-text"><span class="c-key">static</span> <span class="c-key">const</span> <span class="c-type">char</span> *push(<span class="c-key">struct</span> cursor *c, <span class="c-type">uint32_t</span> pgno) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">30</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">struct</span> db *db = c-&gt;db;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">31</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">if</span> (c-&gt;depth == MAX_DEPTH || pgno &lt; <span class="c-num">1</span> || pgno &gt; db-&gt;page_count || c-&gt;reads == db-&gt;page_count)</span></span><span class="code-line"><span class="code-n" aria-hidden="true">32</span><span class="code-gutter"></span><span class="code-text">        <span class="c-key">return</span> MALFORMED;                               <span class="c-com">/* too deep, no such page, or a cycle */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">33</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">struct</span> frame *f = &amp;c-&gt;stack[c-&gt;depth];</span></span><span class="code-line"><span class="code-n" aria-hidden="true">34</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">    <span class="c-key">if</span> (f-&gt;page == NULL &amp;&amp; (f-&gt;page = malloc(db-&gt;header.page_size)) == NULL) <span class="c-key">return</span> <span class="c-str">&quot;out of memory&quot;</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">35</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">    <span class="c-key">if</span> (page_read(db, pgno, f-&gt;page) != <span class="c-num">0</span>) <span class="c-key">return</span> <span class="c-str">&quot;unable to read page&quot;</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">36</span><span class="code-gutter"></span><span class="code-text">    c-&gt;reads++;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">37</span><span class="code-gutter"></span><span class="code-text">    c-&gt;depth++;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">38</span><span class="code-gutter"></span><span class="code-text">    f-&gt;pgno = pgno;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">39</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">    f-&gt;hdr = f-&gt;page + (pgno == <span class="c-num">1</span> ? HEADER_SIZE : <span class="c-num">0</span>);   <span class="c-com">/* page 1 starts with the file header */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">40</span><span class="code-gutter"></span><span class="code-text">    f-&gt;type = f-&gt;hdr[<span class="c-num">0</span>];</span></span><span class="code-line"><span class="code-n" aria-hidden="true">41</span><span class="code-gutter"><span class="code-mark" aria-label="note 5">5</span></span><span class="code-text">    f-&gt;cells = get2(f-&gt;hdr + <span class="c-num">3</span>);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">42</span><span class="code-gutter"></span><span class="code-text">    f-&gt;next = <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">43</span><span class="code-gutter"><span class="code-mark" aria-label="note 6">6</span></span><span class="code-text">    trace_page(pgno, c-&gt;depth - <span class="c-num">1</span>, f-&gt;type, f-&gt;cells);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">44</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (f-&gt;type != LEAF_TABLE &amp;&amp; f-&gt;type != INTERIOR_TABLE) <span class="c-key">return</span> MALFORMED;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">45</span><span class="code-gutter"><span class="code-mark" aria-label="note 7">7</span></span><span class="code-text">    <span class="c-key">if</span> (f-&gt;hdr + header_size(f-&gt;type) + <span class="c-num">2</span> * f-&gt;cells &gt; f-&gt;page + db-&gt;usable_size) <span class="c-key">return</span> MALFORMED;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">46</span><span class="code-gutter"><span class="code-mark" aria-label="note 8">8</span></span><span class="code-text">    <span class="c-key">if</span> (c-&gt;depth &gt; <span class="c-num">1</span> &amp;&amp; f-&gt;cells == <span class="c-num">0</span>) <span class="c-key">return</span> MALFORMED; <span class="c-com">/* only a root may be empty */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">47</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> NULL;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">48</span><span class="code-gutter"></span><span class="code-text">}</span></span></code></pre>
+          <ol class="code-notes"><li>The guards, together. A page that points back up the tree makes the stack grow at every turn, so the depth limit of 20, SQLite's too, is what stops a cycle. A page number outside 1 to M does not exist. And a walk never reads more pages than the file has: that stops a damaged tree that reaches the same pages through two parents, which could otherwise cost up to f²⁰ reads. (The comment in the code still says &quot;a cycle&quot; for this line; Lesson 4 corrects it.)</li><li>Each level keeps its own page buffer, allocated once: memory is at most h pages.</li><li>One read per page pushed, the whole page (Lesson 1's <code>page_read</code>).</li><li>Page 1 starts with the 100-byte file header, so its b-tree header starts at byte 100.</li><li>Bytes 3–4, the cell count: all that <code>.count</code> will need.</li><li>The trace line <code>{&quot;op&quot;:&quot;page&quot;,...}</code> that the pictures replay.</li><li>The pointer array must fit in the page: then every pointer read later is inside the buffer. A failed check is &quot;database disk image is malformed&quot;, as in <code>sqlite3</code>.</li><li>SQLite refuses an empty page below the root too (<code>moveToChild</code>).</li></ol></figure>
+          <p><code>.count</code> is the visitor that adds up bytes 3–4 of the leaves, which <code>push</code> has already read:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/main.c</span><span class="code-tag">minisql-03</span><span class="code-range">lines 49–54</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">49</span><span class="code-gutter"></span><span class="code-text"><span class="c-com">/* .count ROOT: adds up the cell counts in the leaves' headers, and decodes no cell. */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">50</span><span class="code-gutter"></span><span class="code-text"><span class="c-key">static</span> <span class="c-key">const</span> <span class="c-type">char</span> *count_rows(<span class="c-key">struct</span> cursor *c, <span class="c-key">struct</span> frame *f, <span class="c-type">void</span> *arg) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">51</span><span class="code-gutter"></span><span class="code-text">    (<span class="c-type">void</span>)c;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">52</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">if</span> (f-&gt;type == LEAF_TABLE) *(<span class="c-type">uint64_t</span> *)arg += f-&gt;cells;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">53</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> NULL;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">54</span><span class="code-gutter"></span><span class="code-text">}</span></span></code></pre>
+          <ol class="code-notes"><li>One addition per leaf. No cell pointer is followed, and no varint is decoded.</li></ol></figure>
+          <p><code>.rows</code> instead decodes each cell of a leaf (<code>btree_row</code>, lines 112–128) and prints it with Lesson 2's <code>record_print</code>.</p>
+          <details>
+          <summary>Finding cell i, and reading a payload that overflows</summary>
+          <p>Cell i is one lookup in the pointer array, checked against the page before it is used:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/btree.c</span><span class="code-tag">minisql-03</span><span class="code-range">lines 13–26</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">13</span><span class="code-gutter"></span><span class="code-text"><span class="c-com">/* Cell i: its offset is cell pointer i. It must lie after the pointer array, inside U. */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">14</span><span class="code-gutter"></span><span class="code-text"><span class="c-key">static</span> <span class="c-key">const</span> <span class="c-type">uint8_t</span> *cell_at(<span class="c-key">const</span> <span class="c-key">struct</span> cursor *c, <span class="c-key">const</span> <span class="c-key">struct</span> frame *f, <span class="c-type">unsigned</span> i) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">15</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">const</span> <span class="c-type">uint8_t</span> *pointers = f-&gt;hdr + header_size(f-&gt;type);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">16</span><span class="code-gutter"></span><span class="code-text">    <span class="c-type">unsigned</span> at = get2(pointers + <span class="c-num">2</span> * i);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">17</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">    <span class="c-key">if</span> (f-&gt;page + at &lt; pointers + <span class="c-num">2</span> * f-&gt;cells || at &gt;= c-&gt;db-&gt;usable_size) <span class="c-key">return</span> NULL;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">18</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> f-&gt;page + at;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">19</span><span class="code-gutter"></span><span class="code-text">}</span></span><span class="code-line"><span class="code-n" aria-hidden="true">20</span><span class="code-gutter"></span><span class="code-text"> </span></span><span class="code-line"><span class="code-n" aria-hidden="true">21</span><span class="code-gutter"></span><span class="code-text"><span class="c-type">uint32_t</span> btree_child(<span class="c-key">const</span> <span class="c-key">struct</span> cursor *c, <span class="c-key">const</span> <span class="c-key">struct</span> frame *f, <span class="c-type">unsigned</span> i) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">22</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">    <span class="c-key">if</span> (i == f-&gt;cells) <span class="c-key">return</span> get4(f-&gt;hdr + <span class="c-num">8</span>);         <span class="c-com">/* the right-most child */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">23</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">const</span> <span class="c-type">uint8_t</span> *cell = cell_at(c, f, i);             <span class="c-com">/* an interior cell: 4 bytes of child, */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">24</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (cell == NULL || cell + <span class="c-num">4</span> &gt; f-&gt;page + c-&gt;db-&gt;usable_size) <span class="c-key">return</span> <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">25</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">    <span class="c-key">return</span> get4(cell);                                  <span class="c-com">/* then the divider rowid, unused here */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">26</span><span class="code-gutter"></span><span class="code-text">}</span></span></code></pre>
+          <ol class="code-notes"><li>The pointer array starts right after the header: 8 bytes on a leaf, 12 on an interior page.</li><li>A cell must start after the pointer array and before U: a pointer that says otherwise is malformed.</li><li>Child number <code>cells</code> is the right-most child, from header bytes 8–11.</li><li>An interior cell starts with its 4-byte left child. The divider after it is not needed to walk the whole tree; Lesson 8 uses it to find one row.</li></ol></figure>
+          <p>When a payload overflows, the bytes kept on the page come from the file format's rule:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/btree.c</span><span class="code-tag">minisql-03</span><span class="code-range">lines 78–84</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">78</span><span class="code-gutter"></span><span class="code-text"><span class="c-type">uint64_t</span> local_size(<span class="c-type">uint64_t</span> len, <span class="c-type">uint32_t</span> usable) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">79</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-type">uint64_t</span> X = usable - <span class="c-num">35</span>;                           <span class="c-com">/* the most a leaf cell keeps */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">80</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (len &lt;= X) <span class="c-key">return</span> len;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">81</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">    <span class="c-type">uint64_t</span> M = (usable - <span class="c-num">12</span>) * <span class="c-num">32</span> / <span class="c-num">255</span> - <span class="c-num">23</span>;         <span class="c-com">/* the least it keeps when it spills */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">82</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">    <span class="c-type">uint64_t</span> K = M + (len - M) % (usable - <span class="c-num">4</span>);          <span class="c-com">/* what fills the last overflow page */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">83</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> K &lt;= X ? K : M;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">84</span><span class="code-gutter"></span><span class="code-text">}</span></span></code></pre>
+          <ol class="code-notes"><li>X = U − 35: 4,049 on pets.db. Anything at most that stays whole.</li><li>M = 487 on pets.db. The multiplication is done before the division, in whole numbers, exactly as the format writes it.</li><li>K = 1,854 for the photo.</li></ol></figure>
+          <p>and the rest is copied from the chain, one overflow page at a time, into a buffer the cursor keeps for that:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/btree.c</span><span class="code-tag">minisql-03</span><span class="code-range">lines 100–107</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">100</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">while</span> (n &lt; r-&gt;len) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">101</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">        <span class="c-key">if</span> (next &lt; <span class="c-num">1</span> || next &gt; db-&gt;page_count) <span class="c-key">return</span> MALFORMED;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">102</span><span class="code-gutter"></span><span class="code-text">        <span class="c-key">if</span> (page_read(db, next, c-&gt;spill) != <span class="c-num">0</span>) <span class="c-key">return</span> <span class="c-str">&quot;unable to read page&quot;</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">103</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">        <span class="c-type">uint64_t</span> take = r-&gt;len - n &lt; room ? r-&gt;len - n : room;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">104</span><span class="code-gutter"></span><span class="code-text">        memcpy(c-&gt;payload + n, c-&gt;spill + <span class="c-num">4</span>, take);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">105</span><span class="code-gutter"></span><span class="code-text">        n += take;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">106</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">        next = get4(c-&gt;spill);                          <span class="c-com">/* the next page, 0 after the last */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">107</span><span class="code-gutter"></span><span class="code-text">    }</span></span></code></pre>
+          <ol class="code-notes"><li>The payload size says when to stop, not the chain. A damaged chain that loops back to an earlier page cannot make this loop run forever.</li><li>The next page must exist: page 0 before the payload is complete, or a page past the end of the file, is malformed.</li><li>A full page holds U − 4 bytes after its 4-byte next-page number; the last one may hold less.</li><li>The next page's number is in this page, so the chain is read one page after another.</li></ol></figure>
+          </details>
+          <p>Everything else (the guards on a root that is not a table, <code>.tree</code>'s printing, the cursor structures in <code>src/btree.h</code>) is in the tag <code>minisql-03</code>:</p>
+          <figure class="code" data-lang="sh"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">git checkout minisql-03</span></span><span class="code-line"><span class="code-text">cd minisql &amp;&amp; make &amp;&amp; make test</span></span><span class="code-line"><span class="code-text">./minisql <span class="c-str">&quot;$TMPDIR/minisql/fixtures/pets.db&quot;</span> .tree <span class="c-num">2</span></span></span></code></pre></figure>
           <h2 id="cost">Cost</h2>
+          <p>With N rows, M pages in the file, page size P, usable size U, r rows per leaf, fan-out f (children per interior page), height h (pages on a path from the root to a leaf), c cells on a page and L payload bytes:</p>
           <table>
           <thead>
           <tr>
@@ -71,42 +174,143 @@
           </thead>
           <tbody>
           <tr>
-          <td>Read a page and find cell i · exact</td>
-          <td>1</td>
+          <td>find cell i in a page · exact</td>
+          <td>0 (the page is in memory)</td>
           <td>0</td>
-          <td>O(1)</td>
-          <td>O(P)</td>
+          <td>O(1): one 2-byte pointer</td>
+          <td>O(1) beyond the page</td>
           </tr>
           <tr>
-          <td>Count rows (walk the whole table tree) · exact</td>
-          <td>about (N/r)(1 + 1/(f−1)): 11,140 on the 45 MB file</td>
+          <td>walk all rows (<code>.rows</code>) · exact</td>
+          <td>every tree page once, about (N/r)(1 + 1/(f − 1)), plus each overflow page once: 9 + 2 on pets.db, 11,140 on big.db</td>
           <td>0</td>
-          <td>O(pages read): a leaf's header gives its cell count</td>
-          <td>O(h·P)</td>
+          <td>O(N + total payload bytes)</td>
+          <td>O(h·P + L): h page buffers, one overflow buffer, the largest payload</td>
           </tr>
           <tr>
-          <td>Read a payload of L bytes that overflows · exact</td>
-          <td>⌈(L − local)/(U − 4)⌉ extra, one after another</td>
+          <td>count rows from headers (<code>.count</code>) · exact</td>
+          <td>every tree page once, no overflow page: 9 on pets.db, 11,140 on big.db</td>
+          <td>0</td>
+          <td>O(N/r): two bytes per leaf, one child pointer per leaf in the pages above, plus (N/r)·P bytes copied by the reads</td>
+          <td>O(h·P): h page buffers</td>
+          </tr>
+          <tr>
+          <td>read a payload of L bytes with overflow · exact</td>
+          <td>⌈(L − local)/(U − 4)⌉ more, one after another, where local is K or M: 2 for the photo</td>
           <td>0</td>
           <td>O(L)</td>
-          <td>O(L) to assemble it</td>
+          <td>O(L + P)</td>
           </tr>
           </tbody>
           </table>
-          <p>Page reads dominate: counting reads every page of the table once (11,111 leaves and 29 interior pages on the 45 MB file, with r ≈ 36 and f ≈ 384), and an overflow chain cannot be read in parallel because each page names the next.</p>
-          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
-          <h2 id="how-sqlite-does-it">How SQLite does it</h2>
-          <p><code>btree.c</code>, <code>sqlite3BtreeNext</code> and <code>moveToChild</code>.</p>
-          <p>Reading: File format: &quot;B-tree Pages&quot; and &quot;Cell Payload Overflow Pages&quot;.</p>
-          <h2 id="checks">Checks</h2>
+          <p>Both walks read each page of the tree once, in tree order, which is close to file order in a file <code>sqlite3</code> has just built (pets.db's leaves are pages 3 to 6 and 9 to 12, with the photo's pages 7 and 8 between them). So they cost about a scan of the table's pages (<a class="note-link" href="../../notes/external-memory-model/#scan">The External-Memory Model, scan</a>): on a cold disk the page reads dominate. With the file in the operating system's cache, as below, what dominates is the work per row, which <code>.count</code> does not do (<a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/">Big-O and Cost</a>).</p>
+          <p><img src="assets/bigtree.svg" alt="big.db as a tree: the root, page 2, with 28 children; 28 interior pages with 11,111 children in all; 11,111 leaves holding 400,000 rows, about 36 each. 11,140 tree pages in all." width="400" height="214" loading="lazy" decoding="async"></p>
+          <p><strong>Measured</strong>, from <code>make bench</code>:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Workload</th>
+          <th>minisql: time, peak RAM</th>
+          <th>sqlite3: time, peak RAM</th>
+          <th>reads predicted → measured</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>process start only</td>
+          <td>3.34 ms, 1,408 KiB</td>
+          <td>4.72 ms, 1,840 KiB</td>
+          <td>0 → 0</td>
+          </tr>
+          <tr>
+          <td><code>.count 2</code>, pets.db: 1,600 rows, 49,152 bytes</td>
+          <td>2.71 ms, 1,456 KiB</td>
+          <td>4.35 ms, 2,784 KiB</td>
+          <td>10 (100 B + 9 pages) → 10, 36,964 B</td>
+          </tr>
+          <tr>
+          <td><code>.rows 2</code>, pets.db</td>
+          <td>3.78 ms, 1,536 KiB</td>
+          <td>6.15 ms, 2,976 KiB</td>
+          <td>12 (100 B + 9 + 2 overflow pages) → 12, 45,156 B</td>
+          </tr>
+          <tr>
+          <td><code>.count 2</code>, big.db: 400,000 rows, 45,633,536 bytes</td>
+          <td>9.55 ms, 1,440 KiB</td>
+          <td>15.61 ms, 11,488 KiB</td>
+          <td>11,141 (100 B + 11,140 pages) → 11,141, 45,629,540 B</td>
+          </tr>
+          <tr>
+          <td><code>.rows 2</code>, big.db</td>
+          <td>106.63 ms, 1,504 KiB</td>
+          <td>145.10 ms, 11,568 KiB</td>
+          <td>11,141 → 11,141, 45,629,540 B</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Apple M3 Max, 36 GiB, macOS 26.4.1, Apple clang 16.0.0 with -O2, sqlite3 3.51.0 (Apple build), tag <code>minisql-03</code>. Median of 51 runs, wall time including process start; peak RSS of one run (<code>/usr/bin/time -l</code>); warm OS cache. <code>sqlite3</code> ran <code>SELECT count(*) FROM t</code> and the quote-mode <code>SELECT rowid, * FROM t</code>; both programs wrote to /dev/null.</p>
+          <p>What the numbers say:</p>
           <ul>
-          <li>Tests: <code>tests/lesson-03.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
+          <li><strong>Counting is cheap, but not free.</strong> On big.db, <code>.count</code> reads 45 MB and takes 6 to 7 ms more than the process-start row: the cost of copying 11,140 pages out of the operating system's cache. It is ten times faster than <code>.rows</code>, which reads the very same pages, because it neither decodes nor prints a row. pets.db is too small to show anything: its times are within a millisecond of the process-start row.</li>
+          <li><strong>minisql keeps less in memory.</strong> It holds h + 1 pages at most, so its peak stays at 1.4 MiB. <code>sqlite3</code> keeps the pages it reads in its page cache, 2,000 pages in this build (<code>PRAGMA cache_size</code>), and grows to 11 MiB (<a class="note-link" id="uses-building-sqlite-09-pager-and-page-cache" href="../../notes/building-sqlite-09-pager-and-page-cache/">Lesson 9</a>).</li>
           </ul>
+          <details>
+          <summary>Where the time of .rows goes, and the one change made for speed</summary>
+          <p><code>.rows</code> on big.db spends about 100 ms printing 400,000 rows, 46 MB of text. The first version printed each character with <code>putchar</code>, and a profile (macOS <code>sample</code>) showed most of the time spent locking and unlocking standard output, once per character. minisql has one thread, so <code>print_value</code> in <code>record.c</code> now uses <code>putchar_unlocked</code>, which made <code>.rows</code> several times faster. <code>sqlite3</code> also parses and plans the SQL, which minisql has no need to do yet.</p>
+          </details>
+          <h2 id="how-sqlite-does-it">How SQLite does it</h2>
+          <p>All in <code>btree.c</code>, version 3.51.0:</p>
+          <ul>
+          <li><strong>The cursor.</strong> A <code>BtCursor</code> keeps the same stack as minisql: <code>apPage[]</code> and <code>aiIdx[]</code>, a page and a cell index per level, at most <code>BTCURSOR_MAX_DEPTH</code> = 20 levels. <code>moveToRoot</code> loads the root; <code>moveToChild</code> pushes a child, and refuses one too deep, with no cells, or of the other kind of tree (table or index) as corrupt.</li>
+          <li><strong>The next row.</strong> <code>sqlite3BtreeNext</code> is an iterator: it hands out one row per call. It moves to the next cell of the leaf; past the last, it calls <code>moveToParent</code> until a parent has a child left, then <code>moveToLeftmost</code> goes down it. The order of pages is the same as minisql's walk; <a class="note-link" id="uses-building-sqlite-05-full-table-scan" href="../../notes/building-sqlite-05-full-table-scan/">Lesson 5</a> turns the walk into such an iterator.</li>
+          <li><strong>count(*).</strong> The counting is one opcode, <code>OP_Count</code> in <code>vdbe.c</code> (<code>EXPLAIN</code> shows it between <code>OpenRead</code> and <code>ResultRow</code>), which calls <code>sqlite3BtreeCount</code>: a loop that runs once per page of the tree, &quot;not including overflow pages&quot;, and adds <code>nCell</code> on each leaf. Like <code>.count</code>, it reads every page and decodes no cell.</li>
+          </ul>
+          <p>Reading: &quot;B-tree Pages&quot; and &quot;Cell Payload Overflow Pages&quot; in the SQLite file format, sqlite.org/fileformat2.html.</p>
+          <details>
+          <summary>More: cells, overflow, faster counts and damaged pages</summary>
+          <ul>
+          <li><strong>Cells.</strong> <code>btreeParseCellPtr</code> reads the payload size and the rowid with the varint code written out inline, and <code>btreePayloadToLocal</code> gives the local size with <code>maxLocal</code> (X), <code>minLocal</code> (M) and <code>surplus</code> (K). <code>lockBtree</code> sets <code>maxLeaf = usableSize - 35</code> and <code>minLeaf = (usableSize-12)*32/255 - 23</code> when it opens the file.</li>
+          <li><strong>Overflow.</strong> <code>accessPayload</code> follows the chain and calls a page number past the end of the file corrupt, as minisql does.</li>
+          <li><code>isSimpleCount</code> in <code>select.c</code> recognizes <code>SELECT count(*) FROM t</code> with nothing else in it. If the table has an index whose entries are smaller than its rows, <code>OP_Count</code> counts that index instead: the same number of entries on fewer pages.</li>
+          <li><code>accessPayload</code> remembers the page numbers of a row's overflow chain in <code>aOverflow[]</code>, so reading the same row again, or a column further in, can jump to the right page. With <code>SQLITE_DIRECT_OVERFLOW_READ</code>, it reads overflow pages straight into the caller's buffer, skipping the page cache.</li>
+          <li><code>getAndInitPage</code> refuses a page number larger than the file; <code>btreeInitPage</code> refuses a cell count above <code>MX_CELL</code>, (P − 8)/6, the most cells a page can hold.</li>
+          <li>SQLite does not check every cell pointer by default: <code>findCell</code> masks the offset with <code>maskPage</code>, so it always lands inside the page buffer, and a bad pointer gives a bad cell that later checks catch. <code>PRAGMA cell_size_check = ON</code> makes it check each pointer when it loads a page, as minisql always does. The test file badcell.db shows the difference.</li>
+          <li>An interior root page with no cells is allowed only on page 1 (<code>moveToRoot</code>): on any other page <code>sqlite3</code> calls it malformed. minisql at <code>minisql-03</code> does not refuse it yet (it walks the right-most child and counts its rows); Lesson 4 adds the check.</li>
+          </ul>
+          </details>
+          <h2 id="checks">Checks</h2>
+          <p><code>tests/lesson-03.sh</code>, run by <code>make test</code>, compares minisql with <code>sqlite3</code> on databases that <code>sqlite3</code> built (<code>tests/fixtures/make.sh</code>). It passes at tag <code>minisql-03</code>, and so do the tests of Lessons 1 and 2.</p>
+          <ul>
+          <li><strong>Same output.</strong> On 15 tables, <code>.rows</code> prints what <code>sqlite3 -cmd '.mode quote'</code> prints for <code>SELECT rowid, * FROM t</code>, <code>.count</code> what <code>SELECT count(*)</code> prints, and <code>.tree</code> the pages that <code>dbstat</code> lists (<code>sqlite3</code>'s table that lists every page of the file), with the same depths, cell counts and children.</li>
+          <li><strong>Each page once.</strong> Predicted: <code>.count</code> and <code>.tree</code> read the header and every tree page once, in the order of the walk, and no overflow page; <code>.rows</code> reads every overflow page once as well. Measured by the trace: exactly so on all 15, from 1 page to big.db's 11,140, and <code>.count</code> decodes no cell.</li>
+          <li><strong>Overflow at the edges.</strong> At page sizes 512, 4,096 and 65,536, a payload of exactly X stays on its page, one of X + 1 spills onto one overflow page, and chains of 2 and 3 pages read back byte for byte.</li>
+          <li><strong>Refusals.</strong> An index root, a page that is not a b-tree page, a page number past the end, and three damaged copies of pets.db each fail with their own message; for the damaged ones <code>sqlite3</code> fails too, after printing the same rows.</li>
+          </ul>
+          <details>
+          <summary>The databases and refusals in detail</summary>
+          <ul>
+          <li><strong>pets.db</strong>, the lesson's example (above), and its schema table, <code>.rows 1</code> on page 1.</li>
+          <li><strong>big.db</strong>: 400,000 rows of (x, 100 hex digits), 3 levels, 11,140 tree pages.</li>
+          <li><strong>spill512.db, spill4096.db, spill65536.db</strong>: rows (n, n random bytes or n hex digits), with n from X − 12 to X + 2 and then in steps up to 3P, so the local part is sometimes K and sometimes M. Random bytes make a misplaced byte show in the output.</li>
+          <li><strong>overflow.db</strong> (Lesson 2's refusal, a 5,003-byte row on two overflow pages) and <strong>freelist.db</strong> (a table in a file with free pages, which the walk never reads).</li>
+          <li>Lesson 2's seven one-page tables, whose output and two reads are unchanged.</li>
+          <li><strong>Refusals</strong>: index.db, whose page 3 is an index (<code>page 3 is an index b-tree page (type 0x0a): minisql reads table b-trees only</code>); page 7 of pets.db, an overflow page (<code>page 7 is not a b-tree page: its type byte is 0x00</code>); page 13 of pets.db (<code>no page 13: the file has pages 1 to 12</code>).</li>
+          <li><strong>dbstat</strong>, <code>sqlite3</code>'s table that lists every page with its tree, path, type and cell count, gives the expected <code>.tree</code> output and the pages each command must read.</li>
+          <li><strong>Damaged copies of pets.db</strong>, each &quot;database disk image is malformed&quot; for both programs: badchild.db, the root's right-most child changed to page 65,535; badchain.db, page 7's next-page number changed to 65,535, so both print rows 1 to 699 and stop at the photo; badcell.db, a cell pointer of page 3 changed to 65,535, which <code>sqlite3</code> catches with <code>PRAGMA cell_size_check = ON</code>. <code>.count</code> still counts 1,600 on the last two, as <code>sqlite3</code> does: it reads neither the chain nor the cells.</li>
+          <li>Lesson 2's test had refused big.db and overflow.db; those two refusals were removed from <code>tests/lesson-02.sh</code> at this tag, since Lesson 3 reads both.</li>
+          <li>Outside the tests, 1,500 copies of pets.db with random bytes changed ran through all three commands on the debug build: each finished with rows or a message, never a crash or a hang.</li>
+          </ul>
+          </details>
           <h2 id="where-it-is-used">Where it is used</h2>
+          <ul>
+          <li><a class="note-link" href="../../notes/building-sqlite-04-schema-table/">The Schema Table</a>: the root page of each table is written in the schema, itself a table on page 1 walked the same way.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-05-full-table-scan/">A Full Table Scan</a>: the walk becomes a cursor that hands out one row at a time.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-08-index-lookup/">Looking Up Rows with an Index</a>: following the dividers from the root to one leaf, and index pages.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-11-splitting-pages/">Splitting Pages</a>: how the tree gets its second level when a leaf fills up.</li>
+          </ul>
           <ul class="rows">
             <li><a class="row-title" href="../../notes/b-trees/#uses-building-sqlite-03-b-tree-pages">B-Trees</a><span class="row-meta">Note · in B+ trees and SQLite › B+ tree</span></li>
-            <li><a class="row-title" href="../../notes/building-sqlite-02-varints-and-records/#uses-building-sqlite-03-b-tree-pages">Varints and the Record Format</a><span class="row-meta">Note · in Goal</span></li>
+            <li><a class="row-title" href="../../notes/building-sqlite-02-varints-and-records/#uses-building-sqlite-03-b-tree-pages">Varints and the Record Format</a><span class="row-meta">Note · in The idea › Finding the cells on page 2</span></li>
           </ul>
         </article>
 
@@ -115,7 +319,17 @@
             <h2 id="on-this-page">On this page</h2>
             <ol>
               <li><a href="#goal">Goal</a></li>
-              <li><a href="#the-idea">The idea</a></li>
+              <li><a href="#the-idea">The idea</a>
+                <ol>
+                  <li><a href="#find">Try it yourself first</a></li>
+                  <li><a href="#directory">A page of directions</a></li>
+                  <li><a href="#anatomy">Inside a page</a></li>
+                  <li><a href="#cells">Leaf cells and interior cells</a></li>
+                  <li><a href="#walk">Walking the whole tree</a></li>
+                  <li><a href="#count">Counting without reading rows</a></li>
+                  <li><a href="#overflow">A row too big for its page</a></li>
+                </ol>
+              </li>
               <li><a href="#the-code">The code</a></li>
               <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>

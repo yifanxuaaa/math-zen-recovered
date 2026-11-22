@@ -96,7 +96,7 @@ The pages of a real file have roles, which the picture names from SQLite's own `
 Three choices make the arithmetic work:
 
 - **All pages are the same size.** If sizes varied, you would need a list of where each page starts, and you would have to read that list first.
-- **A page is what gets read, written and cached.** Disks and the operating system already move data in fixed-size blocks, so reading a whole page costs about the same as reading a few bytes of it ([The External-Memory Model](../external-memory-model/index.md)). P is a power of two from 512 to 65,536 bytes (4,096 by default), and every later lesson counts its cost in pages.
+- **A page is what gets read, written and cached.** Disks and the operating system already move data in fixed-size blocks, so reading a whole page costs about the same as reading a few bytes of it ([The External-Memory Model](../external-memory-model/index.md#blocks)). P is a power of two from 512 to 65,536 bytes (4,096 by default), and every later lesson counts its cost in pages.
 - **Numbering starts at 1.** A page that refers to another page stores its number, and 0 is kept to mean "no page".
 
 The file then holds a whole number of pages, so M = file size / P. test.db is 8,192 / 4,096 = 2 pages, and rows.db is 24,576 / 4,096 = 6.

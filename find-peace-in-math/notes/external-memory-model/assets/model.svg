@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 214" width="340" height="214" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The external-memory model. Above, the CPU and a memory that holds M items, drawn as M/B = 4 slots of one block each. Below, the disk: N items in N/B blocks of B items. An arrow carries one whole block between them; each block moved costs 1. Work on items already in memory costs nothing.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">The model: count the blocks that move</text>
+<defs><marker id="model-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#2d6a4f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="12.0" y="40.0" width="58.0" height="52.0" rx="5" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="41.0" y="70.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">CPU</text>
+<line x1="72.0" y1="66.0" x2="92.0" y2="66.0" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="94.0" y="36.0" width="234.0" height="60.0" rx="5" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="102.0" y="50.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">memory: M items</text>
+<text x="320.0" y="50.0" text-anchor="end" fill="#2d6a4f" font-size="10">free to use</text>
+<rect x="102.0" y="58.0" width="50.0" height="28.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="108.2" y1="58.0" x2="108.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="114.5" y1="58.0" x2="114.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="120.8" y1="58.0" x2="120.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="127.0" y1="58.0" x2="127.0" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="133.2" y1="58.0" x2="133.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="139.5" y1="58.0" x2="139.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="145.8" y1="58.0" x2="145.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="158.0" y="58.0" width="50.0" height="28.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="164.2" y1="58.0" x2="164.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="170.5" y1="58.0" x2="170.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="176.8" y1="58.0" x2="176.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="183.0" y1="58.0" x2="183.0" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="189.2" y1="58.0" x2="189.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="195.5" y1="58.0" x2="195.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="201.8" y1="58.0" x2="201.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="214.0" y="58.0" width="50.0" height="28.0" rx="3" fill="#dfeadf" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="220.2" y1="58.0" x2="220.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="226.5" y1="58.0" x2="226.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="232.8" y1="58.0" x2="232.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="239.0" y1="58.0" x2="239.0" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="245.2" y1="58.0" x2="245.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="251.5" y1="58.0" x2="251.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="257.8" y1="58.0" x2="257.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="270.0" y="58.0" width="50.0" height="28.0" rx="3" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="276.2" y1="58.0" x2="276.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="282.5" y1="58.0" x2="282.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="288.8" y1="58.0" x2="288.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="295.0" y1="58.0" x2="295.0" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="301.2" y1="58.0" x2="301.2" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="307.5" y1="58.0" x2="307.5" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="313.8" y1="58.0" x2="313.8" y2="86.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<text x="211.0" y="108.0" text-anchor="middle" fill="#5d6b60" font-size="9">M/B blocks fit</text>
+<text x="12.0" y="150.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11">disk: N items in N/B blocks of B</text>
+<rect x="12.0" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="18.0" y1="158.0" x2="18.0" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="24.0" y1="158.0" x2="24.0" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="30.0" y1="158.0" x2="30.0" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="38.3" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="44.3" y1="158.0" x2="44.3" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="50.3" y1="158.0" x2="50.3" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="56.3" y1="158.0" x2="56.3" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="64.6" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="70.6" y1="158.0" x2="70.6" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="76.6" y1="158.0" x2="76.6" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="82.6" y1="158.0" x2="82.6" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="90.9" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="96.9" y1="158.0" x2="96.9" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="102.9" y1="158.0" x2="102.9" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="108.9" y1="158.0" x2="108.9" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="117.2" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="123.2" y1="158.0" x2="123.2" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="129.2" y1="158.0" x2="129.2" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="135.2" y1="158.0" x2="135.2" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="143.5" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="149.5" y1="158.0" x2="149.5" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="155.5" y1="158.0" x2="155.5" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="161.5" y1="158.0" x2="161.5" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="169.8" y="158.0" width="24.0" height="22.0" rx="2" fill="#dfeadf" stroke="#2d6a4f" stroke-width="1.4"/>
+<line x1="175.8" y1="158.0" x2="175.8" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="181.8" y1="158.0" x2="181.8" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="187.8" y1="158.0" x2="187.8" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="196.1" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="202.1" y1="158.0" x2="202.1" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="208.1" y1="158.0" x2="208.1" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="214.1" y1="158.0" x2="214.1" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="222.4" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="228.4" y1="158.0" x2="228.4" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="234.4" y1="158.0" x2="234.4" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="240.4" y1="158.0" x2="240.4" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="248.7" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="254.7" y1="158.0" x2="254.7" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="260.7" y1="158.0" x2="260.7" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="266.7" y1="158.0" x2="266.7" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="275.0" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="281.0" y1="158.0" x2="281.0" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="287.0" y1="158.0" x2="287.0" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="293.0" y1="158.0" x2="293.0" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<rect x="301.3" y="158.0" width="24.0" height="22.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="307.3" y1="158.0" x2="307.3" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="313.3" y1="158.0" x2="313.3" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="319.3" y1="158.0" x2="319.3" y2="180.0" stroke="#d3d9c6" stroke-width="0.5"/>
+<line x1="181.8" y1="154.0" x2="161.8" y2="92.0" stroke="#2d6a4f" stroke-width="1.6" marker-end="url(#model-a)"/>
+<text x="196.0" y="128.0" text-anchor="start" fill="#2d6a4f" font-weight="600" font-size="10">one whole block: cost 1</text>
+<text x="170.0" y="202.0" text-anchor="middle" fill="#26392f" font-size="11">Cost of an algorithm = number of blocks moved.</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 244" width="340" height="244" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>One MiB read from the SSD three ways, with the OS cache bypassed. 256 random 4 KiB reads take 22 ms; 256 sequential 4 KiB reads take 6.9 ms; one sequential 1 MiB read takes 0.36 ms, 60 times faster than the random reads.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">The same 1 MiB, read three ways</text>
+<line x1="12.0" y1="40.0" x2="12.0" y2="194.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="12.0" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="9">0 ms</text>
+<line x1="64.7" y1="40.0" x2="64.7" y2="194.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="64.7" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="9">4 ms</text>
+<line x1="117.3" y1="40.0" x2="117.3" y2="194.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="117.3" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="9">8 ms</text>
+<line x1="170.0" y1="40.0" x2="170.0" y2="194.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="170.0" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="9">12 ms</text>
+<line x1="222.7" y1="40.0" x2="222.7" y2="194.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="222.7" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="9">16 ms</text>
+<line x1="275.3" y1="40.0" x2="275.3" y2="194.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="275.3" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="9">20 ms</text>
+<line x1="328.0" y1="40.0" x2="328.0" y2="194.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="328.0" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="9">24 ms</text>
+<text x="12.0" y="52.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600" font-size="11">256 random 4 KiB reads</text>
+<rect x="12.0" y="58.0" width="316.0" height="14.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="12.0" y="58.0" width="289.9" height="14.0" rx="2" fill="#b2573f" stroke="none" stroke-width="0"/>
+<text x="297.9" y="86.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-size="10">done at 22.0 ms</text>
+<text x="12.0" y="102.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600" font-size="11">256 sequential 4 KiB reads</text>
+<rect x="12.0" y="108.0" width="316.0" height="14.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="12.0" y="108.0" width="91.0" height="14.0" rx="2" fill="#3f6aa8" stroke="none" stroke-width="0"/>
+<text x="107.0" y="136.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-size="10">done at 6.9 ms</text>
+<text x="12.0" y="152.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600" font-size="11">one sequential 1 MiB read</text>
+<rect x="12.0" y="158.0" width="316.0" height="14.0" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="12.0" y="158.0" width="4.7" height="14.0" rx="2" fill="#2d6a4f" stroke="none" stroke-width="0"/>
+<text x="20.7" y="186.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-size="10">done at 0.36 ms</text>
+<text x="170.0" y="232.0" text-anchor="middle" fill="#5d6b60" font-size="10">one read at a time, OS cache bypassed (F_NOCACHE)</text>
+</svg>

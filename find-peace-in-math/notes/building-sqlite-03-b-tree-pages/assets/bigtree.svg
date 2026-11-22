@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" width="400" height="214" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>big.db: 400,000 rows in a tree of 3 levels</title>
+<desc>Level 0 is the root, page 2, with 27 cells and so 28 children. Level 1 is 28 interior pages with 11,083 cells in all. Level 2 is 11,111 leaves with 400,000 rows, about 36 per leaf. Every row is on a path of 3 pages, root included.</desc>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">big.db: 400,000 rows, h = 3</text>
+<text x="200.0" y="44.0" text-anchor="middle" fill="#26392f" font-size="13">depth 0, the root: 28 children</text>
+<rect x="187.0" y="52.0" width="26.0" height="22.0" fill="#e5efe6" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="200.0" y="98.0" text-anchor="middle" fill="#26392f" font-size="13">depth 1: 28 pages, 11,111 children</text>
+<rect x="140.0" y="106.0" width="120.0" height="22.0" fill="#e5efe6" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="200.0" y="152.0" text-anchor="middle" fill="#26392f" font-size="13">depth 2: 11,111 leaves, ≈ 36 rows each</text>
+<rect x="8.0" y="160.0" width="384.0" height="22.0" fill="#e2e8f3" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="200.0" y="206.0" text-anchor="middle" fill="#26392f" font-size="13">11,140 tree pages; a walk reads each once</text>
+</svg>

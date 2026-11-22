@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 364" width="400" height="364" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>.count and .rows on the 8 leaves of pets.db</title>
+<desc>For each leaf, .count reads the 2 bytes of its cell count, bytes 3 and 4 of the page, and adds them up; .rows decodes every cell. Both read the same 9 tree pages; .rows also reads the 2 overflow pages.</desc>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">Same walk, different work per leaf</text>
+<text x="8.0" y="46.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">page</text>
+<text x="50.0" y="46.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">.count: bytes 3–4</text>
+<text x="190.0" y="46.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">.rows: cells</text>
+<rect x="2.0" y="56.0" width="396.0" height="24.0" fill="#ffffff" id="count-row0" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="74.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">3</text>
+<rect x="50.0" y="58.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b0a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="58.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b0b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="73.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="73.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">de</text>
+<text x="110.0" y="74.0" text-anchor="start" fill="#2d6a4f" id="count-add0" font-size="13" font-weight="600" opacity="0">+222</text>
+<rect x="190.0" y="61.0" width="150.0" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="61.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar0" stroke="none" rx="2"/>
+<text x="345.0" y="74.0" text-anchor="start" fill="#26392f" id="count-n0" font-size="13" opacity="0">222</text>
+<rect x="2.0" y="82.0" width="396.0" height="24.0" fill="#ffffff" id="count-row1" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="100.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">4</text>
+<rect x="50.0" y="84.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b1a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="84.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b1b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="99.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="99.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">d7</text>
+<text x="110.0" y="100.0" text-anchor="start" fill="#2d6a4f" id="count-add1" font-size="13" font-weight="600" opacity="0">+215</text>
+<rect x="190.0" y="87.0" width="145.3" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="87.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar1" stroke="none" rx="2"/>
+<text x="340.3" y="100.0" text-anchor="start" fill="#26392f" id="count-n1" font-size="13" opacity="0">215</text>
+<rect x="2.0" y="108.0" width="396.0" height="24.0" fill="#ffffff" id="count-row2" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="126.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">5</text>
+<rect x="50.0" y="110.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b2a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="110.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b2b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="125.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="125.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">d8</text>
+<text x="110.0" y="126.0" text-anchor="start" fill="#2d6a4f" id="count-add2" font-size="13" font-weight="600" opacity="0">+216</text>
+<rect x="190.0" y="113.0" width="145.9" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="113.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar2" stroke="none" rx="2"/>
+<text x="340.9" y="126.0" text-anchor="start" fill="#26392f" id="count-n2" font-size="13" opacity="0">216</text>
+<rect x="2.0" y="134.0" width="396.0" height="24.0" fill="#ffffff" id="count-row3" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="152.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">6</text>
+<rect x="50.0" y="136.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b3a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="136.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b3b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="151.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="151.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">76</text>
+<text x="110.0" y="152.0" text-anchor="start" fill="#2d6a4f" id="count-add3" font-size="13" font-weight="600" opacity="0">+118</text>
+<rect x="190.0" y="139.0" width="79.7" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="139.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar3" stroke="none" rx="2"/>
+<text x="274.7" y="152.0" text-anchor="start" fill="#26392f" id="count-n3" font-size="13" opacity="0">118</text>
+<rect x="2.0" y="160.0" width="396.0" height="24.0" fill="#ffffff" id="count-row4" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="178.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">9</text>
+<rect x="50.0" y="162.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b4a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="162.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b4b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="177.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="177.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">d7</text>
+<text x="110.0" y="178.0" text-anchor="start" fill="#2d6a4f" id="count-add4" font-size="13" font-weight="600" opacity="0">+215</text>
+<rect x="190.0" y="165.0" width="145.3" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="165.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar4" stroke="none" rx="2"/>
+<text x="340.3" y="178.0" text-anchor="start" fill="#26392f" id="count-n4" font-size="13" opacity="0">215</text>
+<rect x="2.0" y="186.0" width="396.0" height="24.0" fill="#ffffff" id="count-row5" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="204.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">10</text>
+<rect x="50.0" y="188.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b5a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="188.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b5b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="203.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="203.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">d7</text>
+<text x="110.0" y="204.0" text-anchor="start" fill="#2d6a4f" id="count-add5" font-size="13" font-weight="600" opacity="0">+215</text>
+<rect x="190.0" y="191.0" width="145.3" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="191.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar5" stroke="none" rx="2"/>
+<text x="340.3" y="204.0" text-anchor="start" fill="#26392f" id="count-n5" font-size="13" opacity="0">215</text>
+<rect x="2.0" y="212.0" width="396.0" height="24.0" fill="#ffffff" id="count-row6" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="230.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">11</text>
+<rect x="50.0" y="214.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b6a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="214.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b6b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="229.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="229.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">d7</text>
+<text x="110.0" y="230.0" text-anchor="start" fill="#2d6a4f" id="count-add6" font-size="13" font-weight="600" opacity="0">+215</text>
+<rect x="190.0" y="217.0" width="145.3" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="217.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar6" stroke="none" rx="2"/>
+<text x="340.3" y="230.0" text-anchor="start" fill="#26392f" id="count-n6" font-size="13" opacity="0">215</text>
+<rect x="2.0" y="238.0" width="396.0" height="24.0" fill="#ffffff" id="count-row7" stroke="none" rx="3" opacity="0"/>
+<text x="8.0" y="256.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">12</text>
+<rect x="50.0" y="240.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b7a" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="78.0" y="240.0" width="26.0" height="20.0" fill="#f3e6d4" id="count-b7b" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="63.0" y="255.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<text x="91.0" y="255.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">b8</text>
+<text x="110.0" y="256.0" text-anchor="start" fill="#2d6a4f" id="count-add7" font-size="13" font-weight="600" opacity="0">+184</text>
+<rect x="190.0" y="243.0" width="124.3" height="14.0" fill="#f2f4ee" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<rect x="190.0" y="243.0" width="0.0" height="14.0" fill="#d9bfd2" id="count-bar7" stroke="none" rx="2"/>
+<text x="319.3" y="256.0" text-anchor="start" fill="#26392f" id="count-n7" font-size="13" opacity="0">184</text>
+<line x1="8.0" y1="274.0" x2="392.0" y2="274.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="200.0" y="294.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">.count</text>
+<text x="320.0" y="294.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">.rows</text>
+<text x="8.0" y="316.0" text-anchor="start" fill="#26392f" font-size="13">page reads</text>
+<text x="200.0" y="316.0" text-anchor="middle" fill="#26392f" id="count-r1" font-size="13">0</text>
+<text x="320.0" y="316.0" text-anchor="middle" fill="#26392f" id="count-r2" font-size="13">0</text>
+<text x="8.0" y="336.0" text-anchor="start" fill="#26392f" font-size="13">cells decoded</text>
+<text x="200.0" y="336.0" text-anchor="middle" fill="#26392f" id="count-c1" font-size="13">0</text>
+<text x="320.0" y="336.0" text-anchor="middle" fill="#26392f" id="count-c2" font-size="13">0</text>
+<text x="8.0" y="356.0" text-anchor="start" fill="#26392f" font-size="13">rows</text>
+<text x="200.0" y="356.0" text-anchor="middle" fill="#2d6a4f" id="count-sum" font-size="13" font-weight="600">0</text>
+<text x="320.0" y="356.0" text-anchor="middle" fill="#2d6a4f" id="count-dec" font-size="13" font-weight="600">0</text>
+</svg>

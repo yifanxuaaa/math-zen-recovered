@@ -82,23 +82,40 @@ static void print_value(uint64_t type, const uint8_t *p, uint64_t n) {
     }
 }
 
-const char *record_print(const uint8_t *rec, uint64_t len) {
-    const uint8_t *end = rec + len;
-    uint64_t header_size, type;
-    int n = get_varint(rec, end, &header_size);    /* the size counts this varint too */
+const char *record_start(struct record *r, const uint8_t *rec, uint64_t len) {
+    uint64_t header_size;
+    int n = get_varint(rec, rec + len, &header_size); /* the size counts this varint too */
     if (n == 0 || header_size < (uint64_t)n || header_size > len) return MALFORMED;
-    const uint8_t *types = rec + n;                 /* the next serial type, in the header */
-    const uint8_t *values = rec + header_size;      /* the next value, after the header */
-    while (types < rec + header_size) {
-        n = get_varint(types, rec + header_size, &type);
-        if (n == 0) return MALFORMED;
-        if (type == 10 || type == 11) return "serial types 10 and 11 are reserved";
-        types += n;
-        uint64_t size = serial_size(type);
-        if (size > (uint64_t)(end - values)) return MALFORMED;
-        putchar(',');
-        print_value(type, values, size);
-        values += size;                             /* the next value starts right after */
-    }
+    r->type = rec + n;                              /* the next serial type, in the header */
+    r->header_end = r->data = rec + header_size;    /* the next value, after the header */
+    r->end = rec + len;
     return NULL;
+}
+
+int record_next(struct record *r, struct value *v, const char **err) {
+    if (r->type >= r->header_end) return 0;         /* no serial type left: the last value */
+    int n = get_varint(r->type, r->header_end, &v->type);
+    if (n == 0) { *err = MALFORMED; return 0; }
+    if (v->type == 10 || v->type == 11) { *err = "serial types 10 and 11 are reserved"; return 0; }
+    v->size = serial_size(v->type);
+    if (v->size > (uint64_t)(r->end - r->data)) { *err = MALFORMED; return 0; }
+    v->data = r->data;
+    r->type += n;
+    r->data += v->size;                             /* the next value starts right after */
+    return 1;
+}
+
+int64_t value_int(const struct value *v) {
+    return v->type == 8 || v->type == 9 ? (int64_t)v->type - 8 : get_int(v->data, v->size);
+}
+
+const char *record_print(const uint8_t *rec, uint64_t len) {
+    struct record r;
+    struct value v;
+    const char *err = record_start(&r, rec, len);
+    while (err == NULL && record_next(&r, &v, &err)) {
+        putchar(',');
+        print_value(v.type, v.data, v.size);
+    }
+    return err;
 }

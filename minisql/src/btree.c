@@ -10,26 +10,29 @@
    the right-most child. The cell pointer array follows it, 2 bytes per cell. */
 static unsigned header_size(uint8_t type) { return type == INTERIOR_TABLE ? 12 : 8; }
 
-/* Cell i: its offset is cell pointer i. It must lie after the pointer array, inside U. */
-static const uint8_t *cell_at(const struct cursor *c, const struct frame *f, unsigned i) {
-    const uint8_t *pointers = f->hdr + header_size(f->type);
-    unsigned at = get2(pointers + 2 * i);
-    if (f->page + at < pointers + 2 * f->cells || at >= c->db->usable_size) return NULL;
-    return f->page + at;
+/* Cell i: its offset in the page is cell pointer i, and the cell must lie after the pointer
+   array and inside U. Offsets are compared as numbers, so no pointer past the page is formed. */
+static unsigned cell_at(const struct cursor *c, const struct frame *f, unsigned i) {
+    unsigned pointers = (unsigned)(f->hdr - f->page) + header_size(f->type);
+    unsigned at = get2(f->page + pointers + 2 * i);
+    return at < pointers + 2 * f->cells || at >= c->db->usable_size ? 0 : at; /* 0: no cell */
 }
 
 uint32_t btree_child(const struct cursor *c, const struct frame *f, unsigned i) {
     if (i == f->cells) return get4(f->hdr + 8);         /* the right-most child */
-    const uint8_t *cell = cell_at(c, f, i);             /* an interior cell: 4 bytes of child, */
-    if (cell == NULL || cell + 4 > f->page + c->db->usable_size) return 0;
-    return get4(cell);                                  /* then the divider rowid, unused here */
+    unsigned at = cell_at(c, f, i);                     /* an interior cell: 4 bytes of child, */
+    if (at == 0 || at + 4 > c->db->usable_size) return 0;
+    return get4(f->page + at);                          /* then the divider rowid, unused here */
 }
 
 /* Reads page pgno onto the top of the stack, after checking that it can be there. */
 static const char *push(struct cursor *c, uint32_t pgno) {
     struct db *db = c->db;
+    /* A page that points back up the tree would make the stack grow forever: the depth
+       limit stops that cycle. A damaged tree can also reach the same pages through two
+       parents, at a cost of up to f^20 reads: no walk reads more pages than the file has. */
     if (c->depth == MAX_DEPTH || pgno < 1 || pgno > db->page_count || c->reads == db->page_count)
-        return MALFORMED;                               /* too deep, no such page, or a cycle */
+        return MALFORMED;
     struct frame *f = &c->stack[c->depth];
     if (f->page == NULL && (f->page = malloc(db->header.page_size)) == NULL) return "out of memory";
     if (page_read(db, pgno, f->page) != 0) return "unable to read page";
@@ -42,8 +45,12 @@ static const char *push(struct cursor *c, uint32_t pgno) {
     f->next = 0;
     trace_page(pgno, c->depth - 1, f->type, f->cells);
     if (f->type != LEAF_TABLE && f->type != INTERIOR_TABLE) return MALFORMED;
-    if (f->hdr + header_size(f->type) + 2 * f->cells > f->page + db->usable_size) return MALFORMED;
-    if (c->depth > 1 && f->cells == 0) return MALFORMED; /* only a root may be empty */
+    if ((unsigned)(f->hdr - f->page) + header_size(f->type) + 2 * f->cells > db->usable_size)
+        return MALFORMED;                               /* the pointer array must fit in U */
+    /* No cells: an empty table is a root leaf. An interior page with no cells has one child,
+       allowed on page 1 only: page 1 has 100 bytes less room, so when the schema shrinks
+       back, its last child may not fit into it, and sqlite3 leaves it as a child. */
+    if (f->cells == 0 && (c->depth > 1 || (f->type == INTERIOR_TABLE && pgno != 1))) return MALFORMED;
     return NULL;
 }
 
@@ -54,7 +61,7 @@ const char *btree_walk(struct db *db, uint32_t root, visit_fn *visit, void *arg)
     uint8_t type = c.stack[0].type;
     if (c.depth == 1 && type != LEAF_TABLE && type != INTERIOR_TABLE) { /* a root we cannot read */
         if (type == LEAF_INDEX || type == INTERIOR_INDEX)
-            snprintf(why, sizeof why, "page %u is an index b-tree page (type 0x%02x): minisql reads table b-trees only", root, type);
+            snprintf(why, sizeof why, "page %u " INDEX_ROOT " (type 0x%02x): minisql reads table b-trees only", root, type);
         else
             snprintf(why, sizeof why, "page %u is not a b-tree page: its type byte is 0x%02x", root, type);
         err = why;
@@ -110,8 +117,9 @@ static const char *read_overflow(struct cursor *c, const uint8_t *local, uint64_
 }
 
 const char *btree_row(struct cursor *c, const struct frame *f, unsigned i, struct row *r) {
-    const uint8_t *cell = cell_at(c, f, i), *end = f->page + c->db->usable_size;
-    if (cell == NULL) return MALFORMED;
+    unsigned at = cell_at(c, f, i);
+    if (at == 0) return MALFORMED;
+    const uint8_t *cell = f->page + at, *end = f->page + c->db->usable_size;
     uint64_t rowid;
     int n1 = get_varint(cell, end, &r->len);            /* a leaf cell: the payload size, */
     int n2 = n1 ? get_varint(cell + n1, end, &rowid) : 0; /* the rowid, */
@@ -121,7 +129,7 @@ const char *btree_row(struct cursor *c, const struct frame *f, unsigned i, struc
     uint64_t local = local_size(r->len, c->db->usable_size);
     uint64_t spill = local < r->len ? 4 : 0;            /* the first overflow page number */
     if (local + spill > (uint64_t)(end - p)) return MALFORMED;
-    trace_cell(f->pgno, i, (unsigned)(cell - f->page), r->len, r->rowid);
+    trace_cell(f->pgno, i, at, r->len, r->rowid);
     r->payload = p;
     if (spill == 0) return NULL;                        /* all of it is on the page */
     return read_overflow(c, p, local, get4(p + local), r);

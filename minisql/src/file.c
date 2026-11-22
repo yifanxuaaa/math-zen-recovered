@@ -62,15 +62,19 @@ const char *db_open(struct db *db, const char *path) {
     if (x->read_format > 2) return "file is not a database";
     if (memcmp(h + 21, "\100\040\040", 3) != 0) return "file is not a database"; /* 64, 32, 32 */
     if (!power_of_two(x->page_size) || x->page_size < 512) return "file is not a database";
-    db->usable_size = x->page_size - x->reserved;
-    if (db->usable_size < 480) return "file is not a database";
 
     /* The page count at 28 is right only if the program that last wrote the file kept it
-       up to date; it says so by copying the change counter to offset 92. */
-    if (x->page_count != 0 && x->change_counter == x->version_valid_for)
+       up to date; it says so by copying the change counter to offset 92. A count larger
+       than the file (where a last, partial page counts, as in sqlite3) is a damaged file. */
+    if (x->page_count != 0 && x->change_counter == x->version_valid_for) {
+        if (x->page_count > (db->file_size + x->page_size - 1) / x->page_size)
+            return "database disk image is malformed";
         db->page_count = x->page_count;
-    else
+    } else {
         db->page_count = (uint32_t)(db->file_size / x->page_size);
+    }
+    db->usable_size = x->page_size - x->reserved;
+    if (db->usable_size < 480) return "file is not a database";
     trace_open(x->page_size, db->usable_size, db->page_count);
     return NULL;
 }

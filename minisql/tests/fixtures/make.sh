@@ -88,3 +88,125 @@ patch badchild.db $((4096 + 8)) '\000\000\377\377'
 patch badchain.db $((6 * 4096)) '\000\000\377\377'
 # A cell pointer past the end of the page: cell pointer 0 of page 3 (bytes 8-9) made 65,535.
 patch badcell.db $((2 * 4096 + 8)) '\377\377'
+
+# Lesson 4: the schema table. vet.db is the lesson's example: pets.db, and a small vet clinic
+# around it: owners, visits (AUTOINCREMENT, so sqlite3 adds sqlite_sequence), an index, a view
+# and a trigger. Its schema fits on page 1.
+if [ ! -e vet.db ]; then
+    cp pets.db vet.tmp
+    sqlite3 vet.tmp "
+        CREATE TABLE owners(id INTEGER PRIMARY KEY, name TEXT, phone TEXT);
+        CREATE TABLE visits(id INTEGER PRIMARY KEY AUTOINCREMENT, pet INTEGER, owner INTEGER, day TEXT, reason TEXT);
+        CREATE INDEX visits_pet ON visits(pet);
+        CREATE VIEW checkups AS SELECT pet, day FROM visits WHERE reason = 'checkup';
+        CREATE TRIGGER forget_pet AFTER DELETE ON pets BEGIN DELETE FROM visits WHERE pet = old.rowid; END;
+        WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 12)
+            INSERT INTO owners(name, phone) SELECT json_extract('[\"Ana\",\"Ben\",\"Chloe\",\"Dev\",\"Emma\",\"Femi\",\"Gus\",\"Hana\",\"Ivan\",\"Jade\",\"Kofi\",\"Lena\"]', '\$[' || (x - 1) || ']'), printf('555-01%02d', x) FROM c;
+        WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 60)
+            INSERT INTO visits(pet, owner, day, reason) SELECT x * 37 % 1600 + 1, x % 12 + 1, date('2026-01-05', '+' || (x * 3) || ' days'), json_extract('[\"checkup\",\"vaccine\",\"dental\",\"injury\"]', '\$[' || (x % 4) || ']') FROM c;" >/dev/null
+    mv vet.tmp vet.db
+fi
+
+# many.db: 500 tables, so the schema spans many pages and page 1 becomes an interior page.
+# Every 50th table has 60 long column definitions (about 3 KB of SQL), and one table, wide,
+# has 120 (about 7 KB), more than a page: its schema row spills onto an overflow page. The
+# last table, ledger, holds 5,000 rows.
+if [ ! -e many.db ]; then
+    sqlite3 :memory: "
+        WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 500),
+             w(i, word) AS (SELECT key, value FROM json_each('[\"orders\",\"invoices\",\"stock\",\"staff\",\"rooms\",\"suppliers\",\"payments\",\"shifts\",\"audit_log\",\"refunds\"]')),
+             cols(n, list) AS (SELECT 1, 'column_with_a_rather_long_name_1 INTEGER NOT NULL DEFAULT 0'
+                               UNION ALL SELECT n + 1, list || ', column_with_a_rather_long_name_' || (n + 1) || ' INTEGER NOT NULL DEFAULT 0' FROM cols WHERE n < 120)
+        SELECT printf('CREATE TABLE %s_%d(id INTEGER PRIMARY KEY, %s);', w.word, x,
+                      CASE WHEN x % 50 = 0 THEN (SELECT list FROM cols WHERE n = 60) ELSE 'a, b TEXT' END)
+            FROM c JOIN w ON w.i = x % 10
+        UNION ALL SELECT 'CREATE TABLE wide(' || list || ');' FROM cols WHERE n = 120
+        UNION ALL SELECT 'CREATE TABLE ledger(day, amount);'
+        UNION ALL SELECT 'WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 5000) INSERT INTO ledger SELECT date(''2026-01-01'', ''+'' || (x % 365) || '' days''), x * 7 % 1000 FROM c;';" |
+        sqlite3 many.tmp
+    mv many.tmp many.db
+fi
+
+# names.db: names that test the rules for names. Mixed case, quotes of three kinds, a space,
+# a double quote inside a name, a non-ASCII name (folding is for ASCII letters only), a name
+# longer than 80 characters (one column in .tables), a WITHOUT ROWID table (its root is an
+# index b-tree), AUTOINCREMENT (sqlite_sequence) and ANALYZE (sqlite_stat1), a view, an index,
+# a trigger, and a virtual table (full-text search, FTS5), which has no b-tree of its own but
+# keeps its data in five ordinary tables.
+make_db names.db "
+    CREATE TABLE \"Pet Owners\"(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE);
+    CREATE TABLE VetVisits(pet, day);
+    CREATE TABLE 'single quoted'(a);
+    CREATE TABLE [square brackets](a);
+    CREATE TABLE \`back ticks\`(a);
+    CREATE TABLE \"say \"\"hi\"\"\"(a);
+    CREATE TABLE café(a);
+    CREATE TABLE a_table_name_that_goes_on_and_on_for_more_than_eighty_characters_from_start_to_finish(a);
+    CREATE TABLE kv(k PRIMARY KEY, v) WITHOUT ROWID;
+    CREATE INDEX visits_day ON VetVisits(day);
+    CREATE VIEW \"Recent Visits\" AS SELECT * FROM VetVisits WHERE day > '2026-06-01';
+    CREATE TRIGGER no_empty_names BEFORE INSERT ON \"Pet Owners\" WHEN new.name = '' BEGIN SELECT raise(ABORT, 'empty name'); END;
+    CREATE VIRTUAL TABLE notes USING fts5(body);
+    INSERT INTO notes VALUES ('Rex is due for a checkup');
+    INSERT INTO \"Pet Owners\"(name) VALUES ('Ana'), ('Ben');
+    INSERT INTO VetVisits VALUES (1, '2026-05-01'), (2, '2026-07-01'), (2, '2026-08-01');
+    INSERT INTO café VALUES (1);
+    INSERT INTO kv VALUES ('x', 1), ('y', 2);
+    ANALYZE;"
+
+# shrunk.db: page 1 an interior page with no cells, made by sqlite3 itself. 60 tables make
+# page 1 an interior page; dropping 36 of them leaves a schema that fits one page, but not
+# page 1, which has 100 bytes less room, so page 1 keeps one child and no cells.
+if [ ! -e shrunk.db ]; then
+    sqlite3 :memory: "WITH RECURSIVE c(x) AS (SELECT 0 UNION ALL SELECT x + 1 FROM c WHERE x < 59)
+        SELECT printf('CREATE TABLE t%03d(a, column_1 TEXT, column_2 TEXT, column_3 TEXT, column_4 TEXT, column_5 TEXT, column_6 TEXT, column_7 TEXT, column_8 TEXT);', x) FROM c" | sqlite3 shrunk.tmp
+    x=59; while [ $x -ge 24 ]; do sqlite3 shrunk.tmp "DROP TABLE t0$x;"; x=$((x - 1)); done
+    [ "$(od -An -tx1 -j100 -N5 shrunk.tmp | tr -d ' ')" = 0500000000 ] || { echo "shrunk.db: page 1 is not an empty interior page"; exit 1; }
+    mv shrunk.tmp shrunk.db
+fi
+
+# nothing.db: a database with no table yet: page 1 is an empty leaf, and the text encoding
+# in the header (byte 56) is still 0, which means UTF-8.
+make_db nothing.db "PRAGMA user_version = 1;"
+
+# deep.db: a table of 3 levels on 512-byte pages, small enough to damage by hand.
+make_db deep.db "PRAGMA page_size = 512; CREATE TABLE t(a, b); WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 4000) INSERT INTO t SELECT x, printf('%016x', x * 2654435761) FROM c;"
+
+# Damaged copies for the four fixes carried over from Lesson 3, each malformed for sqlite3 too.
+copy_patch() { # base, name, offset, bytes as octal escapes
+    [ -e "$2" ] && return 0
+    cp "$1" "$2.tmp"
+    printf "$4" | dd of="$2.tmp" bs=1 seek="$3" conv=notrunc 2>/dev/null
+    mv "$2.tmp" "$2"
+}
+# 1. The root of pets, page 2, an interior page with its cell count (bytes 3-4) made 0.
+copy_patch pets.db emptyroot.db $((4096 + 3)) '\000\000'
+# 2. Page 3, a leaf, with 65,535 cells: its pointer array would run far past the page.
+copy_patch pets.db manycells.db $((2 * 4096 + 3)) '\377\377'
+# 3. Two damaged copies of deep.db, whose root, page 2, is above 4 interior pages. In
+#    cycle.db, the root's first child is the root itself. In shared.db, every child of the
+#    root is its first child, page X, and every child of X is the root's second child, Y:
+#    the pages below Y are reached through 4 x 55 paths, and a walk would read them all.
+if [ ! -e cycle.db ] || [ ! -e shared.db ]; then
+    u8() { od -An -tu1 -j"$2" -N1 "$1" | tr -d ' \n'; }          # file, offset: one byte
+    u16() { echo $((256 * $(u8 "$1" "$2") + $(u8 "$1" $(($2 + 1))))); }
+    u32() { echo $((65536 * $(u16 "$1" "$2") + $(u16 "$1" $(($2 + 2))))); }
+    oct4() { printf '\\%03o' $(($1 >> 24 & 255)) $(($1 >> 16 & 255)) $(($1 >> 8 & 255)) $(($1 & 255)); }
+    child() { u32 "$1" $((512 * ($2 - 1) + $(u16 "$1" $((512 * ($2 - 1) + 12 + 2 * $3))))); } # file, page, i
+    retarget() { # file, interior page: every child pointer of it made the page given third
+        at=$((512 * ($2 - 1))); i=0
+        while [ $i -lt "$(u16 "$1" $((at + 3)))" ]; do
+            printf "$(oct4 "$3")" | dd of="$1" bs=1 seek=$((at + $(u16 "$1" $((at + 12 + 2 * i))))) conv=notrunc 2>/dev/null
+            i=$((i + 1))
+        done
+        printf "$(oct4 "$3")" | dd of="$1" bs=1 seek=$((at + 8)) conv=notrunc 2>/dev/null
+    }
+    X=$(child deep.db 2 0); Y=$(child deep.db 2 1)
+    copy_patch deep.db cycle.db $((512 + $(u16 deep.db $((512 + 12))))) "$(oct4 2)"
+    cp deep.db shared.tmp
+    retarget shared.tmp 2 "$X"
+    retarget shared.tmp "$X" "$Y"
+    mv shared.tmp shared.db
+fi
+# 4. pets.db with its header page count (bytes 28-31) made 13, one more than the file has.
+copy_patch pets.db pagecount.db 28 '\000\000\000\015'

@@ -23,3 +23,11 @@ void trace_cell(uint32_t page, unsigned cell, unsigned offset, uint64_t payload,
 void trace_page(uint32_t page, int depth, unsigned type, unsigned cells) {
     if (tracing()) fprintf(stderr, "{\"op\":\"page\",\"page\":%u,\"depth\":%d,\"type\":%u,\"cells\":%u}\n", page, depth, type, cells);
 }
+
+void trace_entry(int64_t rowid, uint32_t rootpage) {
+    if (tracing()) fprintf(stderr, "{\"op\":\"entry\",\"rowid\":%lld,\"rootpage\":%u}\n", (long long)rowid, rootpage);
+}
+
+void trace_find(unsigned slot, unsigned compared, long row) {
+    if (tracing()) fprintf(stderr, "{\"op\":\"find\",\"slot\":%u,\"compared\":%u,\"row\":%ld}\n", slot, compared, row);
+}

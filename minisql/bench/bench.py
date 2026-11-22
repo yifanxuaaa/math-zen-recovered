@@ -6,7 +6,8 @@ with no arguments prints its usage, sqlite3 -version its version), so it can be 
 For each workload and program: the median of RUNS runs (wall time), the peak memory of one
 run (maximum resident set size from /usr/bin/time -l, in KiB), and, for minisql, the file
 reads and bytes counted by MINISQL_TRACE. Each row also names the machine, the OS, the
-compiler and the sqlite3 version, so a page can say where its numbers come from.
+compiler and the sqlite3 version, so a page can say where its numbers come from. Last, a
+lookup benchmark inside one process (Lesson 4, below) times finding a table by name.
 """
 import csv, datetime, json, os, platform, statistics, subprocess, sys, time
 
@@ -28,7 +29,107 @@ WORKLOADS = [
     (3, '.rows 2, pets.db: 1,600 rows', 'pets.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM pets']),
     (3, '.count 2, big.db: 400,000 rows', 'big.db', ['.count', '2'], ['SELECT count(*) FROM t']),
     (3, '.rows 2, big.db: 400,000 rows', 'big.db', ['.rows', '2'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM t']),
+    (4, '.tables, vet.db: 7 schema rows', 'vet.db', ['.tables'], ['.tables']),
+    (4, '.count pets, vet.db', 'vet.db', ['.count', 'pets'], ['SELECT count(*) FROM pets']),
+    (4, '.tables, many.db: 502 schema rows', 'many.db', ['.tables'], ['.tables']),
+    (4, '.count ledger, many.db: its last row', 'many.db', ['.count', 'ledger'], ['SELECT count(*) FROM ledger']),
+    (4, '.tables, big.db', 'big.db', ['.tables'], ['.tables']),
+    (4, '.count t, big.db', 'big.db', ['.count', 't'], ['SELECT count(*) FROM t']),
 ]
+
+# Lesson 4: finding a table by name inside one process, with no file and no process start.
+# A small C driver builds a schema of k tables named t1 ... tk with src/schema.c, then times
+# 10,000 lookups of those names, in upper case and in a fixed shuffled order: by the hash
+# table (schema_find), and by a linear search over the rows, comparing names as schema_find
+# does. Each time is the median of 11 rounds. The comparisons per lookup are counted too:
+# for the hash table from schema_find's trace, for the linear search by the driver.
+LOOKUP_KS = [10, 100, 1000, 10000]
+LOOKUPS = 10000
+DRIVER = r'''
+#include "schema.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+static const struct entry *linear(const struct schema *s, const char *name, unsigned long *compared) {
+    for (unsigned i = 0; i < s->count; i++) {
+        ++*compared;
+        if (same_name(s->rows[i].name, name)) return &s->rows[i];
+    }
+    return NULL;
+}
+
+static double now_ms(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
+}
+
+static int by_value(const void *a, const void *b) {
+    double x = *(const double *)a, y = *(const double *)b;
+    return (x > y) - (x < y);
+}
+
+int main(int argc, char **argv) {
+    unsigned k = (unsigned)atoi(argv[1]), n = (unsigned)atoi(argv[2]);
+    const char *mode = argv[3];
+    struct schema s = {0};
+    char name[32], sql[64];
+    for (unsigned i = 1; i <= k; i++) {
+        snprintf(name, sizeof name, "t%u", i);
+        snprintf(sql, sizeof sql, "CREATE TABLE t%u(a)", i);
+        if (schema_add(&s, "table", name, name, i + 1, sql)) return 1;
+    }
+    char (*ask)[32] = malloc(n * sizeof *ask);
+    unsigned long x = 12345, compared = 0, found = 0;
+    for (unsigned j = 0; j < n; j++) {
+        x = x * 6364136223846793005UL + 1442695040888963407UL;  /* a fixed pseudo-random order */
+        snprintf(ask[j], sizeof ask[j], "T%lu", (x >> 33) % k + 1);
+    }
+    int rounds = strcmp(mode, "count") == 0 ? 1 : 11;
+    double times[11];
+    for (int round = 0; round < rounds; round++) {
+        double start = now_ms();
+        for (unsigned j = 0; j < n; j++)
+            found += (mode[0] == 'l' ? linear(&s, ask[j], &compared) : schema_find(&s, ask[j])) != NULL;
+        times[round] = now_ms() - start;
+    }
+    qsort(times, rounds, sizeof times[0], by_value);
+    if (found != (unsigned long)n * rounds) return 1;              /* every name is there */
+    printf("%.4f %.2f\n", times[rounds / 2], (double)compared / n / rounds);
+    schema_free(&s);
+    free(ask);
+    return 0;
+}
+'''
+
+
+def lookup_rows(at, where):
+    import tempfile
+    rows = []
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = os.path.join(tmp, 'lookup')
+        src = os.path.join(tmp, 'lookup.c')
+        open(src, 'w').write(DRIVER)
+        files = [os.path.join(ROOT, 'src', f) for f in ('schema.c', 'btree.c', 'record.c', 'file.c', 'trace.c')]
+        subprocess.run([os.environ.get('CC', 'cc'), '-std=c11', '-D_POSIX_C_SOURCE=200809L', '-O2', '-I', os.path.join(ROOT, 'src'),
+                        '-o', exe, src, *files], check=True)
+        for k in LOOKUP_KS:
+            # The hash table's comparisons, from the trace of one round of lookups.
+            out = subprocess.run([exe, str(k), str(LOOKUPS), 'count'], capture_output=True, text=True,
+                                 env={**os.environ, 'MINISQL_TRACE': '1'})
+            finds = [json.loads(line) for line in out.stderr.splitlines() if '"find"' in line]
+            hashed = sum(e['compared'] for e in finds) / len(finds)
+            for how in ('linear', 'hash'):
+                ms, compared = run([exe, str(k), str(LOOKUPS), how]).split()
+                per = float(compared) if how == 'linear' else hashed
+                label = 'linear search' if how == 'linear' else 'hash table'
+                name = f'{LOOKUPS:,} lookups by name in one process, k = {k:,}: {label}, {per:.2f} names compared each'
+                row = [at, *where, 4, name, '', 'minisql', ms, '', '', '']
+                rows.append(row)
+                print(f'{name:<34} {ms:>8} ms')
+    return rows
 
 
 def run(cmd, **kw):
@@ -36,7 +137,10 @@ def run(cmd, **kw):
 
 
 def tag():
-    """The newest minisql tag, if src/ and the Makefile are exactly as tagged; else that tag and "-dirty"."""
+    """The newest minisql tag, if src/ and the Makefile are exactly as tagged; else that tag and "-dirty".
+    MINISQL_TAG names the tag the code is about to get, when the timings are committed with it."""
+    if os.environ.get('MINISQL_TAG'):
+        return os.environ['MINISQL_TAG']
     tags = run(['git', 'tag', '--list', 'minisql-*', '--sort=-version:refname'], cwd=ROOT).split()
     if not tags:
         return 'untagged'
@@ -114,6 +218,7 @@ def main():
             row = [at, *where, lesson, name, size, program, f'{median_ms(cmd):.2f}', peak_kib(cmd), reads, read_bytes]
             rows.append(row)
             print(f'{name:<34} {program:<8} {row[10]:>8} ms  {row[11]:>7} KiB' + (f'  reads {reads} ({read_bytes} bytes)' if reads != '' else ''))
+    rows += lookup_rows(at, where)
     with open(path, 'w', newline='') as f:
         out = csv.writer(f, lineterminator='\n')
         out.writerow(HEADER)

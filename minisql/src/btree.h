@@ -12,6 +12,9 @@
 #define LEAF_INDEX     0x0a
 #define LEAF_TABLE     0x0d
 
+/* Part of the message for a root page that is an index b-tree, not a table b-tree. */
+#define INDEX_ROOT "is an index b-tree page"
+
 #define MAX_DEPTH 20 /* SQLite's BTCURSOR_MAX_DEPTH: a deeper tree is malformed */
 
 /* One page on the cursor's stack: the page itself, and the child to visit next. */

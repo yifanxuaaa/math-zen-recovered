@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="340" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The convex function x squared, the three points of X on its graph, their centre above the graph, and the supporting line at the mean below it</title>
+<path d="M66.8 236.3L121.4 224.4L285.2 45.9Z" fill="#2d6a4f" fill-opacity="0.08" stroke="#2d6a4f" stroke-opacity="0.35" stroke-width="1"/>
+<path d="M34.0 232.0L35.3 232.3L36.6 232.7L37.9 233.0L39.1 233.3L40.4 233.5L41.7 233.8L43.0 234.0L44.3 234.3L45.6 234.5L46.8 234.7L48.1 234.9L49.4 235.1L50.7 235.3L52.0 235.4L53.3 235.6L54.5 235.7L55.8 235.8L57.1 235.9L58.4 236.0L59.7 236.1L61.0 236.2L62.2 236.2L63.5 236.3L64.8 236.3L66.1 236.3L67.4 236.3L68.7 236.3L69.9 236.3L71.2 236.2L72.5 236.2L73.8 236.1L75.1 236.0L76.4 235.9L77.6 235.8L78.9 235.7L80.2 235.6L81.5 235.4L82.8 235.3L84.1 235.1L85.3 234.9L86.6 234.7L87.9 234.5L89.2 234.3L90.5 234.1L91.8 233.8L93.0 233.5L94.3 233.3L95.6 233.0L96.9 232.7L98.2 232.4L99.5 232.0L100.7 231.7L102.0 231.3L103.3 231.0L104.6 230.6L105.9 230.2L107.2 229.8L108.4 229.4L109.7 228.9L111.0 228.5L112.3 228.0L113.6 227.6L114.9 227.1L116.1 226.6L117.4 226.1L118.7 225.5L120.0 225.0L121.3 224.4L122.6 223.9L123.8 223.3L125.1 222.7L126.4 222.1L127.7 221.5L129.0 220.9L130.3 220.2L131.5 219.6L132.8 218.9L134.1 218.2L135.4 217.5L136.7 216.8L138.0 216.1L139.2 215.3L140.5 214.6L141.8 213.8L143.1 213.1L144.4 212.3L145.7 211.5L146.9 210.7L148.2 209.8L149.5 209.0L150.8 208.1L152.1 207.3L153.4 206.4L154.6 205.5L155.9 204.6L157.2 203.7L158.5 202.7L159.8 201.8L161.1 200.8L162.3 199.9L163.6 198.9L164.9 197.9L166.2 196.9L167.5 195.8L168.8 194.8L170.0 193.7L171.3 192.7L172.6 191.6L173.9 190.5L175.2 189.4L176.5 188.3L177.7 187.2L179.0 186.0L180.3 184.9L181.6 183.7L182.9 182.5L184.2 181.3L185.4 180.1L186.7 178.9L188.0 177.7L189.3 176.4L190.6 175.1L191.9 173.9L193.1 172.6L194.4 171.3L195.7 170.0L197.0 168.6L198.3 167.3L199.6 165.9L200.8 164.6L202.1 163.2L203.4 161.8L204.7 160.4L206.0 159.0L207.3 157.5L208.6 156.1L209.8 154.6L211.1 153.2L212.4 151.7L213.7 150.2L215.0 148.7L216.3 147.2L217.5 145.6L218.8 144.1L220.1 142.5L221.4 140.9L222.7 139.3L224.0 137.7L225.2 136.1L226.5 134.5L227.8 132.8L229.1 131.2L230.4 129.5L231.7 127.8L232.9 126.1L234.2 124.4L235.5 122.7L236.8 121.0L238.1 119.2L239.4 117.5L240.6 115.7L241.9 113.9L243.2 112.1L244.5 110.3L245.8 108.5L247.1 106.6L248.3 104.8L249.6 102.9L250.9 101.0L252.2 99.1L253.5 97.2L254.8 95.3L256.0 93.4L257.3 91.4L258.6 89.5L259.9 87.5L261.2 85.5L262.5 83.5L263.7 81.5L265.0 79.5L266.3 77.5L267.6 75.4L268.9 73.3L270.2 71.3L271.4 69.2L272.7 67.1L274.0 65.0L275.3 62.8L276.6 60.7L277.9 58.5L279.1 56.4L280.4 54.2L281.7 52.0L283.0 49.8L284.3 47.6L285.6 45.3L286.8 43.1L288.1 40.8L289.4 38.5L290.7 36.3" fill="none" stroke="#2d6a4f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M53.1 272.0L318.0 98.9" fill="none" stroke="#b2573f" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<line x1="66.8" y1="263.1" x2="66.8" y2="236.3" stroke="#b2573f" stroke-width="1.2"/>
+<line x1="121.4" y1="227.4" x2="121.4" y2="224.4" stroke="#b2573f" stroke-width="1.2"/>
+<line x1="285.2" y1="120.3" x2="285.2" y2="45.9" stroke="#b2573f" stroke-width="1.2"/>
+<line x1="34" y1="236.3" x2="318" y2="236.3" stroke="#5d6b60" stroke-width="1"/>
+<line x1="66.8" y1="236.3" x2="66.8" y2="240.3" stroke="#5d6b60" stroke-width="1"/>
+<text x="66.8" y="252.3" text-anchor="middle" fill="#5d6b60">0</text>
+<line x1="121.4" y1="236.3" x2="121.4" y2="240.3" stroke="#5d6b60" stroke-width="1"/>
+<text x="121.4" y="252.3" text-anchor="middle" fill="#5d6b60">1</text>
+<line x1="176.0" y1="236.3" x2="176.0" y2="240.3" stroke="#5d6b60" stroke-width="1"/>
+<text x="176.0" y="252.3" text-anchor="middle" fill="#5d6b60">2</text>
+<line x1="230.6" y1="236.3" x2="230.6" y2="240.3" stroke="#5d6b60" stroke-width="1"/>
+<text x="230.6" y="252.3" text-anchor="middle" fill="#5d6b60">3</text>
+<line x1="285.2" y1="236.3" x2="285.2" y2="240.3" stroke="#5d6b60" stroke-width="1"/>
+<text x="285.2" y="252.3" text-anchor="middle" fill="#5d6b60">4</text>
+<line x1="148.7" y1="236.3" x2="148.7" y2="182.8" stroke="#5d6b60" stroke-width="1.3" stroke-dasharray="5 4"/>
+<circle cx="66.8" cy="236.3" r="5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="121.4" cy="224.4" r="5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="285.2" cy="45.9" r="5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<text x="57.8" y="230.3" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">¼</text>
+<text x="115.4" y="215.4" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">½</text>
+<text x="275.2" y="49.9" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">¼</text>
+<circle cx="148.7" cy="209.5" r="4" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="148.7" cy="182.8" r="5" fill="#ffffff" stroke="#26392f" stroke-width="2"/>
+<text x="139.7" y="174.8" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">E[φ(X)] = 4.5</text>
+<text x="158.7" y="223.5" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">φ(E[X]) = 2.25</text>
+<text x="148.7" y="266.3" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f">E[X]</text>
+<text x="222.2" y="180.7" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f">supporting line</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">φ(x) = x², X = 0, 1, 4</text>
+</svg>

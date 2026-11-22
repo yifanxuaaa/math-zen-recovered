@@ -49,7 +49,7 @@ The inequality is not obvious from the formula, because the integrand takes both
 
 ![Top: two densities, P a standard normal and Q a wider normal centred at 1. Bottom: the integrand of the KL divergence from P to Q. It is positive where P is above Q, with area 0.47, and negative where P is below Q, with area 0.12.](assets/integrand.svg)
 
-The reason is that the logarithm is concave, so $-\log$ is convex and [Jensen's inequality](../jensens-inequality/index.md) applies to the expectation over $P$:
+The reason is that the logarithm is concave, so $-\log$ is convex and [Jensen's inequality](../jensens-inequality/index.md#jensen) applies to the expectation over $P$:
 
 $$
 \begin{align*}
@@ -59,9 +59,9 @@ D_{KL}(P \,\Vert\, Q) &= E_{x \sim P}\left[-\log \frac{Q(x)}{P(x)}\right] \\
 \end{align*}
 $$
 
-- **The second line** is Jensen's inequality for the convex function $-\log$ and the random variable $\frac{Q(x)}{P(x)}$.
+- **The second line** is [Jensen's inequality](../jensens-inequality/index.md#jensen) for the convex function $-\log$ and the random variable $\frac{Q(x)}{P(x)}$.
 - **The expectation of the ratio** is $\int_x P(x) \frac{Q(x)}{P(x)}\, dx = \int_x Q(x)\, dx$, taken over the points where $P(x) > 0$. That is at most 1, so the bound holds in every case.
-- **Equality** needs equality in Jensen's inequality. Because $-\log$ is strictly convex, this happens only when $\frac{Q(x)}{P(x)}$ is constant, and the constant must be 1 because both densities integrate to 1. So $P = Q$.
+- **Equality** needs [equality in Jensen's inequality](../jensens-inequality/index.md#equality). Because $-\log$ is strictly convex, this happens only when $\frac{Q(x)}{P(x)}$ is constant, and the constant must be 1 because both densities integrate to 1. So $P = Q$.
 
 ### Example with two normal distributions
 

@@ -135,7 +135,7 @@ Three results carry the method. The objective is a lower bound of the log-likeli
    \log p(x) = \log E_{z \sim q(z|x)}\left[\frac{p(x, z)}{q(z|x)}\right]
    $$
 
-5. The logarithm is concave, so by [Jensen's inequality](../../notes/jensens-inequality/index.md) the logarithm of an average is at least the average of the logarithm.
+5. The logarithm is concave, so by [Jensen's inequality](../../notes/jensens-inequality/index.md#concave-form) the logarithm of an average is at least the average of the logarithm.
 
    $$
    \textcolor{#2d6a4f}{\geq} E_{z \sim q(z|x)}\left[\log \frac{p(x, z)}{q(z|x)}\right]

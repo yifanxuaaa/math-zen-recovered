@@ -101,29 +101,6 @@ def trust(out):
     for f, t, K, dl, de, ok in tries:
         print(f'  try {f:.3f} beta s: KL = {K:.4f}  surrogate gain = {dl:.4f}  true gain = {de:.4f}  {"accepted" if ok else "rejected"}')
 
-    T1 = (-4.0, 3.0); T2 = (-3.8, 3.2); box = (14, 30, 326, 342)
-    fig = Figure(340, 412, 'One TRPO update in parameter space'); markers(fig)
-    P = Plot(fig, box, T1, T2)
-    pt = lambda t: f'{P.X(t[0]):.1f} {P.Y(t[1]):.1f}'
-    fig.o.append(f'<clipPath id="tc"><rect x="{box[0]}" y="{box[1]}" width="{box[2]-box[0]}" height="{box[3]-box[1]}"/></clipPath>')
-    fig.o.append(f'<rect x="{box[0]}" y="{box[1]}" width="{box[2]-box[0]}" height="{box[3]-box[1]}" fill="none" stroke="{RULE}"/>')
-    fig.o.append('<g clip-path="url(#tc)">')
-    # Contours of eta, eta = -4 .. 9, by marching squares (as in trust.js).
-    N = 100; h1 = (T1[1] - T1[0]) / N; h2 = (T2[1] - T2[0]) / N
-    v = [[eta2((T1[0] + i * h1, T2[0] + j * h2)) for j in range(N + 1)] for i in range(N + 1)]
-    for level in range(-4, 10):
-        d = []
-        for i in range(N):
-            for j in range(N):
-                c = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)); cuts = []
-                for k in range(4):
-                    (ai, aj), (bi, bj) = c[k], c[(k + 1) % 4]
-                    va = v[ai][aj] - level; vb = v[bi][bj] - level
-                    if (va < 0) != (vb < 0):
-                        u = va / (va - vb)
-                        cuts.append((T1[0] + (ai + u * (bi - ai)) * h1, T2[0] + (aj + u * (bj - aj)) * h2))
-                for k in range(0, len(cuts) - 1, 2): d.append(f'M{pt(cuts[k])}L{pt(cuts[k+1])}')
-        fig.o.append(f'<path d="{"".join(d)}" fill="none" stroke="{RULE}" stroke-width="1"/>')
     # The exact trust region: one bisection per ray (the region is convex).
     ring = []
     for i in range(180):
@@ -135,10 +112,55 @@ def trust(out):
             if mkl(at((mid * u[0], mid * u[1]))) < delta: lo = mid
             else: hi = mid
         ring.append(at((lo * u[0], lo * u[1])))
+    ax = (math.sqrt(2 * delta / F[0]), math.sqrt(2 * delta / F[1]))
+
+    # The view, fitted as trust.js fits it: equal scales, and the region, the
+    # ellipse, theta_old and both steps as large as they go between the strips
+    # that hold the axis names, centred in the frame.
+    box = (14, 30, 326, 382); PAD = 18; LABEL_W = 136; BAND = 28; LEVEL_PX = 72
+    held = ring + [old, at(plain), at(full), at((-ax[0], 0)), at((ax[0], 0)), at((0, -ax[1])), at((0, ax[1]))]
+    bb = (min(t[0] for t in held), max(t[0] for t in held), min(t[1] for t in held), max(t[1] for t in held))
+    sc = min((box[2] - box[0] - 2 * PAD) / max(bb[1] - bb[0], 1e-6), (box[3] - box[1] - 2 * BAND) / max(bb[3] - bb[2], 1e-6))
+    mx, my = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    c = ((bb[0] + bb[1]) / 2, (bb[2] + bb[3]) / 2)
+    unX = lambda x: c[0] + (x - mx) / sc
+    unY = lambda y: c[1] - (y - my) / sc
+    T1 = (unX(box[0]), unX(box[2])); T2 = (unY(box[3]), unY(box[1]))
+    print(f'  view: theta_1 {T1[0]:.3f} .. {T1[1]:.3f}, theta_2 {T2[0]:.3f} .. {T2[1]:.3f}, {sc:.2f} px per unit')
+
+    fig = Figure(340, 452, 'One TRPO update in parameter space'); markers(fig)
+    P = Plot(fig, box, T1, T2)
+    pt = lambda t: f'{P.X(t[0]):.1f} {P.Y(t[1]):.1f}'
+    fig.o.append(f'<clipPath id="tc"><rect x="{box[0]}" y="{box[1]}" width="{box[2]-box[0]}" height="{box[3]-box[1]}"/></clipPath>')
+    fig.o.append(f'<rect x="{box[0]}" y="{box[1]}" width="{box[2]-box[0]}" height="{box[3]-box[1]}" fill="none" stroke="{RULE}"/>')
+    fig.o.append('<g clip-path="url(#tc)">')
+    # Contours of eta by marching squares (as in trust.js), 1 apart, or 0.5 or
+    # 0.25 when fewer than five whole levels cross the view.
+    N = 100; h1 = (T1[1] - T1[0]) / N; h2 = (T2[1] - T2[0]) / N
+    v = [[eta2((T1[0] + i * h1, T2[0] + j * h2)) for j in range(N + 1)] for i in range(N + 1)]
+    elo = min(min(row) for row in v); ehi = max(max(row) for row in v)
+    step = 0.1
+    for s in (1, 0.5, 0.25):
+        if math.floor(ehi / s) - math.ceil(elo / s) + 1 >= 5: step = s; break
+    levels = [k * step for k in range(math.ceil(elo / step), math.floor(ehi / step) + 1)]
+    print(f'  contours: eta {elo:.3f} .. {ehi:.3f} in view, levels {levels[0]:g} .. {levels[-1]:g} step {step:g}')
+    for level in levels:
+        d = []
+        for i in range(N):
+            for j in range(N):
+                cc = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)); cuts = []
+                for k in range(4):
+                    (ai, aj), (bi, bj) = cc[k], cc[(k + 1) % 4]
+                    va = v[ai][aj] - level; vb = v[bi][bj] - level
+                    if (va < 0) != (vb < 0):
+                        u = va / (va - vb)
+                        cuts.append((T1[0] + (ai + u * (bi - ai)) * h1, T2[0] + (aj + u * (bj - aj)) * h2))
+                for k in range(0, len(cuts) - 1, 2): d.append(f'M{pt(cuts[k])}L{pt(cuts[k+1])}')
+        fig.o.append(f'<path d="{"".join(d)}" fill="none" stroke="{RULE}" stroke-width="1"/>')
     fig.o.append(f'<path d="M{"L".join(pt(t) for t in ring)}Z" fill="{TRUST_SOFT}" fill-opacity="0.75" stroke="{TRUST}" stroke-width="1.3"/>')
-    fig.o.append(f'<ellipse cx="{P.X(old[0]):.1f}" cy="{P.Y(old[1]):.1f}" rx="{math.sqrt(2*delta/F[0])*(P.X(1)-P.X(0)):.1f}" ry="{math.sqrt(2*delta/F[1])*(P.X(1)-P.X(0)):.1f}" fill="none" stroke="{TRUST}" stroke-width="1.6" stroke-dasharray="5 4"/>')
-    tip = at(full); al = (-g[1] / gn, g[0] / gn)
-    fig.o.append(f'<line x1="{P.X(tip[0]-1.6*al[0]):.1f}" y1="{P.Y(tip[1]-1.6*al[1]):.1f}" x2="{P.X(tip[0]+1.6*al[0]):.1f}" y2="{P.Y(tip[1]+1.6*al[1]):.1f}" stroke="{ORANGE}" stroke-width="1.3" stroke-dasharray="5 4"/>')
+    fig.o.append(f'<ellipse cx="{P.X(old[0]):.1f}" cy="{P.Y(old[1]):.1f}" rx="{ax[0]*sc:.1f}" ry="{ax[1]*sc:.1f}" fill="none" stroke="{TRUST}" stroke-width="1.6" stroke-dasharray="5 4"/>')
+    tip = at(full); al = (-g[1] / gn, g[0] / gn); reach = LEVEL_PX / sc
+    fig.o.append(f'<line x1="{P.X(tip[0]-reach*al[0]):.1f}" y1="{P.Y(tip[1]-reach*al[1]):.1f}" x2="{P.X(tip[0]+reach*al[0]):.1f}" y2="{P.Y(tip[1]+reach*al[1]):.1f}" stroke="{ORANGE}" stroke-width="1.3" stroke-dasharray="5 4"/>')
     pe = at(plain)
     fig.o.append(f'<line x1="{P.X(old[0]):.1f}" y1="{P.Y(old[1]):.1f}" x2="{P.X(pe[0]):.1f}" y2="{P.Y(pe[1]):.1f}" stroke="{MUTED}" stroke-width="2" stroke-opacity="0.6" marker-end="url(#mg)"/>')
     acc = tries[-1][1]
@@ -148,34 +170,65 @@ def trust(out):
         fig.o.append(f'<path d="M{cx-4:.1f} {cy-4:.1f}L{cx+4:.1f} {cy+4:.1f}M{cx-4:.1f} {cy+4:.1f}L{cx+4:.1f} {cy-4:.1f}" stroke="{TRUST}" stroke-width="1.6" stroke-linecap="round"/>')
     fig.o.append(f'<circle cx="{P.X(acc[0]):.1f}" cy="{P.Y(acc[1]):.1f}" r="5" fill="{GOAL}" stroke="{INK}" stroke-width="1.5"/>')
     fig.o.append('</g>')
+    # Two contour tags, chosen as trust.js chooses them: where the levels cross
+    # four lines near the frame's edges, clear of the drawing, the axis names,
+    # the level line and the frame; the two most different levels 60 px apart.
+    drawing = (P.X(bb[0]) - 10, P.Y(bb[3]) - 10, P.X(bb[1]) + 10, P.Y(bb[2]) + 10)
+    names = ((box[2] - 6 - LABEL_W, box[1] + 3, box[2] - 6, box[1] + 22), (box[2] - 6 - LABEL_W, box[3] - 22, box[2] - 6, box[3] - 3))
+    overlaps = lambda p, q: p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
+    dashes = [(P.X(tip[0] + (k - 8) / 8 * reach * al[0]), P.Y(tip[1] + (k - 8) / 8 * reach * al[1])) for k in range(17)]
+    lines = (((box[0] + 26, box[1] + 4), (box[0] + 26, box[3] - 4)), ((box[2] - 30, box[1] + 4), (box[2] - 30, box[3] - 4)),
+             ((box[0] + 4, box[1] + 14), (box[2] - 4, box[1] + 14)), ((box[0] + 4, box[3] - 10), (box[2] - 4, box[3] - 10)))
+    found = []
+    for p0, q0 in lines:
+        on = lambda u: (p0[0] + u * (q0[0] - p0[0]), p0[1] + u * (q0[1] - p0[1]))
+        eta_on = lambda u: eta2((unX(on(u)[0]), unY(on(u)[1])))
+        M = 120; vals = [eta_on(i / M) for i in range(M + 1)]
+        for level in levels:
+            for i in range(M):
+                if (vals[i] < level) == (vals[i + 1] < level): continue
+                lo, hi = i / M, (i + 1) / M; below = vals[i] < level
+                for _ in range(30):
+                    mid = (lo + hi) / 2
+                    if (eta_on(mid) < level) == below: lo = mid
+                    else: hi = mid
+                x, y = on((lo + hi) / 2)
+                text = 'η = ' + f'{0.0 if abs(level) < 0.005 else level:.2f}'.rstrip('0').rstrip('.').replace('-', '−')
+                half = (5.6 * len(text) + 2) / 2; rect = (x - half, y - 7, x + half, y + 7)
+                if rect[0] < box[0] + 3 or rect[2] > box[2] - 3 or rect[1] < box[1] + 3 or rect[3] > box[3] - 3: continue
+                if overlaps(rect, drawing) or any(overlaps(rect, n) for n in names): continue
+                if any(rect[0] - 4 < dx < rect[2] + 4 and rect[1] - 4 < dy < rect[3] + 4 for dx, dy in dashes): continue
+                found.append((level, x, y, text))
+    pair = found[:1]; most = -1
+    for i in range(len(found)):
+        for j in range(i + 1, len(found)):
+            gap = abs(found[i][0] - found[j][0])
+            if gap > 1e-9 and gap > most and math.hypot(found[i][1] - found[j][1], found[i][2] - found[j][2]) >= 60:
+                most = gap; pair = [found[i], found[j]]
+    for level, x, y, text in pair:
+        fig.text(x, y + 4, text, anchor='middle', size=11)
+    print('  contour tags: ' + ', '.join(f'{text} at ({x:.1f}, {y:.1f})' for level, x, y, text in pair))
     fig.o.append(f'<circle cx="{P.X(old[0]):.1f}" cy="{P.Y(old[1]):.1f}" r="5.5" fill="{PAPER}" stroke="{INK}" stroke-width="1.5"/>')
     def name(t, d, text, col, weight=None, side=0):
         n = math.hypot(*d); u = (d[0] / n, -d[1] / n)
-        fig.text(P.X(t[0]) + 13 * u[0] + side * 11 * u[1], P.Y(t[1]) + 13 * u[1] - side * 11 * u[0] + 4, text, anchor='middle', fill=col, weight=weight, size=13)
-    name(pe, plain, 'g', MUTED)
+        x = min(box[2] - 8, max(box[0] + 8, P.X(t[0]) + 13 * u[0] + side * 11 * u[1]))
+        y = min(box[3] - 6, max(box[1] + 14, P.Y(t[1]) + 13 * u[1] - side * 11 * u[0] + 4))
+        fig.text(x, y, text, anchor='middle', fill=col, weight=weight, size=13)
+    name(pe, plain, 'g', MUTED, side=-1 if math.radians(turn) < 0.35 else 0)  # as nameAt(nameG, …, -side) in trust.js
     # βs beside the middle of its arrow, on the side away from g (as in trust.js).
     ac = (math.sin(math.atan2(full[1], full[0])), math.cos(math.atan2(full[1], full[0])))
     side = -1 if ac[0] * plain[0] - ac[1] * plain[1] > 0 else 1
-    mx = P.X(old[0]) + (P.X(acc[0]) - P.X(old[0])) * 0.55; my = P.Y(old[1]) + (P.Y(acc[1]) - P.Y(old[1])) * 0.55
-    fig.text(mx + side * 15 * ac[0], my + side * 15 * ac[1] + 4, 'βs', anchor='middle', fill=GOAL, weight=600, size=13)
+    mx2 = P.X(old[0]) + (P.X(acc[0]) - P.X(old[0])) * 0.55; my2 = P.Y(old[1]) + (P.Y(acc[1]) - P.Y(old[1])) * 0.55
+    fig.text(mx2 + side * 15 * ac[0], my2 + side * 15 * ac[1] + 4, 'βs', anchor='middle', fill=GOAL, weight=600, size=13)
     away = [-(full[0] / length + plain[0] / length), -(full[1] / length + plain[1] / length)]; n = math.hypot(*away)
-    fig.text(P.X(old[0]) + 20 * away[0] / n, P.Y(old[1]) - 20 * away[1] / n + 4, 'θ<tspan dy="3" font-size="10">old</tspan>', anchor='middle', fill=INK, weight=600, size=13)
-    def crossing(level, point):
-        lo, hi = 0.0, 1.0
-        f = lambda u: eta2(point(u)) - level
-        for _ in range(50):
-            mid = (lo + hi) / 2
-            if (f(mid) < 0) == (f(lo) < 0): lo = mid
-            else: hi = mid
-        return point((lo + hi) / 2)
-    for level, at in ((8, crossing(8, lambda u: (T1[0] + u * (T1[1] - T1[0]), -2.6))), (-3, crossing(-3, lambda u: (2.3, T2[0] + u * (T2[1] - T2[0]))))):
-        fig.text(P.X(at[0]), P.Y(at[1]) + 4, f'η = {level}'.replace('-', '−'), anchor='middle', size=11)
+    ox = min(box[2] - 14, max(box[0] + 14, P.X(old[0]) + 20 * away[0] / n)); oy = min(box[3] - 6, max(box[1] + 16, P.Y(old[1]) - 20 * away[1] / n + 4))
+    fig.text(ox, oy, 'θ<tspan dy="3" font-size="10">old</tspan>', anchor='middle', fill=INK, weight=600, size=13)
     fig.text(box[2] - 6, box[3] - 8, 'θ₁: bold on the path →', anchor='end', size=13)
-    fig.text(box[2] - 6, box[1] + 16, '↑ θ₂: bold at the edge', anchor='end', size=13)  # top right: the default trust region reaches the top left
+    fig.text(box[2] - 6, box[1] + 16, '↑ θ₂: bold at the edge', anchor='end', size=13)  # top right; the fit keeps the drawing clear of both axis names
     fig.title('One update, in parameter space')
-    legend(fig, 364, [('contours of η', RULE, None, 2), ('gradient g', MUTED, None, 2)])
-    legend(fig, 384, [('exact KL = δ', TRUST, None, 2), ('natural step βs', GOAL, None, 2)])
-    legend(fig, 404, [('½dᵀFd = δ', TRUST, '5 4', 2), ('level line of gᵀd', ORANGE, '5 4', 2)])
+    legend(fig, 404, [('contours of η', RULE, None, 2), ('gradient g', MUTED, None, 2)])
+    legend(fig, 424, [('exact KL = δ', TRUST, None, 2), ('natural step βs', GOAL, None, 2)])
+    legend(fig, 444, [('½dᵀFd = δ', TRUST, '5 4', 2), ('level line of gᵀd', ORANGE, '5 4', 2)])
     fig.save(f'{out}/trust.svg')
 
 # ---------------------------------------------------------------- mm.svg

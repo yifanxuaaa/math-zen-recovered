@@ -10,9 +10,13 @@
 // fog and all, changes its habits a lot, heads along the edge and falls; its
 // score crashes. Careful changes its habits only a little each round, inside
 // its circle of trust, stays where the map is clear and scores better every
-// round. Every walk, map and score is computed by gridworld.js (seeded; the
-// settings and how often each outcome happens are in the note at its top).
-// With reduced motion, Play steps from one key frame to the next. Without
+// round. All 16 of Careful's rounds are computed, but only the first and the
+// last are played in full; the 14 between them are fast-forwarded, one short
+// beat each (the walks, the map and the small change at once), while the score
+// line grows under the grid. A full play takes about 29 s. Every walk, map and
+// score is computed by gridworld.js (seeded; the settings and how often each
+// outcome happens are in the note at its top). With reduced motion, Play steps
+// from one key frame to the next, and the fast-forward is one step. Without
 // JavaScript the plain picture stays.
 import { ROWS, COLS, START, GOAL, MOVES, SETTINGS, isCliff, ends, run, best, logSoftmax } from './gridworld.js';
 
@@ -76,23 +80,28 @@ function character(group, cx, y, u, body, tool) {
 }
 
 // The story as beats. Each beat is one thing happening: walks, the map being
-// drawn, the habits changing, or a rest. Times are in seconds.
+// drawn, the habits changing, a rest, or (in Careful's middle rounds) a whole
+// round fast-forwarded. Times are in seconds.
+const FAST = 0.4; // one fast-forwarded round
 function story() {
   const bold = run('bold', 2, { keep: true });
   const careful = run('careful', ROUNDS + 1, { keep: true });
   const beats = [{ kind: 'intro', act: 'bold', round: 0, dur: 0, at: bold[0] }];
-  const fast = (k) => (k === 0 ? 1 : k < 3 ? 0.62 : 0.46);
   beats.push({ kind: 'walk', act: 'bold', round: 0, dur: 2.2, at: bold[0] });
   beats.push({ kind: 'map', act: 'bold', round: 0, dur: 2.2, at: bold[0] });
   beats.push({ kind: 'step', act: 'bold', round: 0, dur: 2.4, at: bold[0], to: bold[1] });
   beats.push({ kind: 'walk', act: 'bold', round: 1, dur: 2.4, at: bold[1], map: bold[0] });
   beats.push({ kind: 'rest', act: 'bold', round: 1, dur: 2.6, at: bold[1], map: bold[0] });
-  for (let k = 0; k < ROUNDS; k += 1) {
-    const map = k ? careful[k - 1] : null;
-    beats.push({ kind: 'walk', act: 'careful', round: k, dur: 2.2 * fast(k), at: careful[k], map });
-    beats.push({ kind: 'map', act: 'careful', round: k, dur: 2 * fast(k) * (k ? 0.5 : 1), at: careful[k], from: map });
-    beats.push({ kind: 'step', act: 'careful', round: k, dur: 2.4 * fast(k) * (k ? 0.8 : 1), at: careful[k], to: careful[k + 1] });
-  }
+  // A round in full: the walks on the old map, the new map, the small change.
+  const full = (k, [walk, map, step]) => {
+    const old = k ? careful[k - 1] : null;
+    beats.push({ kind: 'walk', act: 'careful', round: k, dur: walk, at: careful[k], map: old });
+    beats.push({ kind: 'map', act: 'careful', round: k, dur: map, at: careful[k], from: old });
+    beats.push({ kind: 'step', act: 'careful', round: k, dur: step, at: careful[k], to: careful[k + 1] });
+  };
+  full(0, [2.0, 1.6, 2.4]);
+  for (let k = 1; k < ROUNDS - 1; k += 1) beats.push({ kind: 'fast', act: 'careful', round: k, dur: FAST, at: careful[k], from: careful[k - 1], to: careful[k + 1] });
+  full(ROUNDS - 1, [1.6, 0.8, 1.4]);
   beats.push({ kind: 'walk', act: 'careful', round: ROUNDS, dur: 2.2, at: careful[ROUNDS], map: careful[ROUNDS - 1] });
   beats.push({ kind: 'rest', act: 'careful', round: ROUNDS, dur: 0.01, at: careful[ROUNDS], map: careful[ROUNDS - 1] });
   let t = 0;
@@ -104,6 +113,7 @@ function captions(S) {
   const [b0, b1] = S.bold;
   const C = S.careful;
   const rises = C.slice(0, ROUNDS + 1).every((r, k) => k === 0 || r.eta > C[k - 1].eta);
+  const midRises = C.slice(1, ROUNDS).every((r, k) => k === 0 || r.eta > C[k].eta); // rounds 2 to 15, the fast-forward
   const once = b0.changed.filter(([s, a]) => b0.est.nsa[s][a] === 1).length;
   const near = b0.changed.find(([s, a]) => s === START - COLS && a === 1 && b0.est.nsa[s][a] === 1);
   return (beat) => {
@@ -120,10 +130,16 @@ function captions(S) {
     if (round === 0 && kind === 'walk') return 'Act 2, Careful. It starts again from the old habits, with the same ten walks and the same map.';
     if (round === 0 && kind === 'map') return 'Same map, same fog. Blue looked better than usual, red worse.';
     if (round === 0) return `Careful changes its habits only a little, so that the change stays inside its circle of trust and its next walks stay where the map is clear. Score ${score2(r.eta)} → ${score2(C[1].eta)}.`;
+    if (kind === 'fast') {
+      const [a, b] = [C[1].eta, C[ROUNDS - 1].eta];
+      const trend = midRises ? 'rises in every one' : b > a ? 'rises overall' : 'goes';
+      return `Fast-forward through rounds 2 to ${ROUNDS - 1}: walk, map, a small change inside the circle of trust, again and again. The score ${trend}, ${score2(a)} → ${score2(b)}.`;
+    }
     if (round < ROUNDS) {
       const next = C[round + 1].eta;
       const change = score2(next) === score2(r.eta) ? `Score ${score2(next)}, ${next > r.eta ? 'a hair higher' : 'a hair lower'}` : `Score ${score2(r.eta)} → ${score2(next)}, ${next > r.eta ? 'higher again' : 'lower this time'}`;
-      return `Round ${round + 1} of ${ROUNDS}: ${count(r.walks, 'goal')} of 10 walks reach the goal. ${change}.`;
+      const which = round === ROUNDS - 1 ? `The last round, ${round + 1} of ${ROUNDS}, in full again` : `Round ${round + 1} of ${ROUNDS}`;
+      return `${which}: ${count(r.walks, 'goal')} of 10 walks reach the goal. ${change}.`;
     }
     return `After ${ROUNDS} small changes the score is ${score2(r.eta)}, ${rises ? 'higher after every round' : `up from ${score2(C[0].eta)}`}, and ${count(r.walks, 'goal')} of 10 walks reach the goal along the clear path. The shortest path, right along the edge, would score ${score(S.best)}; Careful never had a clear map of it.`;
   };
@@ -275,9 +291,8 @@ function mount(img) {
 
   const controls = html('div');
   controls.className = 'live-controls';
-  const play = html('button', null, 'Play');
-  const again = html('button', null, 'Replay');
-  play.type = again.type = 'button';
+  const play = html('button', null, 'Play'); // also Pause, Next (reduced motion) and, at the end, Play again
+  play.type = 'button';
   const acts = html('div');
   acts.className = 'live-choice';
   acts.setAttribute('role', 'group');
@@ -295,7 +310,7 @@ function mount(img) {
   const toggles = html('div');
   toggles.className = 'live-choice';
   toggles.append(mapToggle);
-  controls.append(play, again, acts, toggles);
+  controls.append(play, acts, toggles);
   figure.append(stage, heading, grid, key, below, words, controls);
 
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -406,7 +421,7 @@ function mount(img) {
     boldName.style.opacity = boldLine.style.opacity;
 
     let done = 0;
-    if (beat.act === 'careful') done = beat.round + (beat.kind === 'step' ? ease(u) : 0);
+    if (beat.act === 'careful') done = beat.round + (beat.kind === 'step' ? ease(u) : beat.kind === 'fast' ? u : 0);
     const c = S.careful.map((r) => r.eta);
     const pts = [];
     for (let k = 0; k <= Math.floor(done); k += 1) pts.push([X(k), Y(c[k])]);
@@ -428,6 +443,7 @@ function mount(img) {
     let kl = null;
     let grow = 1;
     if (beat.kind === 'step') { kl = beat.at.kl; grow = ease(u); }
+    else if (beat.kind === 'fast') kl = beat.at.kl; // this round's change, at full length
     else if (beat.act === 'bold' && beat.round === 1) kl = S.bold[0].kl;
     else if (beat.act === 'careful' && beat.round > 0) kl = S.careful[beat.round - 1].kl;
     reach.replaceChildren();
@@ -453,9 +469,11 @@ function mount(img) {
     const atEnd = position >= S.total - 1e-9;
 
     // Habits.
-    if (beat.kind === 'step') {
+    // A fast-forwarded round moves the habits and the map evenly, so the
+    // fourteen rounds run together as one motion.
+    if (beat.kind === 'step' || beat.kind === 'fast') {
       const [a, b] = [beat.at.theta, beat.to.theta];
-      const t = ease(clamp(u * 1.25));
+      const t = beat.kind === 'fast' ? u : ease(clamp(u * 1.25));
       drawHabits(a.map((row, s) => row.map((v, m) => v + (b[s][m] - v) * t)));
     } else drawHabits(beat.at.theta);
 
@@ -463,9 +481,9 @@ function mount(img) {
     if (beat.kind === 'intro') drawMap(null, null, 1);
     else if (beat.kind === 'walk' || beat.kind === 'rest') drawMap(beat.map?.est ?? null, null, 1);
     else if (beat.kind === 'map') drawMap(beat.at.est, beat.from?.est ?? null, ease(u));
+    else if (beat.kind === 'fast') drawMap(beat.at.est, beat.from.est, u);
     else drawMap(beat.at.est, null, 1);
-    const steps = beat.kind === 'walk' ? Math.max(...beat.at.walks.map((w) => w.moves.length)) : 0;
-    const speed = beat.act === 'careful' && beat.round > 0 && beat.round < ROUNDS ? 34 : 13;
+    const speed = 13; // steps a second
     // position can sit a hair before the beat's start (beatAt allows 1e-9): never reveal a negative number of steps
     const reveal = beat.kind === 'walk' ? (u >= 1 ? 1e9 : Math.max(0, Math.min(position - beat.start, beat.dur)) * speed) : 1e9;
     const lead = beat.kind === 'intro' ? null : drawWalks(beat.at.walks, colour, beat.kind === 'walk' ? reveal : 1e9);
@@ -486,7 +504,7 @@ function mount(img) {
     actName.replaceChildren();
     if (beat.kind === 'intro') actName.append('The old habits, no map yet');
     else actName.append(html('strong', `color: ${colour}; font-weight: 600`, bold ? 'Act 1 · Bold' : 'Act 2 · Careful'));
-    roundName.textContent = beat.kind === 'intro' ? '' : bold ? (beat.round === 0 ? 'round 1' : 'after one bold change') : beat.round < ROUNDS ? `round ${beat.round + 1} of ${ROUNDS}` : `after ${ROUNDS} careful changes`;
+    roundName.textContent = beat.kind === 'intro' ? '' : bold ? (beat.round === 0 ? 'round 1' : 'after one bold change') : beat.kind === 'fast' ? `fast-forward · round ${beat.round + 1} of ${ROUNDS}` : beat.round < ROUNDS ? `round ${beat.round + 1} of ${ROUNDS}` : `after ${ROUNDS} careful changes`;
     for (const [act, button] of actButtons) button.setAttribute('aria-pressed', String(beat.kind !== 'intro' && beat.act === act));
 
     const text = say(atEnd ? S.beats.at(-1) : beat);
@@ -513,10 +531,11 @@ function mount(img) {
     requestAnimationFrame(tick);
   }
   function start() {
-    if (reduced()) { // jump to the end of the next beat; in Careful's middle rounds, to the end of the round
-      const key = (b) => b.act === 'bold' || b.round === 0 || b.round === ROUNDS || b.kind === 'step';
+    if (reduced()) { // jump to the end of the next beat; the fast-forward is one step, to its end
+      const lastFast = S.beats.findLast((b) => b.kind === 'fast');
+      const key = (b) => b.kind !== 'fast' || b === lastFast;
       const next = S.beats.find((b) => b.start + b.dur > position + 1e-6 && key(b));
-      position = next ? Math.min(S.total, next.start + next.dur - 1e-6) : S.total;
+      position = next && next.start + next.dur < S.total - 0.05 ? next.start + next.dur - 1e-6 : S.total; // the last walk lands on the end
       return stop();
     }
     running = true;
@@ -527,11 +546,6 @@ function mount(img) {
   play.addEventListener('click', () => {
     if (running) return stop();
     if (position >= S.total - 1e-9) position = 0;
-    start();
-  });
-  again.addEventListener('click', () => {
-    running = false;
-    position = 0;
     start();
   });
   mapToggle.addEventListener('click', () => {

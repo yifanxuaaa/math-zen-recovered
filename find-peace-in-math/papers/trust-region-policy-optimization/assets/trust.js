@@ -23,6 +23,13 @@
 // search; with reduced motion each press shows the next stage. θ_old can be
 // dragged or set to three starts; the slider sets δ. Without JavaScript the
 // plain picture stays.
+//
+// The view follows the update: for each start and δ it is fitted to the
+// trust region, its ellipse, both steps and the line search (see fit), with
+// equal scales on both axes and clear of the axis names, and it glides to its new place when the start or
+// δ changes (at once with reduced motion). While θ_old is dragged the view
+// stays still, and it is fitted again on release. trpo-geometry.py fits the
+// plain picture the same way.
 const NS = 'http://www.w3.org/2000/svg';
 const GAMMA = 0.9;
 const REWARD = [[0, 1], [1, -2]]; // [square][careful, bold]
@@ -30,15 +37,22 @@ const NEXT = [[0, 1], [0, 0]];
 const SHRINK = 0.8;
 const DELTAS = [0.005, 0.01, 0.02, 0.05, 0.1];
 const STARTS = [['edge', 'bold at the edge', [-1.5, 2]], ['careful', 'careful', [-2.5, -1.5]], ['bold', 'bold everywhere', [2, 1]]];
-const LEVELS = Array.from({ length: 14 }, (_, i) => i - 4); // η = −4, −3, …, 9
 
-// The frame: θ₁ from −4 to 3 across, θ₂ from −3.8 to 3.2 up, equal scales.
-const BOX = [14, 30, 326, 342];
-const T1 = [-4, 3];
-const T2 = [-3.8, 3.2];
-const SC = (BOX[2] - BOX[0]) / (T1[1] - T1[0]);
-const X = (a) => BOX[0] + (a - T1[0]) * SC;
-const Y = (b) => BOX[3] - (b - T2[0]) * SC;
+// The frame, a little taller than wide for the tall trust regions.
+const BOX = [14, 30, 326, 382];
+const BW = BOX[2] - BOX[0];
+const BH = BOX[3] - BOX[1];
+const PAD = 18; // room around the drawing for the names of g, βs and θ_old
+const LABEL_W = 136; // the axis names, at the top right and the bottom right
+const BAND = 28; // the height of a strip that holds an axis name
+const LEVEL_PX = 72; // half the length of the level line of gᵀd
+// The view: the point c of the plane at the centre of the frame, and the
+// pixels per unit of θ, the same across and up.
+let view = { c: [0, 0], sc: 1 };
+const X = (a) => (BOX[0] + BOX[2]) / 2 + (a - view.c[0]) * view.sc;
+const Y = (b) => (BOX[1] + BOX[3]) / 2 - (b - view.c[1]) * view.sc;
+const unX = (x) => view.c[0] + (x - (BOX[0] + BOX[2]) / 2) / view.sc;
+const unY = (y) => view.c[1] - (y - (BOX[1] + BOX[3]) / 2) / view.sc;
 
 const svg = (tag, attrs = {}, text) => {
   const node = document.createElementNS(NS, tag);
@@ -127,20 +141,49 @@ function plan(old, delta) {
   }
   const axes = [Math.sqrt((2 * delta) / F[0]), Math.sqrt((2 * delta) / F[1])];
   const turn = Math.acos(Math.max(-1, Math.min(1, (g[0] * dir[0] + g[1] * dir[1]) / (gn * Math.hypot(...dir)))));
-  return { old, delta, e0, g, F, dir, beta, full, plain, plainKL: meanKL(at(plain)), tries, ring, axes, turn, linear: g[0] * full[0] + g[1] * full[1], plainLinear: g[0] * plain[0] + g[1] * plain[1] };
+  // What the view must hold: the region, the ellipse, θ_old and both steps
+  // (the line search's tries lie on βs).
+  const held = [...ring, old, at(plain), at(full), at([-axes[0], 0]), at([axes[0], 0]), at([0, -axes[1]]), at([0, axes[1]])];
+  const bbox = [Math.min(...held.map((t) => t[0])), Math.max(...held.map((t) => t[0])), Math.min(...held.map((t) => t[1])), Math.max(...held.map((t) => t[1]))];
+  return { old, delta, e0, g, F, dir, beta, full, plain, plainKL: meanKL(at(plain)), tries, ring, axes, turn, bbox, linear: g[0] * full[0] + g[1] * full[1], plainLinear: g[0] * plain[0] + g[1] * plain[1] };
 }
 
-// Contours of η on a grid, by marching squares, as one path per level.
+// The view for a plan: the drawing as large as it goes between the strips
+// that hold the axis names, centred in the frame.
+function fit(P) {
+  const [a0, a1, b0, b1] = P.bbox;
+  const sc = Math.min((BW - 2 * PAD) / Math.max(a1 - a0, 1e-6), (BH - 2 * BAND) / Math.max(b1 - b0, 1e-6));
+  return { c: [(a0 + a1) / 2, (b0 + b1) / 2], sc };
+}
+
+// Contours of η over the view, by marching squares, as one path per level.
+// The levels are spaced 1 apart, or 0.5 or 0.25 when the view is so close
+// that fewer than five whole levels cross it.
 function contourPaths() {
   const N = 100;
+  const T1 = [unX(BOX[0]), unX(BOX[2])];
+  const T2 = [unY(BOX[3]), unY(BOX[1])];
   const h1 = (T1[1] - T1[0]) / N;
   const h2 = (T2[1] - T2[0]) / N;
   const v = [];
+  let lo = Infinity;
+  let hi = -Infinity;
   for (let i = 0; i <= N; i += 1) {
     v.push([]);
-    for (let j = 0; j <= N; j += 1) v[i].push(eta([T1[0] + i * h1, T2[0] + j * h2]));
+    for (let j = 0; j <= N; j += 1) {
+      const e = eta([T1[0] + i * h1, T2[0] + j * h2]);
+      v[i].push(e);
+      lo = Math.min(lo, e);
+      hi = Math.max(hi, e);
+    }
   }
-  return LEVELS.map((level) => {
+  let step = 0.1;
+  for (const s of [1, 0.5, 0.25]) {
+    if (Math.floor(hi / s) - Math.ceil(lo / s) + 1 >= 5) { step = s; break; }
+  }
+  const levels = [];
+  for (let k = Math.ceil(lo / step); k <= Math.floor(hi / step); k += 1) levels.push(k * step);
+  const paths = levels.map((level) => {
     let d = '';
     for (let i = 0; i < N; i += 1) {
       for (let j = 0; j < N; j += 1) {
@@ -161,24 +204,70 @@ function contourPaths() {
     }
     return d;
   });
+  return { levels, step, paths };
 }
 
-// Where the contours η = 8 and η = −3 cross the lines θ₂ = −2.6 and θ₁ = 2.3.
-function crossing(level, point) {
-  let lo = 0;
-  let hi = 1;
-  const f = (u) => eta(point(u)) - level;
-  for (let n = 0; n < 50; n += 1) {
-    const mid = (lo + hi) / 2;
-    if ((f(mid) < 0) === (f(lo) < 0)) lo = mid;
-    else hi = mid;
+// Two contours carry their value, so the reader can see which way η grows.
+// Candidates are where the levels cross four lines near the frame's edges;
+// a tag must stay clear of the drawing, the axis names, the level line of gᵀd
+// and the frame. Of the candidates, the two with the most different levels
+// (at least 60 px apart) are kept.
+const overlaps = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
+function contourTags(P, levels) {
+  const drawing = [X(P.bbox[0]) - 10, Y(P.bbox[3]) - 10, X(P.bbox[1]) + 10, Y(P.bbox[2]) + 10];
+  const names = [[BOX[2] - 6 - LABEL_W, BOX[1] + 3, BOX[2] - 6, BOX[1] + 22], [BOX[2] - 6 - LABEL_W, BOX[3] - 22, BOX[2] - 6, BOX[3] - 3]];
+  const tip = [P.old[0] + P.full[0], P.old[1] + P.full[1]];
+  const gn = Math.hypot(...P.g);
+  const reach = LEVEL_PX / view.sc;
+  const along = [-P.g[1] / gn, P.g[0] / gn];
+  const dashes = Array.from({ length: 17 }, (_, k) => [X(tip[0] + ((k - 8) / 8) * reach * along[0]), Y(tip[1] + ((k - 8) / 8) * reach * along[1])]);
+  const lines = [
+    [[BOX[0] + 26, BOX[1] + 4], [BOX[0] + 26, BOX[3] - 4]],
+    [[BOX[2] - 30, BOX[1] + 4], [BOX[2] - 30, BOX[3] - 4]],
+    [[BOX[0] + 4, BOX[1] + 14], [BOX[2] - 4, BOX[1] + 14]],
+    [[BOX[0] + 4, BOX[3] - 10], [BOX[2] - 4, BOX[3] - 10]],
+  ];
+  const found = [];
+  for (const [p, q] of lines) {
+    const at = (u) => [p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1])];
+    const etaAt = (u) => { const [x, y] = at(u); return eta([unX(x), unY(y)]); };
+    const M = 120;
+    const vals = Array.from({ length: M + 1 }, (_, i) => etaAt(i / M));
+    for (const level of levels) {
+      for (let i = 0; i < M; i += 1) {
+        if ((vals[i] < level) === (vals[i + 1] < level)) continue;
+        let lo = i / M;
+        let hi = (i + 1) / M;
+        const below = vals[i] < level;
+        for (let n = 0; n < 30; n += 1) {
+          const mid = (lo + hi) / 2;
+          if ((etaAt(mid) < level) === below) lo = mid;
+          else hi = mid;
+        }
+        const [x, y] = at((lo + hi) / 2);
+        const text = `η = ${num(level, 2).replace(/\.?0+$/, '')}`;
+        const half = (5.6 * text.length + 2) / 2;
+        const rect = [x - half, y - 7, x + half, y + 7];
+        if (rect[0] < BOX[0] + 3 || rect[2] > BOX[2] - 3 || rect[1] < BOX[1] + 3 || rect[3] > BOX[3] - 3) continue;
+        if (overlaps(rect, drawing) || names.some((r) => overlaps(rect, r))) continue;
+        if (dashes.some(([dx, dy]) => dx > rect[0] - 4 && dx < rect[2] + 4 && dy > rect[1] - 4 && dy < rect[3] + 4)) continue;
+        found.push({ level, x, y, text });
+      }
+    }
   }
-  return point((lo + hi) / 2);
+  let pair = found.length ? [found[0]] : [];
+  let most = -1;
+  for (let i = 0; i < found.length; i += 1) {
+    for (let j = i + 1; j < found.length; j += 1) {
+      const gap = Math.abs(found[i].level - found[j].level);
+      if (gap > 1e-9 && gap > most && Math.hypot(found[i].x - found[j].x, found[i].y - found[j].y) >= 60) {
+        most = gap;
+        pair = [found[i], found[j]];
+      }
+    }
+  }
+  return pair;
 }
-const CONTOUR_TAGS = [
-  [8, crossing(8, (u) => [T1[0] + u * (T1[1] - T1[0]), -2.6])],
-  [-3, crossing(-3, (u) => [2.3, T2[0] + u * (T2[1] - T2[0])])],
-];
 
 function marker(id, color) {
   const m = svg('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' });
@@ -193,13 +282,13 @@ const C_SURR = 'var(--color-plot-orange)';
 
 function mount(img) {
   const figure = html('figure', 'live');
-  const view = svg('svg', { viewBox: '0 0 340 352', role: 'img', 'aria-label': 'Parameter space of a two-square policy: contours of the return, the trust region around the old parameters and its quadratic ellipse, the plain gradient step, the natural gradient step scaled to the ellipse, and the line search.' });
+  const picture = svg('svg', { viewBox: '0 0 340 392', role: 'img', 'aria-label': 'Parameter space of a two-square policy: contours of the return, the trust region around the old parameters and its quadratic ellipse, the plain gradient step, the natural gradient step scaled to the ellipse, and the line search.' });
   const defs = svg('defs');
   const clip = svg('clipPath', { id: 'trust-clip' });
   clip.append(svg('rect', { x: BOX[0], y: BOX[1], width: BOX[2] - BOX[0], height: BOX[3] - BOX[1] }));
   defs.append(clip, marker('trust-g', C_MUTED), marker('trust-s', C_STEP));
   const field = svg('g', { 'clip-path': 'url(#trust-clip)' });
-  const levels = contourPaths().map((d) => svg('path', { d, class: 'live-level' }));
+  const levels = svg('g');
   const region = svg('path', { style: `fill: var(--color-reinforcement-soft); fill-opacity: 0.75; stroke: ${C_TRUST}; stroke-width: 1.3` });
   const ellipse = svg('ellipse', { class: 'live-stroke live-dash', style: `stroke: ${C_TRUST}; stroke-width: 1.6` });
   const level = svg('line', { class: 'live-stroke live-dash live-thin', style: `stroke: ${C_SURR}` });
@@ -207,7 +296,7 @@ function mount(img) {
   const stepArrow = svg('line', { class: 'live-stroke', style: `stroke: ${C_STEP}`, 'marker-end': 'url(#trust-s)' });
   const crosses = svg('g', { style: `stroke: ${C_TRUST}; stroke-width: 1.6; stroke-linecap: round` });
   const accepted = svg('circle', { r: 5, class: 'live-dot', style: `fill: ${C_STEP}` });
-  field.append(...levels, region, ellipse, level, plainArrow, stepArrow, crosses, accepted);
+  field.append(levels, region, ellipse, level, plainArrow, stepArrow, crosses, accepted);
   const dot = svg('circle', { r: 5.5, class: 'live-dot' });
   const handle = svg('circle', { r: 22, class: 'live-handle' });
   handle.setAttribute('aria-hidden', 'true');
@@ -217,12 +306,12 @@ function mount(img) {
   const nameG = svg('text', { class: 'live-name', 'text-anchor': 'middle', style: `fill: ${C_MUTED}; ${halo}` }, 'g');
   const nameS = svg('text', { class: 'live-name', 'text-anchor': 'middle', style: `fill: ${C_STEP}; font-weight: 600; ${halo}` });
   const axis1 = svg('text', { x: BOX[2] - 6, y: BOX[3] - 8, class: 'live-name', 'text-anchor': 'end', style: halo }, 'θ₁: bold on the path →');
-  // θ₂ is named at the top right: the default trust region reaches the top left.
+  // θ₂ is named at the top right; fit keeps the drawing clear of both names.
   const axis2 = svg('text', { x: BOX[2] - 6, y: BOX[1] + 16, class: 'live-name', 'text-anchor': 'end', style: halo }, '↑ θ₂: bold at the edge');
   const title = svg('text', { x: 12, y: 20, class: 'live-title' }, 'One update, in parameter space');
-  // Two contours carry their value, so the reader can see which way η grows.
-  const tags = CONTOUR_TAGS.map(([level, at]) => svg('text', { x: f1(X(at[0])), y: f1(Y(at[1]) + 4), class: 'live-name', 'text-anchor': 'middle', style: `font-size: 11px; ${halo}` }, `η = ${num(level, 0)}`));
-  view.append(defs, svg('rect', { x: BOX[0], y: BOX[1], width: BOX[2] - BOX[0], height: BOX[3] - BOX[1], class: 'live-level' }), field, ...tags, axis1, axis2, nameG, nameS, dot, nameOld, handle, title);
+  const tags = svg('g');
+  const tagStyle = `font-size: 11px; ${halo}`;
+  picture.append(defs, svg('rect', { x: BOX[0], y: BOX[1], width: BW, height: BH, class: 'live-level' }), field, tags, axis1, axis2, nameG, nameS, dot, nameOld, handle, title);
 
   const key = html('ul', 'live-key');
   const keyItem = (label, ...styles) => {
@@ -284,7 +373,7 @@ function mount(img) {
   const valueEta = stat('true gain');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
-  figure.append(view, key, controls, options, stats, say);
+  figure.append(picture, key, controls, options, stats, say);
 
   let old = STARTS[0][2].slice();
   let delta = DELTAS[2];
@@ -293,6 +382,9 @@ function mount(img) {
   let position = 0; // stage index plus how far into it
   let running = false;
   let last = 0;
+  let dragging = false;
+  let glide = null; // the view's move to its new place, while under way
+  let drawnView = null;
 
   // The stages of Play, in order, each with its length in milliseconds.
   function schedule() {
@@ -311,15 +403,53 @@ function mount(img) {
     running = false;
     label.textContent = `δ = ${delta}`;
     slider.setAttribute('aria-valuetext', `trust region radius ${delta}`);
+    caption();
+    // While θ_old is dragged the view stays still, so the circle stays under the pointer.
+    if (dragging) layout();
+    else moveTo(fit(P));
+  }
+
+  // Glide the view to its new place (at once the first time and with reduced motion).
+  function moveTo(target) {
+    glide = null;
+    if (!drawnView || reduced()) {
+      view = target;
+      layout();
+      return;
+    }
+    const from = { c: view.c.slice(), sc: view.sc };
+    const start = performance.now();
+    const move = { start };
+    glide = move;
+    const step = (now) => {
+      if (glide !== move || !figure.isConnected) return;
+      const u = ease(clamp((now - start) / 600));
+      view = { c: [from.c[0] + (target.c[0] - from.c[0]) * u, from.c[1] + (target.c[1] - from.c[1]) * u], sc: from.sc * (target.sc / from.sc) ** u };
+      layout();
+      if (u < 1) requestAnimationFrame(step);
+      else glide = null;
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Everything that depends on the view and not on Play.
+  function layout() {
+    if (!drawnView || drawnView.c[0] !== view.c[0] || drawnView.c[1] !== view.c[1] || drawnView.sc !== view.sc) {
+      const { levels: values, paths } = contourPaths();
+      levels.replaceChildren(...paths.map((d) => svg('path', { d, class: 'live-level' })));
+      drawnView = { c: view.c.slice(), sc: view.sc, values };
+    }
+    tags.replaceChildren(...contourTags(P, drawnView.values).map((t) => svg('text', { x: f1(t.x), y: f1(t.y + 4), class: 'live-name', 'text-anchor': 'middle', style: tagStyle }, t.text)));
     region.setAttribute('d', `M${P.ring.map(pt).join('L')}Z`);
-    set(ellipse, { cx: f1(X(old[0])), cy: f1(Y(old[1])), rx: f1(P.axes[0] * SC), ry: f1(P.axes[1] * SC) });
+    set(ellipse, { cx: f1(X(old[0])), cy: f1(Y(old[1])), rx: f1(P.axes[0] * view.sc), ry: f1(P.axes[1] * view.sc) });
     set(dot, { cx: f1(X(old[0])), cy: f1(Y(old[1])) });
     set(handle, { cx: f1(X(old[0])), cy: f1(Y(old[1])) });
     // θ_old's name sits on the side away from both steps.
     const away = [-(P.full[0] / Math.hypot(...P.full) + P.plain[0] / Math.hypot(...P.plain)), -(P.full[1] / Math.hypot(...P.full) + P.plain[1] / Math.hypot(...P.plain))];
     const n = Math.hypot(...away) || 1;
-    set(nameOld, { x: f1(X(old[0]) + (20 * away[0]) / n), y: f1(Y(old[1]) - (20 * away[1]) / n + 4) });
-    caption();
+    const nx = Math.min(BOX[2] - 14, Math.max(BOX[0] + 14, X(old[0]) + (20 * away[0]) / n));
+    const ny = Math.min(BOX[3] - 6, Math.max(BOX[1] + 16, Y(old[1]) - (20 * away[1]) / n + 4));
+    set(nameOld, { x: f1(nx), y: f1(ny) });
     draw();
   }
 
@@ -397,7 +527,8 @@ function mount(img) {
     const tip = tipAt(1);
     const gn = Math.hypot(...P.g);
     const along = [-P.g[1] / gn, P.g[0] / gn];
-    set(level, { x1: f1(X(tip[0] - 1.6 * along[0])), y1: f1(Y(tip[1] - 1.6 * along[1])), x2: f1(X(tip[0] + 1.6 * along[0])), y2: f1(Y(tip[1] + 1.6 * along[1])) });
+    const reach = LEVEL_PX / view.sc;
+    set(level, { x1: f1(X(tip[0] - reach * along[0])), y1: f1(Y(tip[1] - reach * along[1])), x2: f1(X(tip[0] + reach * along[0])), y2: f1(Y(tip[1] + reach * along[1])) });
     level.style.opacity = String(levelShown);
 
     // The rejected tries, each marked where it ended.
@@ -431,7 +562,7 @@ function mount(img) {
   function sentence(kind, at, u) {
     const times = P.plainKL / P.delta;
     const deg = Math.round((P.turn * 180) / Math.PI);
-    if (kind === 'idle') return `The shaded region is the trust region, where the mean KL from the old policy (the circle) is at most δ = ${P.delta}; the dashed ellipse is its quadratic model ½dᵀFd ≤ δ. Press Play, drag the circle or change δ.`;
+    if (kind === 'idle') return `The shaded region is the trust region, where the mean KL from the old policy (the circle) is at most δ = ${P.delta}; the dashed ellipse is its quadratic model ½dᵀFd ≤ δ. Press Play, drag the circle or change δ; the view zooms to keep the region whole.`;
     if (kind === 'grad') {
       return times > 1
         ? `The plain gradient g, as a step as long as the one to come, ends at KL = ${num(P.plainKL, 3)}, ${num(times, 1)} times δ: ${times > 2 ? 'far ' : ''}outside the trust region.`
@@ -499,20 +630,28 @@ function mount(img) {
 
   // Dragging θ_old anywhere in the frame plans a new update from there.
   function follow(event) {
-    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(view.getScreenCTM().inverse());
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(picture.getScreenCTM().inverse());
     const px = Math.min(BOX[2] - 10, Math.max(BOX[0] + 10, p.x));
     const py = Math.min(BOX[3] - 10, Math.max(BOX[1] + 10, p.y));
-    old = [T1[0] + (px - BOX[0]) / SC, T2[0] + (BOX[3] - py) / SC];
+    old = [unX(px), unY(py)];
     mode = 'own';
     rebuild();
   }
   handle.addEventListener('pointerdown', (event) => {
     handle.setPointerCapture(event.pointerId);
     figure.classList.add('is-dragging');
+    glide = null; // hold the view where it is
+    dragging = true;
     follow(event);
   });
   handle.addEventListener('pointermove', (event) => { if (handle.hasPointerCapture(event.pointerId)) follow(event); });
-  const release = () => figure.classList.remove('is-dragging');
+  // On release, fit the view to the update from the new θ_old.
+  const release = () => {
+    figure.classList.remove('is-dragging');
+    if (!dragging) return;
+    dragging = false;
+    moveTo(fit(P));
+  };
   handle.addEventListener('pointerup', release);
   handle.addEventListener('pointercancel', release);
 

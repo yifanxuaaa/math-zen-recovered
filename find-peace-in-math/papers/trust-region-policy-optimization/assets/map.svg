@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 592" width="440" height="592" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The argument of Why it works as seven linked cards. 1, exact: the performance difference, the new return is the old one plus the old advantages added up along the new walk. 2, approximation: the surrogate, the same sum on the old policy’s states. 3, lemma: coupling, with shared dice the two walks stay together until they first disagree. 4, Theorem 1: the improvement bound, the surrogate is off by at most a constant times alpha squared. 5, Pinsker: the KL bound. 6, guarantee: monotonic improvement. A dashed arrow leads from 6 to the practical step, the trust region: a limit delta on the average KL, solved approximately.</title>
+<rect x="12.0" y="14.0" width="195.0" height="118.5" rx="8" fill="#fefdf9" stroke="#d4dacb" stroke-width="1"/>
+<rect x="24.0" y="26.0" width="26" height="26" rx="6" fill="#faf8ee"/>
+<g transform="translate(28.0 30.0) scale(0.5625)" color="#556156" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26.5H28" stroke-opacity="0.45"/><path d="M6.5 25V16.5h4V25M13.5 16.5v4h4v-4M20.5 20.5V8.5h4v12" fill="currentColor" fill-opacity="0.18"/><path d="M10.5 16.5h3M17.5 20.5h3" stroke-dasharray="1.5 1.5"/></g>
+<text x="58.0" y="43.0" text-anchor="start" fill="#5d6b60" font-size="11">1 · exact</text>
+<text x="24.0" y="74.0" text-anchor="start" fill="#1b3124" font-weight="600" font-size="13.5">Performance difference</text>
+<text x="24.0" y="92.0" text-anchor="start" fill="#5d6b60" font-size="11.5">The new return is the old one</text>
+<text x="24.0" y="107.5" text-anchor="start" fill="#5d6b60" font-size="11.5">plus the old advantages, added</text>
+<text x="24.0" y="123.0" text-anchor="start" fill="#5d6b60" font-size="11.5">up along the new walk.</text>
+<rect x="233.0" y="14.0" width="195.0" height="118.5" rx="8" fill="#fefdf9" stroke="#d4dacb" stroke-width="1"/>
+<rect x="245.0" y="26.0" width="26" height="26" rx="6" fill="#faf8ee"/>
+<g transform="translate(249.0 30.0) scale(0.5625)" color="#556156" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 25Q16 -1 28 25"/><path d="M8 25Q16 1 24 25" stroke-dasharray="2.5 2"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/></g>
+<text x="279.0" y="43.0" text-anchor="start" fill="#5d6b60" font-size="11">2 · approximation</text>
+<text x="245.0" y="74.0" text-anchor="start" fill="#1b3124" font-weight="600" font-size="13.5">Surrogate</text>
+<text x="245.0" y="92.0" text-anchor="start" fill="#5d6b60" font-size="11.5">The same sum on the old</text>
+<text x="245.0" y="107.5" text-anchor="start" fill="#5d6b60" font-size="11.5">policy’s states: easy to</text>
+<text x="245.0" y="123.0" text-anchor="start" fill="#5d6b60" font-size="11.5">estimate, exact to first order.</text>
+<rect x="12.0" y="162.5" width="195.0" height="118.5" rx="8" fill="#fefdf9" stroke="#d4dacb" stroke-width="1"/>
+<rect x="24.0" y="174.5" width="26" height="26" rx="6" fill="#faf8ee"/>
+<g transform="translate(28.0 178.5) scale(0.5625)" color="#556156" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16H13"/><path d="M13 16C19 16 20 8 28 8"/><path d="M13 16C19 16 20 24 28 24" stroke-dasharray="2.5 2"/><circle cx="13" cy="16" r="2.4" fill="currentColor" stroke="none"/></g>
+<text x="58.0" y="191.5" text-anchor="start" fill="#5d6b60" font-size="11">3 · lemma</text>
+<text x="24.0" y="222.5" text-anchor="start" fill="#1b3124" font-weight="600" font-size="13.5">Coupling</text>
+<text x="24.0" y="240.5" text-anchor="start" fill="#5d6b60" font-size="11.5">With shared dice, the two walks</text>
+<text x="24.0" y="256.0" text-anchor="start" fill="#5d6b60" font-size="11.5">stay together until they first</text>
+<text x="24.0" y="271.5" text-anchor="start" fill="#5d6b60" font-size="11.5">disagree.</text>
+<rect x="233.0" y="162.5" width="195.0" height="118.5" rx="8" fill="#fefdf9" stroke="#d4dacb" stroke-width="1"/>
+<rect x="245.0" y="174.5" width="26" height="26" rx="6" fill="#faf8ee"/>
+<g transform="translate(249.0 178.5) scale(0.5625)" color="#556156" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24.5H28" stroke-opacity="0.45"/><path d="M6 6Q16 39 26 6"/><circle cx="16" cy="22.5" r="2" fill="currentColor" stroke="none"/></g>
+<text x="279.0" y="191.5" text-anchor="start" fill="#5d6b60" font-size="11">4 · Theorem 1</text>
+<text x="245.0" y="222.5" text-anchor="start" fill="#1b3124" font-weight="600" font-size="13.5">Improvement bound</text>
+<text x="245.0" y="240.5" text-anchor="start" fill="#5d6b60" font-size="11.5">Add up those gaps: the</text>
+<text x="245.0" y="256.0" text-anchor="start" fill="#5d6b60" font-size="11.5">surrogate is off by at most a</text>
+<text x="245.0" y="271.5" text-anchor="start" fill="#5d6b60" font-size="11.5">constant times α².</text>
+<rect x="12.0" y="311.0" width="195.0" height="118.5" rx="8" fill="#fefdf9" stroke="#d4dacb" stroke-width="1"/>
+<rect x="24.0" y="323.0" width="26" height="26" rx="6" fill="#faf8ee"/>
+<g transform="translate(28.0 327.0) scale(0.5625)" color="#556156" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 25C8 25 9 9 13 9S18 25 23 25"/><path d="M9 25C14 25 15 12 19 12S24 25 29 25" stroke-dasharray="2.5 2"/></g>
+<text x="58.0" y="340.0" text-anchor="start" fill="#5d6b60" font-size="11">5 · Pinsker</text>
+<text x="24.0" y="371.0" text-anchor="start" fill="#1b3124" font-weight="600" font-size="13.5">KL bound</text>
+<text x="24.0" y="389.0" text-anchor="start" fill="#5d6b60" font-size="11.5">Total variation squared is at</text>
+<text x="24.0" y="404.5" text-anchor="start" fill="#5d6b60" font-size="11.5">most KL, so the penalty can be</text>
+<text x="24.0" y="420.0" text-anchor="start" fill="#5d6b60" font-size="11.5">paid in KL.</text>
+<rect x="233.0" y="311.0" width="195.0" height="118.5" rx="8" fill="#fefdf9" stroke="#d4dacb" stroke-width="1"/>
+<rect x="245.0" y="323.0" width="26" height="26" rx="6" fill="#faf8ee"/>
+<g transform="translate(249.0 327.0) scale(0.5625)" color="#556156" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 26H10V20H16V14H22V8H28"/><circle cx="10" cy="20" r="1.8" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.8" fill="currentColor" stroke="none"/><circle cx="22" cy="8" r="1.8" fill="currentColor" stroke="none"/></g>
+<text x="279.0" y="340.0" text-anchor="start" fill="#5d6b60" font-size="11">6 · guarantee</text>
+<text x="245.0" y="371.0" text-anchor="start" fill="#1b3124" font-weight="600" font-size="13.5">Monotonic improvement</text>
+<text x="245.0" y="389.0" text-anchor="start" fill="#5d6b60" font-size="11.5">Maximize the surrogate minus</text>
+<text x="245.0" y="404.5" text-anchor="start" fill="#5d6b60" font-size="11.5">the penalty: the return never</text>
+<text x="245.0" y="420.0" text-anchor="start" fill="#5d6b60" font-size="11.5">goes down.</text>
+<rect x="233.0" y="459.5" width="195.0" height="118.5" rx="8" fill="#fefdf9" stroke="#d4dacb" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="245.0" y="471.5" width="26" height="26" rx="6" fill="#faf8ee"/>
+<g transform="translate(249.0 475.5) scale(0.5625)" color="#556156" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11" stroke-dasharray="2.5 2.2"/><path d="M16 16L23.5 8.5M18.6 8.6h4.9v4.9"/><circle cx="16" cy="16" r="2" fill="currentColor" stroke="none"/></g>
+<text x="279.0" y="488.5" text-anchor="start" fill="#5d6b60" font-size="11">in practice</text>
+<text x="245.0" y="519.5" text-anchor="start" fill="#1b3124" font-weight="600" font-size="13.5">Trust region</text>
+<text x="245.0" y="537.5" text-anchor="start" fill="#5d6b60" font-size="11.5">Swap the penalty for a limit δ</text>
+<text x="245.0" y="553.0" text-anchor="start" fill="#5d6b60" font-size="11.5">on the average KL, and solve it</text>
+<text x="245.0" y="568.5" text-anchor="start" fill="#5d6b60" font-size="11.5">approximately.</text>
+<path d="M212.0 73.2H228.0M223.0 69.2L228.0 73.2L223.0 77.2" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330.5 137.5V138.5Q330.5 147.5 321.5 147.5H118.5Q109.5 147.5 109.5 156.5V157.5" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M105.5 152.5L109.5 157.5L113.5 152.5" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M212.0 221.8H228.0M223.0 217.8L228.0 221.8L223.0 225.8" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330.5 286.0V287.0Q330.5 296.0 321.5 296.0H118.5Q109.5 296.0 109.5 305.0V306.0" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M105.5 301.0L109.5 306.0L113.5 301.0" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M212.0 370.2H228.0M223.0 366.2L228.0 370.2L223.0 374.2" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330.5 434.5V454.5" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M326.5 449.5L330.5 454.5L334.5 449.5" fill="none" stroke="#556156" stroke-opacity="0.7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="16.0" y1="506.8" x2="38.0" y2="506.8" stroke="#556156" stroke-width="1.5"/>
+<text x="46.0" y="510.8" text-anchor="start" fill="#5d6b60" font-size="11">a proved step</text>
+<line x1="16.0" y1="528.8" x2="38.0" y2="528.8" stroke="#556156" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+<text x="46.0" y="532.8" text-anchor="start" fill="#5d6b60" font-size="11">a practical choice: the</text>
+<text x="46.0" y="547.8" text-anchor="start" fill="#5d6b60" font-size="11">guarantee does not carry over</text>
+</svg>

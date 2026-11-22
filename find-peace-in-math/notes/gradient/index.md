@@ -103,7 +103,7 @@ Press Play to turn $u$ once around $P$, or drag its tip. The slope along $u$ is 
 ### Remarks
 
 - **Zero gradient.** If $\nabla f(x) = 0$, every slope is zero and no direction is steepest: a [critical point](../local-minima-and-saddle-points/index.md#what-it-is), like the top of the hill. The level set through it need not be a curve: for $f = xy$ the level set $f = 0$ is the two axes, which cross at the origin.
-- **Steepest for which length.** Directions are compared at equal Euclidean length. If the length of a step $v$ is measured as $\sqrt{v^\top A v}$ for a positive definite $A$, the steepest direction becomes $A^{-1} \nabla f(x)$.
+- **Steepest for which length.** Directions are compared at equal Euclidean length. If the length of a step $v$ is measured as $\sqrt{v^\top A v}$ for a positive definite $A$, the steepest direction becomes $A^{-1} \nabla f(x)$. With $A$ the Fisher information matrix this is the [natural gradient](../natural-gradient/index.md#natural-gradient).
 - **First order only.** The slopes are derivatives at $x$. A long step along $-\nabla f$ can overshoot a minimum; how far to step is the subject of [steepest descent](../steepest-descent/index.md#exact-line-search).
 
 ### Where it is used

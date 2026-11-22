@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 240" width="340" height="240" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A fair die P, 1/6 on every face, and a loaded die Q with probabilities 0.05, 0.10, 0.15, 0.20, 0.20 and 0.30, drawn side by side on each face. The part of the two bars that both reach is shaded green: the overlap, 0.80 in all. Above it, the part of the higher bar is in that die's colour: P is higher on faces 1, 2 and 3 by 0.20 in all, Q is higher on faces 4, 5 and 6 by 0.20 in all. The total variation distance is this 0.20. On the event A = 1, 2, 3, P(A) − Q(A) = 0.50 − 0.30 = 0.20, the largest difference any event can show.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">A fair die P and a loaded die Q</text>
+<line x1="36.0" y1="101.1" x2="322.0" y2="101.1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="33.0" y="105.1" text-anchor="end" fill="#5d6b60">0.2</text>
+<line x1="36.0" y1="52.2" x2="322.0" y2="52.2" stroke="#d3d9c6" stroke-width="1"/>
+<text x="33.0" y="56.2" text-anchor="end" fill="#5d6b60">0.4</text>
+<line x1="36.0" y1="150.0" x2="322.0" y2="150.0" stroke="#5d6b60" stroke-width="1"/>
+<rect x="44.5" y="137.8" width="18.0" height="12.2" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="44.5" y="109.3" width="18.0" height="28.5" fill="#6f4045" fill-opacity="0.35"/>
+<rect x="44.5" y="109.3" width="18.0" height="40.7" fill="none" fill-opacity="1" stroke="#6f4045" stroke-width="1.5"/>
+<rect x="64.5" y="137.8" width="18.0" height="12.2" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="64.5" y="137.8" width="18.0" height="12.2" fill="none" fill-opacity="1" stroke="#cf7b26" stroke-width="1.5"/>
+<text x="63.5" y="165.0" text-anchor="middle" fill="#26392f">1</text>
+<rect x="91.5" y="125.6" width="18.0" height="24.4" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="91.5" y="109.3" width="18.0" height="16.3" fill="#6f4045" fill-opacity="0.35"/>
+<rect x="91.5" y="109.3" width="18.0" height="40.7" fill="none" fill-opacity="1" stroke="#6f4045" stroke-width="1.5"/>
+<rect x="111.5" y="125.6" width="18.0" height="24.4" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="111.5" y="125.6" width="18.0" height="24.4" fill="none" fill-opacity="1" stroke="#cf7b26" stroke-width="1.5"/>
+<text x="110.5" y="165.0" text-anchor="middle" fill="#26392f">2</text>
+<rect x="138.5" y="113.3" width="18.0" height="36.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="138.5" y="109.3" width="18.0" height="4.1" fill="#6f4045" fill-opacity="0.35"/>
+<rect x="138.5" y="109.3" width="18.0" height="40.7" fill="none" fill-opacity="1" stroke="#6f4045" stroke-width="1.5"/>
+<rect x="158.5" y="113.3" width="18.0" height="36.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="158.5" y="113.3" width="18.0" height="36.7" fill="none" fill-opacity="1" stroke="#cf7b26" stroke-width="1.5"/>
+<text x="157.5" y="165.0" text-anchor="middle" fill="#26392f">3</text>
+<rect x="185.5" y="109.3" width="18.0" height="40.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="185.5" y="109.3" width="18.0" height="40.7" fill="none" fill-opacity="1" stroke="#6f4045" stroke-width="1.5"/>
+<rect x="205.5" y="109.3" width="18.0" height="40.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="205.5" y="101.1" width="18.0" height="8.1" fill="#cf7b26" fill-opacity="0.35"/>
+<rect x="205.5" y="101.1" width="18.0" height="48.9" fill="none" fill-opacity="1" stroke="#cf7b26" stroke-width="1.5"/>
+<text x="204.5" y="165.0" text-anchor="middle" fill="#26392f">4</text>
+<rect x="232.5" y="109.3" width="18.0" height="40.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="232.5" y="109.3" width="18.0" height="40.7" fill="none" fill-opacity="1" stroke="#6f4045" stroke-width="1.5"/>
+<rect x="252.5" y="109.3" width="18.0" height="40.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="252.5" y="101.1" width="18.0" height="8.1" fill="#cf7b26" fill-opacity="0.35"/>
+<rect x="252.5" y="101.1" width="18.0" height="48.9" fill="none" fill-opacity="1" stroke="#cf7b26" stroke-width="1.5"/>
+<text x="251.5" y="165.0" text-anchor="middle" fill="#26392f">5</text>
+<rect x="279.5" y="109.3" width="18.0" height="40.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="279.5" y="109.3" width="18.0" height="40.7" fill="none" fill-opacity="1" stroke="#6f4045" stroke-width="1.5"/>
+<rect x="299.5" y="109.3" width="18.0" height="40.7" fill="#2d6a4f" fill-opacity="0.3"/>
+<rect x="299.5" y="76.7" width="18.0" height="32.6" fill="#cf7b26" fill-opacity="0.35"/>
+<rect x="299.5" y="76.7" width="18.0" height="73.3" fill="none" fill-opacity="1" stroke="#cf7b26" stroke-width="1.5"/>
+<text x="298.5" y="165.0" text-anchor="middle" fill="#26392f">6</text>
+<line x1="42.0" y1="175.0" x2="42.0" y2="180.0" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="42.0" y1="180.0" x2="179.0" y2="180.0" stroke="#5d6b60" stroke-width="1.3"/>
+<line x1="179.0" y1="175.0" x2="179.0" y2="180.0" stroke="#5d6b60" stroke-width="1.3"/>
+<text x="110.5" y="196.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">A: P(A) − Q(A) = 0.50 − 0.30 = 0.20</text>
+<rect x="14.0" y="213.0" width="12.0" height="10.0" fill="#2d6a4f" fill-opacity="0.3"/>
+<text x="31.0" y="222.0" text-anchor="start" fill="#5d6b60">both: 0.80</text>
+<rect x="112.0" y="213.0" width="12.0" height="10.0" fill="#6f4045" fill-opacity="0.35"/>
+<text x="129.0" y="222.0" text-anchor="start" fill="#5d6b60">P above Q: 0.20</text>
+<rect x="226.0" y="213.0" width="12.0" height="10.0" fill="#cf7b26" fill-opacity="0.35"/>
+<text x="243.0" y="222.0" text-anchor="start" fill="#5d6b60">Q above P: 0.20</text>
+</svg>

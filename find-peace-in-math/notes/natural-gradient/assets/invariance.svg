@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 306" width="340" height="306" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Plain gradient, α = 0.25</title>
+<line x1="46" y1="194.0" x2="322" y2="194.0" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<line x1="46" y1="144.0" x2="322" y2="144.0" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<line x1="46" y1="94.0" x2="322" y2="94.0" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="None"/>
+<line x1="46" y1="44.0" x2="322" y2="44.0" stroke="#5d6b60" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="46" y1="244.0" x2="322" y2="244.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="46.0" y1="244.0" x2="46.0" y2="248.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="46.0" y="260.0" text-anchor="middle" fill="#5d6b60">0</text>
+<line x1="115.0" y1="244.0" x2="115.0" y2="248.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="115.0" y="260.0" text-anchor="middle" fill="#5d6b60">4</text>
+<line x1="184.0" y1="244.0" x2="184.0" y2="248.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="184.0" y="260.0" text-anchor="middle" fill="#5d6b60">8</text>
+<line x1="253.0" y1="244.0" x2="253.0" y2="248.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="253.0" y="260.0" text-anchor="middle" fill="#5d6b60">12</text>
+<line x1="322.0" y1="244.0" x2="322.0" y2="248.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="322.0" y="260.0" text-anchor="middle" fill="#5d6b60">16</text>
+<line x1="46.0" y1="44" x2="46.0" y2="244" stroke="#5d6b60" stroke-width="1"/>
+<line x1="42.0" y1="244.0" x2="46.0" y2="244.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="248.0" text-anchor="end" fill="#5d6b60">0</text>
+<line x1="42.0" y1="144.0" x2="46.0" y2="144.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="148.0" text-anchor="end" fill="#5d6b60">0.5</text>
+<line x1="42.0" y1="44.0" x2="46.0" y2="44.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="48.0" text-anchor="end" fill="#5d6b60">1</text>
+<path d="M46.0 224.0L63.2 174.0L80.5 124.0L97.8 74.0L108.1 44.0" fill="none" stroke="#5d6b60" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="46.0" cy="224.0" r="3" fill="#5d6b60" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="63.2" cy="174.0" r="3" fill="#5d6b60" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="80.5" cy="124.0" r="3" fill="#5d6b60" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="97.8" cy="74.0" r="3" fill="#5d6b60" stroke="#5d6b60" stroke-width="1.4"/>
+<path d="M103.1 39.0L113.1 49.0M103.1 49.0L113.1 39.0" stroke="#26392f" stroke-width="1.8"/>
+<path d="M46.0 224.0L63.2 223.6L80.5 223.2L97.8 222.7L115.0 222.3L132.2 221.8L149.5 221.3L166.8 220.8L184.0 220.3L201.2 219.7L218.5 219.1L235.8 218.5L253.0 217.9L270.2 217.3L287.5 216.6L304.8 215.9L322.0 215.1" fill="none" stroke="#5d6b60" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="46.0" cy="224.0" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="63.2" cy="223.6" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="80.5" cy="223.2" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="97.8" cy="222.7" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="115.0" cy="222.3" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="132.2" cy="221.8" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="149.5" cy="221.3" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="166.8" cy="220.8" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="184.0" cy="220.3" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="201.2" cy="219.7" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="218.5" cy="219.1" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="235.8" cy="218.5" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="253.0" cy="217.9" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="270.2" cy="217.3" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="287.5" cy="216.6" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="304.8" cy="215.9" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<circle cx="322.0" cy="215.1" r="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<text x="184.0" y="277.0" text-anchor="middle" fill="#5d6b60">step k</text>
+<text x="12.0" y="150.0" text-anchor="middle" fill="#26392f" font-weight="600">p</text>
+<circle cx="60" cy="294" r="3.5" fill="#5d6b60" stroke="#5d6b60" stroke-width="1.4"/>
+<text x="68.0" y="298.0" text-anchor="start" fill="#5d6b60">in p</text>
+<circle cx="130" cy="294" r="3.5" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4"/>
+<text x="138.0" y="298.0" text-anchor="start" fill="#5d6b60">in logit z</text>
+<text x="113.3" y="58.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">in p: leaves [0, 1]</text>
+<text x="322.0" y="201.1" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f" font-weight="600">in logit z</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Plain gradient, α = 0.25</text>
+</svg>

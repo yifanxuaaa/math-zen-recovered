@@ -52,15 +52,18 @@
           <li>The pager: the only layer that touches the file.</li>
           <li>A page cache, what to evict, and dirty pages.</li>
           </ul>
+          <p><strong>Picture:</strong> Queries run while hits and misses fill the cache and evict pages. It moves only when you press Play, and replays a real minisql run.</p>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/pager.c</code>. Shown as the change from the tag <code>minisql-08</code>; the finished lesson is the tag <code>minisql-09</code>.</p>
+          <p>Adds <code>src/pager.c</code>. The code blocks come from the tag <code>minisql-09</code>: the lines this lesson adds to <code>minisql-08</code> are marked, and numbered notes give the reason for each step.</p>
+          <h2 id="cost">Cost</h2>
+          <p>Memory B·P for B cached pages. A hit costs no read, so page reads = misses. A scan larger than the cache gets no help from it.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>pager.c</code>; <code>pcache.c</code> and <code>pcache1.c</code>.</p>
           <p>Reading: SQLite docs: &quot;Architecture of SQLite&quot;.</p>
           <h2 id="checks">Checks</h2>
           <ul>
           <li>Tests: <code>tests/lesson-09.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file.</li>
+          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
           </ul>
         </article>
 
@@ -71,6 +74,7 @@
               <li><a href="#goal">Goal</a></li>
               <li><a href="#the-idea">The idea</a></li>
               <li><a href="#the-code">The code</a></li>
+              <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
             </ol>

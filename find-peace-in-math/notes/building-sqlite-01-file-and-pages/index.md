@@ -29,9 +29,15 @@ tags: []
 - The 100-byte header at the start of page 1: what each field means.
 - Big-endian integers, and why a page size of 65,536 is stored as 1.
 
+**Picture:** Click a field of the 100-byte map to see its bytes and how they decode (`10 00` → 4096). It moves only when you press Play, and replays a real minisql run.
+
 ### The code
 
-Adds `src/file.c`, `src/main.c`, the `Makefile`, the test and timing scripts. Shown as the change from the tag `minisql-00` (the empty project); the finished lesson is the tag `minisql-01`.
+Adds `src/file.c`, `src/main.c`, the `Makefile`, the test and timing scripts. The code blocks come from the tag `minisql-01`: the lines this lesson adds to `minisql-00` (the empty project) are marked, and numbered notes give the reason for each step.
+
+### Cost
+
+Opening reads 100 bytes: O(1) time and memory, whatever the size of the file.
 
 ### How SQLite does it
 
@@ -42,7 +48,7 @@ Reading: File format: "The Database Header".
 ### Checks
 
 - Tests: `tests/lesson-01.sh` runs the same input through minisql and `sqlite3` and compares the output.
-- Timing: `make bench`, compared with `sqlite3` on the same file.
+- Timing: `make bench`, compared with `sqlite3` on the same file, and the predicted page reads beside the measured ones.
 <!-- recovered:end -->
 
 ## Items to Recheck

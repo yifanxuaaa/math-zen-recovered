@@ -29,9 +29,15 @@ tags: []
 - Pages that become too empty: merging with a sibling, or borrowing from one.
 - `UPDATE` as a delete and an insert, and when it can be done in place.
 
+**Picture:** Cells leave a page and two thin siblings merge. It moves only when you press Play, and replays a real minisql run.
+
 ### The code
 
-Adds `src/btree.c` (delete, merge). Shown as the change from the tag `minisql-11`; the finished lesson is the tag `minisql-12`.
+Adds `src/btree.c` (delete, merge). The code blocks come from the tag `minisql-12`: the lines this lesson adds to `minisql-11` are marked, and numbered notes give the reason for each step.
+
+### Cost
+
+h reads and one write. A merge writes up to three pages and can climb to the root; the tree only gets shorter at the root.
 
 ### How SQLite does it
 
@@ -42,7 +48,7 @@ Reading: File format: "B-tree Pages".
 ### Checks
 
 - Tests: `tests/lesson-12.sh` runs the same input through minisql and `sqlite3` and compares the output.
-- Timing: `make bench`, compared with `sqlite3` on the same file.
+- Timing: `make bench`, compared with `sqlite3` on the same file, and the predicted page reads beside the measured ones.
 <!-- recovered:end -->
 
 ## Items to Recheck

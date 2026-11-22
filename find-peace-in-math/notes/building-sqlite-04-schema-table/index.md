@@ -30,7 +30,11 @@ tags: []
 
 ### The code
 
-Adds `src/schema.c`. Shown as the change from the tag `minisql-03`; the finished lesson is the tag `minisql-04`.
+Adds `src/schema.c`. The code blocks come from the tag `minisql-04`: the lines this lesson adds to `minisql-03` are marked, and numbered notes give the reason for each step.
+
+### Cost
+
+Reading the schema scans the pages of `sqlite_schema`, usually one, once per open.
 
 ### How SQLite does it
 
@@ -41,7 +45,7 @@ Reading: File format: "Storage Of The SQL Database Schema".
 ### Checks
 
 - Tests: `tests/lesson-04.sh` runs the same input through minisql and `sqlite3` and compares the output.
-- Timing: `make bench`, compared with `sqlite3` on the same file.
+- Timing: `make bench`, compared with `sqlite3` on the same file, and the predicted page reads beside the measured ones.
 <!-- recovered:end -->
 
 ## Items to Recheck

@@ -30,7 +30,11 @@ Parse `SELECT` statements with a column list and a `WHERE` clause into a tree, a
 
 ### The code
 
-Adds `src/tokenize.c`, `src/parse.c`. Shown as the change from the tag `minisql-05`; the finished lesson is the tag `minisql-06`.
+Adds `src/tokenize.c`, `src/parse.c`. The code blocks come from the tag `minisql-06`: the lines this lesson adds to `minisql-05` are marked, and numbered notes give the reason for each step.
+
+### Cost
+
+O(n) time and memory for a statement of n characters. No page reads.
 
 ### How SQLite does it
 
@@ -41,7 +45,7 @@ Reading: SQLite docs: "SQL As Understood By SQLite".
 ### Checks
 
 - Tests: `tests/lesson-06.sh` runs the same input through minisql and `sqlite3` and compares the output.
-- Timing: `make bench`, compared with `sqlite3` on the same file.
+- Timing: `make bench`, compared with `sqlite3` on the same file, and the predicted page reads beside the measured ones.
 <!-- recovered:end -->
 
 ## Items to Recheck

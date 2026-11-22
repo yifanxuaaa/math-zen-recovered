@@ -29,9 +29,15 @@ tags: []
 - The freelist: pages the file owns but does not use.
 - Keeping the page header and the cell pointer array in order.
 
+**Picture:** Cells slide into a page and its free space shrinks. It moves only when you press Play, and replays a real minisql run.
+
 ### The code
 
-Adds `src/btree.c` (insert), `src/pager.c` (writing). Shown as the change from the tag `minisql-09`; the finished lesson is the tag `minisql-10`.
+Adds `src/btree.c` (insert), `src/pager.c` (writing). The code blocks come from the tag `minisql-10`: the lines this lesson adds to `minisql-09` are marked, and numbered notes give the reason for each step.
+
+### Cost
+
+h reads and one page write. Inside the page, O(P) work to shift the cell pointers.
 
 ### How SQLite does it
 
@@ -42,7 +48,7 @@ Reading: File format: "The Freelist" and "B-tree Pages".
 ### Checks
 
 - Tests: `tests/lesson-10.sh` runs the same input through minisql and `sqlite3` and compares the output.
-- Timing: `make bench`, compared with `sqlite3` on the same file.
+- Timing: `make bench`, compared with `sqlite3` on the same file, and the predicted page reads beside the measured ones.
 <!-- recovered:end -->
 
 ## Items to Recheck

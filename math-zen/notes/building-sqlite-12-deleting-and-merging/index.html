@@ -53,15 +53,18 @@
           <li>Pages that become too empty: merging with a sibling, or borrowing from one.</li>
           <li><code>UPDATE</code> as a delete and an insert, and when it can be done in place.</li>
           </ul>
+          <p><strong>Picture:</strong> Cells leave a page and two thin siblings merge. It moves only when you press Play, and replays a real minisql run.</p>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/btree.c</code> (delete, merge). Shown as the change from the tag <code>minisql-11</code>; the finished lesson is the tag <code>minisql-12</code>.</p>
+          <p>Adds <code>src/btree.c</code> (delete, merge). The code blocks come from the tag <code>minisql-12</code>: the lines this lesson adds to <code>minisql-11</code> are marked, and numbered notes give the reason for each step.</p>
+          <h2 id="cost">Cost</h2>
+          <p>h reads and one write. A merge writes up to three pages and can climb to the root; the tree only gets shorter at the root.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>btree.c</code>, <code>sqlite3BtreeDelete</code>, <code>dropCell</code> and <code>balance</code>.</p>
           <p>Reading: File format: &quot;B-tree Pages&quot;.</p>
           <h2 id="checks">Checks</h2>
           <ul>
           <li>Tests: <code>tests/lesson-12.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file.</li>
+          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
           </ul>
         </article>
 
@@ -72,6 +75,7 @@
               <li><a href="#goal">Goal</a></li>
               <li><a href="#the-idea">The idea</a></li>
               <li><a href="#the-code">The code</a></li>
+              <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
             </ol>

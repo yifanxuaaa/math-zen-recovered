@@ -30,7 +30,11 @@ tags: []
 
 ### The code
 
-Adds `src/vm.c`, `src/compile.c`. Shown as the change from the tag `minisql-16`; the finished lesson is the tag `minisql-17`.
+Adds `src/vm.c`, `src/compile.c`. The code blocks come from the tag `minisql-17`: the lines this lesson adds to `minisql-16` are marked, and numbered notes give the reason for each step.
+
+### Cost
+
+Compiling is O(n) for a statement of n characters. Running reads the same pages as before, plus the cost of dispatching each opcode for each row.
 
 ### How SQLite does it
 
@@ -41,7 +45,7 @@ Reading: SQLite docs: "The SQLite Bytecode Engine".
 ### Checks
 
 - Tests: `tests/lesson-17.sh` runs the same input through minisql and `sqlite3` and compares the output.
-- Timing: `make bench`, compared with `sqlite3` on the same file.
+- Timing: `make bench`, compared with `sqlite3` on the same file, and the predicted page reads beside the measured ones.
 <!-- recovered:end -->
 
 ## Items to Recheck

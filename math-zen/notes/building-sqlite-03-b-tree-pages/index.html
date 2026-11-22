@@ -54,14 +54,16 @@
           <li>Payloads too big for a page, and the overflow pages that hold the rest.</li>
           </ul>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/btree.c</code> (reading). Shown as the change from the tag <code>minisql-02</code>; the finished lesson is the tag <code>minisql-03</code>.</p>
+          <p>Adds <code>src/btree.c</code> (reading). The code blocks come from the tag <code>minisql-03</code>: the lines this lesson adds to <code>minisql-02</code> are marked, and numbered notes give the reason for each step.</p>
+          <h2 id="cost">Cost</h2>
+          <p>One page read per page visited. A payload of L bytes that does not fit costs about ⌈(L − local)/(U − 4)⌉ extra reads for its overflow pages.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>btree.c</code>, <code>sqlite3BtreeNext</code> and <code>moveToChild</code>.</p>
           <p>Reading: File format: &quot;B-tree Pages&quot; and &quot;Cell Payload Overflow Pages&quot;.</p>
           <h2 id="checks">Checks</h2>
           <ul>
           <li>Tests: <code>tests/lesson-03.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file.</li>
+          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
           </ul>
         </article>
 
@@ -72,6 +74,7 @@
               <li><a href="#goal">Goal</a></li>
               <li><a href="#the-idea">The idea</a></li>
               <li><a href="#the-code">The code</a></li>
+              <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
             </ol>

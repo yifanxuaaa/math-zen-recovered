@@ -53,15 +53,18 @@
           <li>A record: a header of serial types, then the values.</li>
           <li>Serial types: NULL, integers of each width, floats, the constants 0 and 1, text and blobs.</li>
           </ul>
+          <p><strong>Picture:</strong> Type a number and see its varint bytes; step through decoding a record. It moves only when you press Play, and replays a real minisql run.</p>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/record.c</code>. Shown as the change from the tag <code>minisql-01</code>; the finished lesson is the tag <code>minisql-02</code>.</p>
+          <p>Adds <code>src/record.c</code>. The code blocks come from the tag <code>minisql-02</code>: the lines this lesson adds to <code>minisql-01</code> are marked, and numbered notes give the reason for each step.</p>
+          <h2 id="cost">Cost</h2>
+          <p>A varint is at most 9 bytes, so decoding one is O(1). A record with k columns and L bytes of values costs O(k + L) time and O(k) memory.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>util.c</code>, <code>sqlite3GetVarint</code>; <code>vdbeaux.c</code>, <code>sqlite3VdbeSerialGet</code>.</p>
           <p>Reading: File format: &quot;Record Format&quot;.</p>
           <h2 id="checks">Checks</h2>
           <ul>
           <li>Tests: <code>tests/lesson-02.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file.</li>
+          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
           </ul>
         </article>
 
@@ -72,6 +75,7 @@
               <li><a href="#goal">Goal</a></li>
               <li><a href="#the-idea">The idea</a></li>
               <li><a href="#the-code">The code</a></li>
+              <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
             </ol>

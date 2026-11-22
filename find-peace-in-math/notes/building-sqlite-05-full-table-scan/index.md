@@ -28,9 +28,15 @@ tags: []
 - A cursor: a position in a B-tree and a stack of the pages above it.
 - Visiting every leaf in key order.
 
+**Picture:** A cursor walks the leaves in order, with its stack of pages beside it. It moves only when you press Play, and replays a real minisql run.
+
 ### The code
 
-Adds `src/exec.c`. Shown as the change from the tag `minisql-04`; the finished lesson is the tag `minisql-05`.
+Adds `src/exec.c`. The code blocks come from the tag `minisql-05`: the lines this lesson adds to `minisql-04` are marked, and numbered notes give the reason for each step.
+
+### Cost
+
+About N/r leaf reads plus the interior pages above them, for N rows and r rows per leaf. Memory O(h) for the cursor's stack of pages.
 
 ### How SQLite does it
 
@@ -41,7 +47,7 @@ Reading: SQLite docs: "The Virtual Database Engine".
 ### Checks
 
 - Tests: `tests/lesson-05.sh` runs the same input through minisql and `sqlite3` and compares the output.
-- Timing: `make bench`, compared with `sqlite3` on the same file.
+- Timing: `make bench`, compared with `sqlite3` on the same file, and the predicted page reads beside the measured ones.
 <!-- recovered:end -->
 
 ## Items to Recheck

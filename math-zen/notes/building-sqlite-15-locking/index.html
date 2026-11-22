@@ -53,14 +53,16 @@
           <li>POSIX advisory locks and the lock-byte page.</li>
           </ul>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/pager.c</code> (locks), <code>src/os.c</code>. Shown as the change from the tag <code>minisql-14</code>; the finished lesson is the tag <code>minisql-15</code>.</p>
+          <p>Adds <code>src/pager.c</code> (locks), <code>src/os.c</code>. The code blocks come from the tag <code>minisql-15</code>: the lines this lesson adds to <code>minisql-14</code> are marked, and numbered notes give the reason for each step.</p>
+          <h2 id="cost">Cost</h2>
+          <p>O(1) system calls per transaction. The real cost is waiting: a writer waits for readers to finish. Measured with one and with several readers.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>os_unix.c</code>.</p>
           <p>Reading: File format: &quot;The Lock-Byte Page&quot;; SQLite docs: &quot;File Locking And Concurrency In SQLite Version 3&quot;.</p>
           <h2 id="checks">Checks</h2>
           <ul>
           <li>Tests: <code>tests/lesson-15.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file.</li>
+          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
           </ul>
         </article>
 
@@ -71,6 +73,7 @@
               <li><a href="#goal">Goal</a></li>
               <li><a href="#the-idea">The idea</a></li>
               <li><a href="#the-code">The code</a></li>
+              <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
             </ol>

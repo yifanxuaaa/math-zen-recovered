@@ -53,14 +53,16 @@
           <li>Compiling the parse tree into a program.</li>
           </ul>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/vm.c</code>, <code>src/compile.c</code>. Shown as the change from the tag <code>minisql-16</code>; the finished lesson is the tag <code>minisql-17</code>.</p>
+          <p>Adds <code>src/vm.c</code>, <code>src/compile.c</code>. The code blocks come from the tag <code>minisql-17</code>: the lines this lesson adds to <code>minisql-16</code> are marked, and numbered notes give the reason for each step.</p>
+          <h2 id="cost">Cost</h2>
+          <p>Compiling is O(n) for a statement of n characters. Running reads the same pages as before, plus the cost of dispatching each opcode for each row.</p>
           <h2 id="how-sqlite-does-it">How SQLite does it</h2>
           <p><code>vdbe.c</code>, <code>select.c</code>.</p>
           <p>Reading: SQLite docs: &quot;The SQLite Bytecode Engine&quot;.</p>
           <h2 id="checks">Checks</h2>
           <ul>
           <li>Tests: <code>tests/lesson-17.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file.</li>
+          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
           </ul>
         </article>
 
@@ -71,6 +73,7 @@
               <li><a href="#goal">Goal</a></li>
               <li><a href="#the-idea">The idea</a></li>
               <li><a href="#the-code">The code</a></li>
+              <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>
               <li><a href="#checks">Checks</a></li>
             </ol>

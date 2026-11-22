@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 260" width="340" height="260" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Stored bytes of 17 versions against the depth cap d: from 380,136 bytes at d = 0 down to 23,641 bytes at d = 16</title>
+<line x1="58" y1="216.0" x2="324" y2="216.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="58.0" y1="216.0" x2="58.0" y2="220.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="58.0" y="232.0" text-anchor="middle" fill="#5d6b60">0</text>
+<line x1="74.6" y1="216.0" x2="74.6" y2="220.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="74.6" y="232.0" text-anchor="middle" fill="#5d6b60">1</text>
+<line x1="91.2" y1="216.0" x2="91.2" y2="220.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="91.2" y="232.0" text-anchor="middle" fill="#5d6b60">2</text>
+<line x1="124.5" y1="216.0" x2="124.5" y2="220.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="124.5" y="232.0" text-anchor="middle" fill="#5d6b60">4</text>
+<line x1="191.0" y1="216.0" x2="191.0" y2="220.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="191.0" y="232.0" text-anchor="middle" fill="#5d6b60">8</text>
+<line x1="324.0" y1="216.0" x2="324.0" y2="220.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="324.0" y="232.0" text-anchor="middle" fill="#5d6b60">16</text>
+<line x1="58.0" y1="40" x2="58.0" y2="216" stroke="#5d6b60" stroke-width="1"/>
+<line x1="54.0" y1="216.0" x2="58.0" y2="216.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="51.0" y="220.0" text-anchor="end" fill="#5d6b60">0</text>
+<line x1="54.0" y1="172.0" x2="58.0" y2="172.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="51.0" y="176.0" text-anchor="end" fill="#5d6b60">100</text>
+<line x1="54.0" y1="128.0" x2="58.0" y2="128.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="51.0" y="132.0" text-anchor="end" fill="#5d6b60">200</text>
+<line x1="54.0" y1="84.0" x2="58.0" y2="84.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="51.0" y="88.0" text-anchor="end" fill="#5d6b60">300</text>
+<line x1="54.0" y1="40.0" x2="58.0" y2="40.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="51.0" y="44.0" text-anchor="end" fill="#5d6b60">400</text>
+<path d="M58.0 48.7L59.7 63.9L61.3 76.5L63.0 87.2L64.7 96.4L66.3 104.3L68.0 111.3L69.6 117.4L71.3 122.9L73.0 127.7L74.6 132.1L76.3 136.1L78.0 139.7L79.6 143.0L81.3 146.0L82.9 148.8L84.6 151.4L86.3 153.8L87.9 156.0L89.6 158.0L91.2 159.9L92.9 161.7L94.6 163.4L96.2 165.0L97.9 166.5L99.6 167.9L101.2 169.2L102.9 170.4L104.5 171.6L106.2 172.8L107.9 173.8L109.5 174.8L111.2 175.8L112.9 176.7L114.5 177.6L116.2 178.5L117.8 179.3L119.5 180.0L121.2 180.8L122.8 181.5L124.5 182.2L126.2 182.8L127.8 183.4L129.5 184.1L131.2 184.6L132.8 185.2L134.5 185.7L136.1 186.3L137.8 186.8L139.5 187.3L141.1 187.7L142.8 188.2L144.4 188.6L146.1 189.0L147.8 189.5L149.4 189.9L151.1 190.3L152.8 190.6L154.4 191.0L156.1 191.4L157.8 191.7L159.4 192.0L161.1 192.4L162.7 192.7L164.4 193.0L166.1 193.3L167.7 193.6L169.4 193.9L171.1 194.1L172.7 194.4L174.4 194.7L176.0 194.9L177.7 195.2L179.4 195.4L181.0 195.7L182.7 195.9L184.3 196.1L186.0 196.4L187.7 196.6L189.3 196.8L191.0 197.0L192.7 197.2L194.3 197.4L196.0 197.6L197.7 197.8L199.3 198.0L201.0 198.1L202.6 198.3L204.3 198.5L206.0 198.7L207.6 198.8L209.3 199.0L210.9 199.2L212.6 199.3L214.3 199.5L215.9 199.6L217.6 199.8L219.3 199.9L220.9 200.1L222.6 200.2L224.2 200.4L225.9 200.5L227.6 200.6L229.2 200.8L230.9 200.9L232.6 201.0L234.2 201.1L235.9 201.3L237.6 201.4L239.2 201.5L240.9 201.6L242.5 201.7L244.2 201.9L245.9 202.0L247.5 202.1L249.2 202.2L250.8 202.3L252.5 202.4L254.2 202.5L255.8 202.6L257.5 202.7L259.2 202.8L260.8 202.9L262.5 203.0L264.1 203.1L265.8 203.2L267.5 203.3L269.1 203.3L270.8 203.4L272.5 203.5L274.1 203.6L275.8 203.7L277.4 203.8L279.1 203.9L280.8 203.9L282.4 204.0L284.1 204.1L285.8 204.2L287.4 204.3L289.1 204.3L290.8 204.4L292.4 204.5L294.1 204.5L295.7 204.6L297.4 204.7L299.1 204.8L300.7 204.8L302.4 204.9L304.1 205.0L305.7 205.0L307.4 205.1L309.0 205.2L310.7 205.2L312.4 205.3L314.0 205.4L315.7 205.4L317.3 205.5L319.0 205.5L320.7 205.6L322.3 205.7L324.0 205.7" fill="none" stroke="#b2573f" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M58.0 48.7L74.6 127.2L91.2 156.6L124.5 176.2L191.0 195.8L324.0 205.6" fill="none" stroke="#2d6a4f" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="58.0" cy="48.7" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="74.6" cy="127.2" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="91.2" cy="156.6" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="124.5" cy="176.2" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="191.0" cy="195.8" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="324.0" cy="205.6" r="3.5" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Stored, kB</text>
+<text x="191.0" y="248.0" text-anchor="middle" fill="#5d6b60">depth cap d</text>
+<text x="84.6" y="121.4" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f" font-weight="600">measured</text>
+<text x="166.1" y="174.2" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f">formula</text>
+</svg>

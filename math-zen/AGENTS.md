@@ -38,13 +38,17 @@ Restart dev mode after any change in `tools/`: a running server keeps the build 
 1. **Build only what was asked.** One page at a time. Do not publish more wiki pages, add page types or add features on your own.
 2. **"Discuss first" means stop.** Show a sketch or a proposal in the conversation and wait for a yes before touching the site.
 3. **The author's voice is the author's.** "What I think", a page's tags and its status come only from the author's own words. Never invent an opinion, a tag or a verdict.
-4. **Proofs stay in the paper, in full.** Numbered steps, one move per step, a reason on each. Never shorten a derivation into a sentence and never move a proof into a note. A note supplies only the definition or fact a step uses, linked at that step.
+4. **Proofs stay in the paper, in full.** In the Deep Learning and Algorithms corners (the Databases and LayerFS corners follow rule 11 instead). Numbered steps, one move per step, a reason on each. Never shorten a derivation into a sentence and never move a proof into a note. A note supplies only the definition or fact a step uses, linked at that step.
 5. **Full is not long.** Choose the simplest formulation and lead with the shortest complete proof. When a part "looks weird", compact it before adding to it.
 6. **Write for learners with mathematical maturity.** Define the object formally, put the central formula at the centre, explain why it works, and show it with a picture. Assume the prerequisites; do not explain them inside the page.
 7. **The opening of a paper is intuitive.** Plain sentences and one friendly picture, no formulas. Technical pictures go with the result they show or in the last section.
 8. **One mascot gesture per page.** The small face in the header is the only exception. Topics use their own signs.
 9. **Pictures never start by themselves.** A movable picture has a Play button, and a plain picture with the same name stays as the version without JavaScript.
 10. **Keep the notes true.** When a paper's theorem or steps change, check the "Where it is used" section of every note it links to.
+11. **In the Databases and LayerFS corners, cost replaces proof.** Pages there, notes and paper readings alike, have no proofs: state a result, cite where it is proved, and give the reason it holds in a sentence or two at most. Instead, every page has a **Cost** section:
+    - **Time and space complexity** of each operation the page describes, in big-O over named sizes (for example n bytes of input, N stored objects, w window bytes, d chain depth), with the case (worst, expected, amortized) said.
+    - **CPU and memory (RAM) use** wherever the page runs, measures or describes running code: measured, not estimated, with the machine, tool and input size named, and peak RAM as well as time.
+    - What dominates in practice when it is not the CPU (disk reads, fsync, network), in a sentence.
 
 ## Before you say it is done
 
@@ -54,12 +58,14 @@ Restart dev mode after any change in `tools/`: a running server keeps the build 
 - Theorem blocks, proofs and movable pictures are still there after the build. If they vanish, another dev server is running an old build.
 - The README says what you changed, if you changed how something is written or built.
 - You looked at the result in the browser, not only at the build output.
+- In the Databases and LayerFS corners: the page has no proof, and its Cost section gives time and space complexity, plus measured CPU and RAM wherever code runs.
 
 ## Decisions so far
 
 Newest first. Each is something the author chose or turned down.
 
 **23 November 2026**
+- Databases and LayerFS pages have no proofs. They state results with a citation and a short reason, and every page has a Cost section: time and space complexity, plus measured CPU and RAM use where code runs (rule 11). Proofs stay in the Deep Learning and Algorithms corners and their paper readings.
 - The Databases corner starts with a chapter, "Building a SQLite": lessons that build a small SQLite in C, reading and writing real SQLite files and checked against the `sqlite3` tool. Five parts: reading a database file, queries, writing, keeping data safe, going further. All 18 rows start as Planned; "Deleting Rows and Merging Pages" was added after "Splitting Pages" so the chapter covers UPDATE and DELETE. C was chosen for a small disk footprint, easy running (no installs on macOS) and speed. Turned down: Rust (large toolchain and build folders), Go (an extra install), Python (hides the bytes).
 - The LayerFS corner is organized by the parts of LayerFS, not by ideas: Storage (content, packs, persistence), History, Overlay, FUSE, Workspaces. Turned down: chapters by a write's path (naming, splitting, shrinking, layering, durability, cleanup). Each part holds general notes, "in LayerFS" pages written from the LayerFS docs, and classic papers. All 38 rows start as Planned.
 - The Deep Learning page opens with the five subject cards from the old main page; each card jumps to its section.

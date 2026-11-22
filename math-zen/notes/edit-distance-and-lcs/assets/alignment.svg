@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 218" width="500" height="218" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>kitten aligned with sitting: k is substituted by s, e by i, and g is inserted at the end; the letters i, t, t and n stay, and they form a longest common subsequence</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">An alignment of kitten with sitting: cost 3</text>
+<text x="133.0" y="76.0" text-anchor="end" fill="#26392f">A</text>
+<text x="133.0" y="152.0" text-anchor="end" fill="#26392f">B</text>
+<rect x="145.0" y="56" width="30" height="30" fill="#b2573f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="160.0" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">k</text>
+<rect x="145.0" y="132" width="30" height="30" fill="#b2573f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="160.0" y="152" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">s</text>
+<line x1="160.0" y1="86" x2="160.0" y2="132" stroke="#b2573f" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="160.0" y="178.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f" font-size="11">substitute</text>
+<rect x="175.0" y="56" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="190.0" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">i</text>
+<rect x="175.0" y="132" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="190.0" y="152" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">i</text>
+<line x1="190.0" y1="86" x2="190.0" y2="132" stroke="#2d6a4f" stroke-width="2"/>
+<rect x="205.0" y="56" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="220.0" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">t</text>
+<rect x="205.0" y="132" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="220.0" y="152" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">t</text>
+<line x1="220.0" y1="86" x2="220.0" y2="132" stroke="#2d6a4f" stroke-width="2"/>
+<rect x="235.0" y="56" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="250.0" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">t</text>
+<rect x="235.0" y="132" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="250.0" y="152" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">t</text>
+<line x1="250.0" y1="86" x2="250.0" y2="132" stroke="#2d6a4f" stroke-width="2"/>
+<rect x="265.0" y="56" width="30" height="30" fill="#b2573f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="280.0" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">e</text>
+<rect x="265.0" y="132" width="30" height="30" fill="#b2573f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="280.0" y="152" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">i</text>
+<line x1="280.0" y1="86" x2="280.0" y2="132" stroke="#b2573f" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="280.0" y="178.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f" font-size="11">substitute</text>
+<rect x="295.0" y="56" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="310.0" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">n</text>
+<rect x="295.0" y="132" width="30" height="30" fill="#2d6a4f" fill-opacity="0.2" stroke="#d3d9c6"/>
+<text x="310.0" y="152" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">n</text>
+<line x1="310.0" y1="86" x2="310.0" y2="132" stroke="#2d6a4f" stroke-width="2"/>
+<rect x="328.0" y="59" width="24" height="24" fill="none" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<rect x="325.0" y="132" width="30" height="30" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="340.0" y="152" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="16" fill="#26392f">g</text>
+<text x="340.0" y="178.0" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60" font-size="11">insert</text>
+<text x="250.0" y="206.0" text-anchor="middle" fill="#5d6b60">Solid: equal letters, kept (i t t n is an LCS). Dashed: substitutions.</text>
+</svg>

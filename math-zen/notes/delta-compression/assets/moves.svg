@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 236" width="340" height="236" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Block moves: the target b4 b3 b2 b1 is rebuilt from the base b1 b2 b3 b4 with four COPY instructions and no new bytes</title>
+<path d="M40 78C40 123.0 238 123.0 238 168L300 168C300 123.0 102 123.0 102 78Z" fill="#2d6a4f" fill-opacity="0.1" stroke="#2d6a4f" stroke-width="1"/>
+<path d="M106 78C106 123.0 172 123.0 172 168L234 168C234 123.0 168 123.0 168 78Z" fill="#2d6a4f" fill-opacity="0.1" stroke="#2d6a4f" stroke-width="1"/>
+<path d="M172 78C172 123.0 106 123.0 106 168L168 168C168 123.0 234 123.0 234 78Z" fill="#2d6a4f" fill-opacity="0.1" stroke="#2d6a4f" stroke-width="1"/>
+<path d="M238 78C238 123.0 40 123.0 40 168L102 168C102 123.0 300 123.0 300 78Z" fill="#2d6a4f" fill-opacity="0.1" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="40" y="52" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.16" stroke="#26392f" stroke-width="1"/>
+<text x="71.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b1</text>
+<rect x="106" y="52" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.16" stroke="#26392f" stroke-width="1"/>
+<text x="137.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b2</text>
+<rect x="172" y="52" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.16" stroke="#26392f" stroke-width="1"/>
+<text x="203.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b3</text>
+<rect x="238" y="52" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.16" stroke="#26392f" stroke-width="1"/>
+<text x="269.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b4</text>
+<rect x="40" y="168" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.2" stroke="#26392f" stroke-width="1"/>
+<text x="71.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b4</text>
+<rect x="106" y="168" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.2" stroke="#26392f" stroke-width="1"/>
+<text x="137.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b3</text>
+<rect x="172" y="168" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.2" stroke="#26392f" stroke-width="1"/>
+<text x="203.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b2</text>
+<rect x="238" y="168" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.2" stroke="#26392f" stroke-width="1"/>
+<text x="269.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b1</text>
+<text x="12.0" y="69.0" text-anchor="start" fill="#26392f" font-weight="600">B</text>
+<text x="12.0" y="185.0" text-anchor="start" fill="#26392f" font-weight="600">T</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Block moves: 4 COPY, no new lines</text>
+<text x="12.0" y="222.0" text-anchor="start" fill="#5d6b60">cost: m instructions, whatever the block length k</text>
+</svg>

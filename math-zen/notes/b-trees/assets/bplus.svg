@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200" width="500" height="200" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A B+ tree: separators in the inner node, every key and its record in a leaf, leaves linked left to right</title>
+<defs><marker id="nx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#2d6a4f" stroke-width="1.6"/></marker></defs>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">A B+ tree: all keys in the leaves</text>
+<rect x="225.0" y="48" width="50" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="239.0" y="64.5" text-anchor="middle" fill="#26392f">30</text>
+<line x1="250.0" y1="52" x2="250.0" y2="68" stroke="#d3d9c6" stroke-width="1"/>
+<text x="261.0" y="64.5" text-anchor="middle" fill="#26392f">60</text>
+<line x1="228.0" y1="72" x2="90.0" y2="112" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="65.0" y="112" width="50" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="79.0" y="128.5" text-anchor="middle" fill="#26392f">10</text>
+<line x1="90.0" y1="116" x2="90.0" y2="132" stroke="#d3d9c6" stroke-width="1"/>
+<text x="101.0" y="128.5" text-anchor="middle" fill="#26392f">20</text>
+<rect x="71.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="79.0" y1="136" x2="79.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<rect x="93.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="101.0" y1="136" x2="101.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<line x1="250.0" y1="72" x2="250.0" y2="112" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="214.0" y="112" width="72" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="228.0" y="128.5" text-anchor="middle" fill="#26392f">30</text>
+<line x1="239.0" y1="116" x2="239.0" y2="132" stroke="#d3d9c6" stroke-width="1"/>
+<text x="250.0" y="128.5" text-anchor="middle" fill="#26392f">40</text>
+<line x1="261.0" y1="116" x2="261.0" y2="132" stroke="#d3d9c6" stroke-width="1"/>
+<text x="272.0" y="128.5" text-anchor="middle" fill="#26392f">50</text>
+<rect x="220.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="228.0" y1="136" x2="228.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<rect x="242.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="250.0" y1="136" x2="250.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<rect x="264.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="272.0" y1="136" x2="272.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<line x1="272.0" y1="72" x2="410.0" y2="112" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="374.0" y="112" width="72" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="388.0" y="128.5" text-anchor="middle" fill="#26392f">60</text>
+<line x1="399.0" y1="116" x2="399.0" y2="132" stroke="#d3d9c6" stroke-width="1"/>
+<text x="410.0" y="128.5" text-anchor="middle" fill="#26392f">70</text>
+<line x1="421.0" y1="116" x2="421.0" y2="132" stroke="#d3d9c6" stroke-width="1"/>
+<text x="432.0" y="128.5" text-anchor="middle" fill="#26392f">80</text>
+<rect x="380.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="388.0" y1="136" x2="388.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<rect x="402.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="410.0" y1="136" x2="410.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<rect x="424.0" y="144" width="16" height="12" rx="2" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1"/>
+<line x1="432.0" y1="136" x2="432.0" y2="144" stroke="#d3d9c6" stroke-width="1.2"/>
+<line x1="117.0" y1="124" x2="211.0" y2="124" stroke="#2d6a4f" stroke-width="1.6" marker-end="url(#nx)"/>
+<line x1="288.0" y1="124" x2="371.0" y2="124" stroke="#2d6a4f" stroke-width="1.6" marker-end="url(#nx)"/>
+<text x="292.0" y="64.0" text-anchor="start" fill="#5d6b60" font-size="11">separators: copies of keys</text>
+<text x="12.0" y="186.0" text-anchor="start" fill="#5d6b60" font-size="11">Records under every leaf key. A range scan finds its first key, then follows the leaf links.</text>
+</svg>

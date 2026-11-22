@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 444" width="440" height="444" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The edit graph of A = abcabba (across) and B = cbabac (down). Diagonal edges mark equal letters. The furthest-reaching paths of the greedy search are drawn for D = 0 to 5, each a horizontal or vertical step followed by a run of diagonals, and the shortest edit script, with 5 edits, is highlighted from the top-left to the bottom-right corner.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Greedy diagonal snakes: A = abcabba, B = cbabac, D = 5</text>
+<text x="78.0" y="56.0" text-anchor="middle" fill="#26392f" font-size="14">a</text>
+<text x="122.0" y="56.0" text-anchor="middle" fill="#26392f" font-size="14">b</text>
+<text x="166.0" y="56.0" text-anchor="middle" fill="#26392f" font-size="14">c</text>
+<text x="210.0" y="56.0" text-anchor="middle" fill="#26392f" font-size="14">a</text>
+<text x="254.0" y="56.0" text-anchor="middle" fill="#26392f" font-size="14">b</text>
+<text x="298.0" y="56.0" text-anchor="middle" fill="#26392f" font-size="14">b</text>
+<text x="342.0" y="56.0" text-anchor="middle" fill="#26392f" font-size="14">a</text>
+<text x="44.0" y="93.0" text-anchor="end" fill="#26392f" font-size="14">c</text>
+<text x="44.0" y="137.0" text-anchor="end" fill="#26392f" font-size="14">b</text>
+<text x="44.0" y="181.0" text-anchor="end" fill="#26392f" font-size="14">a</text>
+<text x="44.0" y="225.0" text-anchor="end" fill="#26392f" font-size="14">b</text>
+<text x="44.0" y="269.0" text-anchor="end" fill="#26392f" font-size="14">a</text>
+<text x="44.0" y="313.0" text-anchor="end" fill="#26392f" font-size="14">c</text>
+<line x1="56" y1="66" x2="56" y2="330" stroke="#d3d9c6"/>
+<line x1="100" y1="66" x2="100" y2="330" stroke="#d3d9c6"/>
+<line x1="144" y1="66" x2="144" y2="330" stroke="#d3d9c6"/>
+<line x1="188" y1="66" x2="188" y2="330" stroke="#d3d9c6"/>
+<line x1="232" y1="66" x2="232" y2="330" stroke="#d3d9c6"/>
+<line x1="276" y1="66" x2="276" y2="330" stroke="#d3d9c6"/>
+<line x1="320" y1="66" x2="320" y2="330" stroke="#d3d9c6"/>
+<line x1="364" y1="66" x2="364" y2="330" stroke="#d3d9c6"/>
+<line x1="56" y1="66" x2="364" y2="66" stroke="#d3d9c6"/>
+<line x1="56" y1="110" x2="364" y2="110" stroke="#d3d9c6"/>
+<line x1="56" y1="154" x2="364" y2="154" stroke="#d3d9c6"/>
+<line x1="56" y1="198" x2="364" y2="198" stroke="#d3d9c6"/>
+<line x1="56" y1="242" x2="364" y2="242" stroke="#d3d9c6"/>
+<line x1="56" y1="286" x2="364" y2="286" stroke="#d3d9c6"/>
+<line x1="56" y1="330" x2="364" y2="330" stroke="#d3d9c6"/>
+<line x1="56" y1="154" x2="100" y2="198" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="56" y1="242" x2="100" y2="286" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="100" y1="110" x2="144" y2="154" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="100" y1="198" x2="144" y2="242" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="144" y1="66" x2="188" y2="110" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="144" y1="286" x2="188" y2="330" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="188" y1="154" x2="232" y2="198" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="188" y1="242" x2="232" y2="286" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="232" y1="110" x2="276" y2="154" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="232" y1="198" x2="276" y2="242" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="276" y1="110" x2="320" y2="154" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="276" y1="198" x2="320" y2="242" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="320" y1="154" x2="364" y2="198" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="320" y1="242" x2="364" y2="286" stroke="#5d6b60" stroke-dasharray="3 3"/>
+<line x1="56" y1="66" x2="56" y2="110" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="56" y1="66" x2="100" y2="66" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="56" y1="110" x2="56" y2="154" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="56" y1="154" x2="144" y2="242" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="100" y1="66" x2="100" y2="110" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="100" y1="110" x2="144" y2="154" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="100" y1="66" x2="144" y2="66" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="144" y1="66" x2="188" y2="110" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="144" y1="242" x2="144" y2="286" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="144" y1="286" x2="188" y2="330" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="144" y1="242" x2="188" y2="242" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="188" y1="242" x2="232" y2="286" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="188" y1="110" x2="188" y2="154" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="188" y1="154" x2="276" y2="242" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="188" y1="110" x2="232" y2="110" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="232" y1="110" x2="276" y2="154" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="232" y1="286" x2="232" y2="330" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="276" y1="242" x2="276" y2="286" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="276" y1="242" x2="320" y2="242" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="320" y1="242" x2="364" y2="286" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="276" y1="154" x2="320" y2="154" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="320" y1="154" x2="364" y2="198" stroke="#2d6a4f" stroke-width="3" stroke-opacity="0.45"/>
+<line x1="276" y1="286" x2="276" y2="330" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<line x1="364" y1="286" x2="364" y2="330" stroke="#b2573f" stroke-width="1.6" stroke-opacity="0.55"/>
+<path d="M56 66L100 66L144 66L188 110L188 154L232 198L276 242L320 242L364 286L364 330" fill="none" stroke="#26392f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="56" cy="66" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="56" y="70" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">0</text>
+<circle cx="56" cy="110" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="56" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">1</text>
+<circle cx="100" cy="66" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="100" y="70" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">1</text>
+<circle cx="144" cy="242" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="144" y="246" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">2</text>
+<circle cx="144" cy="154" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="144" y="158" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">2</text>
+<circle cx="188" cy="110" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="188" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">2</text>
+<circle cx="188" cy="330" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="188" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">3</text>
+<circle cx="232" cy="286" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="232" y="290" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">3</text>
+<circle cx="276" cy="242" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="276" y="246" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">3</text>
+<circle cx="276" cy="154" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="276" y="158" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">3</text>
+<circle cx="232" cy="330" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="232" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">4</text>
+<circle cx="276" cy="286" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="276" y="290" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">4</text>
+<circle cx="364" cy="286" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="364" y="290" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">4</text>
+<circle cx="364" cy="198" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="364" y="202" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">4</text>
+<circle cx="276" cy="330" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="276" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">5</text>
+<circle cx="364" cy="330" r="9" fill="#ffffff" stroke="#2d6a4f" stroke-width="1.4"/>
+<text x="364" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#2d6a4f">5</text>
+<text x="56.0" y="360.0" text-anchor="start" fill="#5d6b60">Circles: the furthest point of each D-path, labelled with D.</text>
+<text x="56.0" y="378.0" text-anchor="start" fill="#5d6b60">Green: snakes. Rust: the one edit before each snake.</text>
+<text x="56.0" y="396.0" text-anchor="start" fill="#5d6b60">Black: the shortest edit script, -a -b =c +b =a =b -b =a +c.</text>
+</svg>

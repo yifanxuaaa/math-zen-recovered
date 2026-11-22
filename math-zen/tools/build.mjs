@@ -41,6 +41,11 @@ const TOPICS = {
   complexity: { corner: 'algorithms', tone: 'math' },
   'building-sqlite': { corner: 'databases', tone: 'language' },
   'layerfs-storage': { corner: 'layerfs', tone: 'math' },
+  hashing: { corner: 'algorithms', tone: 'math' },
+  trees: { corner: 'algorithms', tone: 'math' },
+  strings: { corner: 'algorithms', tone: 'math' },
+  persistence: { corner: 'algorithms', tone: 'math' },
+  probability: { corner: 'algorithms', tone: 'math' },
 };
 // One mascot gesture per page; the gesture depends on the kind of page.
 const MASCOT = {

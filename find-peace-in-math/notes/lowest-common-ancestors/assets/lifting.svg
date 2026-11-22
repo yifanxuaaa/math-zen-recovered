@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 350" width="340" height="350" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Binary lifting: a query on a tree</title>
+<line x1="170" y1="44" x2="170" y2="72" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="170" y1="72" x2="170" y2="100" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="170" y1="100" x2="116" y2="128" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="170" y1="100" x2="224" y2="128" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="170" y1="72" x2="282" y2="100" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="116" y1="240" x2="70" y2="268" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="282" y1="100" x2="304" y2="128" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="116" y1="128" x2="116" y2="156" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="116" y1="156" x2="116" y2="184" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="116" y1="184" x2="116" y2="212" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="116" y1="212" x2="116" y2="240" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="116" y1="240" x2="116" y2="268" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="116" y1="268" x2="116" y2="296" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="224" y1="128" x2="224" y2="156" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="224" y1="156" x2="224" y2="184" stroke="#d3d9c6" stroke-width="1.6"/>
+<line x1="224" y1="184" x2="224" y2="212" stroke="#d3d9c6" stroke-width="1.6"/>
+<text x="16.0" y="48.0" text-anchor="start" fill="#5d6b60" font-size="10">0</text>
+<text x="16.0" y="76.0" text-anchor="start" fill="#5d6b60" font-size="10">1</text>
+<text x="16.0" y="104.0" text-anchor="start" fill="#5d6b60" font-size="10">2</text>
+<text x="16.0" y="132.0" text-anchor="start" fill="#5d6b60" font-size="10">3</text>
+<text x="16.0" y="160.0" text-anchor="start" fill="#5d6b60" font-size="10">4</text>
+<text x="16.0" y="188.0" text-anchor="start" fill="#5d6b60" font-size="10">5</text>
+<text x="16.0" y="216.0" text-anchor="start" fill="#5d6b60" font-size="10">6</text>
+<text x="16.0" y="244.0" text-anchor="start" fill="#5d6b60" font-size="10">7</text>
+<text x="16.0" y="272.0" text-anchor="start" fill="#5d6b60" font-size="10">8</text>
+<text x="16.0" y="300.0" text-anchor="start" fill="#5d6b60" font-size="10">9</text>
+<text x="12.0" y="34.0" text-anchor="start" fill="#5d6b60" font-size="10">depth</text>
+<circle cx="170.0" cy="44.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="170.0" cy="72.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="282.0" cy="100.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="70.0" cy="268.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="304.0" cy="128.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="116.0" cy="128.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="116.0" cy="156.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="116.0" cy="184.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="116.0" cy="212.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="116.0" cy="240.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="116.0" cy="268.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="224.0" cy="128.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="224.0" cy="156.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="224.0" cy="184.0" r="7" fill="#ffffff" stroke="#5d6b60" stroke-width="1.3"/>
+<circle cx="170.0" cy="100.0" r="11" fill="#2d6a4f" stroke="#26392f" stroke-width="1.3"/>
+<text x="170.0" y="104.0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600">a</text>
+<circle cx="116.0" cy="296.0" r="11" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="116.0" y="300.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">u</text>
+<circle cx="224.0" cy="212.0" r="11" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="224.0" y="216.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">v</text>
+<path d="M125.0 296.0 C150.0 296.0 150.0 240.0 125.0 240.0" fill="none" stroke="#26392f" stroke-width="1.8"/>
+<path d="M132.0 236.0 L125.0 240.0 L132.0 244.0" fill="none" stroke="#26392f" stroke-width="1.6"/>
+<text x="156.0" y="272.0" text-anchor="middle" fill="#26392f" font-weight="600">2</text>
+<path d="M125.0 240.0 C150.0 240.0 150.0 212.0 125.0 212.0" fill="none" stroke="#26392f" stroke-width="1.8"/>
+<path d="M132.0 208.0 L125.0 212.0 L132.0 216.0" fill="none" stroke="#26392f" stroke-width="1.6"/>
+<text x="156.0" y="230.0" text-anchor="middle" fill="#26392f" font-weight="600">1</text>
+<path d="M107.0 212.0 C82.0 212.0 82.0 156.0 107.0 156.0" fill="none" stroke="#b2573f" stroke-width="1.8"/>
+<path d="M100.0 152.0 L107.0 156.0 L100.0 160.0" fill="none" stroke="#b2573f" stroke-width="1.6"/>
+<text x="76.0" y="188.0" text-anchor="middle" fill="#b2573f" font-weight="600">2</text>
+<path d="M107.0 156.0 C82.0 156.0 82.0 128.0 107.0 128.0" fill="none" stroke="#b2573f" stroke-width="1.8"/>
+<path d="M100.0 124.0 L107.0 128.0 L100.0 132.0" fill="none" stroke="#b2573f" stroke-width="1.6"/>
+<text x="76.0" y="146.0" text-anchor="middle" fill="#b2573f" font-weight="600">1</text>
+<path d="M233.0 212.0 C258.0 212.0 258.0 156.0 233.0 156.0" fill="none" stroke="#b2573f" stroke-width="1.8"/>
+<path d="M240.0 152.0 L233.0 156.0 L240.0 160.0" fill="none" stroke="#b2573f" stroke-width="1.6"/>
+<text x="264.0" y="188.0" text-anchor="middle" fill="#b2573f" font-weight="600">2</text>
+<path d="M233.0 156.0 C258.0 156.0 258.0 128.0 233.0 128.0" fill="none" stroke="#b2573f" stroke-width="1.8"/>
+<path d="M240.0 124.0 L233.0 128.0 L240.0 132.0" fill="none" stroke="#b2573f" stroke-width="1.6"/>
+<text x="264.0" y="146.0" text-anchor="middle" fill="#b2573f" font-weight="600">1</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Binary lifting: lca(u, v)</text>
+<text x="12.0" y="330.0" text-anchor="start" fill="#26392f" font-size="10">black: u climbs 3 = 2 + 1 to the depth of v</text>
+<text x="12.0" y="343.0" text-anchor="start" fill="#b2573f" font-size="10">rust: both jump 2, then 1 (4 would meet); then one parent up: a</text>
+</svg>

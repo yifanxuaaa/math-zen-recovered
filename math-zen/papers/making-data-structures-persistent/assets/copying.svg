@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 318" width="584" height="318" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Node copying on a doubly linked list after four updates. Each node is a card with its version stamp, its value, its original next and prev pointers, and two extra fields. Version 1 inserted X, version 2 inserted Y, version 3 inserted Z, filling the extra fields of B, X and C. Version 4 changed the value in Y: Y was copied to Y′, and its full predecessors B and X were copied to B′ and X′; A and Z received an extra entry stamped 4. Reading version 2 from A gives A, B, Y, X, C, D; reading version 4 gives A, B′, Y′, X′, Z, C, D.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Node copying, after four updates (p = 2, e = 2)</text>
+<g>
+<rect x="14" y="58" width="74" height="92" rx="5" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="20" y="73" fill="#26392f" font-weight="600" font-size="12">A</text>
+<text x="82" y="73" text-anchor="end" fill="#5d6b60" font-size="11">v0</text>
+<text x="20" y="87" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 1</text>
+<text x="20" y="101" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next B</text>
+<text x="20" y="115" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev —</text>
+<line x1="18" y1="132" x2="84" y2="132" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="20" y="129" fill="#2d6a4f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">4 next B′</text>
+<line x1="18" y1="146" x2="84" y2="146" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+</g>
+<g opacity="0.6">
+<rect x="94" y="58" width="74" height="92" rx="5" fill="#f1d9d0" stroke="#b2573f" stroke-width="1.3"/>
+<text x="100" y="73" fill="#26392f" font-weight="600" font-size="12">B</text>
+<text x="162" y="73" text-anchor="end" fill="#5d6b60" font-size="11">v0</text>
+<text x="100" y="87" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 2</text>
+<text x="100" y="101" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next C</text>
+<text x="100" y="115" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev A</text>
+<line x1="98" y1="132" x2="164" y2="132" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="100" y="129" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">1 next X</text>
+<line x1="98" y1="146" x2="164" y2="146" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="100" y="143" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">2 next Y</text>
+</g>
+<line x1="131.0" y1="150" x2="131.0" y2="177" stroke="#b2573f" stroke-width="1.3" stroke-dasharray="4 3"/>
+<path d="M131.0 183.0L127.7 177.0L134.3 177.0Z" fill="#b2573f"/>
+<g opacity="0.6">
+<rect x="174" y="58" width="74" height="92" rx="5" fill="#f1d9d0" stroke="#b2573f" stroke-width="1.3"/>
+<text x="180" y="73" fill="#26392f" font-weight="600" font-size="12">Y</text>
+<text x="242" y="73" text-anchor="end" fill="#5d6b60" font-size="11">v2</text>
+<text x="180" y="87" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 6</text>
+<text x="180" y="101" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next X</text>
+<text x="180" y="115" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev B</text>
+<line x1="178" y1="132" x2="244" y2="132" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<line x1="178" y1="146" x2="244" y2="146" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+</g>
+<line x1="211.0" y1="150" x2="211.0" y2="177" stroke="#b2573f" stroke-width="1.3" stroke-dasharray="4 3"/>
+<path d="M211.0 183.0L207.7 177.0L214.3 177.0Z" fill="#b2573f"/>
+<g opacity="0.6">
+<rect x="254" y="58" width="74" height="92" rx="5" fill="#f1d9d0" stroke="#b2573f" stroke-width="1.3"/>
+<text x="260" y="73" fill="#26392f" font-weight="600" font-size="12">X</text>
+<text x="322" y="73" text-anchor="end" fill="#5d6b60" font-size="11">v1</text>
+<text x="260" y="87" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 5</text>
+<text x="260" y="101" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next C</text>
+<text x="260" y="115" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev B</text>
+<line x1="258" y1="132" x2="324" y2="132" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="260" y="129" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">2 prev Y</text>
+<line x1="258" y1="146" x2="324" y2="146" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="260" y="143" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">3 next Z</text>
+</g>
+<line x1="291.0" y1="150" x2="291.0" y2="177" stroke="#b2573f" stroke-width="1.3" stroke-dasharray="4 3"/>
+<path d="M291.0 183.0L287.7 177.0L294.3 177.0Z" fill="#b2573f"/>
+<g>
+<rect x="334" y="58" width="74" height="92" rx="5" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="340" y="73" fill="#26392f" font-weight="600" font-size="12">Z</text>
+<text x="402" y="73" text-anchor="end" fill="#5d6b60" font-size="11">v3</text>
+<text x="340" y="87" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 7</text>
+<text x="340" y="101" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next C</text>
+<text x="340" y="115" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev X</text>
+<line x1="338" y1="132" x2="404" y2="132" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="340" y="129" fill="#2d6a4f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">4 prev X′</text>
+<line x1="338" y1="146" x2="404" y2="146" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+</g>
+<g>
+<rect x="414" y="58" width="74" height="92" rx="5" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="420" y="73" fill="#26392f" font-weight="600" font-size="12">C</text>
+<text x="482" y="73" text-anchor="end" fill="#5d6b60" font-size="11">v0</text>
+<text x="420" y="87" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 3</text>
+<text x="420" y="101" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next D</text>
+<text x="420" y="115" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev B</text>
+<line x1="418" y1="132" x2="484" y2="132" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="420" y="129" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">1 prev X</text>
+<line x1="418" y1="146" x2="484" y2="146" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<text x="420" y="143" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">3 prev Z</text>
+</g>
+<g>
+<rect x="494" y="58" width="74" height="92" rx="5" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="500" y="73" fill="#26392f" font-weight="600" font-size="12">D</text>
+<text x="562" y="73" text-anchor="end" fill="#5d6b60" font-size="11">v0</text>
+<text x="500" y="87" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 4</text>
+<text x="500" y="101" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next —</text>
+<text x="500" y="115" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev C</text>
+<line x1="498" y1="132" x2="564" y2="132" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<line x1="498" y1="146" x2="564" y2="146" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+</g>
+<g>
+<rect x="94" y="184" width="74" height="92" rx="5" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="100" y="199" fill="#26392f" font-weight="600" font-size="12">B′</text>
+<text x="162" y="199" text-anchor="end" fill="#5d6b60" font-size="11">v4</text>
+<text x="100" y="213" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 2</text>
+<text x="100" y="227" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next Y′</text>
+<text x="100" y="241" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev A</text>
+<line x1="98" y1="258" x2="164" y2="258" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<line x1="98" y1="272" x2="164" y2="272" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+</g>
+<g>
+<rect x="174" y="184" width="74" height="92" rx="5" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="180" y="199" fill="#26392f" font-weight="600" font-size="12">Y′</text>
+<text x="242" y="199" text-anchor="end" fill="#5d6b60" font-size="11">v4</text>
+<text x="180" y="213" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 8</text>
+<text x="180" y="227" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next X′</text>
+<text x="180" y="241" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev B′</text>
+<line x1="178" y1="258" x2="244" y2="258" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<line x1="178" y1="272" x2="244" y2="272" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+</g>
+<g>
+<rect x="254" y="184" width="74" height="92" rx="5" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.3"/>
+<text x="260" y="199" fill="#26392f" font-weight="600" font-size="12">X′</text>
+<text x="322" y="199" text-anchor="end" fill="#5d6b60" font-size="11">v4</text>
+<text x="260" y="213" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">val 5</text>
+<text x="260" y="227" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">next Z</text>
+<text x="260" y="241" fill="#26392f" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="11">prev Y′</text>
+<line x1="258" y1="258" x2="324" y2="258" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+<line x1="258" y1="272" x2="324" y2="272" stroke="#d3d9c6" stroke-dasharray="2 2"/>
+</g>
+<text x="334.0" y="202.0" text-anchor="start" fill="#5d6b60">copy pointers: dashed</text>
+<text x="334.0" y="220.0" text-anchor="start" fill="#5d6b60">extra entry: stamp field target</text>
+<text x="334.0" y="238.0" text-anchor="start" fill="#2d6a4f">new in version 4: green</text>
+<text x="14.0" y="296.0" text-anchor="start" fill="#26392f">version 2 reads  A  B  Y  X  C  D</text>
+<text x="14.0" y="313.0" text-anchor="start" fill="#26392f">version 4 reads  A  B′  Y′  X′  Z  C  D</text>
+</svg>

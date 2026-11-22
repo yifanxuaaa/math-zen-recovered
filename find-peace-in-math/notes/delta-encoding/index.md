@@ -78,7 +78,7 @@ The cover bound is for a cutting of $T$ that is given. An encoder has to find on
 > <a id="greedy-cover"></a>
 > **Greedy cover (Tichy):** suppose every byte of $T$ occurs in $B$. Cut $T$ greedily: from position $0$, take the longest prefix of the rest of $T$ that occurs in $B$, and repeat. No cutting of $T$ into strings that occur in $B$ has fewer pieces.
 
-If another cutting had a cut ahead of the greedy one, the piece ending there would contain a longer prefix at the greedy cut that occurs in $B$, so the greedy cuts are never behind and the greedy reaches the end of $T$ in no more pieces. Tichy (1984) proves this; it gives the fewest COPY instructions, though not always the fewest bytes, since a match of a few bytes is cheaper to insert than to copy.
+If another cutting had a cut ahead of the greedy one, the piece ending there would contain a longer prefix at the greedy cut that occurs in $B$, so the greedy cuts are never behind and the greedy reaches the end of $T$ in no more pieces. Tichy (1984) proves this, and [Delta Compression](../delta-compression/index.md#greedy-cover) shows it at work; it gives the fewest COPY instructions, though not always the fewest bytes, since a match of a few bytes is cheaper to insert than to copy.
 
 **A practical encoder** finds long matches with a hash table instead, in the way of Bentley and McIlroy:
 

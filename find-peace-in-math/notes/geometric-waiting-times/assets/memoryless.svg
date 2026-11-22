@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 230" width="340" height="230" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>After s failures the wait starts again</title>
+<path d="M44.0 40.0L52.8 43.0L61.6 46.0L70.4 49.0L79.2 52.1L88.1 55.1L96.9 58.1L105.7 61.1L114.5 64.1L123.3 67.1L132.1 70.2L140.9 73.2L149.8 76.2L158.6 79.2L167.4 82.2L176.2 85.2L185.0 88.2L193.8 91.3L202.6 94.3L211.4 97.3L220.2 100.3L229.1 103.3L237.9 106.3L246.7 109.4L255.5 112.4L264.3 115.4L273.1 118.4L281.9 121.4L290.8 124.4L299.6 127.5L308.4 130.5L317.2 133.5L326.0 136.5" fill="none" stroke="#2d6a4f" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M114.5 40.0L123.3 43.0L132.1 46.0L140.9 49.0L149.8 52.1L158.6 55.1L167.4 58.1L176.2 61.1L185.0 64.1L193.8 67.1L202.6 70.2L211.4 73.2L220.2 76.2L229.1 79.2L237.9 82.2L246.7 85.2L255.5 88.2L264.3 91.3L273.1 94.3L281.9 97.3L290.8 100.3L299.6 103.3L308.4 106.3L317.2 109.4L326.0 112.4" fill="none" stroke="#b2573f" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="114.5" cy="64.1" r="4" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<line x1="114.5" y1="196.0" x2="114.5" y2="40.0" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="118.5" y="190.8" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#5d6b60">s = 8</text>
+<line x1="44" y1="196.0" x2="326" y2="196.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="44.0" y1="196.0" x2="44.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="44.0" y="212.0" text-anchor="middle" fill="#5d6b60">0</text>
+<line x1="79.2" y1="196.0" x2="79.2" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="79.2" y="212.0" text-anchor="middle" fill="#5d6b60">4</text>
+<line x1="114.5" y1="196.0" x2="114.5" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="114.5" y="212.0" text-anchor="middle" fill="#5d6b60">8</text>
+<line x1="149.8" y1="196.0" x2="149.8" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="149.8" y="212.0" text-anchor="middle" fill="#5d6b60">12</text>
+<line x1="185.0" y1="196.0" x2="185.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="185.0" y="212.0" text-anchor="middle" fill="#5d6b60">16</text>
+<line x1="220.2" y1="196.0" x2="220.2" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="220.2" y="212.0" text-anchor="middle" fill="#5d6b60">20</text>
+<line x1="255.5" y1="196.0" x2="255.5" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="255.5" y="212.0" text-anchor="middle" fill="#5d6b60">24</text>
+<line x1="290.8" y1="196.0" x2="290.8" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="290.8" y="212.0" text-anchor="middle" fill="#5d6b60">28</text>
+<line x1="326.0" y1="196.0" x2="326.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="326.0" y="212.0" text-anchor="middle" fill="#5d6b60">32</text>
+<line x1="44.0" y1="40" x2="44.0" y2="196" stroke="#5d6b60" stroke-width="1"/>
+<line x1="40.0" y1="196.0" x2="44.0" y2="196.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="37.0" y="200.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-3</tspan></text>
+<line x1="40.0" y1="144.0" x2="44.0" y2="144.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="37.0" y="148.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-2</tspan></text>
+<line x1="40.0" y1="92.0" x2="44.0" y2="92.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="37.0" y="96.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-1</tspan></text>
+<line x1="40.0" y1="40.0" x2="44.0" y2="40.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="37.0" y="44.0" text-anchor="end" fill="#5d6b60">1</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">After s failures the wait starts again</text>
+<text x="149.8" y="98.2" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f">P(T > t)</text>
+<text x="189.0" y="56.1" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f">P(T > t | T > s)</text>
+<text x="326.0" y="222.0" text-anchor="end" fill="#5d6b60">t</text>
+<text x="326.0" y="20.0" text-anchor="end" fill="#5d6b60">log scale</text>
+</svg>

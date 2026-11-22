@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 236" width="340" height="236" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A line diff of the same pair: a longest common subsequence keeps one block, b4; the other three blocks are deleted from the base and inserted again, with all their lines</title>
+<path d="M238 78C238 123.0 40 123.0 40 168L102 168C102 123.0 300 123.0 300 78Z" fill="#2d6a4f" fill-opacity="0.1" stroke="#2d6a4f" stroke-width="1"/>
+<rect x="40" y="52" width="62" height="26" rx="3" fill="#b2573f" fill-opacity="0.12" stroke="#26392f" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="71.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b1</text>
+<rect x="106" y="52" width="62" height="26" rx="3" fill="#b2573f" fill-opacity="0.12" stroke="#26392f" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="137.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b2</text>
+<rect x="172" y="52" width="62" height="26" rx="3" fill="#b2573f" fill-opacity="0.12" stroke="#26392f" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="203.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b3</text>
+<rect x="238" y="52" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.16" stroke="#26392f" stroke-width="1"/>
+<text x="269.0" y="69.0" text-anchor="middle" fill="#26392f" font-weight="600">b4</text>
+<rect x="40" y="168" width="62" height="26" rx="3" fill="#2d6a4f" fill-opacity="0.2" stroke="#26392f" stroke-width="1"/>
+<text x="71.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b4</text>
+<rect x="106" y="168" width="62" height="26" rx="3" fill="#b2573f" fill-opacity="0.24" stroke="#26392f" stroke-width="1"/>
+<text x="137.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b3</text>
+<rect x="172" y="168" width="62" height="26" rx="3" fill="#b2573f" fill-opacity="0.24" stroke="#26392f" stroke-width="1"/>
+<text x="203.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b2</text>
+<rect x="238" y="168" width="62" height="26" rx="3" fill="#b2573f" fill-opacity="0.24" stroke="#26392f" stroke-width="1"/>
+<text x="269.0" y="185.0" text-anchor="middle" fill="#26392f" font-weight="600">b1</text>
+<line x1="46" y1="56" x2="96" y2="74" stroke="#b2573f" stroke-width="1.4"/>
+<line x1="112" y1="56" x2="162" y2="74" stroke="#b2573f" stroke-width="1.4"/>
+<line x1="178" y1="56" x2="228" y2="74" stroke="#b2573f" stroke-width="1.4"/>
+<text x="12.0" y="69.0" text-anchor="start" fill="#26392f" font-weight="600">B</text>
+<text x="12.0" y="185.0" text-anchor="start" fill="#26392f" font-weight="600">T</text>
+<text x="40.0" y="44.0" text-anchor="start" fill="#b2573f">deleted</text>
+<text x="106.0" y="210.0" text-anchor="start" fill="#b2573f">inserted again</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">A line diff: keep 1 block, delete 3, insert 3</text>
+<text x="12.0" y="222.0" text-anchor="start" fill="#5d6b60">cost: 2(m − 1)k line operations, (m − 1)k lines carried</text>
+</svg>

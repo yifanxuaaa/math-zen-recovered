@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 514" width="400" height="514" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>diff3 on the recipe: chunks stable, changed in A, stable, changed in B, stable, conflict; the merged file takes flour 250 from A and sugar 50 from B, and marks a conflict at bake</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">diff3: matchings, chunks, merge</text>
+<text x="100.0" y="48.0" text-anchor="start" fill="#26392f" font-weight="600">A</text>
+<text x="198.0" y="48.0" text-anchor="start" fill="#26392f" font-weight="600">O (base)</text>
+<text x="296.0" y="48.0" text-anchor="start" fill="#26392f" font-weight="600">B</text>
+<rect x="6" y="58" width="386" height="30" rx="4" fill="#5d6b60" fill-opacity="0.05" stroke="#5d6b60" stroke-opacity="0.5" stroke-width="1"/>
+<text x="12.0" y="77.0" text-anchor="start" fill="#5d6b60" font-size="11">stable</text>
+<rect x="100" y="65" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="105.0" y="77.0" text-anchor="start" fill="#26392f" font-size="12.5">eggs 2</text>
+<rect x="198" y="65" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="203.0" y="77.0" text-anchor="start" fill="#26392f" font-size="12.5">eggs 2</text>
+<rect x="296" y="65" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.0" y="77.0" text-anchor="start" fill="#26392f" font-size="12.5">eggs 2</text>
+<rect x="6" y="92" width="386" height="30" rx="4" fill="#2d6a4f" fill-opacity="0.12" stroke="#2d6a4f" stroke-opacity="0.5" stroke-width="1"/>
+<text x="12.0" y="111.0" text-anchor="start" fill="#2d6a4f" font-weight="600" font-size="11">changed in A</text>
+<rect x="100" y="99" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="105.0" y="111.0" text-anchor="start" fill="#26392f" font-size="12.5">flour 250</text>
+<rect x="198" y="99" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="203.0" y="111.0" text-anchor="start" fill="#26392f" font-size="12.5">flour 200</text>
+<rect x="296" y="99" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.0" y="111.0" text-anchor="start" fill="#26392f" font-size="12.5">flour 200</text>
+<rect x="6" y="126" width="386" height="30" rx="4" fill="#5d6b60" fill-opacity="0.05" stroke="#5d6b60" stroke-opacity="0.5" stroke-width="1"/>
+<text x="12.0" y="145.0" text-anchor="start" fill="#5d6b60" font-size="11">stable</text>
+<rect x="100" y="133" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="105.0" y="145.0" text-anchor="start" fill="#26392f" font-size="12.5">milk 300</text>
+<rect x="198" y="133" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="203.0" y="145.0" text-anchor="start" fill="#26392f" font-size="12.5">milk 300</text>
+<rect x="296" y="133" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.0" y="145.0" text-anchor="start" fill="#26392f" font-size="12.5">milk 300</text>
+<rect x="6" y="160" width="386" height="30" rx="4" fill="#3275b4" fill-opacity="0.12" stroke="#3275b4" stroke-opacity="0.5" stroke-width="1"/>
+<text x="12.0" y="179.0" text-anchor="start" fill="#3275b4" font-weight="600" font-size="11">changed in B</text>
+<rect x="296" y="167" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.0" y="179.0" text-anchor="start" fill="#26392f" font-size="12.5">sugar 50</text>
+<rect x="6" y="194" width="386" height="30" rx="4" fill="#5d6b60" fill-opacity="0.05" stroke="#5d6b60" stroke-opacity="0.5" stroke-width="1"/>
+<text x="12.0" y="213.0" text-anchor="start" fill="#5d6b60" font-size="11">stable</text>
+<rect x="100" y="201" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="105.0" y="213.0" text-anchor="start" fill="#26392f" font-size="12.5">salt</text>
+<rect x="198" y="201" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="203.0" y="213.0" text-anchor="start" fill="#26392f" font-size="12.5">salt</text>
+<rect x="296" y="201" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.0" y="213.0" text-anchor="start" fill="#26392f" font-size="12.5">salt</text>
+<rect x="6" y="228" width="386" height="30" rx="4" fill="#b2573f" fill-opacity="0.12" stroke="#b2573f" stroke-opacity="0.5" stroke-width="1"/>
+<text x="12.0" y="247.0" text-anchor="start" fill="#b2573f" font-weight="600" font-size="11">conflict</text>
+<rect x="100" y="235" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="105.0" y="247.0" text-anchor="start" fill="#26392f" font-size="12.5">bake 25</text>
+<rect x="198" y="235" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="203.0" y="247.0" text-anchor="start" fill="#26392f" font-size="12.5">bake 20</text>
+<rect x="296" y="235" width="88" height="16" rx="2" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.0" y="247.0" text-anchor="start" fill="#26392f" font-size="12.5">bake 30</text>
+<line x1="188" y1="73.0" x2="198" y2="73.0" stroke="#2d6a4f" stroke-width="1.4"/>
+<line x1="188" y1="141.0" x2="198" y2="141.0" stroke="#2d6a4f" stroke-width="1.4"/>
+<line x1="188" y1="209.0" x2="198" y2="209.0" stroke="#2d6a4f" stroke-width="1.4"/>
+<line x1="286" y1="73.0" x2="296" y2="73.0" stroke="#3275b4" stroke-width="1.4"/>
+<line x1="286" y1="107.0" x2="296" y2="107.0" stroke="#3275b4" stroke-width="1.4"/>
+<line x1="286" y1="141.0" x2="296" y2="141.0" stroke="#3275b4" stroke-width="1.4"/>
+<line x1="286" y1="209.0" x2="296" y2="209.0" stroke="#3275b4" stroke-width="1.4"/>
+<text x="10.0" y="284.0" text-anchor="start" fill="#26392f" font-weight="600">merged file</text>
+<text x="22.0" y="308.0" text-anchor="start" fill="#26392f" font-size="12.5">eggs 2</text>
+<rect x="10" y="313" width="3" height="15" fill="#2d6a4f"/>
+<text x="22.0" y="325.0" text-anchor="start" fill="#26392f" font-size="12.5">flour 250</text>
+<text x="22.0" y="342.0" text-anchor="start" fill="#26392f" font-size="12.5">milk 300</text>
+<rect x="10" y="347" width="3" height="15" fill="#3275b4"/>
+<text x="22.0" y="359.0" text-anchor="start" fill="#26392f" font-size="12.5">sugar 50</text>
+<text x="22.0" y="376.0" text-anchor="start" fill="#26392f" font-size="12.5">salt</text>
+<rect x="10" y="381" width="3" height="15" fill="#b2573f"/>
+<text x="22.0" y="393.0" text-anchor="start" fill="#b2573f" font-size="12.5">&lt;&lt;&lt;&lt;&lt;&lt;&lt; A</text>
+<rect x="10" y="398" width="3" height="15" fill="#b2573f"/>
+<text x="22.0" y="410.0" text-anchor="start" fill="#26392f" font-size="12.5">bake 25</text>
+<rect x="10" y="415" width="3" height="15" fill="#b2573f"/>
+<text x="22.0" y="427.0" text-anchor="start" fill="#b2573f" font-size="12.5">||||||| O</text>
+<rect x="10" y="432" width="3" height="15" fill="#b2573f"/>
+<text x="22.0" y="444.0" text-anchor="start" fill="#26392f" font-size="12.5">bake 20</text>
+<rect x="10" y="449" width="3" height="15" fill="#b2573f"/>
+<text x="22.0" y="461.0" text-anchor="start" fill="#b2573f" font-size="12.5">=======</text>
+<rect x="10" y="466" width="3" height="15" fill="#b2573f"/>
+<text x="22.0" y="478.0" text-anchor="start" fill="#26392f" font-size="12.5">bake 30</text>
+<rect x="10" y="483" width="3" height="15" fill="#b2573f"/>
+<text x="22.0" y="495.0" text-anchor="start" fill="#b2573f" font-size="12.5">&gt;&gt;&gt;&gt;&gt;&gt;&gt; B</text>
+</svg>

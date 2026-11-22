@@ -72,7 +72,7 @@ $$
 So the ID of a root depends on every byte below it. This is Merkle's tree of hashes (Merkle, 1987); a whole snapshot is named by one root ID.
 
 <a id="root-authenticates"></a>
-**One root authenticates a snapshot:** two snapshots with the same root ID are equal, unless the trees contain a collision of $H$ (Merkle, 1987).
+**One root authenticates a snapshot:** two snapshots with the same root ID are equal, unless the trees contain a collision of $H$ (Merkle, 1987; the general idea is in [Merkle Trees](../merkle-trees/index.md#root-authenticates)).
 
 Walking down from equal roots, the first place where the two snapshots differ is a pair of different canonical byte strings with the same ID. So a reader who holds only the root can check any file by hashing along its path.
 
@@ -91,7 +91,7 @@ Model the IDs of $n$ distinct objects as independent and uniform on $\{0,1\}^b$.
 > p \approx 1 - e^{-n(n-1)/2^{b+1}} \;\le\; \frac{n^2}{2^{b+1}}
 > $$
 >
-> More exactly, $1 - e^{-x} \le p \le x$ with $x = n(n-1)/2^{b+1}$; Bellare and Rogaway prove both bounds (Theorem A.1 in their *Introduction to Modern Cryptography*, Appendix A).
+> More exactly, $1 - e^{-x} \le p \le x$ with $x = n(n-1)/2^{b+1}$; Bellare and Rogaway prove both bounds (Theorem A.1 in their *Introduction to Modern Cryptography*, Appendix A). [Cryptographic Hash Functions](../cryptographic-hash-functions/index.md#birthday-bound) shows where the bound comes from.
 
 There are $n(n-1)/2$ pairs of IDs and each pair is equal with probability $2^{-b}$, so $x$ is the expected number of equal pairs and bounds $p$. While $x$ is small, two equal pairs at once are rare, so $p$ is almost exactly $x$.
 

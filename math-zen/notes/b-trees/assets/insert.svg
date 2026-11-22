@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 236" width="500" height="236" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The B-tree of minimum degree 2 after inserting 18 keys</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">t = 2 after 18 inserts</text>
+<rect x="236.0" y="50" width="28" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="250.0" y="66.5" text-anchor="middle" fill="#26392f">50</text>
+<line x1="239.0" y1="74" x2="157.0" y2="116" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="261.0" y1="74" x2="343.0" y2="116" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="132.0" y="116" width="50" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="146.0" y="132.5" text-anchor="middle" fill="#26392f">20</text>
+<line x1="157.0" y1="120" x2="157.0" y2="136" stroke="#d3d9c6" stroke-width="1"/>
+<text x="168.0" y="132.5" text-anchor="middle" fill="#26392f">30</text>
+<line x1="135.0" y1="140" x2="95.0" y2="182" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="157.0" y1="140" x2="157.0" y2="182" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="179.0" y1="140" x2="219.0" y2="182" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="318.0" y="116" width="50" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="332.0" y="132.5" text-anchor="middle" fill="#26392f">65</text>
+<line x1="343.0" y1="120" x2="343.0" y2="136" stroke="#d3d9c6" stroke-width="1"/>
+<text x="354.0" y="132.5" text-anchor="middle" fill="#26392f">80</text>
+<line x1="321.0" y1="140" x2="281.0" y2="182" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="343.0" y1="140" x2="332.0" y2="182" stroke="#5d6b60" stroke-width="1.2"/>
+<line x1="365.0" y1="140" x2="405.0" y2="182" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="59.0" y="182" width="72" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="73.0" y="198.5" text-anchor="middle" fill="#26392f">5</text>
+<line x1="84.0" y1="186" x2="84.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="95.0" y="198.5" text-anchor="middle" fill="#26392f">10</text>
+<line x1="106.0" y1="186" x2="106.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="117.0" y="198.5" text-anchor="middle" fill="#26392f">15</text>
+<rect x="143.0" y="182" width="28" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="157.0" y="198.5" text-anchor="middle" fill="#26392f">25</text>
+<rect x="183.0" y="182" width="72" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="197.0" y="198.5" text-anchor="middle" fill="#26392f">35</text>
+<line x1="208.0" y1="186" x2="208.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="219.0" y="198.5" text-anchor="middle" fill="#26392f">40</text>
+<line x1="230.0" y1="186" x2="230.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="241.0" y="198.5" text-anchor="middle" fill="#26392f">45</text>
+<rect x="267.0" y="182" width="28" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="281.0" y="198.5" text-anchor="middle" fill="#26392f">60</text>
+<rect x="307.0" y="182" width="50" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="321.0" y="198.5" text-anchor="middle" fill="#26392f">70</text>
+<line x1="332.0" y1="186" x2="332.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="343.0" y="198.5" text-anchor="middle" fill="#26392f">75</text>
+<rect x="369.0" y="182" width="72" height="24" rx="4" fill="#ffffff" stroke="#26392f" stroke-width="1.3"/>
+<text x="383.0" y="198.5" text-anchor="middle" fill="#26392f">85</text>
+<line x1="394.0" y1="186" x2="394.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="405.0" y="198.5" text-anchor="middle" fill="#26392f">90</text>
+<line x1="416.0" y1="186" x2="416.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="427.0" y="198.5" text-anchor="middle" fill="#26392f">95</text>
+<text x="12.0" y="222.0" text-anchor="start" fill="#5d6b60" font-size="11">inserted in order: 50 20 80 10 30 60 90 40 70 25 35 15 85 95 5 65 75 45</text>
+</svg>

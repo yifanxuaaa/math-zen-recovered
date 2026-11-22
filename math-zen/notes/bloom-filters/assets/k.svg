@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 230" width="340" height="230" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>False-positive rate against k for 10 bits per key</title>
+<line x1="42" y1="196.0" x2="46" y2="196.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="46" y1="196.0" x2="326" y2="196.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="39" y="200.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-3</tspan></text>
+<line x1="42" y1="115.0" x2="46" y2="115.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="46" y1="115.0" x2="326" y2="115.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="39" y="119.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-2</tspan></text>
+<line x1="42" y1="34.0" x2="46" y2="34.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="46" y1="34.0" x2="326" y2="34.0" stroke="#d3d9c6" stroke-width="0.6"/>
+<text x="39" y="38.0" text-anchor="end" fill="#5d6b60">10<tspan dy="-5" font-size="9">-1</tspan></text>
+<path d="M63.5 35.7L64.4 38.2L65.2 40.5L66.1 42.8L67.0 45.0L67.9 47.2L68.8 49.2L69.6 51.3L70.5 53.2L71.4 55.2L72.2 57.0L73.1 58.8L74.0 60.6L74.9 62.3L75.8 64.0L76.6 65.6L77.5 67.2L78.4 68.7L79.2 70.2L80.1 71.7L81.0 73.2L81.9 74.5L82.8 75.9L83.6 77.2L84.5 78.5L85.4 79.8L86.2 81.0L87.1 82.2L88.0 83.4L88.9 84.6L89.8 85.7L90.6 86.8L91.5 87.8L92.4 88.9L93.2 89.9L94.1 90.9L95.0 91.9L95.9 92.8L96.8 93.7L97.6 94.6L98.5 95.5L99.4 96.4L100.2 97.2L101.1 98.0L102.0 98.8L102.9 99.6L103.8 100.3L104.6 101.1L105.5 101.8L106.4 102.5L107.2 103.2L108.1 103.8L109.0 104.5L109.9 105.1L110.8 105.7L111.6 106.4L112.5 106.9L113.4 107.5L114.2 108.1L115.1 108.6L116.0 109.1L116.9 109.7L117.8 110.2L118.6 110.6L119.5 111.1L120.4 111.6L121.2 112.0L122.1 112.5L123.0 112.9L123.9 113.3L124.8 113.7L125.6 114.1L126.5 114.5L127.4 114.8L128.2 115.2L129.1 115.5L130.0 115.8L130.9 116.2L131.8 116.5L132.6 116.8L133.5 117.1L134.4 117.3L135.2 117.6L136.1 117.9L137.0 118.1L137.9 118.4L138.8 118.6L139.6 118.8L140.5 119.0L141.4 119.2L142.2 119.4L143.1 119.6L144.0 119.8L144.9 120.0L145.8 120.2L146.6 120.3L147.5 120.5L148.4 120.6L149.2 120.7L150.1 120.9L151.0 121.0L151.9 121.1L152.8 121.2L153.6 121.3L154.5 121.4L155.4 121.5L156.2 121.6L157.1 121.6L158.0 121.7L158.9 121.8L159.8 121.8L160.6 121.8L161.5 121.9L162.4 121.9L163.2 122.0L164.1 122.0L165.0 122.0L165.9 122.0L166.8 122.0L167.6 122.0L168.5 122.0L169.4 122.0L170.2 122.0L171.1 122.0L172.0 121.9L172.9 121.9L173.8 121.9L174.6 121.8L175.5 121.8L176.4 121.7L177.2 121.7L178.1 121.6L179.0 121.6L179.9 121.5L180.8 121.4L181.6 121.3L182.5 121.3L183.4 121.2L184.2 121.1L185.1 121.0L186.0 120.9L186.9 120.8L187.8 120.7L188.6 120.6L189.5 120.5L190.4 120.4L191.2 120.2L192.1 120.1L193.0 120.0L193.9 119.9L194.8 119.7L195.6 119.6L196.5 119.4L197.4 119.3L198.2 119.2L199.1 119.0L200.0 118.9L200.9 118.7L201.8 118.5L202.6 118.4L203.5 118.2L204.4 118.0L205.2 117.9L206.1 117.7L207.0 117.5L207.9 117.3L208.8 117.2L209.6 117.0L210.5 116.8L211.4 116.6L212.2 116.4L213.1 116.2L214.0 116.0L214.9 115.8L215.8 115.6L216.6 115.4L217.5 115.2L218.4 115.0L219.2 114.8L220.1 114.6L221.0 114.4L221.9 114.1L222.8 113.9L223.6 113.7L224.5 113.5L225.4 113.2L226.2 113.0L227.1 112.8L228.0 112.6L228.9 112.3L229.8 112.1L230.6 111.8L231.5 111.6L232.4 111.4L233.3 111.1L234.1 110.9L235.0 110.6L235.9 110.4L236.8 110.1L237.6 109.9L238.5 109.6L239.4 109.4L240.2 109.1L241.1 108.9L242.0 108.6L242.9 108.3L243.8 108.1L244.6 107.8L245.5 107.6L246.4 107.3L247.2 107.0L248.1 106.8L249.0 106.5L249.9 106.2L250.8 105.9L251.6 105.7L252.5 105.4L253.4 105.1L254.2 104.8L255.1 104.6L256.0 104.3L256.9 104.0L257.8 103.7L258.6 103.4L259.5 103.2L260.4 102.9L261.2 102.6L262.1 102.3L263.0 102.0L263.9 101.7L264.8 101.4L265.6 101.2L266.5 100.9L267.4 100.6L268.2 100.3L269.1 100.0L270.0 99.7L270.9 99.4L271.8 99.1L272.6 98.8L273.5 98.5L274.4 98.2L275.2 97.9L276.1 97.6L277.0 97.3L277.9 97.0L278.8 96.7L279.6 96.4L280.5 96.1L281.4 95.8L282.2 95.5L283.1 95.2L284.0 94.9L284.9 94.6L285.8 94.3L286.6 94.0L287.5 93.7L288.4 93.4L289.2 93.1L290.1 92.8L291.0 92.5L291.9 92.1L292.8 91.8L293.6 91.5L294.5 91.2L295.4 90.9L296.2 90.6L297.1 90.3L298.0 90.0L298.9 89.7L299.8 89.4L300.6 89.0L301.5 88.7L302.4 88.4L303.2 88.1L304.1 87.8L305.0 87.5L305.9 87.2L306.8 86.9L307.6 86.5L308.5 86.2L309.4 85.9L310.2 85.6L311.1 85.3L312.0 85.0L312.9 84.7L313.8 84.3L314.6 84.0L315.5 83.7L316.4 83.4L317.2 83.1L318.1 82.8L319.0 82.5L319.9 82.1L320.8 81.8L321.6 81.5L322.5 81.2L323.4 80.9L324.2 80.6L325.1 80.2L326.0 79.9" fill="none" stroke="#2d6a4f" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="63.5" cy="35.7" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="81.0" cy="73.2" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="98.5" cy="95.5" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="116.0" cy="109.1" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="133.5" cy="117.1" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="151.0" cy="121.0" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="168.5" cy="122.0" r="3.2" fill="#2d6a4f" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="186.0" cy="120.9" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="203.5" cy="118.2" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="221.0" cy="114.4" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="238.5" cy="109.6" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="256.0" cy="104.3" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="273.5" cy="98.5" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="291.0" cy="92.5" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="308.5" cy="86.2" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<circle cx="326.0" cy="79.9" r="3.2" fill="#ffffff" stroke="#26392f" stroke-width="1.5"/>
+<line x1="167.3" y1="196.0" x2="167.3" y2="122.0" stroke="#b2573f" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="172.3" y="189.5" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f">k* = 10 ln 2 = 6.93</text>
+<text x="176.5" y="144.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f">k = 7: 0.819 %</text>
+<line x1="46.0" y1="196.0" x2="326.0" y2="196.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="46.0" y1="196.0" x2="46.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="46.0" y="212.0" text-anchor="middle" fill="#5d6b60">0</text>
+<line x1="81.0" y1="196.0" x2="81.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="81.0" y="212.0" text-anchor="middle" fill="#5d6b60">2</text>
+<line x1="116.0" y1="196.0" x2="116.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="116.0" y="212.0" text-anchor="middle" fill="#5d6b60">4</text>
+<line x1="151.0" y1="196.0" x2="151.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="151.0" y="212.0" text-anchor="middle" fill="#5d6b60">6</text>
+<line x1="186.0" y1="196.0" x2="186.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="186.0" y="212.0" text-anchor="middle" fill="#5d6b60">8</text>
+<line x1="221.0" y1="196.0" x2="221.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="221.0" y="212.0" text-anchor="middle" fill="#5d6b60">10</text>
+<line x1="256.0" y1="196.0" x2="256.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="256.0" y="212.0" text-anchor="middle" fill="#5d6b60">12</text>
+<line x1="291.0" y1="196.0" x2="291.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="291.0" y="212.0" text-anchor="middle" fill="#5d6b60">14</text>
+<line x1="326.0" y1="196.0" x2="326.0" y2="200.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="326.0" y="212.0" text-anchor="middle" fill="#5d6b60">16</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">False positives against k, 10 bits per key</text>
+<text x="326.0" y="224.0" text-anchor="end" fill="#5d6b60">hash functions k</text>
+</svg>

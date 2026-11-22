@@ -47,7 +47,7 @@ where the mask $M$ has $k$ bits set.
 
 The **plain rule** cuts at every candidate, and at $n$. Since a candidate depends only on the $w$ bytes before it, the cuts move with the content: shift the content and the cuts shift with it.
 
-Two rolling hashes are in common use; both update $h_i$ from $h_{i-1}$ in constant time.
+Two [rolling hashes](../rolling-hashes/index.md) are in common use; both update $h_i$ from $h_{i-1}$ in constant time.
 
 - **Rabin fingerprint.** Read the window as a polynomial over $\mathrm{GF}(2)$ (each byte supplies 8 coefficients) and reduce it modulo an irreducible polynomial $P(t)$ chosen at random. Sliding the window multiplies by $t^8$, removes the term of the byte that leaves and adds the byte that enters, all modulo $P$. The Low-Bandwidth Network File System uses a 48-byte window and cuts where the low 13 bits of the fingerprint equal a fixed value: chunks of 8 KiB on average.
 - **Gear hash.** Take a table $G$ of 256 random 64-bit numbers, one per byte value, and roll by a shift and an add:
@@ -86,7 +86,7 @@ The plain rule is the case $m = 1$, $M = \infty$.
 >
 > With a minimum $m$ and a maximum $M$, $\mathbb{E}[L] = m + \frac{1-p}{p}\big(1 - (1-p)^{M-m}\big)$, and a share $(1-p)^{M-m}$ of the cuts is forced at $M$.
 
-**Why.** A chunk ends at the first candidate after its start, so its length is the waiting time for a coin that lands heads with probability $2^{-k}$, which is the standard geometric law; LBFS states the mean $2^{13}$ for its 13-bit rule "assuming random data" (Muthitacharoen, Chen and Mazières 2001, §3.1.1). With bounds, the first $m - 1$ positions are skipped and the wait is cut off at $M$, which gives the mean above; the table below checks it against real data.
+**Why.** A chunk ends at the first candidate after its start, so its length is the waiting time for a coin that lands heads with probability $2^{-k}$, which is the standard [geometric law](../geometric-waiting-times/index.md#geometric-law); LBFS states the mean $2^{13}$ for its 13-bit rule "assuming random data" (Muthitacharoen, Chen and Mazières 2001, §3.1.1). With bounds, the first $m - 1$ positions are skipped and the wait is cut off at $M$, which gives the [truncated mean](../geometric-waiting-times/index.md#truncated-mean) above; the table below checks it against real data.
 
 The mask sets the mean, $2^k$, but the plain rule has a spread as large as the mean: many tiny chunks and a long tail. The minimum removes the tiny ones and adds about $m$ to the mean; the maximum caps the tail at the price of a spike of forced cuts with mass $(1-p)^{M-m} \approx e^{-(M-m)/2^k}$, and a forced cut is placed by position, not by content.
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" width="340" height="250" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Total work of n inserts: doubling against growing by 4 slots</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Total work of n inserts</text>
+<line x1="46" y1="166.5" x2="326" y2="166.5" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="46" y1="123.0" x2="326" y2="123.0" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="46" y1="79.5" x2="326" y2="79.5" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="46" y1="36.0" x2="326" y2="36.0" stroke="#d3d9c6" stroke-width="1"/>
+<line x1="46" y1="210.0" x2="326" y2="210.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="46.0" y1="210.0" x2="46.0" y2="214.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="46.0" y="226.0" text-anchor="middle" fill="#5d6b60">0</text>
+<line x1="116.0" y1="210.0" x2="116.0" y2="214.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="116.0" y="226.0" text-anchor="middle" fill="#5d6b60">16</text>
+<line x1="186.0" y1="210.0" x2="186.0" y2="214.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="186.0" y="226.0" text-anchor="middle" fill="#5d6b60">32</text>
+<line x1="256.0" y1="210.0" x2="256.0" y2="214.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="256.0" y="226.0" text-anchor="middle" fill="#5d6b60">48</text>
+<line x1="326.0" y1="210.0" x2="326.0" y2="214.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="326.0" y="226.0" text-anchor="middle" fill="#5d6b60">64</text>
+<line x1="46.0" y1="36" x2="46.0" y2="210" stroke="#5d6b60" stroke-width="1"/>
+<line x1="42.0" y1="210.0" x2="46.0" y2="210.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="214.0" text-anchor="end" fill="#5d6b60">0</text>
+<line x1="42.0" y1="166.5" x2="46.0" y2="166.5" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="170.5" text-anchor="end" fill="#5d6b60">300</text>
+<line x1="42.0" y1="123.0" x2="46.0" y2="123.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="127.0" text-anchor="end" fill="#5d6b60">600</text>
+<line x1="42.0" y1="79.5" x2="46.0" y2="79.5" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="83.5" text-anchor="end" fill="#5d6b60">900</text>
+<line x1="42.0" y1="36.0" x2="46.0" y2="36.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="39.0" y="40.0" text-anchor="end" fill="#5d6b60">1200</text>
+<path d="M46.0 210.0L326.0 145.0" fill="none" stroke="#26392f" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M46.0 210.0L50.4 209.9L50.4 209.3L54.8 209.3L54.8 208.3L59.1 208.3L59.1 208.3L63.5 208.1L63.5 206.2L67.9 206.2L67.9 206.2L72.2 206.1L72.2 206.1L76.6 205.9L76.6 205.9L81.0 205.8L81.0 202.2L85.4 202.2L85.4 202.2L89.8 202.0L89.8 202.0L94.1 201.9L94.1 201.9L98.5 201.7L98.5 201.7L102.9 201.6L102.9 201.6L107.2 201.4L107.2 201.4L111.6 201.3L111.6 201.3L116.0 201.2L116.0 194.1L120.4 194.1L120.4 194.1L124.8 193.9L124.8 193.9L129.1 193.8L129.1 193.8L133.5 193.6L133.5 193.6L137.9 193.5L137.9 193.5L142.2 193.3L142.2 193.3L146.6 193.2L146.6 193.2L151.0 193.0L151.0 193.0L155.4 192.9L155.4 192.9L159.8 192.7L159.8 192.7L164.1 192.6L164.1 192.6L168.5 192.5L168.5 192.5L172.9 192.3L172.9 192.3L177.2 192.2L177.2 192.2L181.6 192.0L181.6 192.0L186.0 191.9L186.0 177.8L190.4 177.8L190.4 177.8L194.8 177.7L194.8 177.7L199.1 177.5L199.1 177.5L203.5 177.4L203.5 177.4L207.9 177.2L207.9 177.2L212.2 177.1L212.2 177.1L216.6 176.9L216.6 176.9L221.0 176.8L221.0 176.8L225.4 176.7L225.4 176.7L229.8 176.5L229.8 176.5L234.1 176.4L234.1 176.4L238.5 176.2L238.5 176.2L242.9 176.1L242.9 176.1L247.2 175.9L247.2 175.9L251.6 175.8L251.6 175.8L256.0 175.6L256.0 175.6L260.4 175.5L260.4 175.5L264.8 175.3L264.8 175.3L269.1 175.2L269.1 175.2L273.5 175.1L273.5 175.1L277.9 174.9L277.9 174.9L282.2 174.8L282.2 174.8L286.6 174.6L286.6 174.6L291.0 174.5L291.0 174.5L295.4 174.3L295.4 174.3L299.8 174.2L299.8 174.2L304.1 174.0L304.1 174.0L308.5 173.9L308.5 173.9L312.9 173.8L312.9 173.8L317.2 173.6L317.2 173.6L321.6 173.5L321.6 173.5L326.0 173.3" fill="none" stroke="#2d6a4f" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M46.0 210.0L50.4 209.9L54.8 208.8L59.1 208.7L63.5 208.6L67.9 208.4L72.2 206.2L76.6 206.1L81.0 205.9L85.4 205.8L89.8 202.5L94.1 202.3L98.5 202.2L102.9 202.0L107.2 197.5L111.6 197.4L116.0 197.2L120.4 197.1L124.8 191.4L129.1 191.3L133.5 191.2L137.9 191.0L142.2 184.2L146.6 184.0L151.0 183.9L155.4 183.8L159.8 175.8L164.1 175.6L168.5 175.5L172.9 175.3L177.2 166.2L181.6 166.1L186.0 165.9L190.4 165.8L194.8 155.5L199.1 155.3L203.5 155.2L207.9 155.0L212.2 143.6L216.6 143.4L221.0 143.3L225.4 143.2L229.8 130.5L234.1 130.4L238.5 130.2L242.9 130.1L247.2 116.3L251.6 116.2L256.0 116.0L260.4 115.9L264.8 101.0L269.1 100.8L273.5 100.7L277.9 100.5L282.2 84.4L286.6 84.3L291.0 84.1L295.4 84.0L299.8 66.7L304.1 66.6L308.5 66.5L312.9 66.3L317.2 47.9L321.6 47.7L326.0 47.6" fill="none" stroke="#b2573f" stroke-width="2" stroke-linejoin="round"/>
+<text x="322.0" y="137.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#26392f">bound 7n</text>
+<text x="322.0" y="189.3" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#2d6a4f">doubling: 253</text>
+<text x="258.8" y="95.0" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f">grow by 4: 1120 at n = 64</text>
+<text x="326.0" y="238.0" text-anchor="end" fill="#5d6b60">inserts n</text>
+</svg>

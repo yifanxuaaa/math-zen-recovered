@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 292" width="500" height="292" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Two different trees with the same root label: walking down from the root finds a collision of the hash</title>
+<text x="79.0" y="44.0" text-anchor="middle" fill="#26392f" font-weight="600">tree T</text>
+<line x1="79" y1="85.0" x2="35" y2="119.0" stroke="#d3d9c6" stroke-width="1.2"/>
+<line x1="79" y1="85.0" x2="123" y2="119.0" stroke="#2d6a4f" stroke-width="2"/>
+<line x1="123" y1="145.0" x2="89" y2="179.0" stroke="#d3d9c6" stroke-width="1.2"/>
+<line x1="123" y1="145.0" x2="149" y2="179.0" stroke="#2d6a4f" stroke-width="2"/>
+<rect x="54.0" y="59.0" width="50" height="26" rx="5" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="79" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">r</text>
+<rect x="10.0" y="119.0" width="50" height="26" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.1"/>
+<text x="35" y="136" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">a</text>
+<rect x="98.0" y="119.0" width="50" height="26" rx="5" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="123" y="136" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">b</text>
+<rect x="64.0" y="179.0" width="50" height="26" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.1"/>
+<text x="89" y="196" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">c</text>
+<rect x="124.0" y="179.0" width="50" height="26" rx="5" fill="#f1d9d0" stroke="#b2573f" stroke-width="1.6"/>
+<text x="149" y="196" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">d</text>
+<text x="149.0" y="222.0" text-anchor="middle" fill="#5d6b60" font-size="11">encoding u</text>
+<text x="395.0" y="44.0" text-anchor="middle" fill="#26392f" font-weight="600">tree T′</text>
+<line x1="395" y1="85.0" x2="351" y2="119.0" stroke="#d3d9c6" stroke-width="1.2"/>
+<line x1="395" y1="85.0" x2="439" y2="119.0" stroke="#2d6a4f" stroke-width="2"/>
+<line x1="439" y1="145.0" x2="405" y2="179.0" stroke="#d3d9c6" stroke-width="1.2"/>
+<line x1="439" y1="145.0" x2="465" y2="179.0" stroke="#2d6a4f" stroke-width="2"/>
+<rect x="370.0" y="59.0" width="50" height="26" rx="5" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="395" y="76" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">r</text>
+<rect x="326.0" y="119.0" width="50" height="26" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.1"/>
+<text x="351" y="136" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">a</text>
+<rect x="414.0" y="119.0" width="50" height="26" rx="5" fill="#e6efe3" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="439" y="136" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">b</text>
+<rect x="380.0" y="179.0" width="50" height="26" rx="5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.1"/>
+<text x="405" y="196" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">c</text>
+<rect x="440.0" y="179.0" width="50" height="26" rx="5" fill="#f1d9d0" stroke="#b2573f" stroke-width="1.6"/>
+<text x="465" y="196" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">d</text>
+<text x="465.0" y="222.0" text-anchor="middle" fill="#5d6b60" font-size="11">encoding u′</text>
+<text x="250.0" y="76.0" text-anchor="middle" fill="#5d6b60" font-size="11">equal encodings</text>
+<text x="250.0" y="136.0" text-anchor="middle" fill="#5d6b60" font-size="11">equal encodings</text>
+<text x="250.0" y="190.0" text-anchor="middle" fill="#b2573f" font-size="11">equal labels,</text>
+<text x="250.0" y="204.0" text-anchor="middle" fill="#b2573f" font-size="11">encodings differ</text>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Equal roots, different trees: the walk ends at a collision</text>
+<text x="250.0" y="254.0" text-anchor="middle" fill="#26392f">H(u) = d = H(u′) with u ≠ u′: a collision of H</text>
+<text x="250.0" y="274.0" text-anchor="middle" fill="#5d6b60" font-size="11">Above it, equal encodings give equal child labels, so the walk can go on.</text>
+</svg>

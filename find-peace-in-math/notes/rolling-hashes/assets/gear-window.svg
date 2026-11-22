@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 290" width="340" height="290" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Which bytes each bit of a Gear hash depends on</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Gear hash, 8-bit toy: bit b sees the last b + 1 bytes</text>
+<text x="62.0" y="240.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 0</text>
+<rect x="287" y="225" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="239" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="215" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="191" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="167" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="143" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="119" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="95" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="225" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="62.0" y="216.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 1</text>
+<rect x="287" y="201" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="201" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="239" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="215" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="191" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="167" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="143" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="119" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="95" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="201" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="62.0" y="192.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 2</text>
+<rect x="287" y="177" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="177" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="239" y="177" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="215" y="177" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="191" y="177" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="167" y="177" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="143" y="177" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="119" y="177" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="95" y="177" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="177" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="62.0" y="168.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 3</text>
+<rect x="287" y="153" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="153" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="239" y="153" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="215" y="153" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="191" y="153" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="167" y="153" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="143" y="153" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="119" y="153" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="95" y="153" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="153" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="62.0" y="144.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 4</text>
+<rect x="287" y="129" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="129" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="239" y="129" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="215" y="129" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="191" y="129" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="167" y="129" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="143" y="129" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="119" y="129" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="95" y="129" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="129" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="62.0" y="120.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 5</text>
+<rect x="287" y="105" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="105" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="239" y="105" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="215" y="105" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="191" y="105" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="167" y="105" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="143" y="105" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="119" y="105" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="95" y="105" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="105" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="62.0" y="96.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 6</text>
+<rect x="287" y="81" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="81" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="239" y="81" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="215" y="81" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="191" y="81" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="167" y="81" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="143" y="81" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="119" y="81" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="95" y="81" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="81" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="62.0" y="72.0" text-anchor="end" fill="#5d6b60" font-size="11">bit 7</text>
+<rect x="287" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="263" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="239" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="215" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="191" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="167" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="143" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="119" y="57" width="22" height="22" rx="3" fill="#2d6a4f" fill-opacity="0.75" stroke="#2d6a4f"/>
+<rect x="95" y="57" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<rect x="71" y="57" width="22" height="22" rx="3" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6"/>
+<text x="298.0" y="262.0" text-anchor="middle" fill="#26392f" font-size="10.5">0</text>
+<text x="274.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−1</text>
+<text x="250.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−2</text>
+<text x="226.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−3</text>
+<text x="202.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−4</text>
+<text x="178.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−5</text>
+<text x="154.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−6</text>
+<text x="130.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−7</text>
+<text x="106.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−8</text>
+<text x="82.0" y="262.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">−9</text>
+<text x="190.0" y="278.0" text-anchor="middle" fill="#5d6b60" font-size="11">byte, counted back from the newest</text>
+<line x1="117.5" y1="36" x2="117.5" y2="250" stroke="#b2573f" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="122.0" y="48.0" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" fill="#b2573f" font-size="11">window: the last 8 bytes</text>
+</svg>

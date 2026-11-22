@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 316" width="500" height="316" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The failure function of the pattern ababcabab, and the chain of borders of the whole pattern: abab, then ab, then the empty string</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">The failure function of P = ababcabab</text>
+<text x="16.0" y="48.0" text-anchor="start" fill="#26392f">q</text>
+<text x="121.0" y="48.0" text-anchor="middle" fill="#5d6b60">1</text>
+<text x="143.0" y="48.0" text-anchor="middle" fill="#5d6b60">2</text>
+<text x="165.0" y="48.0" text-anchor="middle" fill="#5d6b60">3</text>
+<text x="187.0" y="48.0" text-anchor="middle" fill="#5d6b60">4</text>
+<text x="209.0" y="48.0" text-anchor="middle" fill="#5d6b60">5</text>
+<text x="231.0" y="48.0" text-anchor="middle" fill="#5d6b60">6</text>
+<text x="253.0" y="48.0" text-anchor="middle" fill="#5d6b60">7</text>
+<text x="275.0" y="48.0" text-anchor="middle" fill="#5d6b60">8</text>
+<text x="297.0" y="48.0" text-anchor="middle" fill="#5d6b60">9</text>
+<rect x="110" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="121.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="132" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="143.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<rect x="154" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="165.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="176" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="187.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<rect x="198" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="209.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">c</text>
+<rect x="220" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="231.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="242" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="253.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<rect x="264" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="275.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="286" y="56" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="297.0" y="74" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<text x="16.0" y="74.0" text-anchor="start" fill="#26392f">P[q]</text>
+<text x="16.0" y="106.0" text-anchor="start" fill="#26392f">π(q)</text>
+<text x="121.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">0</text>
+<text x="143.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">0</text>
+<text x="165.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">1</text>
+<text x="187.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">2</text>
+<text x="209.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">0</text>
+<text x="231.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">1</text>
+<text x="253.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">2</text>
+<text x="275.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">3</text>
+<text x="297.0" y="106.0" text-anchor="middle" fill="#2d6a4f" font-weight="600">4</text>
+<text x="16.0" y="140.0" text-anchor="start" fill="#26392f">Borders of P[1..9]: follow π from 9</text>
+<rect x="110" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="121.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="132" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="143.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<rect x="154" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="165.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="176" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="187.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<rect x="198" y="152" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="209.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">c</text>
+<rect x="220" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="231.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="242" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="253.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<rect x="264" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="275.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="286" y="152" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="297.0" y="170" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<text x="16.0" y="170.0" text-anchor="start" fill="#26392f">P[1..9]</text>
+<path d="M112 179L112 185L196 185L196 179" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
+<path d="M222 179L222 185L306 185L306 179" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="320.0" y="170.0" text-anchor="start" fill="#5d6b60">π(9) = 4: border “abab”</text>
+<rect x="110" y="196" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="121.0" y="214" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="132" y="196" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="143.0" y="214" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<rect x="154" y="196" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="165.0" y="214" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="176" y="196" width="22" height="26" fill="#2d6a4f" fill-opacity="0.18" stroke="#d3d9c6" stroke-width="1"/>
+<text x="187.0" y="214" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<text x="16.0" y="214.0" text-anchor="start" fill="#26392f">P[1..4]</text>
+<path d="M112 223L112 229L152 229L152 223" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
+<path d="M156 223L156 229L196 229L196 223" fill="none" stroke="#2d6a4f" stroke-width="1.6"/>
+<text x="210.0" y="214.0" text-anchor="start" fill="#5d6b60">π(4) = 2: border “ab”</text>
+<rect x="110" y="240" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="121.0" y="258" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">a</text>
+<rect x="132" y="240" width="22" height="26" fill="#ffffff" fill-opacity="1" stroke="#d3d9c6" stroke-width="1"/>
+<text x="143.0" y="258" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" fill="#26392f">b</text>
+<text x="16.0" y="258.0" text-anchor="start" fill="#26392f">P[1..2]</text>
+<text x="166.0" y="258.0" text-anchor="start" fill="#5d6b60">π(2) = 0: empty border</text>
+<text x="16.0" y="304.0" text-anchor="start" fill="#5d6b60">Every border of P[1..9] is in the chain 9 → 4 → 2 → 0: abab, ab and the empty string.</text>
+</svg>

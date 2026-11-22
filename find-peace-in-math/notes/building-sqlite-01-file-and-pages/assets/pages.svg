@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 252" width="720" height="252" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A database file of 6 pages of 4,096 bytes</title>
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa59b" stroke-width="2"/></pattern></defs>
+<rect x="24" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="125" y="93" width="6" height="94" fill="url(#hatch)"/>
+<text x="78.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 1</text>
+<text x="26.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 0</text>
+<rect x="25" y="93" width="16" height="94" fill="#f3e6d4" stroke="#c08a4a" stroke-width="1"/>
+<text x="50.0" y="126.0" text-anchor="start" fill="#5d6b60" font-size="11">B-tree</text>
+<text x="50.0" y="142.0" text-anchor="start" fill="#5d6b60" font-size="11">page</text>
+<text x="50.0" y="158.0" text-anchor="start" fill="#5d6b60" font-size="11">(Lesson 3)</text>
+<rect x="140" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="241" y="93" width="6" height="94" fill="url(#hatch)"/>
+<text x="194.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 2</text>
+<text x="142.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 4,096</text>
+<rect x="256" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="357" y="93" width="6" height="94" fill="url(#hatch)"/>
+<text x="310.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 3</text>
+<text x="258.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 8,192</text>
+<rect x="372" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="473" y="93" width="6" height="94" fill="url(#hatch)"/>
+<text x="426.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 4</text>
+<text x="374.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 12,288</text>
+<rect x="488" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="589" y="93" width="6" height="94" fill="url(#hatch)"/>
+<text x="542.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 5</text>
+<text x="490.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 16,384</text>
+<rect x="604" y="92" width="108" height="96" rx="4" fill="#ffffff" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="705" y="93" width="6" height="94" fill="url(#hatch)"/>
+<text x="658.0" y="82.0" text-anchor="middle" fill="#26392f" font-weight="600">page 6</text>
+<text x="606.0" y="206.0" text-anchor="start" fill="#5d6b60" font-size="11">byte 20,480</text>
+<text x="24.0" y="30.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Page p starts at byte (p − 1) · P</text>
+<text x="24.0" y="48.0" text-anchor="start" fill="#5d6b60">P = 4,096   N = 6   file size = N · P = 24,576 bytes</text>
+<text x="32.0" y="232.0" text-anchor="start" fill="#9a6a30">▌ the 100-byte header, at the start of page 1</text>
+<text x="354.0" y="232.0" text-anchor="start" fill="#5d6b60">▨ 12 reserved bytes at the end of every page: U = 4,084</text>
+</svg>

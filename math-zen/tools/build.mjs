@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import mdKatex from '@vscode/markdown-it-katex';
 import katex from 'katex';
+import { installCode } from './code.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(TOOLS, '..');
@@ -364,6 +365,8 @@ function articleMd() {
     const alt = plain(tokens[i].children ?? []);
     return `<img src="${esc(src)}" alt="${esc(/^(image-)?[\d-]+$/.test(alt) ? 'Figure from the original notes' : alt)}"${size ? ` width="${size.width}" height="${size.height}"` : ''}${live ? ` data-live="${esc(live)}"` : ' loading="lazy"'} decoding="async">`;
   };
+  // Code blocks, filled in from a tagged project in this repository (tools/code.mjs).
+  installCode(md, path.resolve(ROOT, '..'));
   return md;
 }
 

@@ -32,6 +32,7 @@ Restart dev mode after any change in `tools/`: a running server keeps the build 
 | A finished page to learn the register from | the GAN paper (`papers/generative-adversarial-networks`) and the Lagrange multipliers note (`notes/lagrange-multipliers`) |
 | Colours, tags, the mascot | README, "The look" |
 | What each file is | README, "Files" |
+| Building a SQLite: the minisql code, its tests and how a lesson is written | `../minisql/AGENTS.md` |
 
 ## Rules
 

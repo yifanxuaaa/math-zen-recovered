@@ -65,7 +65,7 @@ def main():
             rows.append(row)
             print(f'{name:<28} {program:<8} {row[6]:>8} ms  {row[7]:>7} KB  reads {reads} ({read_bytes} bytes)' if reads != '' else f'{name:<28} {program:<8} {row[6]:>8} ms  {row[7]:>7} KB')
     with open(path, 'a', newline='') as f:
-        out = csv.writer(f)
+        out = csv.writer(f, lineterminator='\n')
         if new:
             out.writerow(['date', 'tag', 'lesson', 'workload', 'file_bytes', 'program', 'median_ms', 'peak_kb', 'reads', 'read_bytes'])
         out.writerows(rows)

@@ -1,0 +1,5 @@
+date,tag,lesson,workload,file_bytes,program,median_ms,peak_kb,reads,read_bytes
+2026-11-23 03:53,minisql-01,1,".dbinfo, 8 KB file",8192,minisql,3.53,1424,1,100
+2026-11-23 03:53,minisql-01,1,".dbinfo, 8 KB file",8192,sqlite3,5.95,2816,,
+2026-11-23 03:53,minisql-01,1,".dbinfo, 45 MB file",45633536,minisql,3.33,1424,1,100
+2026-11-23 03:53,minisql-01,1,".dbinfo, 45 MB file",45633536,sqlite3,6.28,2816,,

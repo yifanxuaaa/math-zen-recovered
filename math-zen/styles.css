@@ -615,3 +615,48 @@ rect.hourglass-decoder { fill: var(--color-plot-orange); }
   .button:active { transform: none; }
   .peek { animation: none; }
 }
+
+/* Code: inline code, and code blocks filled in from a tagged project (tools/code.mjs).
+   The file and tag head the block; lines new in this lesson carry a bar in the topic's
+   colour; numbered markers point to the notes under the block. A long line scrolls
+   inside its block, never the page. */
+.prose :not(pre) > code { padding: 0.08em 0.32em; border-radius: 5px; background: var(--topic-soft, var(--color-math-soft)); color: var(--color-ink); font-family: var(--font-mono); font-size: 0.88em; }
+.code { margin: 1.4em 0 0; border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-figure); overflow: hidden; }
+.code figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-size: var(--text-xs); }
+.code-file { color: var(--color-ink); font-family: var(--font-mono); font-weight: 600; }
+.code-tag { font-family: var(--font-mono); }
+.code-key { margin-left: auto; padding-left: var(--space-xs); border-left: 3px solid var(--topic-ink, var(--color-accent)); }
+.code pre { margin: 0; padding: var(--space-xs) 0; overflow-x: auto; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6; tab-size: 4; }
+.code pre > code { display: block; min-width: max-content; }
+.code-line { display: flex; padding-right: var(--space-sm); border-left: 3px solid transparent; }
+.code-line.is-added { border-left-color: var(--topic-ink, var(--color-accent)); background: color-mix(in oklch, var(--topic-soft, var(--color-math-soft)) 55%, transparent); }
+.code-n { flex: none; width: 3.2em; padding-right: 0.6em; color: var(--color-muted); opacity: 0.6; text-align: right; user-select: none; }
+.code-text { white-space: pre; color: var(--color-ink); }
+.code:not(:has(.code-n)) .code-text { padding-left: var(--space-sm); }
+.code-mark, .code-notes li::marker { color: var(--topic-ink, var(--color-accent)); font-family: var(--font-body); font-weight: 700; }
+.code-gutter { flex: none; display: grid; place-items: center; width: 1.7em; margin-right: 0.4em; user-select: none; }
+.code-mark { display: grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: var(--topic-soft, var(--color-math-soft)); font-size: var(--text-xs); line-height: 1; }
+.code-notes { margin: 0; padding: var(--space-xs) var(--space-sm) var(--space-sm) calc(var(--space-sm) + 1.6em); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-size: var(--text-sm); }
+.code-notes li + li { margin-top: var(--space-2xs); }
+.c-com { color: var(--color-muted); font-style: italic; }
+.c-key, .c-pre { color: var(--color-ink); font-weight: 700; }
+.c-type { color: var(--topic-ink, var(--color-accent)); }
+.c-num, .c-str, .c-var { color: color-mix(in oklch, var(--color-plot-orange) 62%, var(--color-ink)); }
+.code-missing { color: var(--color-muted); font-style: italic; }
+@media (max-width: 620px) {
+  .code pre { font-size: var(--text-xs); }
+  .code-n { width: 2.6em; padding-right: 0.7em; }
+}
+
+/* A map of bytes the reader can choose from (Building a SQLite): 16 to a row, 8 on a phone. */
+.bytes { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
+.bytes button { min-width: 0; padding: 0.35em 0; border: var(--rule-hair) solid var(--color-rule); border-radius: 4px; background: var(--field); color: var(--color-ink); font-family: var(--font-mono); font-size: var(--text-sm); cursor: pointer; }
+.bytes button.is-on { border-color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); font-weight: 700; }
+.bytes button:focus-visible { outline: var(--rule-focus) solid var(--color-focus); outline-offset: 1px; }
+.bytes-say { min-height: 7.5em; margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+.bytes-say p { margin: 0.25em 0 0; }
+.bytes-say .bytes-name { margin-top: 0; color: var(--color-ink); font-weight: 600; }
+.bytes-say .bytes-decode { color: var(--color-ink); font-family: var(--font-mono); }
+@media (max-width: 620px) {
+  .bytes { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}

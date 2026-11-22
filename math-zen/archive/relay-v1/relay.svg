@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Green Claude, the encoder, looks at a picture and marks a spot on a small map, with a circle around it. Orange Claude, the decoder, sees only one spot drawn from that circle and paints the picture again.</title>
+<rect x="46.5" y="129.0" width="99.0" height="55.0" fill="#318454"/>
+<rect x="35.5" y="151.0" width="11.0" height="22.0" fill="#318454"/>
+<rect x="145.5" y="151.0" width="11.0" height="22.0" fill="#318454"/>
+<rect x="57.5" y="184.0" width="11.0" height="22.0" fill="#318454"/>
+<rect x="79.5" y="184.0" width="11.0" height="22.0" fill="#318454"/>
+<rect x="101.5" y="184.0" width="11.0" height="22.0" fill="#318454"/>
+<rect x="123.5" y="184.0" width="11.0" height="22.0" fill="#318454"/>
+<rect x="72.9" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="116.9" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="41.0" y="118.0" width="110.0" height="11.0" fill="#26392f"/>
+<rect x="63.0" y="96.0" width="66.0" height="22.0" fill="#26392f"/>
+<rect x="169.7" y="151.0" width="6.6" height="22.0" fill="#5d6b60"/>
+<circle cx="173.0" cy="133.4" r="19.8" fill="none" stroke="#5d6b60" stroke-width="5.5"/>
+<rect x="534.5" y="129.0" width="99.0" height="55.0" fill="#cf7b26"/>
+<rect x="523.5" y="151.0" width="11.0" height="22.0" fill="#cf7b26"/>
+<rect x="633.5" y="151.0" width="11.0" height="22.0" fill="#cf7b26"/>
+<rect x="545.5" y="184.0" width="11.0" height="22.0" fill="#cf7b26"/>
+<rect x="567.5" y="184.0" width="11.0" height="22.0" fill="#cf7b26"/>
+<rect x="589.5" y="184.0" width="11.0" height="22.0" fill="#cf7b26"/>
+<rect x="611.5" y="184.0" width="11.0" height="22.0" fill="#cf7b26"/>
+<rect x="552.1" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="596.1" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="545.5" y="118.0" width="66.0" height="11.0" fill="#26392f"/>
+<rect x="556.5" y="107.0" width="33.0" height="11.0" fill="#26392f"/>
+<rect x="589.5" y="96.0" width="11.0" height="11.0" fill="#26392f"/>
+<rect x="501.5" y="122.4" width="11.0" height="35.2" fill="#5d6b60"/>
+<rect x="498.2" y="104.8" width="17.6" height="19.8" fill="#cf7b26"/>
+<text x="108.0" y="236.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="15">Green Claude</text>
+<text x="108.0" y="256.0" text-anchor="middle" fill="#5d6b60" font-size="13">the encoder: writes the note</text>
+<text x="572.0" y="236.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="15">Orange Claude</text>
+<text x="572.0" y="256.0" text-anchor="middle" fill="#5d6b60" font-size="13">the decoder: paints from the note</text>
+<rect x="20" y="22" width="200" height="38" rx="14" fill="#ffffff" stroke="#318454"/>
+<text x="120.0" y="46.0" text-anchor="middle" fill="#26392f" font-size="14">“About here, give or take.”</text>
+<rect x="490" y="22" width="150" height="38" rx="14" fill="#ffffff" stroke="#cf7b26"/>
+<text x="565.0" y="46.0" text-anchor="middle" fill="#26392f" font-size="14">“Like this?”</text>
+<rect x="211" y="91" width="80" height="80" rx="6" fill="#ffffff" stroke="#d3d9c6"/>
+<rect x="226.5" y="96.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="236.5" y="96.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="256.5" y="96.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="266.5" y="96.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="216.5" y="106.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="226.5" y="106.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="236.5" y="106.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="246.5" y="106.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="256.5" y="106.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="266.5" y="106.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="276.5" y="106.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="216.5" y="116.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="226.5" y="116.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="236.5" y="116.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="246.5" y="116.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="256.5" y="116.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="266.5" y="116.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="276.5" y="116.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="226.5" y="126.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="236.5" y="126.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="246.5" y="126.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="256.5" y="126.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="266.5" y="126.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="236.5" y="136.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="246.5" y="136.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="256.5" y="136.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="246.5" y="146.5" width="9.0" height="9.0" fill="#5d6b60"/>
+<rect x="305" y="91" width="80" height="80" rx="6" fill="#ffffff" stroke="#d3d9c6"/>
+<circle cx="345.0" cy="131.0" r="27.2" fill="none" stroke="#5d6b60" stroke-width="1.2" stroke-dasharray="4 4"/>
+<circle cx="353.0" cy="124.6" r="9.6" fill="#318454" fill-opacity="0.2" stroke="#318454" stroke-width="1.5"/>
+<circle cx="357.0" cy="121.6" r="3.2" fill="#26392f"/>
+<rect x="399" y="91" width="80" height="80" rx="6" fill="#ffffff" stroke="#d3d9c6"/>
+<rect x="414.5" y="96.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="424.5" y="96.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="434.5" y="96.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="444.5" y="96.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="454.5" y="96.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="464.5" y="96.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="404.5" y="106.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="424.5" y="106.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="434.5" y="106.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="444.5" y="106.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="454.5" y="106.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="464.5" y="106.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="404.5" y="116.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="414.5" y="116.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="424.5" y="116.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="434.5" y="116.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="444.5" y="116.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="454.5" y="116.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="464.5" y="116.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="414.5" y="126.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="434.5" y="126.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="444.5" y="126.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="454.5" y="126.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="464.5" y="126.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="424.5" y="136.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="434.5" y="136.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="444.5" y="136.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="454.5" y="136.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="414.5" y="146.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<rect x="434.5" y="146.5" width="9.0" height="9.0" fill="#cf7b26"/>
+<path d="M292 131h10m-4 -4l4 4l-4 4" fill="none" stroke="#5d6b60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M391 131h10m-4 -4l4 4l-4 4" fill="none" stroke="#5d6b60" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="251.0" y="192.0" text-anchor="middle" fill="#5d6b60" font-size="13">the picture</text>
+<text x="345.0" y="192.0" text-anchor="middle" fill="#5d6b60" font-size="13">the note</text>
+<text x="439.0" y="192.0" text-anchor="middle" fill="#5d6b60" font-size="13">the copy</text>
+<text x="345.0" y="222.0" text-anchor="middle" fill="#5d6b60" font-size="12">a spot on a small map,</text>
+<text x="345.0" y="238.0" text-anchor="middle" fill="#5d6b60" font-size="12">drawn from Green’s circle</text>
+<text x="345.0" y="270.0" text-anchor="middle" fill="#5d6b60" font-size="12">dashed: where all the notes should live</text>
+</svg>

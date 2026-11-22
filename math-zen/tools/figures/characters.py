@@ -1,6 +1,6 @@
 # The blocky characters and the 7 x 7 pictures of the opening figures, shared
 # by the pages that use them. They mirror character() and picture() in the
-# pages' scripts (duel.js on the GAN page, relay.js on the VAE page).
+# pages' scripts (duel.js on the GAN page, hourglass.js on the VAE page).
 from plot import *
 BLUSH='#f9c5cb'
 PICTURE=('0110110','1111111','1111111','0111110','0011100','0001000','0000000')

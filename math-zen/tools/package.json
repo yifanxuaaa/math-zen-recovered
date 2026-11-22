@@ -1,0 +1,15 @@
+{
+  "name": "math-zen-tools",
+  "private": true,
+  "type": "module",
+  "description": "Build and local dev tools for the Math Zen site. Not part of the published site.",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node dev.mjs"
+  },
+  "devDependencies": {
+    "@vscode/markdown-it-katex": "^1.1.2",
+    "katex": "^0.19.1",
+    "markdown-it": "^14.3.3"
+  }
+}

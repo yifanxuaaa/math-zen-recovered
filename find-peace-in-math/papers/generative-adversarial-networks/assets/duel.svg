@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Red Claude, the generator, paints a fake picture. Blue Claude, the discriminator, inspects it and says how sure it is that the picture is fake. Between them are the fake and a real picture, and one score that Blue pushes up and Red pulls down.</title>
+<rect x="46.5" y="129.0" width="99.0" height="55.0" fill="#c34f4b"/>
+<rect x="35.5" y="151.0" width="11.0" height="22.0" fill="#c34f4b"/>
+<rect x="145.5" y="151.0" width="11.0" height="22.0" fill="#c34f4b"/>
+<rect x="57.5" y="184.0" width="11.0" height="22.0" fill="#c34f4b"/>
+<rect x="79.5" y="184.0" width="11.0" height="22.0" fill="#c34f4b"/>
+<rect x="101.5" y="184.0" width="11.0" height="22.0" fill="#c34f4b"/>
+<rect x="123.5" y="184.0" width="11.0" height="22.0" fill="#c34f4b"/>
+<rect x="72.9" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="116.9" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="57.5" y="118.0" width="66.0" height="11.0" fill="#26392f"/>
+<rect x="68.5" y="107.0" width="33.0" height="11.0" fill="#26392f"/>
+<rect x="101.5" y="96.0" width="11.0" height="11.0" fill="#26392f"/>
+<rect x="167.5" y="122.4" width="11.0" height="35.2" fill="#5d6b60"/>
+<rect x="164.2" y="104.8" width="17.6" height="19.8" fill="#c34f4b"/>
+<rect x="534.5" y="129.0" width="99.0" height="55.0" fill="#3275b4"/>
+<rect x="523.5" y="151.0" width="11.0" height="22.0" fill="#3275b4"/>
+<rect x="633.5" y="151.0" width="11.0" height="22.0" fill="#3275b4"/>
+<rect x="545.5" y="184.0" width="11.0" height="22.0" fill="#3275b4"/>
+<rect x="567.5" y="184.0" width="11.0" height="22.0" fill="#3275b4"/>
+<rect x="589.5" y="184.0" width="11.0" height="22.0" fill="#3275b4"/>
+<rect x="611.5" y="184.0" width="11.0" height="22.0" fill="#3275b4"/>
+<rect x="552.1" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="596.1" y="140.0" width="11.0" height="22.0" fill="#26392f"/>
+<rect x="529.0" y="118.0" width="110.0" height="11.0" fill="#26392f"/>
+<rect x="551.0" y="96.0" width="66.0" height="22.0" fill="#26392f"/>
+<rect x="503.7" y="151.0" width="6.6" height="22.0" fill="#5d6b60"/>
+<circle cx="507.0" cy="133.4" r="19.8" fill="none" stroke="#5d6b60" stroke-width="5.5"/>
+<text x="108.0" y="236.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="15">Red Claude</text>
+<text x="108.0" y="256.0" text-anchor="middle" fill="#5d6b60" font-size="13">the generator: fakes the picture</text>
+<text x="572.0" y="236.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="15">Blue Claude</text>
+<text x="572.0" y="256.0" text-anchor="middle" fill="#5d6b60" font-size="13">the discriminator: detects the fake</text>
+<rect x="470" y="22" width="190" height="38" rx="14" fill="#ffffff" stroke="#3275b4"/>
+<text x="565.0" y="46.0" text-anchor="middle" fill="#26392f" font-size="14">“Fake, I think. 80%.”</text>
+<rect x="30" y="22" width="170" height="38" rx="14" fill="#ffffff" stroke="#c34f4b"/>
+<text x="115.0" y="46.0" text-anchor="middle" fill="#26392f" font-size="14">“How about this one?”</text>
+<rect x="247" y="79" width="88" height="88" rx="6" fill="#ffffff" stroke="#d3d9c6"/>
+<rect x="263.6" y="84.5" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="274.8" y="84.5" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="285.9" y="84.5" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="297.1" y="84.5" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="308.2" y="84.5" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="319.4" y="84.5" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="252.5" y="95.6" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="274.8" y="95.6" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="285.9" y="95.6" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="297.1" y="95.6" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="308.2" y="95.6" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="319.4" y="95.6" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="252.5" y="106.8" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="263.6" y="106.8" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="274.8" y="106.8" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="285.9" y="106.8" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="297.1" y="106.8" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="308.2" y="106.8" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="263.6" y="117.9" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="285.9" y="117.9" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="308.2" y="117.9" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="319.4" y="117.9" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="274.8" y="129.1" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="285.9" y="129.1" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="297.1" y="129.1" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="308.2" y="129.1" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="263.6" y="140.2" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="285.9" y="140.2" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="297.1" y="140.2" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="285.9" y="151.4" width="10.1" height="10.1" fill="#c34f4b"/>
+<rect x="345" y="79" width="88" height="88" rx="6" fill="#ffffff" stroke="#d3d9c6"/>
+<rect x="361.6" y="84.5" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="372.8" y="84.5" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="395.1" y="84.5" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="406.2" y="84.5" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="350.5" y="95.6" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="361.6" y="95.6" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="372.8" y="95.6" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="383.9" y="95.6" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="395.1" y="95.6" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="406.2" y="95.6" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="417.4" y="95.6" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="350.5" y="106.8" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="361.6" y="106.8" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="372.8" y="106.8" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="383.9" y="106.8" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="395.1" y="106.8" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="406.2" y="106.8" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="417.4" y="106.8" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="361.6" y="117.9" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="372.8" y="117.9" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="383.9" y="117.9" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="395.1" y="117.9" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="406.2" y="117.9" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="372.8" y="129.1" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="383.9" y="129.1" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="395.1" y="129.1" width="10.1" height="10.1" fill="#5d6b60"/>
+<rect x="383.9" y="140.2" width="10.1" height="10.1" fill="#5d6b60"/>
+<text x="291.0" y="188.0" text-anchor="middle" fill="#5d6b60" font-size="13">Red’s fake</text>
+<text x="389.0" y="188.0" text-anchor="middle" fill="#5d6b60" font-size="13">a real one</text>
+<line x1="232" y1="252" x2="448" y2="252" stroke="#d3d9c6" stroke-width="6" stroke-linecap="round"/><line x1="340" y1="244" x2="340" y2="260" stroke="#5d6b60"/><circle cx="405" cy="252" r="8" fill="#ffffff" stroke="#26392f" stroke-width="1.6"/>
+<text x="340.0" y="236.0" text-anchor="middle" fill="#5d6b60" font-size="13">one score</text>
+<text x="232.0" y="280.0" text-anchor="start" fill="#c34f4b" font-size="13">Red fools Blue</text>
+<text x="448.0" y="280.0" text-anchor="end" fill="#3275b4" font-size="13">Blue catches Red</text>
+</svg>

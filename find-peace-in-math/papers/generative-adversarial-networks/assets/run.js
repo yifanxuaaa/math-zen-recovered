@@ -1,18 +1,24 @@
 // The moving version of run.svg.
 //
-// One training run in one dimension, computed, to show what the two theorems
-// say. The data density is p_d = N(1.3, 0.6²); the generator is G(z) = mu + sd z
-// and p_g is the density of its samples; D(x) is the discriminator's answer.
-// Each round has a discriminator step (G fixed, D goes to its optimum
-// p_d / (p_d + p_g), Theorem 1) and a generator step (D fixed, one gradient
-// step on E[log(1 - D(G(z)))]). The run ends at p_g = p_d with D = 1/2
-// (Theorem 2). Play runs the rounds; the slider moves through them. Without
-// JavaScript the plain picture stays.
+// One training run in one dimension, computed. The data density is
+// p_d = N(1.3, 0.6²); the generator is G(z) = mu + sd z and p_g is the density
+// of its samples; D(x) is the discriminator's answer. Each round has a
+// discriminator step (G fixed, D goes to its optimum p_d / (p_d + p_g),
+// Theorem 1) and a generator step (D fixed, one gradient step on the
+// generator's loss). Play runs the rounds; the slider moves through them.
+//
+// Two switches choose the run. Start "near" with the loss log(1 - D) is the
+// ideal run of the two theorems: it ends at p_g = p_d with D = 1/2. Start
+// "far" with the same loss shows the two problems at once: D rejects every
+// sample, the loss is flat there, the gradient is almost zero and the JS
+// divergence stays at log 2. Start "far" with the loss log D is the paper's
+// fix. Without JavaScript the plain pictures stay.
 const NS = 'http://www.w3.org/2000/svg';
 const MU_D = 1.3;
 const SD_D = 0.6;
-const START = [-1.4, 0.9]; // the generator's mean and spread before training
+const STARTS = { near: [-1.4, 0.9], far: [-3.2, 0.6] }; // the generator's mean and spread before training
 const RATE = [1.4, 0.5]; // its step sizes for the mean and for the log of the spread
+const CAP = [0.9, 0.5]; // the most one step may change them, so that a steep loss does not overshoot
 const ROUNDS = 15; // generator steps; a last discriminator step closes the run
 const PHASES = 2 * ROUNDS + 1;
 const PHASE_MS = 800;
@@ -37,35 +43,56 @@ const softplus = (s) => Math.max(s, 0) + Math.log1p(Math.exp(-Math.abs(s)));
 const logit = (x, [mu, sd]) => Math.log(sd / SD_D) - ((x - MU_D) ** 2) / (2 * SD_D ** 2) + ((x - mu) ** 2) / (2 * sd ** 2);
 const ease = (u) => u * u * (3 - 2 * u);
 
-// The generators of the run: each is one gradient step from the one before,
-// taken against the discriminator that is optimal for it.
-const GENERATORS = [START];
-for (let round = 0; round < ROUNDS; round += 1) {
-  const [mu, sd] = GENERATORS[round];
-  let [stepMu, stepSd] = [0, 0];
+// The gradient of the generator's loss in its mean and in the log of its
+// spread, against the discriminator that is optimal for it. The paper's first
+// loss is log(1 - D(G(z))); its replacement is -log D(G(z)). Both are minimized.
+function gradient([mu, sd], loss) {
+  let [gMu, gSd] = [0, 0];
   for (let i = 0; i <= 200; i += 1) {
     const z = -5 + i / 20;
     const x = mu + sd * z;
-    // d/dx log(1 - D(x)) = -D(x) logit'(x)
-    const slope = -sigmoid(logit(x, [mu, sd])) * (-(x - MU_D) / SD_D ** 2 + (x - mu) / sd ** 2);
-    stepMu += normal(z, 0, 1) * 0.05 * slope;
-    stepSd += normal(z, 0, 1) * 0.05 * slope * sd * z;
+    const d = sigmoid(logit(x, [mu, sd]));
+    // d/dx log(1 - D(x)) = -D(x) logit'(x), and d/dx -log D(x) = -(1 - D(x)) logit'(x)
+    const slope = -(loss === 'first' ? d : 1 - d) * (-(x - MU_D) / SD_D ** 2 + (x - mu) / sd ** 2);
+    gMu += normal(z, 0, 1) * 0.05 * slope;
+    gSd += normal(z, 0, 1) * 0.05 * slope * sd * z;
   }
-  GENERATORS.push([mu - RATE[0] * stepMu, Math.exp(Math.log(sd) - RATE[1] * stepSd)]);
+  return [gMu, gSd];
+}
+const capped = (step, cap) => Math.max(-cap, Math.min(cap, step));
+
+// The generators of a run: each is one gradient step from the one before,
+// taken against the discriminator that is optimal for it. "pull" is the size
+// of the gradient in the mean at each of them.
+const RUNS = new Map();
+function runOf(start, loss) {
+  const name = `${start} ${loss}`;
+  if (!RUNS.has(name)) {
+    const generators = [STARTS[start]];
+    const pull = [];
+    for (let round = 0; round <= ROUNDS; round += 1) {
+      const [mu, sd] = generators[round];
+      const [gMu, gSd] = gradient([mu, sd], loss);
+      pull.push(Math.abs(gMu));
+      if (round < ROUNDS) generators.push([mu + capped(-RATE[0] * gMu, CAP[0]), Math.exp(Math.log(sd) + capped(-RATE[1] * gSd, CAP[1]))]);
+    }
+    RUNS.set(name, { generators, pull });
+  }
+  return RUNS.get(name);
 }
 
 // Where the run stands at position t, counted in steps: the generator, the
 // discriminator's logit, and which of the two is being trained.
-function stateAt(t) {
+function stateAt(t, generators) {
   const phase = Math.max(0, Math.min(PHASES - 1, Math.floor(t)));
   const u = ease(Math.max(0, Math.min(1, t - phase)));
   const round = Math.floor(phase / 2);
   if (phase % 2 === 0) {
-    const generator = GENERATORS[round];
-    const before = round === 0 ? () => 0 : (x) => logit(x, GENERATORS[round - 1]);
+    const generator = generators[round];
+    const before = round === 0 ? () => 0 : (x) => logit(x, generators[round - 1]);
     return { round, training: 'D', u, generator, logit: (x) => (1 - u) * before(x) + u * logit(x, generator) };
   }
-  const [from, to] = [GENERATORS[round], GENERATORS[round + 1]];
+  const [from, to] = [generators[round], generators[round + 1]];
   const generator = [from[0] + u * (to[0] - from[0]), Math.exp(Math.log(from[1]) + u * (Math.log(to[1]) - Math.log(from[1])))];
   return { round, training: 'G', u, generator, logit: (x) => logit(x, from) };
 }
@@ -149,7 +176,34 @@ function mount(img) {
   slider.setAttribute('aria-label', 'Position in the training run');
   controls.append(play, slider);
 
-  const stats = html('dl', 'live-stats');
+  // The two switches: where the generator starts, and which loss it follows.
+  const choice = { start: 'near', loss: 'first' };
+  const options = html('div', 'live-options');
+  const choose = (field, label, name, entries) => {
+    const group = html('div', 'live-choice');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', name);
+    group.append(html('span', null, label));
+    for (const [value, text] of entries) {
+      const button = html('button', null, text);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(choice[field] === value));
+      button.addEventListener('click', () => {
+        if (choice[field] === value) return;
+        choice[field] = value;
+        for (const other of group.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
+        position = 0;
+        slider.value = '0';
+        stop();
+      });
+      group.append(button);
+    }
+    options.append(group);
+  };
+  choose('start', 'Start', 'Where the generator starts', [['near', 'near'], ['far', 'far']]);
+  choose('loss', 'Generator’s loss', 'The loss the generator follows', [['first', 'log(1 − D)'], ['second', 'log D']]);
+
+  const stats = html('dl', 'live-stats live-stats-four');
   const stat = (name) => {
     const row = html('div');
     const value = html('dd');
@@ -159,31 +213,51 @@ function mount(img) {
   };
   const valueRound = stat('round');
   const valueV = stat('V(D, G)');
-  const valueJS = stat('JS divergence');
+  const valueJS = stat('JS');
+  const valuePull = stat('G’s gradient');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
-  figure.append(training.view, key, controls, stats, say);
+  figure.append(training.view, key, controls, options, stats, say);
 
   let position = 0; // in steps: a discriminator step, a generator step, and so on
   let running = false;
   let last = 0;
 
   function draw() {
-    const state = stateAt(position);
+    const run = runOf(choice.start, choice.loss);
+    const state = stateAt(position, run.generators);
     const { value, js } = measure(state);
+    const pull = run.pull[state.round];
+    const apart = js > 0.68; // the data and the samples hardly overlap
+    const round = `Round ${state.round + 1}`;
     training.draw(state);
     valueRound.textContent = `${state.round + 1} of ${ROUNDS + 1}`;
     valueV.textContent = (Math.abs(value) < 0.005 ? 0 : value).toFixed(2).replace('-', '−');
     valueJS.textContent = Math.max(0, js).toFixed(2);
+    valuePull.textContent = pull.toFixed(2);
     slider.setAttribute('aria-valuetext', `round ${state.round + 1}, ${state.training === 'D' ? 'discriminator' : 'generator'} step`);
-    figure.classList.toggle('is-best', position >= PHASES);
-    const text = position <= 0
-      ? 'Before training: the generator’s samples are far from the data, and the untrained discriminator answers ½ everywhere.'
-      : position >= PHASES
+    const done = position >= PHASES;
+    figure.classList.toggle('is-best', done && js < 0.005);
+    let text;
+    if (position <= 0) {
+      text = choice.start === 'near'
+        ? 'Before training: the generator’s samples lie to the left of the data, and the untrained discriminator answers ½ everywhere.'
+        : 'Before training: the generator’s samples lie far to the left of the data and hardly overlap it. The untrained discriminator answers ½ everywhere.';
+    } else if (done) {
+      text = js < 0.005
         ? 'The samples are now distributed like the data. The best the discriminator can do is answer ½ everywhere, and V = −2 log 2 ≈ −1.39.'
-        : state.training === 'D'
-          ? `Round ${state.round + 1}, discriminator step. G is fixed. D rises where the data is denser than the samples and falls where it is not, toward its optimum. V goes up.`
-          : `Round ${state.round + 1}, generator step. D is fixed. The samples move to where D is high, where they pass for real. V goes down.`;
+        : `After ${ROUNDS} rounds the samples have hardly moved. The JS divergence is still log 2 ≈ 0.69: it does not say how far away the data is.`;
+    } else if (state.training === 'D') {
+      text = apart
+        ? `${round}, discriminator step. G is fixed. The data and the samples hardly overlap, so D separates them almost perfectly: 1 on the data, 0 on the samples.`
+        : `${round}, discriminator step. G is fixed. D rises where the data is denser than the samples and falls where it is not, toward its optimum. V goes up.`;
+    } else if (pull < 0.005 && apart) {
+      text = `${round}, generator step. D(G(z)) ≈ 0 for every sample, and log(1 − D) is flat there. The gradient is 0.00, so the samples stay where they are.`;
+    } else if (choice.loss === 'second' && RATE[0] * pull > CAP[0]) {
+      text = `${round}, generator step. D is low on the samples, and log D is steep there. The gradient is ${pull.toFixed(2)}, so the samples take the largest step allowed toward the data.`;
+    } else {
+      text = `${round}, generator step. D is fixed. The samples move to where D is high, where they pass for real.${choice.loss === 'first' ? ' V goes down.' : ''}`;
+    }
     if (say.textContent !== text) say.textContent = text;
   }
 

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f1">
+    <meta name="description" content="Math Zen is a gentle space to explore mathematics and AI. Follow ideas, read papers, and find the joy in figuring things out.">
+    <title>Math Zen — A little space to think</title>
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="brand" href="#" aria-label="Math Zen home">
+        <span class="brand-mark" aria-hidden="true">∑</span>
+        <span>Math Zen<span class="brand-dot">.</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#topics">Topics</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero container" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="welcome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-8-1-14 3-14 9a5 5 0 0 0 8 4c4-3 6-8 6-13Z"/><path d="M4 21c1-6 5-9 10-12"/></svg>A little space to think</p>
+          <h1 id="hero-title">Find your calm.<br><span>Follow the math.</span></h1>
+          <p class="hero-description">Big ideas can start with small steps. Explore math and AI, one idea, one proof, one little “aha!” at a time.</p>
+          <a class="button" href="#topics">Explore the topics <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+          <p class="gentle-note">Bring your curiosity. We’ll take it from there.</p>
+        </div>
+        <figure class="hero-art">
+          <div class="art-frame">
+            <img src="../../assets/zen-grid.png" alt="Nine illustrated moments of a young boy and his panda friend in a bamboo garden: playing a flute, meditating, sharing tea, and resting together." width="1028" height="1024" fetchpriority="high" decoding="async">
+          </div>
+          <figcaption><span class="caption-line" aria-hidden="true"></span>No rush. Just a little curiosity.<span class="caption-line" aria-hidden="true"></span></figcaption>
+        </figure>
+      </section>
+
+      <section class="topics-section" id="topics" aria-labelledby="topics-title">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <h2 id="topics-title">Pick a little rabbit hole.</h2>
+              <p>Six corners of the same garden. Start wherever you’re curious.</p>
+            </div>
+            <span class="topic-count">6 topics · endless little aha’s</span>
+          </div>
+
+          <div class="topic-grid">
+            <article class="topic-card math">
+              <div class="card-top"><span class="topic-icon math-icon" aria-hidden="true">∑</span><span class="start-badge">A good place to start</span></div>
+              <h3>Math &amp; Statistics</h3>
+              <p>The ideas underneath it all. Get comfortable with change, patterns, and a little uncertainty.</p>
+              <div class="card-trail"><span>Calculus</span><span>Linear algebra</span><span>Probability</span></div>
+            </article>
+
+            <article class="topic-card machine">
+              <div class="card-top"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18V6M4 18h16M7 14l4-4 4 2 5-6"/><circle cx="11" cy="10" r="1"/><circle cx="15" cy="12" r="1"/></svg></span></div>
+              <h3>Machine Learning</h3>
+              <p>How can a computer learn from examples? Follow the path from a guess to a better prediction.</p>
+              <div class="card-trail"><span>Predictions</span><span>Loss functions</span><span>Generalization</span></div>
+            </article>
+
+            <article class="topic-card deep">
+              <div class="card-top"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span></div>
+              <h3>Deep Learning</h3>
+              <p>Small building blocks, surprising abilities. See how neural networks learn, layer by layer.</p>
+              <div class="card-trail"><span>Neural networks</span><span>Gradients</span><span>Optimization</span></div>
+            </article>
+
+            <article class="topic-card language">
+              <div class="card-top"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H6l-4 3V11a8 8 0 0 1 8-8h3a8 8 0 0 1 8 8Z"/><path d="M7 9h9M7 13h6"/></svg></span></div>
+              <h3>Language Models</h3>
+              <p>From words to meaning. Unpack the ideas that help machines read, pay attention, and write.</p>
+              <div class="card-trail"><span>Word vectors</span><span>Attention</span><span>Transformers</span></div>
+            </article>
+
+            <article class="topic-card reinforcement">
+              <div class="card-top"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><path d="M7 18h8a4 4 0 0 0 0-8h-4a3 3 0 0 1 0-6h5M16 2v6l5-3-5-3Z"/></svg></span></div>
+              <h3>Reinforcement Learning</h3>
+              <p>Try, learn, try again. Discover how rewards help an agent work out what to do next.</p>
+              <div class="card-trail"><span>Agents &amp; rewards</span><span>Policies</span><span>Decisions</span></div>
+            </article>
+
+            <article class="topic-card generative">
+              <div class="card-top"><span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4M18 4h4"/></svg></span></div>
+              <h3>Generative Models</h3>
+              <p>What does it mean to create something new? Explore the math behind learning to imagine.</p>
+              <div class="card-trail"><span>VAEs</span><span>GANs</span><span>Normalizing flows</span></div>
+            </article>
+          </div>
+          <p class="reading-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 3h4a5 5 0 0 1 5 4 5 5 0 0 1 5-4h4v16h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3V3Z"/></svg>Concept notes for the building blocks. Paper readings for the bigger picture.</p>
+        </div>
+      </section>
+
+      <section class="about-section container" id="about" aria-labelledby="about-title">
+        <div class="about-heading"><span class="small-leaf" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 41V21M24 32C9 32 7 23 8 16c9 0 16 5 16 16Zm0-7c0-14 8-19 17-19 1 11-5 19-17 19Z"/></svg></span><h2 id="about-title">Less rush.<br>More understanding.</h2></div>
+        <div class="about-copy"><p>AI moves fast. Here, we take our time.</p><p>Math Zen is my little notebook of ideas, proofs, and AI papers. A place to unpack the interesting bits, connect the dots, and enjoy the feeling of finally understanding something.</p><p class="about-signoff">You don’t need to know everything to begin.</p></div>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <a class="footer-brand" href="#">Math Zen<span class="brand-dot">.</span></a>
+      <p>Made for the joy of figuring it out.</p>
+      <div class="footer-links"><span>mathzen.me</span><a href="https://github.com/yifanxuaaa/ai-study-note" target="_blank" rel="noopener noreferrer">Original notes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+    </footer>
+  </body>
+</html>

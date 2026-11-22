@@ -1,0 +1,41 @@
+/* The opening picture of the VAE page (hourglass.js): the network as an
+   hourglass, with the bottleneck drawn as a small map. Triangles are green,
+   rectangles red and circles blue; the encoder is violet and the decoder orange. */
+.hourglass svg text { font-size: 13px; }
+.hourglass svg .hourglass-label { fill: var(--color-ink); font-weight: 600; }
+.hourglass-slot { fill: var(--color-paper); stroke: var(--color-rule); }
+.hourglass-flow { fill: none; stroke: var(--color-muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.hourglass-half { fill: var(--color-paper); stroke: var(--color-muted); stroke-width: 1.2; stroke-linejoin: round; transition: fill var(--dur-short); }
+.hourglass-half.is-on { stroke: var(--color-ink); }
+.hourglass-half.hourglass-encoder.is-on { fill: color-mix(in oklch, var(--color-plot-violet) 14%, var(--color-paper)); }
+.hourglass-half.hourglass-decoder.is-on { fill: color-mix(in oklch, var(--color-plot-orange) 14%, var(--color-paper)); }
+.hourglass-axis { fill: none; stroke: var(--color-rule); }
+.hourglass-prior { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.hourglass-t { fill: var(--color-plot-green); stroke: var(--color-plot-green); }
+.hourglass-r { fill: var(--color-plot-red); stroke: var(--color-plot-red); }
+.hourglass-c { fill: var(--color-plot-blue); stroke: var(--color-plot-blue); }
+.hourglass-stop-t { stop-color: var(--color-plot-green); }
+.hourglass-stop-r { stop-color: var(--color-plot-red); }
+.hourglass-stop-c { stop-color: var(--color-plot-blue); }
+.hourglass-shape { fill-opacity: 0.16; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hourglass-region { fill-opacity: 0.14; stroke-opacity: 0.6; transition: fill-opacity var(--dur-short); }
+.hourglass-region.is-on { fill-opacity: 0.32; }
+.hourglass-halo { fill-opacity: 0.3; stroke: none; }
+.hourglass-dot { stroke: none; }
+.hourglass-link { stroke: var(--color-ink); stroke-width: 1.2; }
+.hourglass-middle { fill: var(--color-ink); stroke: var(--color-figure); stroke-width: 1.5; }
+.hourglass svg g rect { stroke: none; }
+rect.hourglass-encoder { fill: var(--color-plot-violet); }
+rect.hourglass-decoder { fill: var(--color-plot-orange); }
+.hourglass-dark { fill: var(--color-ink); }
+.hourglass-grey { fill: var(--color-muted); }
+.hourglass-ring { fill: none; stroke: var(--color-muted); }
+.prose .hourglass-key { margin: var(--space-xs) 0 0; color: var(--color-muted); font-size: var(--text-xs); line-height: 1.4; text-align: center; }
+.hourglass-pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2xs); margin-top: var(--space-sm); }
+.hourglass-pairs button { min-height: 36px; padding: var(--space-2xs) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-figure); cursor: pointer; }
+.hourglass-pairs button:hover { border-color: var(--color-muted); }
+.hourglass-pairs button[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-paper); }
+.hourglass-pairs button:focus-visible { outline: var(--rule-focus) solid var(--color-focus); outline-offset: 2px; }
+.hourglass-pairs svg { width: 58px; }
+.hourglass-pairs svg text { font-size: 30px; }
+@media (max-width: 560px) { .hourglass > svg text { font-size: 17px; } }

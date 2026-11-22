@@ -20,13 +20,23 @@ export const ROOT = path.resolve(TOOLS, '..');
 export const config = JSON.parse(fs.readFileSync(path.join(TOOLS, 'pages.json'), 'utf8'));
 export const WIKI = path.resolve(ROOT, process.env.MATH_ZEN_CONTENT ?? config.wiki);
 
+// The site has four corners (topics/<corner>/): Deep Learning, Algorithms &
+// Data Structures, Databases and LayerFS. A wiki page's `primary_topic` is a
+// subject; the subject decides the page's colour, its corner decides where the
+// breadcrumb and the "All of" link go. New subjects for the other corners go here.
+const CORNERS = {
+  'deep-learning': 'Deep Learning',
+  algorithms: 'Algorithms & Data Structures',
+  databases: 'Databases',
+  layerfs: 'LayerFS',
+};
 const TOPICS = {
-  mathematics: { name: 'Math & Statistics', tone: 'math' },
-  'machine-learning': { name: 'Machine & Deep Learning', tone: 'machine' },
-  'deep-learning': { name: 'Machine & Deep Learning', tone: 'machine' },
-  'generative-models': { name: 'Generative Models', tone: 'generative' },
-  'language-models': { name: 'Language Models', tone: 'language' },
-  'reinforcement-learning': { name: 'Reinforcement Learning', tone: 'reinforcement' },
+  mathematics: { corner: 'deep-learning', tone: 'math' },
+  'machine-learning': { corner: 'deep-learning', tone: 'machine' },
+  'deep-learning': { corner: 'deep-learning', tone: 'machine' },
+  'generative-models': { corner: 'deep-learning', tone: 'generative' },
+  'language-models': { corner: 'deep-learning', tone: 'language' },
+  'reinforcement-learning': { corner: 'deep-learning', tone: 'reinforcement' },
 };
 // One mascot gesture per page; the gesture depends on the kind of page.
 const MASCOT = {
@@ -34,6 +44,14 @@ const MASCOT = {
   notes: { tile: 'bamboo', alt: 'A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him.' },
 };
 const KIND = { papers: 'Paper', notes: 'Note' };
+// A page has one status, from `status:` in its wiki front matter. A page that
+// is named on a topic page but not published yet counts as planned.
+const STATUS = { planned: 'Planned', reading: 'Reading', draft: 'Draft', formula: 'Formula only', complete: 'Complete' };
+const statusOf = (data) => (STATUS[data?.status] ? data.status : 'draft');
+const statusTag = (status) => `<span class="tag tag-${status}">${STATUS[status]}</span>`;
+// The author's own tags for a page, written as they should read:
+// `tags: ["Adversarial", "Minimax game"]` in the front matter.
+const pageTags = (data) => (Array.isArray(data?.tags) ? data.tags : []).map((name) => `<span class="tag tag-word">${esc(name)}</span>`).join('');
 const USED = 'where-it-is-used'; // the id of a note's "Where it is used" section
 export const VOICES = {
   thought: { label: 'Thinking out loud', icon: '<path d="M7 17a5 5 0 0 1-1-9.9A6 6 0 0 1 17.7 8 4.5 4.5 0 0 1 17 17H7Z"/><circle cx="6" cy="20.5" r="1"/>' },
@@ -77,8 +95,6 @@ function loadWikiPage(key) {
   const marked = body.match(/<!--\s*recovered:start\s*-->\n?([\s\S]*?)<!--\s*recovered:end\s*-->/);
   const source = (marked ? marked[1] : '').trimEnd();
   // Line number (1-based) of the first line of the article text inside the file.
-  const firstLine = marked ? raw.slice(0, raw.indexOf(marked[1])).split('\n').length : 1;
-  const titleLine = raw.split('\n').findIndex((l) => /^# /.test(l)) + 1;
   const sections = {};
   for (const part of body.replace(marked?.[0] ?? '', '').split(/^## /m).slice(1)) {
     const [heading, ...rest] = part.split('\n');
@@ -86,7 +102,7 @@ function loadWikiPage(key) {
   }
   const lede = body.match(/^# .+\n+((?:>.*\n?)+)/m)?.[1].replace(/^>\s?/gm, '').trim() ?? '';
   const [kind, slug] = key.split('/');
-  return { key, kind, slug, file, data, title: data.title ?? slug, source, firstLine, titleLine, sections, lede };
+  return { key, kind, slug, file, data, title: data.title ?? slug, source, sections, lede };
 }
 
 const linksIn = (text) => [...(text ?? '').matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)].map((m) => ({ text: m[1], href: m[2] }));
@@ -96,8 +112,12 @@ const yearOf = (data) => {
   return m ? `20${m[1]}` : '';
 };
 
-function pngSize(file) {
+function imageSize(file) {
   try {
+    if (file.endsWith('.svg')) {
+      const box = fs.readFileSync(file, 'utf8').match(/viewBox="\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+      return box ? { width: Number(box[1]), height: Number(box[2]) } : null;
+    }
     const buf = Buffer.alloc(24);
     const fd = fs.openSync(file, 'r');
     fs.readSync(fd, buf, 0, 24, 0);
@@ -311,11 +331,15 @@ function articleMd() {
     if (href.startsWith('#')) return `<a class="self-link" href="${esc(href)}">`;
     if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">`;
     const target = wikiTarget(env.page.key, href);
+    // A note's own "Where it is used" section names the pages that use it:
+    // those links are remembered, and are not uses of the pages they point to.
+    const naming = env.section === USED;
+    if (naming) env.named.add(target);
     if (!env.published.has(target)) {
       env.links[env.links.length - 1] = false; // not on the site yet: keep the words, drop the link
       return '';
     }
-    const first = !env.uses.some((u) => u.target === target);
+    const first = !naming && !env.uses.some((u) => u.target === target);
     const id = `uses-${target.split('/')[1]}`;
     if (first) env.uses.push({ target, id, where: [env.where.heading, env.where.point].filter(Boolean).join(' › ') });
     const hash = href.includes('#') ? `#${href.split('#')[1]}` : '';
@@ -325,10 +349,17 @@ function articleMd() {
 
   md.renderer.rules.image = (tokens, i, options, env) => {
     const src = tokens[i].attrGet('src') ?? '';
-    const size = pngSize(path.join(WIKI, env.page.key, decodeURI(src)));
-    if (!size) env.warnings.push(`${env.page.key}: image missing or not a PNG: ${src}`);
+    const file = path.join(WIKI, env.page.key, decodeURI(src));
+    const size = imageSize(file);
+    if (!size) env.warnings.push(`${env.page.key}: image missing, or not a PNG or SVG: ${src}`);
+    // A picture with a script of the same name beside it (fence.svg, fence.js)
+    // is one the reader can move: the page loads the script, which takes the
+    // picture's place. The picture stays as the version without JavaScript.
+    const script = src.replace(/\.[a-z]+$/i, '.js');
+    const live = fs.existsSync(file.replace(/\.[a-z]+$/i, '.js')) ? path.posix.basename(script, '.js') : null;
+    if (live) env.scripts.add(script);
     const alt = plain(tokens[i].children ?? []);
-    return `<img src="${esc(src)}" alt="${esc(/^(image-)?[\d-]+$/.test(alt) ? 'Figure from the original notes' : alt)}"${size ? ` width="${size.width}" height="${size.height}"` : ''} loading="lazy" decoding="async">`;
+    return `<img src="${esc(src)}" alt="${esc(/^(image-)?[\d-]+$/.test(alt) ? 'Figure from the original notes' : alt)}"${size ? ` width="${size.width}" height="${size.height}"` : ''}${live ? ` data-live="${esc(live)}"` : ' loading="lazy"'} decoding="async">`;
   };
   return md;
 }
@@ -347,7 +378,7 @@ function headingShift(source) {
 
 // ---------- pages ----------
 
-function layout({ page, topic, crumbs, hero, main }) {
+function layout({ page, topic, crumbs, hero, main, scripts }) {
   const description = `${KIND[page.kind]} on Math Zen: ${page.title}.`;
   return `<!doctype html>
 <html lang="en">
@@ -364,6 +395,7 @@ function layout({ page, topic, crumbs, hero, main }) {
     <link rel="stylesheet" href="../../assets/katex/katex.min.css">
     <link rel="stylesheet" href="../../styles.css">
     <script src="../../assets/peek.js" defer></script>${main.includes('class="proof"') ? '\n    <script src="../../assets/proof.js" defer></script>' : ''}
+    <script src="../../assets/zen.js" defer></script>${scripts.map((src) => `\n    <script type="module" src="${esc(src)}"></script>`).join('')}
   </head>
   <body class="${topic.tone}">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -398,8 +430,9 @@ ${main}
 
 function assemble(page, rendered, all) {
   const { data } = page;
-  const topic = TOPICS[data.primary_topic] ?? { name: 'Notes', tone: 'math' };
-  const topicUrl = fs.existsSync(path.join(ROOT, 'topics', data.primary_topic ?? '', 'index.html')) ? `../../topics/${data.primary_topic}/` : null;
+  const subject = TOPICS[data.primary_topic];
+  const topic = subject ? { name: CORNERS[subject.corner], tone: subject.tone } : { name: 'Notes', tone: 'math' };
+  const topicUrl = subject && fs.existsSync(path.join(ROOT, 'topics', subject.corner, 'index.html')) ? `../../topics/${subject.corner}/` : null;
   const mascot = MASCOT[page.kind];
   const row = (key, meta, hash = '') => {
     const target = all.get(key);
@@ -441,29 +474,54 @@ function assemble(page, rendered, all) {
 
   const crumbs = `<a href="../../">Home</a><span aria-hidden="true">/</span>${topicUrl ? `<a href="${topicUrl}">${esc(topic.name)}</a>` : `<span>${esc(topic.name)}</span>`}<span aria-hidden="true">/</span><span aria-current="page">${esc(page.title)}</span>`;
 
+  // The standard line on recovered pages only repeats the status, so it is not shown.
+  const lede = /^Recovered draft\./.test(page.lede) ? '' : page.lede;
+
   const hero = `      <header class="paper-hero container">
         <div>
           <p class="eyebrow">${page.kind === 'papers' ? 'Paper reading' : 'Note'}</p>
           <h1>${esc(page.title)}</h1>
+          <p class="page-tags">${statusTag(statusOf(data))}${pageTags(data)}</p>
           <p class="paper-meta">${meta.join('')}</p>${needs}
-          ${page.lede ? `<p class="draft-note">${esc(page.lede)}</p>` : ''}
+          ${lede ? `<p class="draft-note">${esc(lede)}</p>` : ''}
         </div>
         <!-- This page's one mascot gesture. -->
         <img class="mascot" src="../../assets/tiles/${mascot.tile}.webp" alt="${esc(mascot.alt)}" width="324" height="324" fetchpriority="high">
       </header>`;
 
+  // A note ends with "Where it is used". The author may write the section in
+  // the wiki, with a line on how each page uses the note; the build completes
+  // it with a row for every page that links to the note, or that the wiki
+  // lists under "Used in / Applications", and that the section does not name.
+  let body = rendered.html;
+  const contents = [...rendered.toc];
+  if (page.kind === 'notes') {
+    const users = [...all.values()].flatMap((other) => other.rendered.uses.filter((u) => u.target === page.key && !rendered.named.has(other.page.key)).map((u) => ({ other, u })));
+    const listed = new Set([...users.map(({ other }) => other.page.key), ...rendered.named]);
+    const rest = linksIn(page.sections['used in / applications']).map((l) => wikiTarget(page.key, l.href)).filter((k) => !listed.has(k));
+    const rows = [
+      ...users.map(({ other, u }) => `  ${row(other.page.key, [KIND[other.page.kind], u.where && `in ${u.where}`].filter(Boolean).join(' · '), `#${u.id}`)}`),
+      ...rest.map((k) => `  ${all.has(k) ? row(k, KIND[k.split('/')[0]]) : plainRow(k, (p) => KIND[p.kind])}`),
+    ].filter((r) => r.trim());
+    const written = contents.some((t) => t.id === USED);
+    if (rows.length) {
+      if (!written) contents.push({ id: USED, html: 'Where it is used', points: [] });
+      body += `${written ? '' : `<h2 id="${USED}">Where it is used</h2>\n`}<ul class="rows">\n${rows.join('\n')}\n</ul>\n`;
+    }
+  }
+
   const recheck = page.sections['items to recheck'] ? `\n          <aside class="recheck" aria-labelledby="recheck">\n            <h2 id="recheck">Still to recheck</h2>\n${indent(voiceMd.render(page.sections['items to recheck']), 12)}\n          </aside>` : '';
   const article = `        <article class="prose">
-${indent(rendered.html || '<p>This page has no writing yet.</p>', 10)}${recheck}
+${indent(body || '<p>This page has no writing yet.</p>', 10)}${recheck}
         </article>`;
-  const toc = rendered.toc.length >= 2
+  const toc = contents.length >= 2
     ? `
 
         <aside class="paper-side">
           <nav aria-labelledby="on-this-page">
             <h2 id="on-this-page">On this page</h2>
             <ol>
-${rendered.toc.map((t) => `              <li><a href="#${t.id}">${t.html}</a>${t.points.length ? `\n                <ol>\n${t.points.map((p) => `                  <li><a href="#${p.id}">${p.html}</a></li>`).join('\n')}\n                </ol>\n              ` : ''}</li>`).join('\n')}
+${contents.map((t) => `              <li><a href="#${t.id}">${t.html}</a>${t.points.length ? `\n                <ol>\n${t.points.map((p) => `                  <li><a href="#${p.id}">${p.html}</a></li>`).join('\n')}\n                </ol>\n              ` : ''}</li>`).join('\n')}
             </ol>
           </nav>
         </aside>`
@@ -473,16 +531,6 @@ ${rendered.toc.map((t) => `              <li><a href="#${t.id}">${t.html}</a>${t
   if (page.kind === 'papers') {
     const related = linksIn(page.sections['related papers']).map((l) => wikiTarget(page.key, l.href));
     if (related.length) after.push(`        <h2 id="related">Related papers</h2>\n        <ul class="rows">\n${related.map((k) => `          ${all.has(k) ? row(k, yearOf(all.get(k).page.data)) : plainRow(k, (p) => yearOf(p.data))}`).join('\n')}\n        </ul>`);
-  } else {
-    // Backlinks come from the links that published pages actually contain.
-    const users = [...all.values()].flatMap((other) => other.rendered.uses.filter((u) => u.target === page.key).map((u) => ({ other, u })));
-    const listed = new Set(users.map(({ other }) => other.page.key));
-    const rest = linksIn(page.sections['used in / applications']).map((l) => wikiTarget(page.key, l.href)).filter((k) => !listed.has(k));
-    const rows = [
-      ...users.map(({ other, u }) => `          ${row(other.page.key, [KIND[other.page.kind], u.where && `in ${u.where}`].filter(Boolean).join(' · '), `#${u.id}`)}`),
-      ...rest.map((k) => `          ${all.has(k) ? row(k, KIND[k.split('/')[0]]) : plainRow(k, (p) => KIND[p.kind])}`),
-    ].filter((r) => r.trim());
-    if (rows.length) after.push(`        <h2 id="used-in">Used in</h2>\n        <ul class="rows">\n${rows.join('\n')}\n        </ul>`);
   }
   for (const series of all.series) {
     const step = series.steps.indexOf(page.key);
@@ -492,9 +540,9 @@ ${rendered.toc.map((t) => `              <li><a href="#${t.id}">${t.html}</a>${t
 
   const main = `      <div class="${toc ? 'paper-layout' : 'note-layout'} container">
 ${article}${toc}
-      </div>${after.length ? `\n\n      <section class="paper-after container" aria-labelledby="${page.kind === 'papers' ? 'related' : 'used-in'}">\n${after.join('\n')}\n      </section>` : ''}`;
+      </div>${after.length ? `\n\n      <section class="paper-after container"${page.kind === 'papers' && after[0]?.includes('id="related"') ? ' aria-labelledby="related"' : ''}>\n${after.join('\n')}\n      </section>` : ''}`;
 
-  return layout({ page, topic, crumbs, hero, main });
+  return layout({ page, topic, crumbs, hero, main, scripts: rendered.scripts });
 }
 
 function writeIfChanged(file, content) {
@@ -516,6 +564,8 @@ function readVoices(key) {
 
 export function build() {
   const warnings = [];
+  // Read the list again on every build, so a page added to it shows up in dev mode at once.
+  Object.assign(config, JSON.parse(fs.readFileSync(path.join(TOOLS, 'pages.json'), 'utf8')));
   const published = new Set(config.pages);
   const md = articleMd();
   const all = new Map();
@@ -524,12 +574,12 @@ export function build() {
   for (const key of config.pages) {
     const page = loadWikiPage(key);
     const voices = readVoices(key);
-    const env = { page, published, voices, shift: headingShift(page.source), ids: new Set(), toc: [], open: [], links: [], uses: [], lines: { page: page.titleLine }, placed: new Set(['page']), where: { heading: null, point: null }, section: '', warnings };
+    const env = { page, published, voices, shift: headingShift(page.source), ids: new Set(), toc: [], open: [], links: [], uses: [], named: new Set(), scripts: new Set(), lines: { page: page.titleLine }, placed: new Set(['page']), where: { heading: null, point: null }, section: '', warnings };
     let html = md.render(page.source, env);
     if (html.includes('katex-error')) warnings.push(`${key}: a formula failed to render`);
     html = voiceSlot(voices.page) + html;
     for (const section of Object.keys(voices)) if (!env.placed.has(section)) warnings.push(`${key}: comments.json has notes for "${section}", but no heading has that name any more`);
-    all.set(key, { page, rendered: { html, toc: env.toc, uses: env.uses, lines: env.lines } });
+    all.set(key, { page, rendered: { html, toc: env.toc, uses: env.uses, named: env.named, scripts: [...env.scripts], lines: env.lines } });
   }
 
   all.series = [];
@@ -549,6 +599,22 @@ export function build() {
     const assets = path.join(WIKI, key, 'assets');
     for (const name of fs.existsSync(assets) ? fs.readdirSync(assets) : []) writeIfChanged(path.join(ROOT, key, 'assets', name), fs.readFileSync(path.join(assets, name)));
     if (!fs.existsSync(path.join(ROOT, key, 'comments.json'))) fs.writeFileSync(path.join(ROOT, key, 'comments.json'), '{}\n');
+  }
+
+  // The topic pages are written by hand; the build only fills in the tags on
+  // their rows: the status beside the year, and a line of the page's own tags if
+  // it has any. A row that is not a link is a page that is planned.
+  const ROW = /(<(a|span) class="row-title"(?: href="\.\.\/\.\.\/([^"]+)\/")?>[^<]*<\/\2>)(?:<span class="row-meta">(?:<span class="tag[^"]*">[^<]*<\/span>)*([^<]*)<\/span>)?(?:<div class="row-tags">(?:<span[^>]*>[^<]*<\/span>)*<\/div>)?/g;
+  const topicsDir = path.join(ROOT, 'topics');
+  for (const slug of fs.existsSync(topicsDir) ? fs.readdirSync(topicsDir) : []) {
+    const file = path.join(topicsDir, slug, 'index.html');
+    if (!fs.existsSync(file)) continue;
+    const filled = fs.readFileSync(file, 'utf8').replace(ROW, (row, title, tag, key, year = '') => {
+      const data = all.get(key)?.page.data;
+      const words = pageTags(data);
+      return `${title}<span class="row-meta">${statusTag(data ? statusOf(data) : 'planned')}${year}</span>${words ? `<div class="row-tags">${words}</div>` : ''}`;
+    });
+    if (writeIfChanged(file, filled)) changed.push(`topics/${slug}`);
   }
 
   // Keep the math stylesheet and fonts in step with the renderer.

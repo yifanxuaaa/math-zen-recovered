@@ -4,12 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f9f8f1">
-    <meta name="description" content="Math Zen is a gentle space to explore mathematics and AI. Follow ideas, read papers, and find the joy in figuring things out.">
+    <meta name="description" content="Math Zen is a gentle space to explore deep learning, algorithms, databases and the systems we build. Follow ideas, read papers, and find the joy in figuring things out.">
     <title>Math Zen — A little space to think</title>
     <meta property="og:type" content="website">
     <meta property="og:title" content="Math Zen — A little space to think">
-    <meta property="og:description" content="A gentle space to explore mathematics and AI, one idea at a time.">
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <meta property="og:description" content="A gentle space to explore deep learning, algorithms, databases and systems, one idea at a time.">
+    <link rel="icon" href="assets/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
@@ -19,7 +20,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header container">
       <a class="brand" href="#" aria-label="Math Zen home">
-        <span class="brand-mark" aria-hidden="true">∑</span>
+        <img class="brand-mark" src="assets/avatar.png" alt="" width="40" height="40">
         <span>Math Zen<span class="brand-dot">.</span></span>
       </a>
       <nav aria-label="Main navigation">
@@ -32,8 +33,8 @@
       <section class="hero container" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="welcome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-8-1-14 3-14 9a5 5 0 0 0 8 4c4-3 6-8 6-13Z"/><path d="M4 21c1-6 5-9 10-12"/></svg>A little space to think</p>
-          <h1 id="hero-title">Find your calm.<br><span>Follow the math.</span></h1>
-          <p class="hero-description">Big ideas can start with small steps. Explore math and AI, one idea, one proof, one little “aha!” at a time.</p>
+          <h1 id="hero-title">Find your calm.<br><span>Follow the idea.</span></h1>
+          <p class="hero-description">Big ideas can start with small steps. Explore deep learning, algorithms, databases and the systems we build, one idea, one proof, one little “aha!” at a time.</p>
           <a class="button" href="#topics">Explore the topics <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
           <p class="gentle-note">Bring your curiosity. We’ll take it from there.</p>
         </div>
@@ -45,38 +46,32 @@
         <div class="container">
           <div class="section-heading">
             <h2 id="topics-title">Pick a little rabbit hole.</h2>
-            <p>Five corners of the same garden. Start wherever you’re curious.</p>
+            <p>Four corners of the same garden. Start wherever you’re curious.</p>
           </div>
 
           <div class="topic-grid">
-            <a class="topic math" href="topics/mathematics/">
-              <span class="sign sign-glyph" aria-hidden="true">∑</span>
-              <h3>Math &amp; Statistics</h3>
-              <p>Change, patterns, and a little uncertainty.</p>
+            <a class="topic machine" href="topics/deep-learning/">
+              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.7 7.1 3.6 3.8M6.7 16.9l3.6-3.8M13.7 10.9l3.6-3.8M13.7 13.1l3.6 3.8"/></svg></span>
+              <h3>Deep Learning</h3>
+              <p>How machines learn, from the math up.</p>
             </a>
 
-            <article class="topic machine">
-              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></span>
-              <h3>Machine &amp; Deep Learning</h3>
-              <p>How computers learn from examples, layer by layer.</p>
-            </article>
+            <a class="topic math" href="topics/algorithms/">
+              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="3.5" cy="19.5" r="2"/><circle cx="8.5" cy="19.5" r="2"/><path d="m10.6 5.9-3.2 4.7M13.4 5.9l3.2 4.7M5.3 13.9l-1.1 3.7M6.7 13.9l1.1 3.7"/></svg></span>
+              <h3>Algorithms &amp; Data Structures</h3>
+              <p>Clever ways to solve problems, and why they work.</p>
+            </a>
 
-            <article class="topic language">
-              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H6l-4 3V11a8 8 0 0 1 8-8h3a8 8 0 0 1 8 8Z"/><path d="M7 9h9M7 13h6"/></svg></span>
-              <h3>Language Models</h3>
-              <p>How machines read, pay attention, and write.</p>
-            </article>
+            <a class="topic language" href="topics/databases/">
+              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>
+              <h3>Databases</h3>
+              <p>How data is stored, found, and kept safe.</p>
+            </a>
 
-            <article class="topic reinforcement">
-              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><path d="M7 18h8a4 4 0 0 0 0-8h-4a3 3 0 0 1 0-6h5M16 2v6l5-3-5-3Z"/></svg></span>
-              <h3>Reinforcement Learning</h3>
-              <p>Try, get a reward, try again.</p>
-            </article>
-
-            <a class="topic generative" href="topics/generative-models/">
-              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4M18 4h4"/></svg></span>
-              <h3>Generative Models</h3>
-              <p>The math behind learning to imagine.</p>
+            <a class="topic generative" href="topics/layerfs/">
+              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></span>
+              <h3>LayerFS</h3>
+              <p>A real system, taken apart.</p>
             </a>
           </div>
 
@@ -88,7 +83,7 @@
         <div class="about-copy container">
           <h2 id="about-title">Less rush.<br>More understanding.</h2>
           <p>AI moves fast. Here, we take our time.</p>
-          <p>Math Zen is my little notebook of ideas, proofs, and AI papers. A place to unpack the interesting bits, connect the dots, and enjoy the feeling of finally understanding something.</p>
+          <p>Math Zen is my little notebook of ideas, proofs, papers, and systems. A place to unpack the interesting bits, connect the dots, and enjoy the feeling of finally understanding something.</p>
           <p class="about-signoff">You don’t need to know everything to begin.</p>
         </div>
       </section>

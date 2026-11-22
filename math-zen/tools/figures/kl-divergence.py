@@ -17,7 +17,7 @@ top.axis(xticks=range(-4,7,2))
 top.label(-0.75,0.33,'P',dx=-8,fill=GOAL,weight=600); top.label(2.9,0.15,'Q',dx=8,fill=LINE,weight=600)
 fig.title('Densities')
 
-bot=Plot(fig,(30,168,420,286),(-4,6),(-0.09,0.2))
+bot=Plot(fig,(30,168,420,286),(-4,6),(-0.09,0.27))
 # split the integrand where it changes sign, so that each piece is one colour
 runs=[]; cur=[]
 for x in xs:

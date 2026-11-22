@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f1">
+    <meta name="description" content="Deep Learning on Math Zen: how do machines learn, and what makes it work? Math foundations, notes and paper readings, grouped by subject.">
+    <title>Deep Learning — Math Zen</title>
+    <link rel="icon" href="../../assets/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+    <link rel="preload" href="../../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../assets/zen.js" defer></script>
+  </head>
+  <body class="machine">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="brand" href="../../" aria-label="Math Zen home">
+        <img class="brand-mark" src="../../assets/avatar.png" alt="" width="40" height="40">
+        <span>Math Zen<span class="brand-dot">.</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="../../#topics" aria-current="true">Topics</a>
+        <a href="../../#about">About</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <nav class="crumbs container" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../#topics">Topics</a><span aria-hidden="true">/</span><span aria-current="page">Deep Learning</span></nav>
+
+      <header class="topic-hero container">
+        <div>
+          <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.7 7.1 3.6 3.8M6.7 16.9l3.6-3.8M13.7 10.9l3.6-3.8M13.7 13.1l3.6 3.8"/></svg></span>
+          <h1>Deep Learning</h1>
+          <p class="topic-question">How do machines learn, and why does it work?</p>
+          <p class="topic-scope">The math underneath, then machine learning, neural networks, language models, reinforcement learning and generative models. Notes for the building blocks, paper readings for the bigger picture.</p>
+        </div>
+        <!-- This page's one mascot gesture. -->
+        <img class="mascot" src="../../assets/tiles/meadow.webp" alt="A boy and his panda lying in a meadow of small white flowers." width="324" height="324" fetchpriority="high">
+      </header>
+
+      <div class="topic-body container">
+        <section class="group" aria-labelledby="g-math">
+          <h2 id="g-math">Math &amp; statistics</h2>
+          <h3>Calculus</h3>
+          <ul class="rows">
+            <li><span class="row-title">Taylor Series</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Change of Variables</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Gradient and Level Curves</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Optimization</h3>
+          <ul class="rows">
+            <li><a class="row-title" href="../../notes/lagrange-multipliers/">Lagrange Multipliers</a><span class="row-meta"><span class="tag tag-complete">Complete</span></span></li>
+            <li><span class="row-title">Local Minima and Saddle Points</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Steepest Descent</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Conjugate Directions</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Conjugate Gradient</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Linear algebra</h3>
+          <ul class="rows">
+            <li><span class="row-title">Eigenvalues and Eigenvectors</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Spectral Radius</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Jacobi Iteration</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Quadratic Forms and Positive Definiteness</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Probability and information</h3>
+          <ul class="rows">
+            <li><a class="row-title" href="../../notes/bernoulli-likelihood/">Bernoulli Likelihood and Binary Cross-Entropy</a><span class="row-meta"><span class="tag tag-complete">Complete</span></span></li>
+            <li><a class="row-title" href="../../notes/jensens-inequality/">Jensen’s Inequality</a><span class="row-meta"><span class="tag tag-formula">Formula only</span></span></li>
+            <li><a class="row-title" href="../../notes/kl-divergence/">Kullback–Leibler Divergence</a><span class="row-meta"><span class="tag tag-complete">Complete</span></span></li>
+            <li><a class="row-title" href="../../notes/jensen-shannon-divergence/">Jensen–Shannon Divergence</a><span class="row-meta"><span class="tag tag-complete">Complete</span></span></li>
+          </ul>
+          <h3>Still to write</h3>
+          <ul class="todo">
+            <li>Conditional probability and Bayes’ rule</li>
+            <li>Expectation, variance, and Monte Carlo estimation</li>
+            <li>Multivariate change of variables</li>
+          </ul>
+        </section>
+
+        <section class="group" aria-labelledby="g-machine">
+          <h2 id="g-machine">Machine learning</h2>
+          <ul class="rows">
+            <li><span class="row-title">Softmax and Cross-Entropy</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Still to write</h3>
+          <ul class="todo">
+            <li>Maximum likelihood and MAP estimation</li>
+            <li>Regularization and generalization</li>
+            <li>Evaluation and calibration</li>
+          </ul>
+        </section>
+
+        <section class="group" aria-labelledby="g-neural">
+          <h2 id="g-neural">Neural networks</h2>
+          <h3>Training</h3>
+          <ul class="rows">
+            <li><span class="row-title">Small Batches and Large Batches</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Gradient Descent with Momentum</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Adaptive Learning Rates</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Adam: A Method for Stochastic Optimization</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2014</span></li>
+          </ul>
+          <h3>Activations</h3>
+          <ul class="rows">
+            <li><span class="row-title">Sigmoid</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Tanh</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">ReLU</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+          </ul>
+          <h3>Architectures</h3>
+          <ul class="rows">
+            <li><span class="row-title">Convolutional Neural Networks</span><span class="row-meta"><span class="tag tag-planned">Planned</span></span></li>
+            <li><span class="row-title">Spatial Transformer Networks</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2015</span></li>
+            <li><span class="row-title">Deep Residual Learning for Image Recognition</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2015</span></li>
+          </ul>
+          <h3>Still to write</h3>
+          <ul class="todo">
+            <li>Backpropagation and computational graphs</li>
+            <li>Batch normalization itself</li>
+            <li>Recurrent networks</li>
+          </ul>
+        </section>
+
+        <section class="group" aria-labelledby="g-language">
+          <h2 id="g-language">Language models</h2>
+          <div class="path">
+            <span class="path-label">Reading path</span>
+            <strong>From Word Vectors to Attention</strong>
+          </div>
+          <ul class="rows">
+            <li><span class="row-title">Distributed Representations of Words and Phrases and their Compositionality</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2013</span></li>
+            <li><span class="row-title">Neural Machine Translation by Jointly Learning to Align and Translate</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2014</span></li>
+            <li><span class="row-title">Attention Is All You Need</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2017</span></li>
+          </ul>
+          <h3>Still to write</h3>
+          <ul class="todo">
+            <li>Tokenization</li>
+            <li>A complete Transformer reading</li>
+            <li>Pretraining and post-training</li>
+          </ul>
+        </section>
+
+        <section class="group" aria-labelledby="g-reinforcement">
+          <h2 id="g-reinforcement">Reinforcement learning</h2>
+          <div class="path">
+            <span class="path-label">Reading path</span>
+            <strong>Mathematics Behind Policy Optimization</strong>
+          </div>
+          <ul class="rows">
+            <li><span class="row-title">Trust Region Policy Optimization</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2015</span></li>
+          </ul>
+          <h3>Still to write</h3>
+          <ul class="todo">
+            <li>MDPs and Bellman equations</li>
+            <li>Policy gradients and advantage estimation</li>
+            <li>PPO</li>
+          </ul>
+        </section>
+
+        <section class="group" aria-labelledby="g-generative">
+          <h2 id="g-generative">Generative models</h2>
+          <div class="path">
+            <span class="path-label">Reading path</span>
+            <strong>Understanding VAE and Related Generative Models</strong>
+            <span class="path-meta">6 steps</span>
+          </div>
+          <h3>Variational autoencoders</h3>
+          <ul class="rows">
+            <li>
+              <a class="row-title" href="../../papers/auto-encoding-variational-bayes/">Auto-Encoding Variational Bayes</a><span class="row-meta"><span class="tag tag-draft">Draft</span>2013</span>
+            </li>
+            <li>
+              <span class="row-title">Understanding disentangling in β-VAE</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2018</span>
+              <div class="needs"><span>Read first</span><ul><li><a href="../../papers/auto-encoding-variational-bayes/">Auto-Encoding Variational Bayes</a></li></ul></div>
+            </li>
+          </ul>
+          <h3>Normalizing flows</h3>
+          <ul class="rows">
+            <li>
+              <span class="row-title">Variational Inference with Normalizing Flows</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2015</span>
+              <div class="needs"><span>Read first</span><ul><li><a href="../../papers/auto-encoding-variational-bayes/">Auto-Encoding Variational Bayes</a></li></ul></div>
+            </li>
+          </ul>
+          <h3>Generative adversarial networks</h3>
+          <ul class="rows">
+            <li>
+              <a class="row-title" href="../../papers/generative-adversarial-networks/">Generative Adversarial Nets</a><span class="row-meta"><span class="tag tag-complete">Complete</span>2014</span><div class="row-tags"><span class="tag tag-word">Adversarial</span><span class="tag tag-word">Minimax game</span><span class="tag tag-word">Deep fake</span></div>
+            </li>
+          </ul>
+          <h3>Autoregressive modeling</h3>
+          <ul class="rows">
+            <li>
+              <span class="row-title">MADE: Masked Autoencoder for Distribution Estimation</span><span class="row-meta"><span class="tag tag-planned">Planned</span>2015</span>
+            </li>
+          </ul>
+          <h3>Still to write</h3>
+          <ul class="todo">
+            <li>A standalone ELBO derivation</li>
+            <li>A standalone reparameterization explanation</li>
+            <li>Diffusion models</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer container">
+      <a class="footer-brand" href="../../">Math Zen<span class="brand-dot">.</span></a>
+      <p>Made for the joy of figuring it out.</p>
+      <div class="footer-links"><span>mathzen.me</span><a href="https://github.com/yifanxuaaa/ai-study-note" target="_blank" rel="noopener noreferrer">Original notes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+    </footer>
+  </body>
+</html>

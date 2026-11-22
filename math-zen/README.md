@@ -1,6 +1,8 @@
 # Math Zen
 
-The site for **mathzen.me**: a main page with five topics, and a trial of the inner pages for Generative Models (one topic page, one paper reading, two notes).
+The site for **mathzen.me**: a main page with four corners (Deep Learning, Algorithms & Data Structures, Databases, LayerFS), one topic page per corner, and the paper readings and notes published so far. Only Deep Learning has pages yet; the other three corners are placeholders.
+
+This file says how things are done. The rules, and what the author has decided so far, are in [AGENTS.md](AGENTS.md).
 
 ## Run it
 
@@ -19,10 +21,12 @@ To rebuild the articles without the server, run `node tools/build.mjs`. After ch
 
 ## Where pages come from
 
-- **Written by hand**: `index.html` (main page) and the topic pages, `topics/generative-models/index.html` and `topics/mathematics/index.html`. A topic page lists every page of its topic; the ones not published yet are plain, muted rows. When you publish a page, turn its row into a link. The build fills in one thing on a topic page: the tags on each row.
+- **Written by hand**: `index.html` (main page) and the topic pages, one per corner: `topics/deep-learning/`, `topics/algorithms/`, `topics/databases/` and `topics/layerfs/`. A corner's page groups its pages by subject (an `h2` per subject, an `h3` per smaller group) and lists every page; the ones not published yet are plain, muted rows. When you publish a page, turn its row into a link. The build fills in one thing on a topic page: the tags on each row.
 - **Built from the wiki**: every page listed in `tools/pages.json`, from the Markdown in `../find-peace-in-math/`. To publish another paper or note, add its wiki path to that list. Links to wiki pages that are not published yet are shown as plain text.
 
 ## Writing an article in the wiki
+
+Start a new page from a template in the wiki: `../find-peace-in-math/templates/paper.md` or `templates/note.md`. Each says at the top how to use it. The finished examples are the Generative Adversarial Nets paper and the Lagrange Multipliers note.
 
 | You want | Write this in the wiki page |
 | --- | --- |
@@ -60,19 +64,26 @@ Every note ends with a **Where it is used** section. Write it in the wiki as the
 
 ## The look
 
-- **Topics** each have their own sign: ∑ for Math & Statistics and a small line icon for the other four.
-- **The mascot** appears once per page, never more. The nine gestures from the 3×3 illustration (`assets/zen-grid.png`) are cut into `assets/tiles/`. The main page uses the meditating one, the topic page the meadow, paper pages the tea, and note pages the bamboo. The small face in the header is the logo.
+- **Colours** are tokens in `tokens.css`; use a token, never a raw colour. There are five tones, each a soft colour and an ink (`--color-math-soft` and `--color-math-ink`, and the same for `machine`, `language`, `reinforcement` and `generative`). The corners use `machine` (Deep Learning), `math` (Algorithms), `language` (Databases) and `generative` (LayerFS). A paper or note keeps the tone of its subject (`primary_topic`), and `tools/build.mjs` maps each subject to its corner for the breadcrumb and the "All of" link. Green is the site's accent and the colour of a note link. In plots, `--color-plot-goal` and `--color-plot-rule` are the two default curves, and on the GAN page red is the generator and blue the discriminator. In formulas only two colours are used: green `#2d6a4f` for what a step adds or changes, rust `#b2573f` for terms that cancel.
+- **Tags** are small pills. The status is an outline (Draft, Formula only, and a dashed one for Planned) or solid green (Complete). The author's own tags are grey. Nothing else is a pill except the "Read first" papers, which take the topic's tone.
+- **A theorem** is a green box; with its Idea, proofs and So line it sits in one bordered block. Proof steps are numbered circles on a thin rail.
+
+- **Corners** each have their own sign, a small line icon: a network (Deep Learning), a tree (Algorithms), a database cylinder (Databases), stacked layers (LayerFS).
+- **The mascot** appears once per page, never more. The nine gestures from the 3×3 illustration (`assets/zen-grid.png`) are cut into `assets/tiles/`. The main page uses the meditating one, paper pages the tea and note pages the bamboo. The corners: Deep Learning the meadow, Algorithms the flute, Databases the rest on the rock, LayerFS the hug. The small face in the header is the logo.
 
 ## Files
 
+- `AGENTS.md`: the rules for anyone working on the site, a checklist, and the author's decisions so far.
 - `index.html`, `topics/`: hand-written pages.
 - `papers/`, `notes/`: built pages, with their figures.
 - `styles.css`, `tokens.css`: the layout and design tokens.
 - `assets/zen.js`: the Music button in the header and the music itself, which is made in the browser (a drone, slow bell notes, a singing bowl) rather than played from a file. Every page loads it. It stays silent until the button is pressed, and the choice lasts for the visit.
-- `assets/peek.js`: opens a linked note in a side panel. Every published article loads it; a page with a movable picture also loads that picture's own script (see `notes/lagrange-multipliers/assets/walk.js` for the pattern, and the `.live` styles in `styles.css`; the GAN page has two, `duel.js` built from HTML and small SVGs, and `run.js`, a computed plot whose two switches rerun it with another start or loss; its second plain picture, `stall.svg`, sits in the same paragraph so the script replaces both).
+- `assets/peek.js`: opens a linked note in a side panel. Every published article loads it; a page with a movable picture also loads that picture's own script (see `notes/lagrange-multipliers/assets/walk.js` for the pattern, and the `.live` styles in `styles.css`; the VAE page has `hourglass.js`, one SVG with a row of buttons for its six pairs, and the GAN page has two: `duel.js`, built from HTML and small SVGs with the same blocky characters, and `run.js`, a computed plot whose two switches rerun it with another start or loss; its second plain picture, `stall.svg`, sits in the same paragraph so the script replaces both).
 - `assets/proof.js`: the reading aids for proofs in steps. The build adds it to pages that have one.
 - `assets/katex/`, `assets/fonts/`: math and text fonts, hosted locally with their licenses.
 - `tools/build.mjs`, `tools/dev.mjs`, `tools/pages.json`: the build, the dev server, and the list of published pages.
-- `tools/figures/`: the scripts that drew the notes' static pictures, one per note, named after the note. The plotted ones share `plot.py`. Each takes the wiki note's `assets/` folder as its argument. `python3 tools/figures/lagrange-multipliers.py ../find-peace-in-math/notes/lagrange-multipliers/assets` redraws that note's four SVGs.
+- `tools/figures/`: the scripts that drew the notes' static pictures, one per note, named after the note. The plotted ones share `plot.py`, and the opening pictures with characters share `characters.py`. Each takes the wiki note's `assets/` folder as its argument. `python3 tools/figures/lagrange-multipliers.py ../find-peace-in-math/notes/lagrange-multipliers/assets` redraws that note's four SVGs.
 - `archive/landing-v1/`: the earlier preview, kept for reference.
+- `archive/hourglass-v1/`: a checkpoint of the VAE page and its opening figure, from before the shapes went through the encoder one at a time. Its README says how to go back.
+- `archive/relay-v1/`: the first opening figure of the VAE page, two characters passing a note.
 - `archive/thoughts-v1/`: the removed thought editor and "edit in Typora" buttons, with the build, dev server and styles as they were with them.

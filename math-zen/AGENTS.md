@@ -1,6 +1,6 @@
 # Math Zen: guide for agents
 
-Math Zen (mathzen.me) is a calm site of paper readings and math notes. One person writes it, for learners who want the mathematics behind AI papers shown in full.
+Math Zen (mathzen.me) is a calm site of paper readings and notes in four corners: Deep Learning, Algorithms & Data Structures, Databases, and LayerFS. One person writes it, for learners who want the ideas behind AI, algorithms and systems shown in full, with the math where it matters. It is no longer a math-only site.
 
 This file is the map and the rules. How things are done is in [README.md](README.md).
 
@@ -9,7 +9,7 @@ This file is the map and the rules. How things are done is in [README.md](README
 - `math-zen/` (this folder): the site. Plain static files, plus `tools/` that build the paper and note pages.
 - `../find-peace-in-math/`: the wiki. Every paper and note is one Markdown file there, `papers/<name>/index.md` or `notes/<name>/index.md`, with its pictures in `assets/` beside it. The site's pages are built from these files.
 
-Neither folder is under version control. Nothing you overwrite or delete can be brought back, so look before you replace, and keep a copy in `archive/` when you remove a feature.
+Both folders are in the private git repository yifanxuaaa/math-zen-recovered (this checkout is `~/Ephemeral-AI-Lab/math-zen-recovered`). Commit and push after each piece of work: the original folders had no version control and were lost. Still keep a copy in `archive/` when you remove a feature.
 
 ## Commands
 
@@ -59,7 +59,16 @@ Restart dev mode after any change in `tools/`: a running server keeps the build 
 
 Newest first. Each is something the author chose or turned down.
 
+**23 November 2026**
+- The site is no longer math only. Four corners on the main page, two by two: Deep Learning (everything that existed: math & statistics, machine learning, neural networks, language models, reinforcement learning, generative models), Algorithms & Data Structures, Databases, LayerFS. Turned down: eight separate topic tiles.
+- The name Math Zen and mathzen.me stay. The hero now reads "Find your calm. Follow the idea."
+- The three new corners start as placeholder pages with a "Still to write" list. No pages are written for them until the author picks the first one.
+- The wiki keeps its six subject folders; a subject belongs to a corner through `CORNERS`/`TOPICS` in `tools/build.mjs`. The old Math & Statistics and Generative Models topic pages are in `archive/topics-v1/`.
+- Both folders were deleted between 5 and 16 November and rebuilt from the Codex and Claude session logs; they now live in the private repository yifanxuaaa/math-zen-recovered. See `../RECOVERY.md`.
+
 **14 October 2026**
+- Opening figure of the VAE page: the network as an hourglass (encoder, bottleneck, decoder), with the bottleneck drawn as a map around the standard normal distribution, and triangles, rectangles and circles going in as six pairs that come out combined (same kind, different kinds, in turn), and last all three together. The encoder and decoder characters have different colours. The shapes of a case go through the encoder one after the other, because an encoder takes one picture at a time, and the spot in the middle is said to be taken by hand (the version before this is in `archive/hourglass-v1/`). The three coloured regions follow the author's own β-VAE sketches. Turned down: two characters passing a note (kept in `archive/relay-v1/`). An opening may show the architecture when that is the author's mental model; the characters then stand inside it.
+- Auto-Encoding Variational Bayes rewritten in the paper layout. There was no recap from the author for this paper, and they asked for "What I think" to be made up: its first and third paragraphs are not the author's words yet. Its middle paragraph is their own notebook text.
 - Status tags: Planned, Draft, Complete, and "Formula only" for a note that is just its formula. Set by the author.
 - A page's tags are the author's own words (GAN: Adversarial, Minimax game, Deep fake). Turned down: tags worked out by the build (Proofs, Interactive, Code) and an invented vocabulary of verdicts (God-tier, Relic and so on).
 - Removed: the "Still to recheck" box, the thought editor and "edit in Typora" buttons on headings, and the "Notebook entry" link under titles. The recheck list stays in the wiki file only.

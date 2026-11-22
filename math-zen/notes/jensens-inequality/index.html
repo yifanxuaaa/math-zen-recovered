@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f1">
+    <meta name="description" content="Note on Math Zen: Jensen's Inequality.">
+    <title>Jensen's Inequality — Math Zen</title>
+    <link rel="icon" href="../../assets/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+    <link rel="preload" href="../../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+    <link rel="stylesheet" href="../../styles.css">
+    <script src="../../assets/peek.js" defer></script>
+    <script src="../../assets/zen.js" defer></script>
+  </head>
+  <body class="math">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="brand" href="../../" aria-label="Math Zen home">
+        <img class="brand-mark" src="../../assets/avatar.png" alt="" width="40" height="40">
+        <span>Math Zen<span class="brand-dot">.</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="../../#topics" aria-current="true">Topics</a>
+        <a href="../../#about">About</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <nav class="crumbs container" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../topics/deep-learning/">Deep Learning</a><span aria-hidden="true">/</span><span aria-current="page">Jensen's Inequality</span></nav>
+
+      <header class="paper-hero container">
+        <div>
+          <p class="eyebrow">Note</p>
+          <h1>Jensen's Inequality</h1>
+          <p class="page-tags"><span class="tag tag-formula">Formula only</span></p>
+          <p class="paper-meta"><span>Deep Learning</span><a href="https://github.com/yifanxuaaa/ai-study-note/blob/cbec2c6634bbab56d94af7a3fae70121d02c1f50/note.md#L194-L208" target="_blank" rel="noopener noreferrer">Notebook entry <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>
+          
+        </div>
+        <!-- This page's one mascot gesture. -->
+        <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
+      </header>
+
+      <div class="note-layout container">
+        <article class="prose">
+          <p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>≥</mo><mi>f</mi><mo stretchy="false">(</mo><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>x</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[f(x)] \geq f(\mathbb{E}[x])
+          </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathbb">E</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathbb">E</span><span class="mopen">[</span><span class="mord mathnormal">x</span><span class="mclose">])</span></span></span></span></span></p>
+          <h2 id="where-it-is-used">Where it is used</h2>
+          <ul class="rows">
+            <li><a class="row-title" href="../../papers/auto-encoding-variational-bayes/#uses-jensens-inequality">Auto-Encoding Variational Bayes</a><span class="row-meta">Paper · in Why it works › Evidence lower bound (ELBO)</span></li>
+            <li><a class="row-title" href="../../notes/kl-divergence/#uses-jensens-inequality">Kullback–Leibler Divergence</a><span class="row-meta">Note · in Why it is never negative</span></li>
+          </ul>
+          <aside class="recheck" aria-labelledby="recheck">
+            <h2 id="recheck">Still to recheck</h2>
+            <ul>
+            <li>The source contains only the inequality. Add convexity and integrability conditions before using it as a general statement.</li>
+            </ul>
+          </aside>
+        </article>
+      </div>
+
+      <section class="paper-after container">
+        <p class="paper-path">Part of the reading path <strong>Understanding VAE and Related Generative Models</strong>, step 2 of 6.</p>
+        <a class="back" href="../../topics/deep-learning/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All of Deep Learning</a>
+      </section>
+    </main>
+
+    <footer class="site-footer container">
+      <a class="footer-brand" href="../../">Math Zen<span class="brand-dot">.</span></a>
+      <p>Made for the joy of figuring it out.</p>
+      <div class="footer-links"><span>mathzen.me</span><a href="https://github.com/yifanxuaaa/ai-study-note" target="_blank" rel="noopener noreferrer">Original notes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+    </footer>
+  </body>
+</html>

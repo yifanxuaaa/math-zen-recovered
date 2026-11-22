@@ -44,7 +44,7 @@ $$
 <!-- Then what it is for: the question it answers or the problem it solves. -->
 
 <a id="main-fact"></a>
-**The main fact.** The property or formula that other pages will use, stated so that it can be linked to.
+**Main fact:** the property or formula that other pages will use, stated so that it can be linked to. The words before the colon are how it is listed.
 
 $$
 \text{the central formula}

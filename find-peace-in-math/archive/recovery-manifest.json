@@ -1,0 +1,1664 @@
+{
+  "source_repository": "https://github.com/yifanxuaaa/ai-study-note",
+  "source_commit": "cbec2c6634bbab56d94af7a3fae70121d02c1f50",
+  "counts": {
+    "paper_readings": 12,
+    "standalone_notes": 23,
+    "topic_indexes": 6,
+    "reading_series": 3,
+    "archived_files": 155
+  },
+  "source_files": [
+    {
+      "path": ".gitignore",
+      "bytes": 10,
+      "git_blob": "e43b0f988953ae3a84b00331d0ccf5f7d51cb3cf",
+      "sha256": "cf237c7aff44efbe6e502e645c3e06da03a69d7bdeb43392108ef3348143417e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 16,
+      "git_blob": "5fa6560cc7f72a8f1ff2c9683a90bfe7a27dda9e",
+      "sha256": "5cbd0a1b81d9e7a5a8468c4d90af135ceabc3a03e3bb1c37b89357d6cc2aeec8"
+    },
+    {
+      "path": "_config.yml",
+      "bytes": 145,
+      "git_blob": "7f7d8f6419458309fec4dc43d0e2788d50486e28",
+      "sha256": "49b79342df57125137c4218dd9ab0d4b2d8451c36984ba8f81308ef9f2860320"
+    },
+    {
+      "path": "assets/1738948191244.png",
+      "bytes": 100371,
+      "git_blob": "cd786d17483c614c67e36ddfb6dde2ee71e7f8ab",
+      "sha256": "6717627fd8adf4c49a4f5f2842f5c7c438657a4d3f1b614a99c1b74efc43c24a"
+    },
+    {
+      "path": "assets/beta-vae-large-beta-with-constant.png",
+      "bytes": 123193,
+      "git_blob": "67880fa4372ae0dd4adaf3e02d002bf3d8124f40",
+      "sha256": "c68939e20f8090582c80671979feaf909a1d89546fd012025f744fdc4874e25a"
+    },
+    {
+      "path": "assets/beta-vae-large-beta.png",
+      "bytes": 68738,
+      "git_blob": "938412d8ead46d7dfb338c7aa73eb05b5abdf709",
+      "sha256": "f700e1d616854bc0448ffde315ad7240112a69ba71457ec6c4d426be00d16f96"
+    },
+    {
+      "path": "assets/beta-vae-latent-traversal.png",
+      "bytes": 99399,
+      "git_blob": "97d7b107dd9b14430ac6600584c1731a71bcaea9",
+      "sha256": "09bc7ce338ebb247de6e6b19ba3c30ca7f9774bb805b8fee884a82fa99d28e93"
+    },
+    {
+      "path": "assets/beta-vae-small-beta.png",
+      "bytes": 61742,
+      "git_blob": "e45c775363506b2563de5e79628391ee266a473e",
+      "sha256": "f02120b8065f79c1c3649c0330b83eb4ba7099e2c456e7ff0a89466a9169142b"
+    },
+    {
+      "path": "assets/feature-map.png",
+      "bytes": 109770,
+      "git_blob": "f8321937b3401922e5a0240d956676177a2679fa",
+      "sha256": "c993393a5a0e9bb43a7dc56fcc7c0b0b08f5e281dec57f28e2d3703664942276"
+    },
+    {
+      "path": "assets/gan.png",
+      "bytes": 265594,
+      "git_blob": "495fa5b5f43f5aa05c2d582b9208a6b44f5ea785",
+      "sha256": "44e019b9900ec01d88e1a30f57723d83d94b1ddc43e544b4a8172a8ed15efb2c"
+    },
+    {
+      "path": "assets/gradient-explanation-level-curve.png",
+      "bytes": 76197,
+      "git_blob": "c5a0a5fb064ce79af835888baaf31113c2cbf78a",
+      "sha256": "d48b37ba3cb007bb6cbe29704a9b47a619efc425d7a2f89687d7962f729c74e5"
+    },
+    {
+      "path": "assets/image-20250208124130344.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "assets/image-20250208124206828.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "assets/kernel.png",
+      "bytes": 729556,
+      "git_blob": "ffacdc22f2cf5a10bca21d6c5a0908bfe86ad6f4",
+      "sha256": "9018bf495e594719cb3e783b36d65b176bb90fb024fd58d3ed16d291eb9ab009"
+    },
+    {
+      "path": "assets/made-fully-connected.png",
+      "bytes": 79202,
+      "git_blob": "2faab074c79f421cf32f803570951a08b2238981",
+      "sha256": "a104b0955865b4e60dcdadba5a3253310eb662db3bef2f6fd3afad6aabe7e151"
+    },
+    {
+      "path": "assets/made.png",
+      "bytes": 82356,
+      "git_blob": "9929f3623289b261cb639f94120ce993b4684e6d",
+      "sha256": "469043c2f01a1ac04389d879c63b24fccbfbdfcc001088cf01c525b8fa65ae0b"
+    },
+    {
+      "path": "assets/math-eigenvalue-diverge.png",
+      "bytes": 36790,
+      "git_blob": "83e272813013182c163580f42239c4443605b84b",
+      "sha256": "b70f916371735f2ac762b553b2a3638ab2b8df61ef0d89fb00ec2ede56850ff1"
+    },
+    {
+      "path": "assets/math-eigenvalue-shrink.png",
+      "bytes": 39254,
+      "git_blob": "92f5f25ed43254d1b35c723dacdd7c76c1b4b400",
+      "sha256": "d6959b2731b15895ba11e31f3c4f6aee41407be1b0c7c7e6be9d1fa25822673a"
+    },
+    {
+      "path": "assets/math-steepest-gradient-descent.png",
+      "bytes": 127599,
+      "git_blob": "8152636c89ce63065b14e0c53375b25ea464d48b",
+      "sha256": "339c58cbf75d2f92d4c8fbfe9ad908ddcf207710f4f02309a21a49a7cd73153f"
+    },
+    {
+      "path": "assets/original-vae-latent-traversal.png",
+      "bytes": 82048,
+      "git_blob": "2f947c4fae46747d85c431d6db6dc86b231251c8",
+      "sha256": "fdce46370db171183f6c010291a02b69b027fb0188a7aa2b8c1e73ac2838c08f"
+    },
+    {
+      "path": "assets/original-vs-stn.png",
+      "bytes": 405285,
+      "git_blob": "4347db963da79fc5bcd55d5fffda1290f56dd7fe",
+      "sha256": "b156d3f332cb3090a1bd9abc25d2ae208489508617ec7ebb9689a368db3e8277"
+    },
+    {
+      "path": "assets/resnet-architecture.png",
+      "bytes": 163106,
+      "git_blob": "74baffb39b1dcf6efee1fb3779e792f48b0094ee",
+      "sha256": "fbc1a444d472f1387138823bc8a10ac9875472b9df5b5356a502879b05f8b486"
+    },
+    {
+      "path": "assets/resnet-residual-block.png",
+      "bytes": 15672,
+      "git_blob": "82d1f1734ab74fa429411841778d70c99a37544c",
+      "sha256": "870910c138665d50c140927ce25805c23a1f7ed710672daa92aab672977185a9"
+    },
+    {
+      "path": "assets/resnet-shallow-deepnetwork-comparison.png",
+      "bytes": 44229,
+      "git_blob": "31b6229b3fd6ff4374b19cef4245511cce66fccc",
+      "sha256": "420d58aed3ff0f8a429a5f9e03857fbbbb66bfe59fc2a7ef65262294853e8d68"
+    },
+    {
+      "path": "assets/spatial-transformer-network.png",
+      "bytes": 69129,
+      "git_blob": "7667070148b143431c08c1956a98f845344aeed5",
+      "sha256": "201cef8b7d71a09b29d625de48624de83090ea2ba551329078c3219d2ff25ab7"
+    },
+    {
+      "path": "assets/vae.png",
+      "bytes": 24155,
+      "git_blob": "f41cd9166e33accfe4b5c2dc16f38e5b31c86b60",
+      "sha256": "9d12e68e21e618f2c44b2d264b29901dac13cd67de2ab131b90d41e447eb2d10"
+    },
+    {
+      "path": "cover/cover-day-10.png",
+      "bytes": 942966,
+      "git_blob": "03fbf2675e7b887e63f4e4f335e4208ac1d6715e",
+      "sha256": "fc4f6564df95ad74ee266325a444e7e66f4202f22c13a0b1d4f0dd8fd77da65d"
+    },
+    {
+      "path": "cover/cover-day-11.png",
+      "bytes": 940296,
+      "git_blob": "fbeb7b2175d846891468057c60ba141153f45c19",
+      "sha256": "45d652961b3594a6b65598f02646bff7371d95bac759bbac46d5860e5e472daf"
+    },
+    {
+      "path": "cover/cover-day-12.png",
+      "bytes": 942451,
+      "git_blob": "8cb8aa039f6593f915dc0665851987d3e18c24f7",
+      "sha256": "16ff7d8f34090bc8aa7a1869c371fac42b815cdf61a96ca066e8b168db22b073"
+    },
+    {
+      "path": "cover/cover-day-13.png",
+      "bytes": 943042,
+      "git_blob": "b44bcb470f4f5687f52ffce256aa9d3341af1d1c",
+      "sha256": "fbe00825ab623d1f1565058919de0a1c9f7a3e675a9950054255b26d174b0dc2"
+    },
+    {
+      "path": "cover/cover-day-14.png",
+      "bytes": 941334,
+      "git_blob": "320e9e5a70d6d4b9cc5ab4d77d4f4af773ac6388",
+      "sha256": "03831ce7f7efbec10d496fdc24c2cba6a01a6afa0f6b91379a14e423359bd700"
+    },
+    {
+      "path": "cover/cover-day-15-16.png",
+      "bytes": 943630,
+      "git_blob": "07e85f178031d7e4645517f2fb4aa0bb99c2bed6",
+      "sha256": "2c6c5f367e8ba2613fc8dc08d2eab1ffb26405e64651b4bf376f665af2219ae2"
+    },
+    {
+      "path": "cover/cover-day-17.png",
+      "bytes": 941663,
+      "git_blob": "a663ed15a49379945bdf3a551d2f85785c7ca2b5",
+      "sha256": "c42108c89f6869d24229fd374d6f35df3c72c2bacea1eb45a217439dcfb839bd"
+    },
+    {
+      "path": "cover/cover-day-18.png",
+      "bytes": 943580,
+      "git_blob": "931c6abfa9774a145743d6391ae5f19e887abf8c",
+      "sha256": "9ec5620bc0c97f0beaab23b959f1437e3db91430aae3909c35484513756bd961"
+    },
+    {
+      "path": "cover/cover-day-19.png",
+      "bytes": 943328,
+      "git_blob": "934cfbd0c8f5659290f7a423402976ed8d31025b",
+      "sha256": "e0c1005b03e86ab0489c5004c48275b886cc4f7f2c92de96e5be83b53ed6e5de"
+    },
+    {
+      "path": "cover/cover-day-20.png",
+      "bytes": 944028,
+      "git_blob": "77c729646814d21b91100374e63bade3fd67b296",
+      "sha256": "c4ff69d1dcc7284abacbfd15f19ab32eb7467ddcb745fa6f23ed025752f4496f"
+    },
+    {
+      "path": "cover/cover-day-21.png",
+      "bytes": 944095,
+      "git_blob": "b9a92913e22c9d7fa225c2ca4a1c569347158083",
+      "sha256": "7f434edf28a0545ff8f24790d8a44107be1be21d3cf00e625efb8a21e153e988"
+    },
+    {
+      "path": "cover/cover-day-23.png",
+      "bytes": 941710,
+      "git_blob": "dc5c7fde1234e5610734a25b23b5b26f82e103a7",
+      "sha256": "7d64f5f71a9b039de18a747aab7a406973f1a57751e84282b3da0448853e2b85"
+    },
+    {
+      "path": "cover/cover-day-24-25.png",
+      "bytes": 941381,
+      "git_blob": "19fdb8e4fe1e60b62d2dc207975878b90fbe4be9",
+      "sha256": "76aa0736460afdef54ccef9ba59e24ae528cced0ba1eade382f48a89f14c92ea"
+    },
+    {
+      "path": "cover/cover-day-26.png",
+      "bytes": 942224,
+      "git_blob": "8386d4db1bf047d97223c66e1a9e32dff5441574",
+      "sha256": "151123d13662bf7ecc2d2435a061960cf9981822ebf177fbcf5683d6b1ae0a8c"
+    },
+    {
+      "path": "cover/cover-day-30.png",
+      "bytes": 942395,
+      "git_blob": "7362ba6510159f2a7e9bc5e3668a1f9235542dd0",
+      "sha256": "ca5f20901cf32305f7e64ac6b0ad175f333759a2d313ca387410ea1d0a37e08c"
+    },
+    {
+      "path": "cover/cover-day-31-32.png",
+      "bytes": 941102,
+      "git_blob": "8008c940f4a07f0362609d281a1e204731f0af1a",
+      "sha256": "aa53932c9d280eb16c1a30abc90b7d5e2f74616d0f9eacb0f0013bc2497a12a4"
+    },
+    {
+      "path": "cover/cover-day-33-35.png",
+      "bytes": 940968,
+      "git_blob": "29184777ede6b5d16e486342cd8515551ff90917",
+      "sha256": "82f92d57bfc497f0fbcb3a3fc48d9c3d36f9a0d1a7beb25846b9e83e4fcc22b6"
+    },
+    {
+      "path": "cover/cover-day-36-37.png",
+      "bytes": 944149,
+      "git_blob": "3d79b958e1342c33afce7d3e774ff11c0831bfb1",
+      "sha256": "e9380da48989d161f91356c27bde824f7d81272d65d070e52f2f421e3d58dc0e"
+    },
+    {
+      "path": "cover/cover-day-38-40.png",
+      "bytes": 945027,
+      "git_blob": "24680c422c8323ec816f5f808f7cc10dceb37ec8",
+      "sha256": "b52e3e273348dc639f879ac658688e49f16a04e9b4ff3d740c2eafdc5e538a47"
+    },
+    {
+      "path": "cover/cover-day-4.png",
+      "bytes": 941201,
+      "git_blob": "2d50c9ef1fa43afaf003446bbe2785771322e909",
+      "sha256": "6b1b49b0c3daf3be92717fb2381f2f27e77aac968067a3d410a22461701f3eef"
+    },
+    {
+      "path": "cover/cover-day-41.png",
+      "bytes": 938394,
+      "git_blob": "5b3726bf2c0f403955efb24299044ef536af6203",
+      "sha256": "7a625fd68535d0fe11ddb94da76d1ac4f0bc52c9444b5ee787f3247444890995"
+    },
+    {
+      "path": "cover/cover-day-42.png",
+      "bytes": 940203,
+      "git_blob": "f452a7c92afad967a53c29c76729be7aa8e35629",
+      "sha256": "db19479738b80efcc2de3089bd7420691e631e36d88a06d7c63c01e41e80131c"
+    },
+    {
+      "path": "cover/cover-day-5.png",
+      "bytes": 942350,
+      "git_blob": "45a0fd0baa520f2cbb063cc639cd2b4f9c147f59",
+      "sha256": "58ea7447fb48c71fbcc78b8f91716541de8c746d2a9a5a707393380cebd98c29"
+    },
+    {
+      "path": "cover/cover-day-6.png",
+      "bytes": 942968,
+      "git_blob": "e2a910623c5e1d59c7fa519e736e31bc23403d4e",
+      "sha256": "b4682bc7c2ad643791adaca49308e59f084efec9b8e230b992bc6e530edcd919"
+    },
+    {
+      "path": "cover/cover-day-8.png",
+      "bytes": 943175,
+      "git_blob": "e12548849b0778997e4d32a84db79a5e5beb3d00",
+      "sha256": "1ecc4dfebb3db5732eca5b9f473a31d076c9e665d84a835aef0bb1e45ca01d77"
+    },
+    {
+      "path": "cover/cover-day-9.png",
+      "bytes": 942941,
+      "git_blob": "8060b6a65b98397078806c995239a86edd2c88c8",
+      "sha256": "44e7523d2f01850c5ba751b4e719c40d4ab223e48092ab6f894763ba3921099d"
+    },
+    {
+      "path": "cover/day-27-29.png",
+      "bytes": 943064,
+      "git_blob": "e6f308c4a0cc4641d3316a668d7fa689fbe7a17e",
+      "sha256": "152ba83dd2a9017deb3ad11b8ca3a91baa9c65c32d7542a704fd3095afd464de"
+    },
+    {
+      "path": "math.md",
+      "bytes": 22617,
+      "git_blob": "9ed54df8887f09865ceddaeb290cc6323f659b6f",
+      "sha256": "9e6e5fbb5a14125dfc556627d9c25e8283d83a99f2d576b7232d627e6952cf44"
+    },
+    {
+      "path": "note.md",
+      "bytes": 11862,
+      "git_blob": "133e894773bb0f910b810d3c9eb27cdc2d49a8e0",
+      "sha256": "ea88f3a370638c61bd0c713f24144d53cdd8aef20ab5a329cf8a71c4e6f661d7"
+    },
+    {
+      "path": "paper.md",
+      "bytes": 2313,
+      "git_blob": "9e16d8952507c2d3619b126cf3a6eacd3ae377e4",
+      "sha256": "09e54e89678cb01283b5a295d529d992763a1b67d2e0566471decc055b6aa79a"
+    },
+    {
+      "path": "paper.pdf",
+      "bytes": 1036007,
+      "git_blob": "98d19f63c7c77ca4b6027fcd23b5835f54f2b623",
+      "sha256": "71035c12851884d7a6a4203390bc8eeb276d633788e62273991417c262a65d7b"
+    },
+    {
+      "path": "papers/Attention/assets/positional_encoding.png",
+      "bytes": 2292108,
+      "git_blob": "5d5537dafc16e8869297791fed26846f3ab57c36",
+      "sha256": "acc408c204506fe13f9e675b641b6d7a6a62ec5688fa9794545a414e52df8b18"
+    },
+    {
+      "path": "papers/Attention/attention-paper.md",
+      "bytes": 7091,
+      "git_blob": "00ce92b11a0f806837fd4e0e7f385f452c0e24b1",
+      "sha256": "6c05d0d5918ff4f71cdb63296bcaa361ad220ad4f3c733878608c0d59b78f2fd"
+    },
+    {
+      "path": "papers/Attention/attention.pdf",
+      "bytes": 444482,
+      "git_blob": "18beaa162adcbc45397991cdb646735e4bdc55aa",
+      "sha256": "84801c8410da51b449d379d2fa4939a416123f2c93991077a680f863026022a7"
+    },
+    {
+      "path": "papers/Attention/transformer.pdf",
+      "bytes": 2365190,
+      "git_blob": "47cff20b755e0cf158db1df567b90108f208ad8f",
+      "sha256": "7ea4e639e93acca095ee461df88ebed2325a2562388ba38b4c576766686281cc"
+    },
+    {
+      "path": "papers/convolutional-neural-network/Res-Net.pdf",
+      "bytes": 819383,
+      "git_blob": "4b29933825685003bebd6ccf14d55869dca85806",
+      "sha256": "1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/1738948191244.png",
+      "bytes": 100371,
+      "git_blob": "cd786d17483c614c67e36ddfb6dde2ee71e7f8ab",
+      "sha256": "6717627fd8adf4c49a4f5f2842f5c7c438657a4d3f1b614a99c1b74efc43c24a"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/beta-vae-large-beta-with-constant.png",
+      "bytes": 123193,
+      "git_blob": "67880fa4372ae0dd4adaf3e02d002bf3d8124f40",
+      "sha256": "c68939e20f8090582c80671979feaf909a1d89546fd012025f744fdc4874e25a"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/beta-vae-large-beta.png",
+      "bytes": 68738,
+      "git_blob": "938412d8ead46d7dfb338c7aa73eb05b5abdf709",
+      "sha256": "f700e1d616854bc0448ffde315ad7240112a69ba71457ec6c4d426be00d16f96"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/beta-vae-latent-traversal.png",
+      "bytes": 99399,
+      "git_blob": "97d7b107dd9b14430ac6600584c1731a71bcaea9",
+      "sha256": "09bc7ce338ebb247de6e6b19ba3c30ca7f9774bb805b8fee884a82fa99d28e93"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/beta-vae-small-beta.png",
+      "bytes": 61742,
+      "git_blob": "e45c775363506b2563de5e79628391ee266a473e",
+      "sha256": "f02120b8065f79c1c3649c0330b83eb4ba7099e2c456e7ff0a89466a9169142b"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/feature-map.png",
+      "bytes": 109770,
+      "git_blob": "f8321937b3401922e5a0240d956676177a2679fa",
+      "sha256": "c993393a5a0e9bb43a7dc56fcc7c0b0b08f5e281dec57f28e2d3703664942276"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/gan.png",
+      "bytes": 265594,
+      "git_blob": "495fa5b5f43f5aa05c2d582b9208a6b44f5ea785",
+      "sha256": "44e019b9900ec01d88e1a30f57723d83d94b1ddc43e544b4a8172a8ed15efb2c"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/gradient-explanation-level-curve.png",
+      "bytes": 76197,
+      "git_blob": "c5a0a5fb064ce79af835888baaf31113c2cbf78a",
+      "sha256": "d48b37ba3cb007bb6cbe29704a9b47a619efc425d7a2f89687d7962f729c74e5"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/image-20250208124130344.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/image-20250208124206828.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/kernel.png",
+      "bytes": 729556,
+      "git_blob": "ffacdc22f2cf5a10bca21d6c5a0908bfe86ad6f4",
+      "sha256": "9018bf495e594719cb3e783b36d65b176bb90fb024fd58d3ed16d291eb9ab009"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/made-fully-connected.png",
+      "bytes": 79202,
+      "git_blob": "2faab074c79f421cf32f803570951a08b2238981",
+      "sha256": "a104b0955865b4e60dcdadba5a3253310eb662db3bef2f6fd3afad6aabe7e151"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/made.png",
+      "bytes": 82356,
+      "git_blob": "9929f3623289b261cb639f94120ce993b4684e6d",
+      "sha256": "469043c2f01a1ac04389d879c63b24fccbfbdfcc001088cf01c525b8fa65ae0b"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/math-eigenvalue-diverge.png",
+      "bytes": 36790,
+      "git_blob": "83e272813013182c163580f42239c4443605b84b",
+      "sha256": "b70f916371735f2ac762b553b2a3638ab2b8df61ef0d89fb00ec2ede56850ff1"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/math-eigenvalue-shrink.png",
+      "bytes": 39254,
+      "git_blob": "92f5f25ed43254d1b35c723dacdd7c76c1b4b400",
+      "sha256": "d6959b2731b15895ba11e31f3c4f6aee41407be1b0c7c7e6be9d1fa25822673a"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/math-steepest-gradient-descent.png",
+      "bytes": 127599,
+      "git_blob": "8152636c89ce63065b14e0c53375b25ea464d48b",
+      "sha256": "339c58cbf75d2f92d4c8fbfe9ad908ddcf207710f4f02309a21a49a7cd73153f"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/original-vae-latent-traversal.png",
+      "bytes": 82048,
+      "git_blob": "2f947c4fae46747d85c431d6db6dc86b231251c8",
+      "sha256": "fdce46370db171183f6c010291a02b69b027fb0188a7aa2b8c1e73ac2838c08f"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/original-vs-stn.png",
+      "bytes": 405285,
+      "git_blob": "4347db963da79fc5bcd55d5fffda1290f56dd7fe",
+      "sha256": "b156d3f332cb3090a1bd9abc25d2ae208489508617ec7ebb9689a368db3e8277"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/resnet-architecture.png",
+      "bytes": 163106,
+      "git_blob": "74baffb39b1dcf6efee1fb3779e792f48b0094ee",
+      "sha256": "fbc1a444d472f1387138823bc8a10ac9875472b9df5b5356a502879b05f8b486"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/resnet-residual-block.png",
+      "bytes": 15672,
+      "git_blob": "82d1f1734ab74fa429411841778d70c99a37544c",
+      "sha256": "870910c138665d50c140927ce25805c23a1f7ed710672daa92aab672977185a9"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/resnet-shallow-deepnetwork-comparison.png",
+      "bytes": 44229,
+      "git_blob": "31b6229b3fd6ff4374b19cef4245511cce66fccc",
+      "sha256": "420d58aed3ff0f8a429a5f9e03857fbbbb66bfe59fc2a7ef65262294853e8d68"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/spatial-transformer-network.png",
+      "bytes": 69129,
+      "git_blob": "7667070148b143431c08c1956a98f845344aeed5",
+      "sha256": "201cef8b7d71a09b29d625de48624de83090ea2ba551329078c3219d2ff25ab7"
+    },
+    {
+      "path": "papers/convolutional-neural-network/assets/vae.png",
+      "bytes": 24155,
+      "git_blob": "f41cd9166e33accfe4b5c2dc16f38e5b31c86b60",
+      "sha256": "9d12e68e21e618f2c44b2d264b29901dac13cd67de2ab131b90d41e447eb2d10"
+    },
+    {
+      "path": "papers/convolutional-neural-network/cnn-paper.md",
+      "bytes": 7894,
+      "git_blob": "cee8ffb0f4e64fac01fbc09a34e45f03b3ac3457",
+      "sha256": "0f69c1e248e2e303f6cd270c74f8363b52c1d628bb35dd79a3eecfb2a6f67006"
+    },
+    {
+      "path": "papers/convolutional-neural-network/spatial-transformer-network.pdf",
+      "bytes": 8275272,
+      "git_blob": "9b589d14c9132a6d257a8b79bdc44724f9deca14",
+      "sha256": "882fa8c7f77a06af57ab57c18dd19856ec0846e3575560685f22e3f6cd307511"
+    },
+    {
+      "path": "papers/generative/Auto-Encoding Variational Bayes.pdf",
+      "bytes": 3926758,
+      "git_blob": "a026d4dee8e68ac786debd98597182a83f82492d",
+      "sha256": "bdcb63b79ed88f64f8ee2d43a721930d01dde5441a4dba20ecaa2342b34e017c"
+    },
+    {
+      "path": "papers/generative/Beta-VAE.pdf",
+      "bytes": 34528462,
+      "git_blob": "b20e0f20ed1da83e48e22d6afb74e6a3cfc8c8ce",
+      "sha256": "037ad2ae314124bccea0835df46809e38278558a314cf4930057968f6f066096"
+    },
+    {
+      "path": "papers/generative/Generative Adversarial Nets.pdf",
+      "bytes": 530482,
+      "git_blob": "ee3c78033d9fa81dc82c56c62c1cf31da99c6bbb",
+      "sha256": "ff5819e3a7b713c3bd3107b7de3d51fe0a347aa5d8444f0efdcf2345ef0a8b63"
+    },
+    {
+      "path": "papers/generative/IAF-Improved Variational Inference with Inverse Autoregressive Flow.pdf",
+      "bytes": 1454651,
+      "git_blob": "791d1e2decd1e677b5889a0cc0b77a2b1bc32dfe",
+      "sha256": "abb37a1c51d0cca2d5a149f5c1f458a591feabcda1ac338f1bf47584d18717da"
+    },
+    {
+      "path": "papers/generative/MADE-Masked-Autoencoder-For-Distribution-Estimation.pdf",
+      "bytes": 489445,
+      "git_blob": "541df81d6a772821b715316297929c9eba0d590e",
+      "sha256": "cca7200465484c57ad8dc49665f66add50259aae923c4363de88c89a6585db3a"
+    },
+    {
+      "path": "papers/generative/Understanding disentangling in β-VAE.pdf",
+      "bytes": 1758455,
+      "git_blob": "37e9a540871184d2d880dd35b72f4916e137449b",
+      "sha256": "1172b97c557eaad6c70a7e44a790883bccef48fa0034ef085ec4c0fc8668d712"
+    },
+    {
+      "path": "papers/generative/assets/1738948191244.png",
+      "bytes": 100371,
+      "git_blob": "cd786d17483c614c67e36ddfb6dde2ee71e7f8ab",
+      "sha256": "6717627fd8adf4c49a4f5f2842f5c7c438657a4d3f1b614a99c1b74efc43c24a"
+    },
+    {
+      "path": "papers/generative/assets/beta-vae-large-beta-with-constant.png",
+      "bytes": 123193,
+      "git_blob": "67880fa4372ae0dd4adaf3e02d002bf3d8124f40",
+      "sha256": "c68939e20f8090582c80671979feaf909a1d89546fd012025f744fdc4874e25a"
+    },
+    {
+      "path": "papers/generative/assets/beta-vae-large-beta.png",
+      "bytes": 68738,
+      "git_blob": "938412d8ead46d7dfb338c7aa73eb05b5abdf709",
+      "sha256": "f700e1d616854bc0448ffde315ad7240112a69ba71457ec6c4d426be00d16f96"
+    },
+    {
+      "path": "papers/generative/assets/beta-vae-latent-traversal.png",
+      "bytes": 99399,
+      "git_blob": "97d7b107dd9b14430ac6600584c1731a71bcaea9",
+      "sha256": "09bc7ce338ebb247de6e6b19ba3c30ca7f9774bb805b8fee884a82fa99d28e93"
+    },
+    {
+      "path": "papers/generative/assets/beta-vae-small-beta.png",
+      "bytes": 61742,
+      "git_blob": "e45c775363506b2563de5e79628391ee266a473e",
+      "sha256": "f02120b8065f79c1c3649c0330b83eb4ba7099e2c456e7ff0a89466a9169142b"
+    },
+    {
+      "path": "papers/generative/assets/feature-map.png",
+      "bytes": 109770,
+      "git_blob": "f8321937b3401922e5a0240d956676177a2679fa",
+      "sha256": "c993393a5a0e9bb43a7dc56fcc7c0b0b08f5e281dec57f28e2d3703664942276"
+    },
+    {
+      "path": "papers/generative/assets/gan.png",
+      "bytes": 265594,
+      "git_blob": "495fa5b5f43f5aa05c2d582b9208a6b44f5ea785",
+      "sha256": "44e019b9900ec01d88e1a30f57723d83d94b1ddc43e544b4a8172a8ed15efb2c"
+    },
+    {
+      "path": "papers/generative/assets/gradient-explanation-level-curve.png",
+      "bytes": 76197,
+      "git_blob": "c5a0a5fb064ce79af835888baaf31113c2cbf78a",
+      "sha256": "d48b37ba3cb007bb6cbe29704a9b47a619efc425d7a2f89687d7962f729c74e5"
+    },
+    {
+      "path": "papers/generative/assets/image-20250208124130344.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "papers/generative/assets/image-20250208124206828.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "papers/generative/assets/kernel.png",
+      "bytes": 729556,
+      "git_blob": "ffacdc22f2cf5a10bca21d6c5a0908bfe86ad6f4",
+      "sha256": "9018bf495e594719cb3e783b36d65b176bb90fb024fd58d3ed16d291eb9ab009"
+    },
+    {
+      "path": "papers/generative/assets/made-fully-connected.png",
+      "bytes": 79202,
+      "git_blob": "2faab074c79f421cf32f803570951a08b2238981",
+      "sha256": "a104b0955865b4e60dcdadba5a3253310eb662db3bef2f6fd3afad6aabe7e151"
+    },
+    {
+      "path": "papers/generative/assets/made.png",
+      "bytes": 82356,
+      "git_blob": "9929f3623289b261cb639f94120ce993b4684e6d",
+      "sha256": "469043c2f01a1ac04389d879c63b24fccbfbdfcc001088cf01c525b8fa65ae0b"
+    },
+    {
+      "path": "papers/generative/assets/math-eigenvalue-diverge.png",
+      "bytes": 36790,
+      "git_blob": "83e272813013182c163580f42239c4443605b84b",
+      "sha256": "b70f916371735f2ac762b553b2a3638ab2b8df61ef0d89fb00ec2ede56850ff1"
+    },
+    {
+      "path": "papers/generative/assets/math-eigenvalue-shrink.png",
+      "bytes": 39254,
+      "git_blob": "92f5f25ed43254d1b35c723dacdd7c76c1b4b400",
+      "sha256": "d6959b2731b15895ba11e31f3c4f6aee41407be1b0c7c7e6be9d1fa25822673a"
+    },
+    {
+      "path": "papers/generative/assets/math-steepest-gradient-descent.png",
+      "bytes": 127599,
+      "git_blob": "8152636c89ce63065b14e0c53375b25ea464d48b",
+      "sha256": "339c58cbf75d2f92d4c8fbfe9ad908ddcf207710f4f02309a21a49a7cd73153f"
+    },
+    {
+      "path": "papers/generative/assets/original-vae-latent-traversal.png",
+      "bytes": 82048,
+      "git_blob": "2f947c4fae46747d85c431d6db6dc86b231251c8",
+      "sha256": "fdce46370db171183f6c010291a02b69b027fb0188a7aa2b8c1e73ac2838c08f"
+    },
+    {
+      "path": "papers/generative/assets/original-vs-stn.png",
+      "bytes": 405285,
+      "git_blob": "4347db963da79fc5bcd55d5fffda1290f56dd7fe",
+      "sha256": "b156d3f332cb3090a1bd9abc25d2ae208489508617ec7ebb9689a368db3e8277"
+    },
+    {
+      "path": "papers/generative/assets/resnet-architecture.png",
+      "bytes": 163106,
+      "git_blob": "74baffb39b1dcf6efee1fb3779e792f48b0094ee",
+      "sha256": "fbc1a444d472f1387138823bc8a10ac9875472b9df5b5356a502879b05f8b486"
+    },
+    {
+      "path": "papers/generative/assets/resnet-residual-block.png",
+      "bytes": 15672,
+      "git_blob": "82d1f1734ab74fa429411841778d70c99a37544c",
+      "sha256": "870910c138665d50c140927ce25805c23a1f7ed710672daa92aab672977185a9"
+    },
+    {
+      "path": "papers/generative/assets/resnet-shallow-deepnetwork-comparison.png",
+      "bytes": 44229,
+      "git_blob": "31b6229b3fd6ff4374b19cef4245511cce66fccc",
+      "sha256": "420d58aed3ff0f8a429a5f9e03857fbbbb66bfe59fc2a7ef65262294853e8d68"
+    },
+    {
+      "path": "papers/generative/assets/spatial-transformer-network.png",
+      "bytes": 69129,
+      "git_blob": "7667070148b143431c08c1956a98f845344aeed5",
+      "sha256": "201cef8b7d71a09b29d625de48624de83090ea2ba551329078c3219d2ff25ab7"
+    },
+    {
+      "path": "papers/generative/assets/vae.png",
+      "bytes": 24155,
+      "git_blob": "f41cd9166e33accfe4b5c2dc16f38e5b31c86b60",
+      "sha256": "9d12e68e21e618f2c44b2d264b29901dac13cd67de2ab131b90d41e447eb2d10"
+    },
+    {
+      "path": "papers/generative/generative-paper.md",
+      "bytes": 33924,
+      "git_blob": "4b8e71176c759312f0db80ae6fd943c29a3c384d",
+      "sha256": "53627f998e6a8f66e056506c69fe8b24c97d5b3414693e586b6ad10e7f0e7c51"
+    },
+    {
+      "path": "papers/generative/generative-paper.pdf",
+      "bytes": 1060950,
+      "git_blob": "e647fce94b01e5a88ffc70f6534981ff1fe3171e",
+      "sha256": "8e426bc3a022072e4c7c9a533f23a29b827c6bafa40b3a1bafae5d591781e7a9"
+    },
+    {
+      "path": "papers/generative/vae-normalizing-flows.pdf",
+      "bytes": 2901553,
+      "git_blob": "235cb766b46174d0fbd51889cc0f62015021db1c",
+      "sha256": "776e07c2b5cf56963a6c3d2d5727146baa8ac096435db17df06d9b2a3a44f70a"
+    },
+    {
+      "path": "papers/nlp/Distributed-Word-2-Vec.pdf",
+      "bytes": 111997,
+      "git_blob": "8094d15c5a05a11b6111db2dac35003dcfa0f9c4",
+      "sha256": "9ee42f08c5e6325861ea22f3ef1174345a75fb696d1b27e659301aa88c996744"
+    },
+    {
+      "path": "papers/nlp/Noise-Constractive-Estimation.pdf",
+      "bytes": 633631,
+      "git_blob": "f6ba02aee5dd44007769a28b11c2826097b2b3f9",
+      "sha256": "9f05eba5ed29ee20575bed070aaff0a1431efce5097d660c8cba2f69450dbf75"
+    },
+    {
+      "path": "papers/nlp/assets/skip-n-gram.png",
+      "bytes": 53899,
+      "git_blob": "1b73b02231f5449e2f47de0b7c4b06f9212a6eed",
+      "sha256": "9e7ab6ecfb28e4c1dfbbdcd15c43b636fdef55835fc8e52e005ff92adfc85cf9"
+    },
+    {
+      "path": "papers/nlp/nlp-paper.md",
+      "bytes": 3939,
+      "git_blob": "b9adf8feb774fb1dec8d64752d85a3e126c7d906",
+      "sha256": "33a8c8d5b13bd66f32fa1353a39a4a79fa702d9c06197f73533a5f04df679593"
+    },
+    {
+      "path": "papers/nlp/standford-cs224n/cs224n-2021-lecture01-wordvecs1.pdf",
+      "bytes": 5486749,
+      "git_blob": "16d7e147d617bb1a1558f24aa46cdbf477dae2d8",
+      "sha256": "622668e6e1ab3987c583f8d93f0e23fc3fcaad3ba25f81f1acd0f4d9e7b902dd"
+    },
+    {
+      "path": "papers/nlp/word2vec.ipynb",
+      "bytes": 24964,
+      "git_blob": "6a230bfc6297a2b4735a8b46b7d9c847cd42b822",
+      "sha256": "f4dec061cb19cd2d1daa3740d0e528f2ecf21aa9feffb730abc8b32dedd77b58"
+    },
+    {
+      "path": "papers/optimizer/Adam-Optimizer.pdf",
+      "bytes": 584641,
+      "git_blob": "ebf3aff96246fd563f4c11ebe7eeb49053b159c9",
+      "sha256": "eab9c73ae2ceda884b94830bda99312254bac4806f6c9f045cbab90721ecda31"
+    },
+    {
+      "path": "papers/optimizer/Conjugate-Gradient-Descent.pdf",
+      "bytes": 515560,
+      "git_blob": "99a26b55e7b1662cdf676960f98b78c52423f814",
+      "sha256": "368110e5592d0d3e0b62884bcfffae00eb4a1ca9f850961ca1b594c3a32313e0"
+    },
+    {
+      "path": "papers/optimizer/assets/1738948191244.png",
+      "bytes": 100371,
+      "git_blob": "cd786d17483c614c67e36ddfb6dde2ee71e7f8ab",
+      "sha256": "6717627fd8adf4c49a4f5f2842f5c7c438657a4d3f1b614a99c1b74efc43c24a"
+    },
+    {
+      "path": "papers/optimizer/assets/beta-vae-large-beta-with-constant.png",
+      "bytes": 123193,
+      "git_blob": "67880fa4372ae0dd4adaf3e02d002bf3d8124f40",
+      "sha256": "c68939e20f8090582c80671979feaf909a1d89546fd012025f744fdc4874e25a"
+    },
+    {
+      "path": "papers/optimizer/assets/beta-vae-large-beta.png",
+      "bytes": 68738,
+      "git_blob": "938412d8ead46d7dfb338c7aa73eb05b5abdf709",
+      "sha256": "f700e1d616854bc0448ffde315ad7240112a69ba71457ec6c4d426be00d16f96"
+    },
+    {
+      "path": "papers/optimizer/assets/beta-vae-latent-traversal.png",
+      "bytes": 99399,
+      "git_blob": "97d7b107dd9b14430ac6600584c1731a71bcaea9",
+      "sha256": "09bc7ce338ebb247de6e6b19ba3c30ca7f9774bb805b8fee884a82fa99d28e93"
+    },
+    {
+      "path": "papers/optimizer/assets/beta-vae-small-beta.png",
+      "bytes": 61742,
+      "git_blob": "e45c775363506b2563de5e79628391ee266a473e",
+      "sha256": "f02120b8065f79c1c3649c0330b83eb4ba7099e2c456e7ff0a89466a9169142b"
+    },
+    {
+      "path": "papers/optimizer/assets/feature-map.png",
+      "bytes": 109770,
+      "git_blob": "f8321937b3401922e5a0240d956676177a2679fa",
+      "sha256": "c993393a5a0e9bb43a7dc56fcc7c0b0b08f5e281dec57f28e2d3703664942276"
+    },
+    {
+      "path": "papers/optimizer/assets/gan.png",
+      "bytes": 265594,
+      "git_blob": "495fa5b5f43f5aa05c2d582b9208a6b44f5ea785",
+      "sha256": "44e019b9900ec01d88e1a30f57723d83d94b1ddc43e544b4a8172a8ed15efb2c"
+    },
+    {
+      "path": "papers/optimizer/assets/gradient-explanation-level-curve.png",
+      "bytes": 76197,
+      "git_blob": "c5a0a5fb064ce79af835888baaf31113c2cbf78a",
+      "sha256": "d48b37ba3cb007bb6cbe29704a9b47a619efc425d7a2f89687d7962f729c74e5"
+    },
+    {
+      "path": "papers/optimizer/assets/image-20250208124130344.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "papers/optimizer/assets/image-20250208124206828.png",
+      "bytes": 131528,
+      "git_blob": "5cd5eb6d037b549f11e420f07aea22bb22b41ff1",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "path": "papers/optimizer/assets/kernel.png",
+      "bytes": 729556,
+      "git_blob": "ffacdc22f2cf5a10bca21d6c5a0908bfe86ad6f4",
+      "sha256": "9018bf495e594719cb3e783b36d65b176bb90fb024fd58d3ed16d291eb9ab009"
+    },
+    {
+      "path": "papers/optimizer/assets/made-fully-connected.png",
+      "bytes": 79202,
+      "git_blob": "2faab074c79f421cf32f803570951a08b2238981",
+      "sha256": "a104b0955865b4e60dcdadba5a3253310eb662db3bef2f6fd3afad6aabe7e151"
+    },
+    {
+      "path": "papers/optimizer/assets/made.png",
+      "bytes": 82356,
+      "git_blob": "9929f3623289b261cb639f94120ce993b4684e6d",
+      "sha256": "469043c2f01a1ac04389d879c63b24fccbfbdfcc001088cf01c525b8fa65ae0b"
+    },
+    {
+      "path": "papers/optimizer/assets/math-eigenvalue-diverge.png",
+      "bytes": 36790,
+      "git_blob": "83e272813013182c163580f42239c4443605b84b",
+      "sha256": "b70f916371735f2ac762b553b2a3638ab2b8df61ef0d89fb00ec2ede56850ff1"
+    },
+    {
+      "path": "papers/optimizer/assets/math-eigenvalue-shrink.png",
+      "bytes": 39254,
+      "git_blob": "92f5f25ed43254d1b35c723dacdd7c76c1b4b400",
+      "sha256": "d6959b2731b15895ba11e31f3c4f6aee41407be1b0c7c7e6be9d1fa25822673a"
+    },
+    {
+      "path": "papers/optimizer/assets/math-steepest-gradient-descent.png",
+      "bytes": 127599,
+      "git_blob": "8152636c89ce63065b14e0c53375b25ea464d48b",
+      "sha256": "339c58cbf75d2f92d4c8fbfe9ad908ddcf207710f4f02309a21a49a7cd73153f"
+    },
+    {
+      "path": "papers/optimizer/assets/original-vae-latent-traversal.png",
+      "bytes": 82048,
+      "git_blob": "2f947c4fae46747d85c431d6db6dc86b231251c8",
+      "sha256": "fdce46370db171183f6c010291a02b69b027fb0188a7aa2b8c1e73ac2838c08f"
+    },
+    {
+      "path": "papers/optimizer/assets/original-vs-stn.png",
+      "bytes": 405285,
+      "git_blob": "4347db963da79fc5bcd55d5fffda1290f56dd7fe",
+      "sha256": "b156d3f332cb3090a1bd9abc25d2ae208489508617ec7ebb9689a368db3e8277"
+    },
+    {
+      "path": "papers/optimizer/assets/resnet-architecture.png",
+      "bytes": 163106,
+      "git_blob": "74baffb39b1dcf6efee1fb3779e792f48b0094ee",
+      "sha256": "fbc1a444d472f1387138823bc8a10ac9875472b9df5b5356a502879b05f8b486"
+    },
+    {
+      "path": "papers/optimizer/assets/resnet-residual-block.png",
+      "bytes": 15672,
+      "git_blob": "82d1f1734ab74fa429411841778d70c99a37544c",
+      "sha256": "870910c138665d50c140927ce25805c23a1f7ed710672daa92aab672977185a9"
+    },
+    {
+      "path": "papers/optimizer/assets/resnet-shallow-deepnetwork-comparison.png",
+      "bytes": 44229,
+      "git_blob": "31b6229b3fd6ff4374b19cef4245511cce66fccc",
+      "sha256": "420d58aed3ff0f8a429a5f9e03857fbbbb66bfe59fc2a7ef65262294853e8d68"
+    },
+    {
+      "path": "papers/optimizer/assets/spatial-transformer-network.png",
+      "bytes": 69129,
+      "git_blob": "7667070148b143431c08c1956a98f845344aeed5",
+      "sha256": "201cef8b7d71a09b29d625de48624de83090ea2ba551329078c3219d2ff25ab7"
+    },
+    {
+      "path": "papers/optimizer/assets/vae.png",
+      "bytes": 24155,
+      "git_blob": "f41cd9166e33accfe4b5c2dc16f38e5b31c86b60",
+      "sha256": "9d12e68e21e618f2c44b2d264b29901dac13cd67de2ab131b90d41e447eb2d10"
+    },
+    {
+      "path": "papers/optimizer/optimizer.md",
+      "bytes": 2313,
+      "git_blob": "9e16d8952507c2d3619b126cf3a6eacd3ae377e4",
+      "sha256": "09e54e89678cb01283b5a295d529d992763a1b67d2e0566471decc055b6aa79a"
+    },
+    {
+      "path": "papers/recurrent-network/LSTM.pdf",
+      "bytes": 396938,
+      "git_blob": "34928219bbf6aa54369a476b72c1a6a4bb8f242c",
+      "sha256": "ceb9e53dbc0493f5b3bf5520ed940f3e6b526064d17b2118d77e51f79c0edcc6"
+    },
+    {
+      "path": "papers/recurrent-network/Seq2Seq.pdf",
+      "bytes": 158334,
+      "git_blob": "fab3f665e9bd6a5173b2ee438c46cc2946b4e7be",
+      "sha256": "c870ae96e5f4dfbd04358b3664b48f1b23832d23196648d0c2b95e89d78169ff"
+    },
+    {
+      "path": "papers/reinforcement learning/TRPO.pdf",
+      "bytes": 1042250,
+      "git_blob": "9e9e7379ad0e7a9305d1b9129afdd7f334791aea",
+      "sha256": "d8911460d8e9ae174d37f24f7ef46d69990b974dea4464ea37ae6f8eddf135ca"
+    },
+    {
+      "path": "papers/reinforcement learning/rl-paper.md",
+      "bytes": 16883,
+      "git_blob": "ae8187d6ec9ca41e2fc352fd96971985e19a0a34",
+      "sha256": "adc8abd2415154603635edfaa8c875bab99db7639ae43e7c19f12f671f203657"
+    }
+  ],
+  "pages": [
+    {
+      "id": "note-taylor-series",
+      "type": "note",
+      "title": "Taylor Series",
+      "path": "notes/taylor-series/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        3,
+        42
+      ],
+      "original_excerpt_sha256": "fe7ff1723f457b600cc8cb9a08ac2a5ba948b5d375f6cab7d4848ac7895878de",
+      "recovered_body_sha256": "a180053f489aaeddb6d5625f05d99a97649e46d8a5f4b49e22b6308de29e7c79"
+    },
+    {
+      "id": "note-change-of-variables",
+      "type": "note",
+      "title": "Change of Variables",
+      "path": "notes/change-of-variables/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        43,
+        78
+      ],
+      "original_excerpt_sha256": "fc5d0b3e9cf98f28b5112816cf2e9a7a5fcc7e312f7dc433e0b9516970aad483",
+      "recovered_body_sha256": "c47a1e6e3fa3969bb4f08d8758b568b9d318b0de1583684233ccf679c6b8d90a"
+    },
+    {
+      "id": "note-gradient",
+      "type": "note",
+      "title": "Gradient and Level Curves",
+      "path": "notes/gradient/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        81,
+        103
+      ],
+      "original_excerpt_sha256": "e8b9386858a48afd658db4bdc8ba445240b4c62ef3ce2f4573b09167d6b29705",
+      "recovered_body_sha256": "2f5a0a1edaccdc92cd62d17c8ec590e0e8d58cac4436464078f50f72203f83f1"
+    },
+    {
+      "id": "note-lagrange-multipliers",
+      "type": "note",
+      "title": "Lagrange Multipliers",
+      "path": "notes/lagrange-multipliers/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        104,
+        134
+      ],
+      "original_excerpt_sha256": "262be7bf84426e98aca6c9d6d8626181409a3e4cd6646bb2ff9f6991dd8fe8e8",
+      "recovered_body_sha256": "1b55951c2c8f2e5c04f2d46c0fe68041273076f78bcc9f711e5c6343c7877965"
+    },
+    {
+      "id": "note-eigenvalues-and-eigenvectors",
+      "type": "note",
+      "title": "Eigenvalues and Eigenvectors",
+      "path": "notes/eigenvalues-and-eigenvectors/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        137,
+        164
+      ],
+      "original_excerpt_sha256": "0dcf14394df23533e5a5a803e69fcfc001133093ccab6e8d483161f2785c50c4",
+      "recovered_body_sha256": "b591caeebc9af7305fda3893f01738229e9504d897c273667c3bbe7a0cfc2ad2"
+    },
+    {
+      "id": "note-spectral-radius",
+      "type": "note",
+      "title": "Spectral Radius",
+      "path": "notes/spectral-radius/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        165,
+        184
+      ],
+      "original_excerpt_sha256": "2437fc02967f098beab43178af21cb13e4fe1c9febfbbcbeccbdcef479e8babd",
+      "recovered_body_sha256": "dc4225f6e1ff0910aca0605f52c50dee6a70d32ac304053de79e6c2387cff079"
+    },
+    {
+      "id": "note-jacobi-iteration",
+      "type": "note",
+      "title": "Jacobi Iteration",
+      "path": "notes/jacobi-iteration/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        185,
+        304
+      ],
+      "original_excerpt_sha256": "b3c94f6ec08c5c7b6594dcfb2cf033ed64fb6859a841be42128e80a9b7efdc5d",
+      "recovered_body_sha256": "394882d87abe97493cb3edce510c938cea113d65a416bbca4e8a2c4499a29581"
+    },
+    {
+      "id": "note-quadratic-forms",
+      "type": "note",
+      "title": "Quadratic Forms and Positive Definiteness",
+      "path": "notes/quadratic-forms/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        305,
+        378
+      ],
+      "original_excerpt_sha256": "a3ae13e661240f4bec59e58519569dcdbb4e0320b2b58577ee91b8bb611b7fd3",
+      "recovered_body_sha256": "10bbbce92284860e53efc367920f37171e3baefb8293945eded723332442826b"
+    },
+    {
+      "id": "note-steepest-descent",
+      "type": "note",
+      "title": "Steepest Descent",
+      "path": "notes/steepest-descent/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        379,
+        580
+      ],
+      "original_excerpt_sha256": "8a28dc31d8bb720e7e59630ea8c8467700ce59613ccc96bc06baffc97dbfc2c7",
+      "recovered_body_sha256": "61e643b7d82ee1e07b8974dfe9b7665e036da08872e445ce0e7f5150818c49cb"
+    },
+    {
+      "id": "note-conjugate-directions",
+      "type": "note",
+      "title": "Conjugate Directions",
+      "path": "notes/conjugate-directions/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        581,
+        672
+      ],
+      "original_excerpt_sha256": "760203fee3d7fa5335a44bee5b21fc8b29dcca816685256cc7258682733275ce",
+      "recovered_body_sha256": "dd15f35c51d6519d376a6c51bfa527b437021717c0b46cb874ad718068d233f6"
+    },
+    {
+      "id": "note-conjugate-gradient",
+      "type": "note",
+      "title": "Conjugate Gradient",
+      "path": "notes/conjugate-gradient/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "math.md",
+      "source_lines": [
+        673,
+        812
+      ],
+      "original_excerpt_sha256": "e3912850e2dee9e21e93cf2b3c29a9d767453de5a15680b3337f19551aca5830",
+      "recovered_body_sha256": "3e288e50872cacdf890d6d5dec4729c942f62f64b7c931b3647a5081c80f80b5"
+    },
+    {
+      "id": "note-softmax-and-cross-entropy",
+      "type": "note",
+      "title": "Softmax and Cross-Entropy",
+      "path": "notes/softmax-and-cross-entropy/index.md",
+      "primary_topic": "machine-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        3,
+        78
+      ],
+      "original_excerpt_sha256": "202040857d4fea5876ad75427defe55c7afbc492564a8b7cba598924356f336b",
+      "recovered_body_sha256": "16261da42a82e356b6878492c1df7acb36e87258571e27bd3f522b32337319bd"
+    },
+    {
+      "id": "note-local-minima-and-saddle-points",
+      "type": "note",
+      "title": "Local Minima and Saddle Points",
+      "path": "notes/local-minima-and-saddle-points/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "note.md",
+      "source_lines": [
+        81,
+        101
+      ],
+      "original_excerpt_sha256": "a9b336d55546ff2ddfa09e4bb1bdd189c7f076783c6e6f62ff60b96ac039979d",
+      "recovered_body_sha256": "9dc11635838a5a0bdf41c6a96ff4afc0bc96f711bceb7db8b0c7c66b1842c774"
+    },
+    {
+      "id": "note-batch-size",
+      "type": "note",
+      "title": "Small Batches and Large Batches",
+      "path": "notes/batch-size/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        104,
+        109
+      ],
+      "original_excerpt_sha256": "2b002597fff1fb7dacac7a9bcc1cb1d66a7f1e24bc7c273af7a3337e323956a1",
+      "recovered_body_sha256": "d11435394d5ae8cdc17ec8ac9402d9aec1a7872a52cf5eaa719a2e166161f926"
+    },
+    {
+      "id": "note-momentum",
+      "type": "note",
+      "title": "Gradient Descent with Momentum",
+      "path": "notes/momentum/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        112,
+        132
+      ],
+      "original_excerpt_sha256": "c20c23915a1968fb8fa52c5cf0e282858b3e5ef36510112e559889854e90b239",
+      "recovered_body_sha256": "123e3c156f80b6696ec5ee1fb6a8f39c90e5c3fc279e0537b5245a51725dbae2"
+    },
+    {
+      "id": "note-adaptive-learning-rates",
+      "type": "note",
+      "title": "Adaptive Learning Rates",
+      "path": "notes/adaptive-learning-rates/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        133,
+        170
+      ],
+      "original_excerpt_sha256": "274eb3cbeda3e4d17130fe9894d6189d38586c64a76da568ff3c562c24fd7535",
+      "recovered_body_sha256": "7663d96102fa74cc4b0d9c5791043c4dc4fa70fac8c8c9a42929cf1992ce2478"
+    },
+    {
+      "id": "note-kl-divergence",
+      "type": "note",
+      "title": "Kullback–Leibler Divergence",
+      "path": "notes/kl-divergence/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "note.md",
+      "source_lines": [
+        175,
+        184
+      ],
+      "original_excerpt_sha256": "cc63fc2e453b06567db45ae930b85f8d58756c148eb8cd0cdac0bc9b6adca3a9",
+      "recovered_body_sha256": "f0d2bbefd96cd0501c646514a106abdd61a7ba061ae7e5ad8493e2f10fb35e62"
+    },
+    {
+      "id": "note-jensen-shannon-divergence",
+      "type": "note",
+      "title": "Jensen–Shannon Divergence",
+      "path": "notes/jensen-shannon-divergence/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "note.md",
+      "source_lines": [
+        185,
+        193
+      ],
+      "original_excerpt_sha256": "61633cacb4c92f2c24351c65539539a4552f8639579b02b74b55af4b849e2faf",
+      "recovered_body_sha256": "038d0a9699a689525e7f9beaa1cce192aaa84c7f9fefc666de0c3448711bfbb5"
+    },
+    {
+      "id": "note-jensens-inequality",
+      "type": "note",
+      "title": "Jensen's Inequality",
+      "path": "notes/jensens-inequality/index.md",
+      "primary_topic": "mathematics",
+      "source_path": "note.md",
+      "source_lines": [
+        194,
+        208
+      ],
+      "original_excerpt_sha256": "ec1d6932644d6e580c27b72e71606341a0f90797aa4f47de621036b8ec3502d5",
+      "recovered_body_sha256": "5f523b608cf93f7f3e68507d9572b826fd2296241e763f44ddb1b1a3f9a87a44"
+    },
+    {
+      "id": "note-convolutional-neural-networks",
+      "type": "note",
+      "title": "Convolutional Neural Networks",
+      "path": "notes/convolutional-neural-networks/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        213,
+        273
+      ],
+      "original_excerpt_sha256": "d487fab33ab45f106689d8231ed94de7bcb9ccb19e910c814c4b0b96d527e768",
+      "recovered_body_sha256": "674976f33180064cbdf1a93a374738c31d4348f1d9e5df093dd1a54dbd14c600"
+    },
+    {
+      "id": "note-sigmoid",
+      "type": "note",
+      "title": "Sigmoid",
+      "path": "notes/sigmoid/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        282,
+        303
+      ],
+      "original_excerpt_sha256": "2bc7b06ae5668b32caf0919119f17343fc6899905ed6e2e4366984c614db3c86",
+      "recovered_body_sha256": "310330677fb043bc92f2ac5be7eb6cfd9ca0d4f0286a3d2c51ebf9d69f6c1427"
+    },
+    {
+      "id": "note-tanh",
+      "type": "note",
+      "title": "Tanh",
+      "path": "notes/tanh/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        304,
+        373
+      ],
+      "original_excerpt_sha256": "aaaa623f1d1fc6f2fdc1e819ef920fbce2f29e854877bfacbc871bd30e8b3861",
+      "recovered_body_sha256": "05d101f4a3025d15f3fbf49999ee7fc69ca447f8a4a3f71633ddf58e8e73c4ca"
+    },
+    {
+      "id": "note-relu",
+      "type": "note",
+      "title": "ReLU",
+      "path": "notes/relu/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "note.md",
+      "source_lines": [
+        374,
+        389
+      ],
+      "original_excerpt_sha256": "e3cc4436672f876ca0fc436bfa21c38955ae324488ba7d0b5c5723e4ec9be964",
+      "recovered_body_sha256": "c28b3de1cfe9b116dd83d6d98155449c3b7b60727c95206c4df5dd01151e6152"
+    },
+    {
+      "id": "paper-adam",
+      "type": "paper",
+      "title": "Adam: A Method for Stochastic Optimization",
+      "path": "papers/adam/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "papers/optimizer/optimizer.md",
+      "source_lines": [
+        3,
+        69
+      ],
+      "original_excerpt_sha256": "c1c3a39f7f743d094f22feef783a707d7a05faf587904d0b7ece8c2613256e3a",
+      "recovered_body_sha256": "8206de1ad056de4793c22cec3a083c219e65155af3679444acf1712b339f1940"
+    },
+    {
+      "id": "paper-spatial-transformer-networks",
+      "type": "paper",
+      "title": "Spatial Transformer Networks",
+      "path": "papers/spatial-transformer-networks/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "papers/convolutional-neural-network/cnn-paper.md",
+      "source_lines": [
+        3,
+        98
+      ],
+      "original_excerpt_sha256": "541744e6dc01d6201f0ebbe611f3d461529a600efab53ac31f3bc19b28d6d8d2",
+      "recovered_body_sha256": "8db117ae082f976ddfd4aaffd35dd6607af3516fd3670b4402ccb2ff58ca7322"
+    },
+    {
+      "id": "paper-resnet",
+      "type": "paper",
+      "title": "Deep Residual Learning for Image Recognition",
+      "path": "papers/resnet/index.md",
+      "primary_topic": "deep-learning",
+      "source_path": "papers/convolutional-neural-network/cnn-paper.md",
+      "source_lines": [
+        99,
+        177
+      ],
+      "original_excerpt_sha256": "adccc1a5732e600d7fd173d74302e95c4371f01834ce6af236be3684d3271136",
+      "recovered_body_sha256": "168057b98925b20bf32bd29f6a1c98b546029f5d99abbba3c6d1f6f5dfb53b04"
+    },
+    {
+      "id": "paper-generative-adversarial-networks",
+      "type": "paper",
+      "title": "Generative Adversarial Nets",
+      "path": "papers/generative-adversarial-networks/index.md",
+      "primary_topic": "generative-models",
+      "source_path": "papers/generative/generative-paper.md",
+      "source_lines": [
+        3,
+        137
+      ],
+      "original_excerpt_sha256": "47697dfdf5f968c587c3c8f70c16beae10a80283f8bbac480253f8bc8c8f0e19",
+      "recovered_body_sha256": "22eaf60b2807f6b380dcf2634184a1e41b5df22252452da22e47fa3b4d756a5f"
+    },
+    {
+      "id": "paper-auto-encoding-variational-bayes",
+      "type": "paper",
+      "title": "Auto-Encoding Variational Bayes",
+      "path": "papers/auto-encoding-variational-bayes/index.md",
+      "primary_topic": "generative-models",
+      "source_path": "papers/generative/generative-paper.md",
+      "source_lines": [
+        138,
+        286
+      ],
+      "original_excerpt_sha256": "7d12d45f0fe82a4c949b0cf1d39cfdd4da61e4979ca9c4233203292602a776da",
+      "recovered_body_sha256": "96559fe4d9aad1e5cc9bd37da4c5ea175fc5e63f321ca3295b82653d8032daea"
+    },
+    {
+      "id": "paper-understanding-disentangling-in-beta-vae",
+      "type": "paper",
+      "title": "Understanding disentangling in β-VAE",
+      "path": "papers/understanding-disentangling-in-beta-vae/index.md",
+      "primary_topic": "generative-models",
+      "source_path": "papers/generative/generative-paper.md",
+      "source_lines": [
+        287,
+        432
+      ],
+      "original_excerpt_sha256": "a956966d1beaf3ae1715bb974be2b700a338b92ac35b41a93b0104c166dd2b59",
+      "recovered_body_sha256": "ce698ac3b02194870f5f339b1312d0cf7c6508ec3beb99c3dab86fafd93b9542"
+    },
+    {
+      "id": "paper-variational-inference-with-normalizing-flows",
+      "type": "paper",
+      "title": "Variational Inference with Normalizing Flows",
+      "path": "papers/variational-inference-with-normalizing-flows/index.md",
+      "primary_topic": "generative-models",
+      "source_path": "papers/generative/generative-paper.md",
+      "source_lines": [
+        433,
+        673
+      ],
+      "original_excerpt_sha256": "bcd9afba56aa2a6a6ea3b035f1bf45ab1018406b466926f863d069b59c7827b3",
+      "recovered_body_sha256": "e976686700caaffa74ca74a8dee1bff8df8c0e9cb7c09dc35997fb163d532d23"
+    },
+    {
+      "id": "paper-made",
+      "type": "paper",
+      "title": "MADE: Masked Autoencoder for Distribution Estimation",
+      "path": "papers/made/index.md",
+      "primary_topic": "generative-models",
+      "source_path": "papers/generative/generative-paper.md",
+      "source_lines": [
+        674,
+        755
+      ],
+      "original_excerpt_sha256": "a4df25828b1bcdaa5e35c8865bf4aee9c7adeaaeb94a55ceeaaf2a017f42c11e",
+      "recovered_body_sha256": "752d986b343afe7b7cef8ddca67a41b0dba11fd24c6c75f53252c177f10f64d9"
+    },
+    {
+      "id": "paper-word2vec",
+      "type": "paper",
+      "title": "Distributed Representations of Words and Phrases and their Compositionality",
+      "path": "papers/word2vec/index.md",
+      "primary_topic": "language-models",
+      "source_path": "papers/nlp/nlp-paper.md",
+      "source_lines": [
+        3,
+        121
+      ],
+      "original_excerpt_sha256": "be191d5733d10291bcc81a038e0fc078115e5319ea803b2969c2ce01bc1e7af0",
+      "recovered_body_sha256": "0fea1305aec6d638e663b2b11bce41375d1c346f253dee8c04a19439ccad0518"
+    },
+    {
+      "id": "paper-neural-machine-translation-with-attention",
+      "type": "paper",
+      "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+      "path": "papers/neural-machine-translation-with-attention/index.md",
+      "primary_topic": "language-models",
+      "source_path": "papers/Attention/attention-paper.md",
+      "source_lines": [
+        1,
+        109
+      ],
+      "original_excerpt_sha256": "297f3c5a9b91f6104953cd1dfb7bf1240b5901b06004c81d1aba304940c090a1",
+      "recovered_body_sha256": "cef6a50746e6634a0973ae9a8aabc71190dbde366b610cde854d1de3f4e39007"
+    },
+    {
+      "id": "paper-attention-is-all-you-need",
+      "type": "paper",
+      "title": "Attention Is All You Need",
+      "path": "papers/attention-is-all-you-need/index.md",
+      "primary_topic": "language-models",
+      "source_path": "papers/Attention/attention-paper.md",
+      "source_lines": [
+        110,
+        203
+      ],
+      "original_excerpt_sha256": "ec9b832eab367db172d9b1b80a53e6e8ef3535048f03d5381f36e03cfd11a3ba",
+      "recovered_body_sha256": "72412ef0bb8d601eceb94f18d96a9a583efcee4cea7905136922725892f54be8"
+    },
+    {
+      "id": "paper-trust-region-policy-optimization",
+      "type": "paper",
+      "title": "Trust Region Policy Optimization",
+      "path": "papers/trust-region-policy-optimization/index.md",
+      "primary_topic": "reinforcement-learning",
+      "source_path": "papers/reinforcement learning/rl-paper.md",
+      "source_lines": [
+        3,
+        330
+      ],
+      "original_excerpt_sha256": "75e78cbed541c17cacf231e8529f6b20548dbdaafccfafce6d8a8bb21c32d144",
+      "recovered_body_sha256": "4a91c3cc4cc32031de6b8c418eed7fb490b88b93e9c1bd4e3e399de87572edc2"
+    }
+  ],
+  "assets": [
+    {
+      "page": "note-gradient",
+      "source": "assets/gradient-explanation-level-curve.png",
+      "destination": "notes/gradient/assets/gradient-explanation-level-curve.png",
+      "sha256": "d48b37ba3cb007bb6cbe29704a9b47a619efc425d7a2f89687d7962f729c74e5"
+    },
+    {
+      "page": "note-eigenvalues-and-eigenvectors",
+      "source": "assets/math-eigenvalue-shrink.png",
+      "destination": "notes/eigenvalues-and-eigenvectors/assets/math-eigenvalue-shrink.png",
+      "sha256": "d6959b2731b15895ba11e31f3c4f6aee41407be1b0c7c7e6be9d1fa25822673a"
+    },
+    {
+      "page": "note-eigenvalues-and-eigenvectors",
+      "source": "assets/math-eigenvalue-diverge.png",
+      "destination": "notes/eigenvalues-and-eigenvectors/assets/math-eigenvalue-diverge.png",
+      "sha256": "b70f916371735f2ac762b553b2a3638ab2b8df61ef0d89fb00ec2ede56850ff1"
+    },
+    {
+      "page": "note-steepest-descent",
+      "source": "assets/math-steepest-gradient-descent.png",
+      "destination": "notes/steepest-descent/assets/math-steepest-gradient-descent.png",
+      "sha256": "339c58cbf75d2f92d4c8fbfe9ad908ddcf207710f4f02309a21a49a7cd73153f"
+    },
+    {
+      "page": "note-momentum",
+      "source": "assets/1738948191244.png",
+      "destination": "notes/momentum/assets/1738948191244.png",
+      "sha256": "6717627fd8adf4c49a4f5f2842f5c7c438657a4d3f1b614a99c1b74efc43c24a"
+    },
+    {
+      "page": "note-adaptive-learning-rates",
+      "source": "assets/image-20250208124130344.png",
+      "destination": "notes/adaptive-learning-rates/assets/image-20250208124130344.png",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "page": "note-convolutional-neural-networks",
+      "source": "assets/kernel.png",
+      "destination": "notes/convolutional-neural-networks/assets/kernel.png",
+      "sha256": "9018bf495e594719cb3e783b36d65b176bb90fb024fd58d3ed16d291eb9ab009"
+    },
+    {
+      "page": "note-convolutional-neural-networks",
+      "source": "assets/feature-map.png",
+      "destination": "notes/convolutional-neural-networks/assets/feature-map.png",
+      "sha256": "c993393a5a0e9bb43a7dc56fcc7c0b0b08f5e281dec57f28e2d3703664942276"
+    },
+    {
+      "page": "paper-adam",
+      "source": "papers/optimizer/assets/image-20250208124206828.png",
+      "destination": "papers/adam/assets/image-20250208124206828.png",
+      "sha256": "f1834762f2b443b5a7a6c1b1528e0c55f4a82ff1fe64c3f7f08942f3f890f8f8"
+    },
+    {
+      "page": "paper-spatial-transformer-networks",
+      "source": "papers/convolutional-neural-network/assets/spatial-transformer-network.png",
+      "destination": "papers/spatial-transformer-networks/assets/spatial-transformer-network.png",
+      "sha256": "201cef8b7d71a09b29d625de48624de83090ea2ba551329078c3219d2ff25ab7"
+    },
+    {
+      "page": "paper-spatial-transformer-networks",
+      "source": "papers/convolutional-neural-network/assets/original-vs-stn.png",
+      "destination": "papers/spatial-transformer-networks/assets/original-vs-stn.png",
+      "sha256": "b156d3f332cb3090a1bd9abc25d2ae208489508617ec7ebb9689a368db3e8277"
+    },
+    {
+      "page": "paper-resnet",
+      "source": "papers/convolutional-neural-network/assets/resnet-architecture.png",
+      "destination": "papers/resnet/assets/resnet-architecture.png",
+      "sha256": "fbc1a444d472f1387138823bc8a10ac9875472b9df5b5356a502879b05f8b486"
+    },
+    {
+      "page": "paper-resnet",
+      "source": "papers/convolutional-neural-network/assets/resnet-residual-block.png",
+      "destination": "papers/resnet/assets/resnet-residual-block.png",
+      "sha256": "870910c138665d50c140927ce25805c23a1f7ed710672daa92aab672977185a9"
+    },
+    {
+      "page": "paper-resnet",
+      "source": "papers/convolutional-neural-network/assets/resnet-shallow-deepnetwork-comparison.png",
+      "destination": "papers/resnet/assets/resnet-shallow-deepnetwork-comparison.png",
+      "sha256": "420d58aed3ff0f8a429a5f9e03857fbbbb66bfe59fc2a7ef65262294853e8d68"
+    },
+    {
+      "page": "paper-generative-adversarial-networks",
+      "source": "papers/generative/assets/gan.png",
+      "destination": "papers/generative-adversarial-networks/assets/gan.png",
+      "sha256": "44e019b9900ec01d88e1a30f57723d83d94b1ddc43e544b4a8172a8ed15efb2c"
+    },
+    {
+      "page": "paper-auto-encoding-variational-bayes",
+      "source": "papers/generative/assets/vae.png",
+      "destination": "papers/auto-encoding-variational-bayes/assets/vae.png",
+      "sha256": "9d12e68e21e618f2c44b2d264b29901dac13cd67de2ab131b90d41e447eb2d10"
+    },
+    {
+      "page": "paper-understanding-disentangling-in-beta-vae",
+      "source": "papers/generative/assets/beta-vae-small-beta.png",
+      "destination": "papers/understanding-disentangling-in-beta-vae/assets/beta-vae-small-beta.png",
+      "sha256": "f02120b8065f79c1c3649c0330b83eb4ba7099e2c456e7ff0a89466a9169142b"
+    },
+    {
+      "page": "paper-understanding-disentangling-in-beta-vae",
+      "source": "papers/generative/assets/beta-vae-large-beta.png",
+      "destination": "papers/understanding-disentangling-in-beta-vae/assets/beta-vae-large-beta.png",
+      "sha256": "f700e1d616854bc0448ffde315ad7240112a69ba71457ec6c4d426be00d16f96"
+    },
+    {
+      "page": "paper-understanding-disentangling-in-beta-vae",
+      "source": "papers/generative/assets/beta-vae-large-beta-with-constant.png",
+      "destination": "papers/understanding-disentangling-in-beta-vae/assets/beta-vae-large-beta-with-constant.png",
+      "sha256": "c68939e20f8090582c80671979feaf909a1d89546fd012025f744fdc4874e25a"
+    },
+    {
+      "page": "paper-understanding-disentangling-in-beta-vae",
+      "source": "papers/generative/assets/original-vae-latent-traversal.png",
+      "destination": "papers/understanding-disentangling-in-beta-vae/assets/original-vae-latent-traversal.png",
+      "sha256": "fdce46370db171183f6c010291a02b69b027fb0188a7aa2b8c1e73ac2838c08f"
+    },
+    {
+      "page": "paper-understanding-disentangling-in-beta-vae",
+      "source": "papers/generative/assets/beta-vae-latent-traversal.png",
+      "destination": "papers/understanding-disentangling-in-beta-vae/assets/beta-vae-latent-traversal.png",
+      "sha256": "09bc7ce338ebb247de6e6b19ba3c30ca7f9774bb805b8fee884a82fa99d28e93"
+    },
+    {
+      "page": "paper-made",
+      "source": "papers/generative/assets/made.png",
+      "destination": "papers/made/assets/made.png",
+      "sha256": "469043c2f01a1ac04389d879c63b24fccbfbdfcc001088cf01c525b8fa65ae0b"
+    },
+    {
+      "page": "paper-made",
+      "source": "papers/generative/assets/made-fully-connected.png",
+      "destination": "papers/made/assets/made-fully-connected.png",
+      "sha256": "a104b0955865b4e60dcdadba5a3253310eb662db3bef2f6fd3afad6aabe7e151"
+    },
+    {
+      "page": "paper-word2vec",
+      "source": "papers/nlp/assets/skip-n-gram.png",
+      "destination": "papers/word2vec/assets/skip-n-gram.png",
+      "sha256": "9e7ab6ecfb28e4c1dfbbdcd15c43b636fdef55835fc8e52e005ff92adfc85cf9"
+    },
+    {
+      "page": "paper-attention-is-all-you-need",
+      "source": "papers/Attention/assets/positional_encoding.png",
+      "destination": "papers/attention-is-all-you-need/assets/positional_encoding.png",
+      "sha256": "acc408c204506fe13f9e675b641b6d7a6a62ec5688fa9794545a414e52df8b18"
+    }
+  ],
+  "source_coverage": [
+    {
+      "source": "math.md",
+      "nonempty_nonheading_lines_uncovered": []
+    },
+    {
+      "source": "note.md",
+      "nonempty_nonheading_lines_uncovered": []
+    },
+    {
+      "source": "papers/Attention/attention-paper.md",
+      "nonempty_nonheading_lines_uncovered": []
+    },
+    {
+      "source": "papers/convolutional-neural-network/cnn-paper.md",
+      "nonempty_nonheading_lines_uncovered": []
+    },
+    {
+      "source": "papers/generative/generative-paper.md",
+      "nonempty_nonheading_lines_uncovered": []
+    },
+    {
+      "source": "papers/nlp/nlp-paper.md",
+      "nonempty_nonheading_lines_uncovered": []
+    },
+    {
+      "source": "papers/optimizer/optimizer.md",
+      "nonempty_nonheading_lines_uncovered": []
+    },
+    {
+      "source": "papers/reinforcement learning/rl-paper.md",
+      "nonempty_nonheading_lines_uncovered": []
+    }
+  ],
+  "duplicate_sources": [
+    {
+      "path": "paper.md",
+      "identical_to": "papers/optimizer/optimizer.md",
+      "canonical_page": "papers/adam/index.md"
+    }
+  ],
+  "unfinished_source_headings": [
+    {
+      "source": "math.md",
+      "line": 77,
+      "heading": "Multivariate"
+    },
+    {
+      "source": "note.md",
+      "line": 110,
+      "heading": "Normalization"
+    },
+    {
+      "source": "note.md",
+      "line": 166,
+      "heading": "Learning Rate Scheduling"
+    },
+    {
+      "source": "note.md",
+      "line": 211,
+      "heading": "Feed Forward Neural Network"
+    },
+    {
+      "source": "note.md",
+      "line": 274,
+      "heading": "Recurrent Neural Network"
+    },
+    {
+      "source": "note.md",
+      "line": 276,
+      "heading": "Transformer"
+    }
+  ],
+  "changes_to_recovered_writing": [
+    "Adjusted Markdown heading levels",
+    "Rewrote local image destinations and copied the referenced assets"
+  ]
+}

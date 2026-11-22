@@ -1,16 +1,16 @@
-  .topic-grid > :nth-child(5) { grid-column: 2 / span 2; }
-  .site-footer { flex-wrap: wrap; }
-@media (max-width: 620px) {
-  .container { width: calc(100% - 40px); }
-  .mascot { grid-row: 1; width: 220px; }
-  .hero-description { max-width: 36ch; margin-top: var(--space-md); }
-  .button { margin-top: var(--space-lg); }
-  .topics { padding-block: var(--space-lg) var(--space-2xl); }
-  .section-heading { margin-bottom: var(--space-lg); }
-  .topic-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
-  .topic-grid > *, .topic-grid > :nth-child(4), .topic-grid > :nth-child(5) { grid-column: auto; }
-  .topic { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; column-gap: var(--space-md); padding: var(--space-md); text-align: left; }
-  .sign { width: 64px; height: 64px; margin-bottom: 0; grid-row: span 2; border-radius: var(--radius-card); }
-  .sign svg { width: 32px; height: 32px; }
-  .sign-glyph { font-size: 40px; }
-  .topic h3 { align-self: end; }
+.duel-side.duel-green { grid-area: red; }
+.duel-side.duel-orange { grid-area: blue; }
+.duel svg .duel-green { fill: var(--color-plot-green); }
+.duel svg .duel-orange { fill: var(--color-plot-orange); }
+.duel-green .duel-bubble { border-color: var(--color-plot-green); }
+.duel-orange .duel-bubble { border-color: var(--color-plot-orange); }
+/* The opening picture of the VAE page (relay.js) uses the same stage: a
+   picture, the note (a small map) and the copy made from it. */
+.relay .duel-pictures { gap: var(--space-xs); }
+.relay .duel-picture svg { width: clamp(58px, 9.5vw, 76px); }
+.relay svg .relay-region { fill: none; stroke: var(--color-muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.relay svg .relay-cloud { fill: color-mix(in oklch, var(--color-plot-green) 20%, transparent); stroke: var(--color-plot-green); stroke-width: 2; }
+.relay svg .relay-dot { fill: var(--color-ink); }
+.relay svg .relay-dot.is-new { fill: var(--color-plot-orange); }
+.relay .duel-picture.is-off svg, .relay .duel-side.is-resting svg { opacity: 0.25; }
+.relay .duel-picture svg, .relay .duel-side svg { transition: opacity var(--dur-short); }

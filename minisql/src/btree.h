@@ -17,18 +17,22 @@
 
 #define MAX_DEPTH 20 /* SQLite's BTCURSOR_MAX_DEPTH: a deeper tree is malformed */
 
-/* One page on the cursor's stack: the page itself, and the child to visit next. */
+/* One page on the cursor's stack: the page itself, and where the cursor is in it. */
 struct frame {
     uint32_t pgno;
     uint8_t *page;          /* all P bytes of it */
     const uint8_t *hdr;     /* its b-tree header: byte 100 on page 1, byte 0 on the others */
     uint8_t type;           /* header byte 0 */
     unsigned cells;         /* header bytes 3-4: the number of cells */
-    unsigned next;          /* the child to visit next, 0 to cells; cells is the right-most */
+    unsigned next;          /* the walk: the child to visit next, 0 to cells (cells is the
+                               right-most). The pull cursor: the cell it is on, on a leaf, or
+                               the child it went down, on an interior page */
 };
 
 /* A cursor walks a table b-tree depth first, with no recursion: stack[0] holds the root,
-   stack[depth - 1] the page being read, and each page in between the child it went down. */
+   stack[depth - 1] the page being read, and each page in between the child it went down.
+   The same stack serves the walk of Lesson 3, which calls a function on every page, and the
+   cursor of Lesson 5, which the caller moves one row at a time. */
 struct cursor {
     struct db *db;
     int depth;
@@ -53,6 +57,18 @@ typedef const char *visit_fn(struct cursor *c, struct frame *f, void *arg);
    a page before the pages below it, and children from left to right, so the leaves, and the
    rows in them, come in rowid order. Returns NULL, or what is wrong. */
 const char *btree_walk(struct db *db, uint32_t root, visit_fn *visit, void *arg);
+
+/* The pull cursor: SQLite's BtCursor with sqlite3BtreeFirst and sqlite3BtreeNext. The caller
+   moves it from row to row, in rowid order, and reads the row it is on; a page is read only
+   when the cursor first steps onto it, so each page of the tree is read once per scan.
+   cursor_first puts it on the first row (or at the end, for an empty table), cursor_next on
+   the next one; cursor_eof says it has passed the last row. Each returns NULL, or what is
+   wrong. cursor_close frees its page buffers. */
+const char *cursor_first(struct cursor *c, struct db *db, uint32_t root);
+const char *cursor_next(struct cursor *c);
+int cursor_eof(const struct cursor *c);
+const char *cursor_row(struct cursor *c, struct row *r);
+void cursor_close(struct cursor *c);
 
 /* Child i of an interior page: the left child of cell i, or for i = cells the right-most
    child. 0, which is never a page, if cell i points outside the page. */

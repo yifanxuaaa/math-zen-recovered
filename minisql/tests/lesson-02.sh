@@ -50,8 +50,9 @@ refuse() { # database, page, start of the expected message
 refuse utf16 2 'this database stores text as UTF-16'                       # UTF-8 only
 refuse reserved 2 'serial types 10 and 11 are reserved'
 refuse values 3 'no page 3: the file has pages 1 to 2'
-refuse values 3x 'no page 3x'
-# From Lesson 4 on, an argument that does not start with a digit is a table's name.
+# From Lesson 4 on, an argument that does not start with a digit is a table's name, and from
+# Lesson 5 on, any argument that is not all digits: 3x is a name, as a table can be called.
+refuse values 3x 'no such table: 3x'
 refuse values x 'no such table: x'
 # sqlite3 refuses reserved.db as well: its record no longer adds up.
 sqlite3 "$F/reserved.db" 'SELECT * FROM t' >/dev/null 2>&1 && bad "reserved.db: sqlite3 accepted it"

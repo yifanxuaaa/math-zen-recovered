@@ -34,6 +34,20 @@ int record_next(struct record *r, struct value *v, const char **err);
 /* The number in a value whose serial type is an integer: 1 to 6, 8 or 9. */
 int64_t value_int(const struct value *v);
 
+/* The number in a value of serial type 7, a real. */
+double value_real(const struct value *v);
+
+/* Reads the header of a record once: the serial type and the place of each of its first max
+   values go in v[0], v[1] ..., so that any column is then one array lookup (SQLite keeps the
+   same in VdbeCursor.aType and aOffset). *n is how many values the record has, up to max.
+   Returns NULL, or what is wrong with it. */
+const char *record_values(const uint8_t *rec, uint64_t len, struct value *v, unsigned max, unsigned *n);
+
+/* Writes d as SQLite's printf("%!.<digits>g") does (sqlite3FpDecode in util.c): at most
+   digits significant digits, rounded half up, always with a point: 100.0, 0.1, 1.0e+100.
+   out needs room for 32 bytes. Returns the length. */
+int real_text(double d, int digits, char *out);
+
 /* Prints the record of len bytes at rec as ",value,value..." in SQL quote style, the way
    sqlite3 -cmd '.mode quote' prints values. Returns NULL, or what is wrong with it. */
 const char *record_print(const uint8_t *rec, uint64_t len);

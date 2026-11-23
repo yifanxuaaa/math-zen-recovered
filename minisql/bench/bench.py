@@ -7,7 +7,8 @@ For each workload and program: the median of RUNS runs (wall time), the peak mem
 run (maximum resident set size from /usr/bin/time -l, in KiB), and, for minisql, the file
 reads and bytes counted by MINISQL_TRACE. Each row also names the machine, the OS, the
 compiler and the sqlite3 version, so a page can say where its numbers come from. Last, a
-lookup benchmark inside one process (Lesson 4, below) times finding a table by name.
+lookup benchmark inside one process (Lesson 4, below) times finding a table by name, and a scan
+benchmark (Lesson 5) times the same scan of big.db pushed by the walk and pulled by the cursor.
 """
 import csv, datetime, json, os, platform, statistics, subprocess, sys, time
 
@@ -35,6 +36,10 @@ WORKLOADS = [
     (4, '.count ledger, many.db: its last row', 'many.db', ['.count', 'ledger'], ['SELECT count(*) FROM ledger']),
     (4, '.tables, big.db', 'big.db', ['.tables'], ['.tables']),
     (4, '.count t, big.db', 'big.db', ['.count', 't'], ['SELECT count(*) FROM t']),
+    (5, 'SELECT * FROM pets, vet.db: 1,600 rows', 'vet.db', ['SELECT * FROM pets'], ['SELECT * FROM pets']),
+    (5, 'SELECT * FROM owners, vet.db: 12 rows', 'vet.db', ['SELECT * FROM owners'], ['SELECT * FROM owners']),
+    (5, 'SELECT * FROM t, big.db: 400,000 rows', 'big.db', ['SELECT * FROM t'], ['SELECT * FROM t']),
+    (5, '.rows t, big.db (the walk of Lesson 3)', 'big.db', ['.rows', 't'], ['-cmd', '.mode quote', 'SELECT rowid, * FROM t']),
 ]
 
 # Lesson 4: finding a table by name inside one process, with no file and no process start.
@@ -103,6 +108,94 @@ int main(int argc, char **argv) {
     return 0;
 }
 '''
+
+
+# Lesson 5: the same scan pushed and pulled, inside one process, with no printing. The walk of
+# Lesson 3 (btree_walk) calls a function on every page, which reads each cell of a leaf; the
+# cursor (cursor_first, cursor_next, cursor_row) is moved by a loop in the caller. Both read
+# the same pages and decode the same cells (btree_row); only who drives the loop differs. Each
+# time is the median of 11 rounds over big.db's table t; the page reads come from the trace.
+SCAN_DRIVER = r'''
+#include "btree.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+static const char *visit(struct cursor *c, struct frame *f, void *arg) {
+    if (f->type != LEAF_TABLE) return NULL;
+    for (unsigned i = 0; i < f->cells; i++) {
+        struct row r;
+        const char *err = btree_row(c, f, i, &r);
+        if (err) return err;
+        *(unsigned long long *)arg += (unsigned long long)r.rowid + r.len;
+    }
+    return NULL;
+}
+
+static double now_ms(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
+}
+
+static int by_value(const void *a, const void *b) {
+    double x = *(const double *)a, y = *(const double *)b;
+    return (x > y) - (x < y);
+}
+
+int main(int argc, char **argv) {
+    struct db db;
+    if (argc != 5 || db_open(&db, argv[1])) return 1;
+    uint32_t root = (uint32_t)atoi(argv[3]);
+    int rounds = atoi(argv[4]);
+    double times[11];
+    unsigned long long sum = 0;
+    for (int round = 0; round < rounds; round++) {
+        double start = now_ms();
+        if (strcmp(argv[2], "walk") == 0) {
+            if (btree_walk(&db, root, visit, &sum)) return 1;
+        } else {
+            struct cursor c;
+            struct row r;
+            const char *err = cursor_first(&c, &db, root);
+            for (; err == NULL && !cursor_eof(&c); err = cursor_next(&c)) {
+                if ((err = cursor_row(&c, &r)) != NULL) break;
+                sum += (unsigned long long)r.rowid + r.len;
+            }
+            cursor_close(&c);
+            if (err) return 1;
+        }
+        times[round] = now_ms() - start;
+    }
+    qsort(times, rounds, sizeof times[0], by_value);
+    printf("%.4f %llu\n", times[rounds / 2], sum / rounds);
+    db_close(&db);
+    return 0;
+}
+'''
+
+
+def scan_rows(at, where):
+    import tempfile
+    rows, sums = [], set()
+    db = os.path.join(WORK, 'big.db')
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = os.path.join(tmp, 'scan')
+        src = os.path.join(tmp, 'scan.c')
+        open(src, 'w').write(SCAN_DRIVER)
+        files = [os.path.join(ROOT, 'src', f) for f in ('btree.c', 'record.c', 'file.c', 'trace.c')]
+        subprocess.run([os.environ.get('CC', 'cc'), '-std=c11', '-D_POSIX_C_SOURCE=200809L', '-O2', '-I', os.path.join(ROOT, 'src'),
+                        '-o', exe, src, *files], check=True)
+        for how, label in (('walk', 'the walk calls a function per page (push)'), ('cursor', 'the cursor is moved by the caller (pull)')):
+            reads, read_bytes = traced([exe, db, how, '2', '1'])
+            ms, total = run([exe, db, how, '2', '11']).split()
+            sums.add(total)
+            name = f'scan of big.db in one process, no printing: {label}'
+            rows.append([at, *where, 5, name, os.path.getsize(db), 'minisql', ms, '', reads, read_bytes])
+            print(f'{name:<34} {ms:>8} ms  reads {reads}')
+    assert len(sums) == 1, 'the walk and the cursor saw different rows'
+    return rows
 
 
 def lookup_rows(at, where):
@@ -219,6 +312,7 @@ def main():
             rows.append(row)
             print(f'{name:<34} {program:<8} {row[10]:>8} ms  {row[11]:>7} KiB' + (f'  reads {reads} ({read_bytes} bytes)' if reads != '' else ''))
     rows += lookup_rows(at, where)
+    rows += scan_rows(at, where)
     with open(path, 'w', newline='') as f:
         out = csv.writer(f, lineterminator='\n')
         out.writerow(HEADER)

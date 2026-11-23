@@ -1,6 +1,7 @@
 /* minisql: a small SQLite, built one lesson at a time. */
 #include "file.h"
 #include "btree.h"
+#include "exec.h"
 #include "record.h"
 #include "schema.h"
 #include "trace.h"
@@ -131,35 +132,20 @@ static const char *walk(struct db *db, const char *command, uint32_t root) {
 }
 
 /* .rows, .count and .tree TABLE: TABLE is a table's name, found in the schema, or, as in
-   Lesson 3, the number of its root page. */
+   Lesson 3, the number of its root page, if it is all digits (a name such as 2x is a name). */
 static const char *table(struct db *db, const struct schema *s, const char *command, const char *arg) {
     static char why[200];
-    if (*arg >= '0' && *arg <= '9') {                   /* a page number */
-        char *rest;
-        unsigned long root = strtoul(arg, &rest, 10);
-        if (*rest != '\0' || root < 1 || root > db->page_count) {
+    if (arg[strspn(arg, "0123456789")] == '\0') {      /* a page number */
+        unsigned long root = strtoul(arg, NULL, 10);
+        if (root < 1 || root > db->page_count) {
             snprintf(why, sizeof why, "no page %s: the file has pages 1 to %u", arg, db->page_count);
             return why;
         }
         return walk(db, command, (uint32_t)root);
     }
-    const struct entry *e = schema_find(s, arg);        /* a table or a view */
-    if (e == NULL) {
-        snprintf(why, sizeof why, "no such table: %s", arg);
-        return why;
-    }
-    if (e->rootpage == 0) {                             /* no b-tree: a view, or a virtual table */
-        snprintf(why, sizeof why, "%s is a %s: it has no b-tree in this file (its root page is 0)",
-                 e->name, strcmp(e->type, "view") == 0 ? "view" : "virtual table");
-        return why;
-    }
-    const char *err = walk(db, command, e->rootpage);
-    if (err && strstr(err, INDEX_ROOT)) {               /* a table whose root is an index b-tree */
-        snprintf(why, sizeof why, "%s is a WITHOUT ROWID table: its rows are in an index b-tree "
-                 "(page %u), and minisql reads table b-trees only", e->name, e->rootpage);
-        return why;
-    }
-    return err;
+    const struct entry *e;
+    const char *err = schema_table(s, arg, &e);
+    return err ? err : without_rowid(e, walk(db, command, e->rootpage));
 }
 
 /* Runs one command. The schema is read once, and only by the commands that need it. */
@@ -175,7 +161,7 @@ static const char *run(struct db *db, const char *command, const char *arg) {
         snprintf(why, sizeof why, "unknown command: %s", command);
         return why;
     }
-    if (is_walk && *arg >= '0' && *arg <= '9') return table(db, NULL, command, arg);
+    if (is_walk && arg[strspn(arg, "0123456789")] == '\0') return table(db, NULL, command, arg);
     if (is_walk && (same_name(arg, "sqlite_schema") || same_name(arg, "sqlite_master")))
         return walk(db, command, 1);                    /* the schema table itself: page 1 */
     if (utf16(db)) return "this database stores text as UTF-16; minisql reads UTF-8 databases only";
@@ -189,13 +175,14 @@ static const char *run(struct db *db, const char *command, const char *arg) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3 || argc > 4) {
-        fprintf(stderr, "usage: minisql FILE COMMAND [ARGUMENT]\n");
+    if (argc < 3 || argc > 4 || (argv[2][0] != '.' && argc == 4)) {
+        fprintf(stderr, "usage: minisql FILE COMMAND [ARGUMENT], or minisql FILE SQL\n");
         return 1;
     }
     struct db db;
     const char *err = db_open(&db, argv[1]);
-    if (err == NULL) err = run(&db, argv[2], argc == 4 ? argv[3] : NULL);
+    if (err == NULL && argv[2][0] != '.') err = exec(&db, argv[2]);   /* SQL */
+    else if (err == NULL) err = run(&db, argv[2], argc == 4 ? argv[3] : NULL);
     if (err) fprintf(stderr, "error: %s\n", err);
     db_close(&db);
     return err ? 1 : 0;

@@ -210,3 +210,92 @@ if [ ! -e cycle.db ] || [ ! -e shared.db ]; then
 fi
 # 4. pets.db with its header page count (bytes 28-31) made 13, one more than the file has.
 copy_patch pets.db pagecount.db 28 '\000\000\000\015'
+
+# Lesson 5: SELECT * FROM t. vet.db is the lesson's example again (owners' id is an INTEGER
+# PRIMARY KEY, stored as NULL). scan.db holds what makes SELECT * hard: rowid aliases and
+# columns that are not one, a table grown by ALTER TABLE ADD COLUMN with DEFAULTs, reals of
+# many kinds, whole numbers in REAL columns, text with newlines, | and control characters,
+# blobs, an empty table, and names that are quoted or start with a digit.
+make_db scan.db "
+    CREATE TABLE alias_table_pk(id INTEGER, v, PRIMARY KEY(id DESC));
+    CREATE TABLE not_alias_int(id INT PRIMARY KEY, v);
+    CREATE TABLE not_alias_desc(id INTEGER PRIMARY KEY DESC, v);
+    CREATE TABLE not_alias_paren(id INTEGER(5) PRIMARY KEY, v);
+    CREATE TABLE not_alias_two(id INTEGER, v, PRIMARY KEY(id, v));
+    CREATE TABLE alias_quoted(\"Id\" \"integer\" CONSTRAINT k primary key ASC, v);
+    INSERT INTO alias_table_pk VALUES (10, 'a'), (20, 'b');
+    INSERT INTO not_alias_int VALUES (10, 'a'), (20, 'b');
+    INSERT INTO not_alias_desc VALUES (10, 'a'), (20, 'b');
+    INSERT INTO not_alias_paren VALUES (10, 'a'), (20, 'b');
+    INSERT INTO not_alias_two VALUES (10, 'a'), (20, 'b');
+    INSERT INTO alias_quoted VALUES (10, 'a'), (20, 'b');
+    CREATE TABLE stock(item TEXT, qty INTEGER);
+    INSERT INTO stock VALUES ('bone', 3), ('ball', 1);
+    ALTER TABLE stock ADD COLUMN price REAL DEFAULT 2;
+    ALTER TABLE stock ADD COLUMN note TEXT DEFAULT 'none';
+    ALTER TABLE stock ADD COLUMN code DEFAULT x'414243';
+    ALTER TABLE stock ADD COLUMN flag DEFAULT TRUE;
+    ALTER TABLE stock ADD COLUMN delta INTEGER DEFAULT -7;
+    ALTER TABLE stock ADD COLUMN ratio DEFAULT 0.25;
+    ALTER TABLE stock ADD COLUMN later;
+    INSERT INTO stock VALUES ('leash', 2, 9.5, 'red', x'00', FALSE, 1, 0.5, 'set');
+    CREATE TABLE reals(x, r REAL, f FLOATING POINT);
+    INSERT INTO reals VALUES (0.1, 100, 1.5), (1e100, 3, 2.0), (100.0, -0.0, 2.5), (-0.0, 0.1, 0), (1e999, 1e15, 1e15),
+        (-1e999, 1e14, 1e14), (1.0 / 3, 123456789012345.6, 7), (1234567890123445.0, 1234567890123455.0, 1),
+        (5e-324, 1.7976931348623157e308, 1), (0.0001, 0.00001, 1), (2.5e-7, 9007199254740993.0, 1),
+        (730817312552034.5, 8162329641.034585, 1), (-3.632860948069635e+233, 79807707.85034585, 1);
+    CREATE TABLE texts(t);
+    INSERT INTO texts VALUES ('line one' || char(10) || 'line two'), ('a|b'), ('héllo, π, 犬'), ('tab' || char(9) || 'x'),
+        ('cr' || char(13) || 'x'), ('crlf' || char(13, 10) || 'x'), ('esc' || char(27) || '[31m'), ('bell' || char(7)),
+        ('nul' || char(0) || 'after'), (''), (NULL), (char(127)), ('it''s');
+    CREATE TABLE blobs(b);
+    INSERT INTO blobs VALUES (x'414243'), (x'00ff41'), (x'0a0b1b'), (x''), (zeroblob(3)), (x'f09f90b6'), (x'41ff42');
+    CREATE TABLE empty(a, b);
+    CREATE TABLE \"2x\"(a);
+    INSERT INTO \"2x\" VALUES (2);
+    CREATE TABLE [order](\"select\", [from]);
+    INSERT INTO [order] VALUES (1, 2);
+    CREATE TABLE \`odd \"\"name\"\"\`(a);
+    INSERT INTO \`odd \"\"name\"\"\` VALUES (3);"
+
+# nan.db: a real whose 8 bytes are made a NaN, which SQLite never stores; sqlite3 reads it as NULL.
+if [ ! -e nan.db ]; then
+    make_db nan.tmp.db "CREATE TABLE t(a, v); INSERT INTO t VALUES (1, 1.5);"
+    R=$(od -An -tu1 -j20 -N1 nan.tmp.db | tr -d ' ')
+    at=$((4096 + 4096 - R - 8)) # the record's last value: the last 8 bytes of page 2's usable space
+    [ "$(od -An -tx1 -j$at -N2 nan.tmp.db | tr -d ' ')" = 3ff8 ] || { echo "nan.db: 1.5 not found"; exit 1; }
+    printf '\177\370' | dd of=nan.tmp.db bs=1 seek=$at conv=notrunc 2>/dev/null
+    mv nan.tmp.db nan.db
+fi
+
+# The fixes carried over from Lesson 4: schemas that sqlite3 refuses or accepts, made with
+# PRAGMA writable_schema from a file with tables t and u and an index ix on t.
+schema_db() { # name, the change
+    [ -e "$1" ] && return 0
+    sqlite3 "$1.tmp" "CREATE TABLE t(a); INSERT INTO t VALUES (1); CREATE INDEX ix ON t(a); CREATE TABLE u(b); INSERT INTO u VALUES (2);"
+    sqlite3 "$1.tmp" "PRAGMA writable_schema = ON; $2"
+    mv "$1.tmp" "$1"
+}
+schema_db badroot.db  "UPDATE sqlite_schema SET rootpage = 99 WHERE name = 'u';"       # past the end of the file
+schema_db negroot.db  "UPDATE sqlite_schema SET rootpage = -2 WHERE name = 'u';"
+schema_db dupname.db  "UPDATE sqlite_schema SET name = 'T', tbl_name = 'T', sql = 'CREATE TABLE T(b)' WHERE name = 'u';"
+schema_db idxname.db  "UPDATE sqlite_schema SET name = 'ix', tbl_name = 'ix', sql = 'CREATE TABLE ix(b)' WHERE name = 'u';"
+schema_db tblidx.db   "UPDATE sqlite_schema SET name = 't', sql = 'CREATE INDEX t ON t(a)' WHERE name = 'ix';"  # accepted: an index may share a table's name
+schema_db blobsql.db  "UPDATE sqlite_schema SET sql = CAST(sql AS BLOB);"              # accepted
+schema_db nullname.db "UPDATE sqlite_schema SET name = NULL WHERE name = 'u';"
+schema_db notsql.db   "UPDATE sqlite_schema SET sql = 'DROP TABLE u' WHERE name = 'u';"
+
+# reals.db: 40,000 random reals from 1e-300 to 1e300, in a column with no type and in a REAL
+# column, to compare printing with sqlite3's own digits; and the whole numbers 1 to 1,000 as
+# reals, which a REAL column stores as whole numbers.
+make_db reals.db "
+    CREATE TABLE r(v, w REAL);
+    WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 20000)
+        INSERT INTO r SELECT random() / 9223372036854775807.0 * pow(10, abs(random()) % 601 - 300),
+                             random() / 9223372036854775807.0 * pow(10, abs(random()) % 41 - 20) FROM c;
+    WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 1000) INSERT INTO r SELECT x * 1.0, x * 1.0 FROM c;"
+
+# Refused by minisql, read by sqlite3: a DEFAULT minisql does not convert (a hexadecimal
+# number) that an old row needs, and a generated column, which minisql cannot compute.
+make_db hexdefault.db "CREATE TABLE t(a); INSERT INTO t VALUES (1); ALTER TABLE t ADD COLUMN b DEFAULT 0x10;"
+make_db generated.db  "CREATE TABLE t(a, b AS (a * 2)); INSERT INTO t(a) VALUES (1);"

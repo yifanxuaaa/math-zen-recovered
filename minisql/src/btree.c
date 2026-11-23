@@ -48,24 +48,39 @@ static const char *push(struct cursor *c, uint32_t pgno) {
     if ((unsigned)(f->hdr - f->page) + header_size(f->type) + 2 * f->cells > db->usable_size)
         return MALFORMED;                               /* the pointer array must fit in U */
     /* No cells: an empty table is a root leaf. An interior page with no cells has one child,
-       allowed on page 1 only: page 1 has 100 bytes less room, so when the schema shrinks
-       back, its last child may not fit into it, and sqlite3 leaves it as a child. */
+       allowed on page 1 only: page 1 has 100 bytes less room than its child, so sqlite3 may
+       leave the schema's rows in a child below an empty page 1, both as the schema grows
+       (many.db at 43 tables) and when it shrinks back (shrunk.db). */
     if (f->cells == 0 && (c->depth > 1 || (f->type == INTERIOR_TABLE && pgno != 1))) return MALFORMED;
     return NULL;
 }
 
-const char *btree_walk(struct db *db, uint32_t root, visit_fn *visit, void *arg) {
+/* Starts a cursor at the root: a message of its own for a root that is not a table b-tree. */
+static const char *push_root(struct cursor *c, struct db *db, uint32_t root) {
     static char why[120];
-    struct cursor c = {.db = db};
-    const char *err = push(&c, root);
-    uint8_t type = c.stack[0].type;
-    if (c.depth == 1 && type != LEAF_TABLE && type != INTERIOR_TABLE) { /* a root we cannot read */
+    memset(c, 0, sizeof *c);
+    c->db = db;
+    const char *err = push(c, root);
+    uint8_t type = c->stack[0].type;
+    if (c->depth == 1 && type != LEAF_TABLE && type != INTERIOR_TABLE) { /* a root we cannot read */
         if (type == LEAF_INDEX || type == INTERIOR_INDEX)
             snprintf(why, sizeof why, "page %u " INDEX_ROOT " (type 0x%02x): minisql reads table b-trees only", root, type);
         else
             snprintf(why, sizeof why, "page %u is not a b-tree page: its type byte is 0x%02x", root, type);
         err = why;
     }
+    return err;
+}
+
+void cursor_close(struct cursor *c) {
+    for (int d = 0; d < MAX_DEPTH; d++) free(c->stack[d].page);
+    free(c->spill);
+    free(c->payload);
+}
+
+const char *btree_walk(struct db *db, uint32_t root, visit_fn *visit, void *arg) {
+    struct cursor c;
+    const char *err = push_root(&c, db, root);
     if (err == NULL) err = visit(&c, &c.stack[0], arg);
     while (err == NULL && c.depth > 0) {
         struct frame *f = &c.stack[c.depth - 1];        /* the page on top of the stack */
@@ -76,10 +91,46 @@ const char *btree_walk(struct db *db, uint32_t root, visit_fn *visit, void *arg)
         err = push(&c, btree_child(&c, f, f->next++));  /* down to its next child */
         if (err == NULL) err = visit(&c, &c.stack[c.depth - 1], arg);
     }
-    for (int d = 0; d < MAX_DEPTH; d++) free(c.stack[d].page);
-    free(c.spill);
-    free(c.payload);
+    cursor_close(&c);
     return err;
+}
+
+/* From the page on top of the stack down to the leftmost leaf below it, one page read per
+   level: SQLite's moveToLeftmost. An interior frame's next is 0 here, its first child. */
+static const char *leftmost(struct cursor *c) {
+    const char *err = NULL;
+    struct frame *f = &c->stack[c->depth - 1];
+    while (err == NULL && f->type == INTERIOR_TABLE) {
+        err = push(c, btree_child(c, f, f->next));
+        f = &c->stack[c->depth - 1];
+    }
+    return err;
+}
+
+const char *cursor_first(struct cursor *c, struct db *db, uint32_t root) {
+    const char *err = push_root(c, db, root);
+    if (err == NULL) err = leftmost(c);
+    if (err == NULL && c->stack[c->depth - 1].cells == 0) c->depth = 0;  /* an empty table */
+    return err;
+}
+
+const char *cursor_next(struct cursor *c) {
+    if (c->depth == 0) return NULL;
+    struct frame *f = &c->stack[c->depth - 1];          /* a leaf */
+    if (++f->next < f->cells) return NULL;              /* its next cell: no page read */
+    do {                                                /* the leaf is done: climb */
+        if (--c->depth == 0) return NULL;               /* past the root: the end */
+        f = &c->stack[c->depth - 1];
+    } while (++f->next > f->cells);                     /* until a page has a child left */
+    const char *err = push(c, btree_child(c, f, f->next));
+    return err ? err : leftmost(c);                     /* then down its leftmost path */
+}
+
+int cursor_eof(const struct cursor *c) { return c->depth == 0; }
+
+const char *cursor_row(struct cursor *c, struct row *r) {
+    struct frame *f = &c->stack[c->depth - 1];
+    return btree_row(c, f, f->next, r);
 }
 
 uint64_t local_size(uint64_t len, uint32_t usable) {

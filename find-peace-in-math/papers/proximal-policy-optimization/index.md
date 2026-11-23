@@ -54,16 +54,19 @@ The leash is PPO. TRPO's Careful, from the same first walks, reaches about the s
 **Setup:** the [Markov decision process](../../notes/markov-decision-processes/index.md) and the objects of the [TRPO page](../trust-region-policy-optimization/index.md#setup), with the [advantage](../../notes/markov-decision-processes/index.md#advantage) $A = Q - V$. A batch is a list of time steps $t$ (the TRPO page numbered them $n$ and called their count $N$; here $N$ counts actors), each with $s_t$, $a_t$, a reward and an advantage estimate $\hat A_t$, and $\hat{\mathbb{E}}_t[\dots]$ is the average over them. The paper's $r_t$ is the probability ratio, so on this page **the reward at step $t$ is written $R_t$**. On the TRPO page $\epsilon$ was $\max_{s,a} \lvert A_\pi(s, a) \rvert$ and $\delta$ the trust-region radius; here $\epsilon$ is the clip and $\delta_t$, always with its subscript, a TD residual.
 
 <a id="from-trpo"></a>
-**From TRPO to PPO:** PPO keeps the [surrogate](../trust-region-policy-optimization/index.md#surrogate) in its [sampled form](../trust-region-policy-optimization/index.md#sample), with its importance ratios, and the aim of small changes. What enforced the smallness goes.
+<a id="comparison"></a>
+**From TRPO to PPO:** PPO keeps the [surrogate](../trust-region-policy-optimization/index.md#surrogate) in its [sampled form](../trust-region-policy-optimization/index.md#sample), with its importance ratios, and the aim of small changes. What enforced the smallness goes. Plain policy gradient, with a step size $\alpha$, is the starting point of both.
 
-| TRPO, removed | PPO, added |
-| --- | --- |
-| a hard limit on the mean KL ([trust region](../trust-region-policy-optimization/index.md#trust-region-problem)) | a clip on the ratio, inside the objective |
-| Fisher–vector products, conjugate gradient ([Solve](../trust-region-policy-optimization/index.md#solve)) | the plain [gradient](../../notes/gradient/index.md), by backpropagation |
-| scaling onto the ellipse, line search ([Step](../trust-region-policy-optimization/index.md#step)) | [Adam](../adam/index.md#algorithm) with a fixed step size |
-| one update per batch ([Algorithm](../trust-region-policy-optimization/index.md#algorithm)) | $K$ epochs in [minibatches](../../notes/batch-size/index.md) of $M$ steps |
-| second-order cost per update | one minibatch gradient per step |
-| separate policy and value networks | optionally one network, with one loss for policy, value and entropy |
+| | Policy gradient | TRPO | PPO |
+| --- | --- | --- | --- |
+| Objective | log-probability times advantage | the surrogate: ratio times advantage | the same, [clipped](#clipped-objective) |
+| Kept close by | a small $\alpha$, in parameters | a hard limit on the mean KL ([trust region](../trust-region-policy-optimization/index.md#trust-region-problem)) | a clip on the ratio, inside the objective |
+| Direction | the [gradient](../../notes/gradient/index.md) | Fisher–vector products, conjugate gradient ([Solve](../trust-region-policy-optimization/index.md#solve)) | the gradient, by backpropagation |
+| Step | $\alpha$ | scaled onto the ellipse, then a line search ([Step](../trust-region-policy-optimization/index.md#step)) | [Adam](../adam/index.md#algorithm), fixed step size |
+| Per batch | one step | one update ([Algorithm](../trust-region-policy-optimization/index.md#algorithm)) | $K$ epochs in [minibatches](../../notes/batch-size/index.md) of $M$ steps |
+| Shared policy and value network | yes | hard to fit | yes, one loss |
+| Guarantee | improves for a small enough $\alpha$ | the theory's algorithm [never lowers $\eta$](../trust-region-policy-optimization/index.md#monotonic-improvement); TRPO approximates it | none |
+| Goes wrong | several steps on one batch ruin the policy | complex; one update per batch | bounds neither the KL nor the ratio |
 
 <a id="clipped-objective"></a>
 **Clipped objective:** the probability ratio
@@ -91,7 +94,7 @@ $$
 L^{\text{KLPEN}}(\theta) = \hat{\mathbb{E}}_t\Big[r_t(\theta)\, \hat A_t - \beta\, D_{\mathrm{KL}}\big(\pi_{\theta_{\text{old}}}(\cdot \mid s_t) \,\Vert\, \pi_\theta(\cdot \mid s_t)\big)\Big]
 $$
 
-After each update, measure the mean KL $d$: if $d < d_{\text{targ}} / 1.5$, halve $\beta$; if $d > 1.5\, d_{\text{targ}}$, double it (the 1.5 and 2 are chosen by hand; the method is not very sensitive to them). Table 1 of the paper compares the variants on seven MuJoCo robots, a million steps and three seeds each, with the last 100 episodes scored so that a random policy gets 0 and the best result 1:
+After each update, measure the mean KL $d$: if $d < d_{\text{targ}} / 1.5$, halve $\beta$; if $d > 1.5\, d_{\text{targ}}$, double it (the 1.5 and 2 are chosen by hand; the method is not very sensitive to them). Table 1 of the paper compares the variants on seven MuJoCo robots, scored so that a random policy gets 0 and the best result 1:
 
 | Objective | Setting | Average normalized score |
 | --- | --- | --- |
@@ -100,7 +103,7 @@ After each update, measure the mean KL $d$: if $d < d_{\text{targ}} / 1.5$, halv
 | Adaptive KL | $d_{\text{targ}} = 0.003$, $0.01$, $0.03$ | $0.68$, $0.74$, $0.71$ |
 | Fixed KL | $\beta = 0.3$, $1$, $3$, $10$ | $0.62$, $0.71$, $0.72$, $0.69$ |
 
-The unclipped surrogate is negative because on one robot, the half cheetah, it ends far below a random policy. Clipping with $\epsilon = 0.2$ is best; the penalty stays as a baseline.
+The unclipped surrogate is negative because on one robot, the half cheetah, it ends far below a random policy. Clipping with $\epsilon = 0.2$ is best. The penalty stays as a baseline; its measured KL now and then lands far from $d_{\text{targ}}$.
 
 <a id="full-loss"></a>
 **Full loss:** if the policy and the learned value $V$ share one network, one objective trains both:
@@ -129,58 +132,24 @@ The paper uses $\gamma = 0.99$, $\lambda = 0.95$; on MuJoCo two networks and no 
 > 4. **Epochs.** $K$ times: shuffle the $NT$ steps into minibatches of $M \leq NT$, and take one Adam step on each.
 > 5. **Repeat** with the new $\theta$.
 
-The paper's settings: on MuJoCo (Table 3) $T = 2048$, step size $3 \times 10^{-4}$, $K = 10$, $M = 64$, $\epsilon = 0.2$; on Atari (Table 5) $N = 8$, $T = 128$, $K = 3$, $M = 32 \times 8$, step size $2.5 \times 10^{-4}$ and $\epsilon = 0.1$, both shrunk linearly to 0 over training. An Atari batch of $NT = 1024$ steps then gets $K \cdot NT / M = 12$ Adam steps, where vanilla policy gradient takes one.
-
-<a id="comparison"></a>
-**Comparison:** $\alpha$ is a step size, as in [TRPO's comparison](../trust-region-policy-optimization/index.md#comparison).
-
-| | Policy gradient | TRPO | PPO, KL penalty | PPO, clip |
-| --- | --- | --- | --- | --- |
-| Objective | $\hat{\mathbb{E}}_t[\log \pi_\theta(a_t \mid s_t)\, \hat A_t]$ | $L^{\text{CPI}}$ | $L^{\text{KLPEN}}$ | $L^{\text{CLIP}}$ |
-| Closeness | step size $\alpha$ in parameters | mean KL $\leq \delta$, checked | $\beta$ adapted towards $d_{\text{targ}}$ | ratio clipped to $[1 - \epsilon, 1 + \epsilon]$ |
-| Updates per batch, cost | one gradient step | one step: gradient, conjugate gradient's Fisher–vector products, line search | $K \cdot NT/M$ minibatch Adam steps | $K \cdot NT/M$ minibatch Adam steps |
-| Shared network, dropout | yes | hard to fit | yes | yes |
-| Guarantee | improves for a small enough $\alpha$ | the theory's [Algorithm 1](../trust-region-policy-optimization/index.md#monotonic-improvement) never lowers $\eta$; TRPO approximates it | none | none |
-| Goes wrong | several steps on one batch ruin the policy | complex; one update per batch | the KL now and then far from $d_{\text{targ}}$ | bounds neither the KL nor the ratio |
+The paper's settings: on MuJoCo $K = 10$, $M = 64$, $\epsilon = 0.2$; on Atari $N = 8$ actors of $T = 128$ steps, $K = 3$, $M = 256$, so each batch of $1024$ steps gets $K \cdot NT / M = 12$ Adam steps, where vanilla policy gradient takes one.
 
 ### Why it works
 
-PPO has no theorem. The paper gives two reasons for the clipped objective, both visible in the [clip picture](#clipped-objective): it never promises more than TRPO's surrogate, and it gives no reason to push an action past the clip.
+PPO has no theorem. The paper gives two reasons for the clipped objective, both visible in the [clip picture](#clipped-objective).
 
-> <a id="pessimistic"></a>
-> **Pessimistic bound:** for every $\theta$, $L^{\text{CLIP}}(\theta) \leq L^{\text{CPI}}(\theta)$, and near $\theta_{\text{old}}$ the two are equal, with the same value and gradient.
+<a id="pessimistic"></a>
+**Never more than TRPO:** each term of $L^{\text{CLIP}}$ is the smaller of the unclipped term $r_t \hat A_t$ and one other number, so $L^{\text{CLIP}}(\theta) \leq L^{\text{CPI}}(\theta)$ for every $\theta$. At $\theta_{\text{old}}$ every ratio is $1$, inside the band, so near it the clip does nothing and the two agree in value and gradient. Since $\nabla_\theta r_t = r_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$, that gradient is $\hat{\mathbb{E}}_t[\nabla_\theta \log \pi_\theta(a_t \mid s_t)\, \hat A_t]$: the first step on a batch is an ordinary [policy gradient](../../notes/policy-gradients-and-advantage-estimation/index.md#policy-gradient) step, TRPO's $g$ ([Approximate](../trust-region-policy-optimization/index.md#approximate)). Farther away, gains from pushing a ratio past the clip are not counted. In the paper's Figure 2, on the Hopper robot's first update, $L^{\text{CLIP}}$ peaks about $0.02$ in KL from the old policy while $L^{\text{CPI}}$ keeps rising.
 
-**Idea.** Each term of $L^{\text{CLIP}}$ is the smaller of the unclipped term and one other number, so it is never above the unclipped term; near $r = 1$ the clip does nothing.
+<a id="no-incentive"></a>
+**No push past the clip:** once a ratio has passed the edge in the direction its advantage favours, the minimum picks the constant $(1 \pm \epsilon)\, \hat A_t$, and the term's gradient is zero. If the ratio moved the other way, the unclipped term is the smaller one, and its full slope pulls the ratio back. For one term, with $r = r_t(\theta)$, each of the six cells gives the term the minimum picks and which way it moves the action's probability:
 
-Averaging keeps the inequality. At $\theta_{\text{old}}$ every $r_t = 1$ lies strictly inside the band, and the ratios move continuously with $\theta$, so near $\theta_{\text{old}}$ no clip is active and the two objectives coincide. With $\nabla_\theta r_t = r_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$ and $r_t = 1$, their gradient there is
-
-$$
-\nabla_\theta L^{\text{CLIP}}(\theta_{\text{old}}) = \hat{\mathbb{E}}_t\big[\nabla_\theta \log \pi_\theta(a_t \mid s_t)\, \hat A_t\big]_{\theta_{\text{old}}}
-$$
-
-the ordinary [policy gradient](../../notes/policy-gradients-and-advantage-estimation/index.md#policy-gradient), TRPO's $g$ ([Approximate](../trust-region-policy-optimization/index.md#approximate)).
-
-**So.** The first step on a batch is a policy gradient step, and $L^{\text{CLIP}}$ is exact to first order wherever [TRPO's surrogate](../trust-region-policy-optimization/index.md#surrogate) is. Farther away it is pessimistic: gains from pushing a ratio past the clip are not counted. In the paper's Figure 2, on the Hopper robot's first update, $L^{\text{CLIP}}$ peaks where the new policy is about $0.02$ in KL from the old, while $L^{\text{CPI}}$ keeps rising.
-
-> <a id="no-incentive"></a>
-> **No incentive beyond the clip:** a term whose ratio has passed the clip in the direction its advantage favours, $r_t > 1 + \epsilon$ with $\hat A_t > 0$ or $r_t < 1 - \epsilon$ with $\hat A_t < 0$, has gradient zero. A term whose ratio has moved the other way is not clipped.
-
-**Idea.** Past the edge in the helpful direction the minimum picks the clipped term, $(1 \pm \epsilon)\, \hat A_t$, a constant. In the harmful direction the unclipped term is the smaller one, so its full slope stays and pulls the ratio back.
-
-The six cases for one term, with $r = r_t(\theta)$:
-
-| $\hat A_t$ | $r$ | The min picks | Gradient of the term |
+| | $r < 1 - \epsilon$ | $r$ in the band | $r > 1 + \epsilon$ |
 | --- | --- | --- | --- |
-| $> 0$ | below $1 - \epsilon$ | $r \hat A_t$ | $\hat A_t \nabla_\theta r$: back up |
-| $> 0$ | in the band | either, equal | $\hat A_t \nabla_\theta r$: up |
-| $> 0$ | above $1 + \epsilon$ | $(1 + \epsilon) \hat A_t$ | $0$ |
-| $< 0$ | below $1 - \epsilon$ | $(1 - \epsilon) \hat A_t$ | $0$ |
-| $< 0$ | in the band | either, equal | $\hat A_t \nabla_\theta r$: down |
-| $< 0$ | above $1 + \epsilon$ | $r \hat A_t$ | $\hat A_t \nabla_\theta r$: back down |
+| $\hat A_t > 0$ | $r \hat A_t$: back up | $r \hat A_t$: up | $(1 + \epsilon) \hat A_t$: **no push** |
+| $\hat A_t < 0$ | $(1 - \epsilon) \hat A_t$: **no push** | $r \hat A_t$: down | $r \hat A_t$: back down |
 
-"Up" means the action becomes more likely. The zero rows are the hatched flat parts of the [clip picture](#clipped-objective) and the grey bars of the [opening](#what-it-does).
-
-**So.** A sampled action's own term stops pushing it once its probability is a fraction $\epsilon$ from the old one, and pulls it back if it went the wrong way: the map is followed only as far as the old walks can vouch for it. That is what makes many epochs on one batch safe in practice.
+The no-push cells are the hatched flat parts of the clip picture and the grey bars of the [opening](#what-it-does). The map is followed only as far as the old walks can vouch for it, and that is what makes many epochs on one batch safe in practice.
 
 <a id="what-is-lost"></a>
 **What is lost:** TRPO's theory ends in a lower bound on the true return, from the [policy improvement bound](../trust-region-policy-optimization/index.md#policy-improvement-bound), whose maximization [never lowers $\eta$](../trust-region-policy-optimization/index.md#monotonic-improvement). $L^{\text{CLIP}}$ is a lower bound on the surrogate, not on $\eta$, and has no divergence term, so the chain does not carry over. The clip removes a term's own push, but nothing bounds how far the policy moves: other terms that share parameters keep pushing, and states outside the batch are not watched at all.
@@ -198,7 +167,7 @@ What to try, with the two sliders:
 - **$K = 1$.** One vanilla step per batch: with and without the clip are the same.
 - **$K = 100$.** The clip lets things drift further: KL up to $0.044$, ratios up to $8.3$, one drop of $2.60$. Without it the return falls to $-45.64$ and stays stuck at $-20.00$.
 
-**Clipping bounds neither the KL nor the ratio.** A clipped term has gradient zero, but its ratio still moves: a step $\Delta\theta$ along the other terms' gradients changes a clipped action's log-probability by about $\nabla_\theta \log \pi_\theta(a_t \mid s_t)^\top \Delta\theta$, zero only if the two are orthogonal. On the cliff two visits to the same square share its parameters; in a network every state shares them. A step from inside the band can also jump past its edge before the clip notices; in the run the very first step takes a ratio to $1.21$. At the defaults up to 8% of the ratios end outside the band, from $0.016$ to $1.73$, and the mean KL reaches $0.013$, above TRPO's $\delta$. Engstrom et al. (2020), "Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO", saw the same on a humanoid robot: PPO's ratios left the band, though its KL stayed moderate. The paper allows the KL penalty on top of the clip.
+**Clipping bounds neither the KL nor the ratio.** A clipped term has gradient zero, but its ratio still moves: a step $\Delta\theta$ along the other terms' gradients changes a clipped action's log-probability by about $\nabla_\theta \log \pi_\theta(a_t \mid s_t)^\top \Delta\theta$, zero only if the two are orthogonal. On the cliff two visits to the same square share its parameters; in a network every state shares them. At the defaults up to 8% of the ratios end outside the band, from $0.016$ to $1.73$, and the mean KL reaches $0.013$, above TRPO's $\delta$. Engstrom et al. (2020), "Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO", saw the same on a humanoid robot: PPO's ratios left the band, though its KL stayed moderate. The paper allows the KL penalty on top of the clip.
 
 **Results depend on implementation details.** The same study found that choices in the reference code that are not part of the algorithm (clipping the value loss, scaling and clipping rewards, normalizing observations, orthogonal initialization, annealing Adam's step size) account for most of PPO's gain in reward over TRPO. Ilyas et al. (2020), "A Closer Look at Deep Policy Gradients", found that the surrogate does not match the true reward landscape.
 
@@ -224,9 +193,10 @@ What to try, with the two sliders:
 - Derived, not stated in the paper: 12 Adam steps per Atari batch ($3 \cdot 8 \cdot 128 / 256$); Table 3 names no number of actors, so no MuJoCo count is given. "Near $\theta_{\text{old}}$ the two are equal" is stronger than the paper's "to first order" and holds because $\epsilon > 0$.
 - The algorithm box sets $\theta_{\text{old}} = \theta$ at the start of an iteration; the paper's box does it at the end. The paper does not say what $V^{\text{targ}}_t$ is, and the page does not either.
 - Later literature, checked against the papers (23 November 2026): Engstrom et al., ICLR 2020, arXiv 2005.12729, the code-level optimizations (Section 3) and the ratios leaving the band with moderate KL on Humanoid-v2 (Section 4, Figure 2); Ilyas et al., ICLR 2020, arXiv 1811.02553 (abstract); Ouyang et al. 2022, arXiv 2203.02155, PPO with a per-token KL penalty from the SFT model (Section 3.5).
-- The comparison table's "Goes wrong" paraphrases the paper: Section 2.1 for policy gradient ("destructively large policy updates") and Section 4 for the KL penalty ("occasionally", "rare", "$\beta$ quickly adjusts"). "Bounds neither the KL nor the ratio" is from the later literature and the run.
+- The comparison table's "Goes wrong" paraphrases the paper's Section 2.1 for policy gradient ("destructively large policy updates"); the KL penalty's clause paraphrases Section 4 ("occasionally", "rare", "$\beta$ quickly adjusts"). "Bounds neither the KL nor the ratio" is from the later literature and the run.
 - The TRPO page's PPO row and "What came next" write the clip as $\epsilon_{\text{clip}}$ and the index as $n$; this page writes $\epsilon$ and $t$. Not changed there.
-- Fresh-reader review (23 November 2026), changes: shortened the opening (Play paragraph, bullets, the seeds paragraph and "What was new"), the three alt texts, the clip picture's instructions and the run's commentary, which repeated the numbers of the alt text and of "Clipping bounds neither..."; removed the Symbols table (each symbol is defined where it is used; the TRPO-to-PPO notation note stays in Setup); moved the $\Delta \log \pi$ formula inline; dropped the A3C remark under the GAE formula (it is in the note) and the robots' million steps under "Still on-policy". Kept every statement on seeds, on the plain-gradient simplification, on the no-clip run recovering, and on clipping bounding neither the KL nor the ratio. Fixed: the "Clipping bounds neither..." paragraph had been swallowed into the last "What to try" bullet (missing blank line); the comparison table's TRPO "Algorithm 1" (TRPO's idealized algorithm, not this page's) now links to TRPO's `#monotonic-improvement`, and its lowercase $k$ (CG iterations, next to PPO's $K$ epochs) is spelled out; Setup says that $N$ counted the batch on the TRPO page and counts actors here, and that $L^{\text{CPI}}$ is TRPO's $\hat L$. Length against the TRPO page: the Writing section went from 43% to 38% of its characters (23,047 to 20,296, against 53,423), the rendered article text from 42% to 38% (21,664 to 19,602 characters, against 51,585). A third would need a structural cut, left to the author: the comparison matrix overlaps the TRPO-to-PPO table (closeness, cost, shared networks), and the paper's MuJoCo and Atari settings under the algorithm and Table 1's protocol could go to a footnote.
+- Fresh-reader review (23 November 2026), changes: shortened the opening (Play paragraph, bullets, the seeds paragraph and "What was new"), the three alt texts, the clip picture's instructions and the run's commentary, which repeated the numbers of the alt text and of "Clipping bounds neither..."; removed the Symbols table (each symbol is defined where it is used; the TRPO-to-PPO notation note stays in Setup); moved the $\Delta \log \pi$ formula inline; dropped the A3C remark under the GAE formula (it is in the note) and the robots' million steps under "Still on-policy". Kept every statement on seeds, on the plain-gradient simplification, on the no-clip run recovering, and on clipping bounding neither the KL nor the ratio. Fixed: the "Clipping bounds neither..." paragraph had been swallowed into the last "What to try" bullet (missing blank line); the comparison table's TRPO "Algorithm 1" (TRPO's idealized algorithm, not this page's) now links to TRPO's `#monotonic-improvement`, and its lowercase $k$ (CG iterations, next to PPO's $K$ epochs) is spelled out; Setup says that $N$ counted the batch on the TRPO page and counts actors here, and that $L^{\text{CPI}}$ is TRPO's $\hat L$. Length against the TRPO page: the Writing section went from 43% to 38% of its characters (23,047 to 20,296, against 53,423), the rendered article text from 42% to 38% (21,664 to 19,602 characters, against 51,585). A third needed a structural cut; see the next item.
+- Lightened at the author's request (23 November 2026): "Why it works" is now two plain paragraphs with a bold lead, no statement boxes, and the six-case table is a 2 × 3 grid (advantage sign × where the ratio is); the four-method comparison matrix and the TRPO-to-PPO table are merged into one table at `#from-trpo` (columns policy gradient, TRPO, PPO; `#comparison` stays as an anchor on it); the KL-penalty variant left the table, and its weakness ("the measured KL now and then lands far from $d_{\text{targ}}$", Section 4) is one clause under its own paragraph. Dropped from the text, kept here: MuJoCo $T = 2048$ and step size $3 \times 10^{-4}$ (Table 3); Atari step size $2.5 \times 10^{-4}$ and $\epsilon = 0.1$, both annealed linearly to 0 (Table 5); Table 1's protocol (a million steps, three seeds, last 100 episodes); and that in the run the first plain step already takes a ratio to $1.21$, past the band. The Writing section is now 33.9% of the TRPO page's (18,131 of 53,406 characters).
 - Figures, same review: in `leash.js` the "no leash" name no longer sits on its own line after the crash, and "the cliff" has a halo so the grid line does not cut it; in `run.js` and `run.svg` the KL panel's "δ = 0.01" moved to the title line (the dots covered it), and the closing caption says "dipping below the iteration before in 3 of 30 iterations" (was "3 times of 30", "1 time of 30"); in `clip.js` and `clip.svg` the "flat" name of the right panel (Â < 0) sits under the flat part instead of on the zero line. Static SVGs regenerated with `tools/figures/ppo.py`; its numbers are unchanged.
 
 ## Topic

@@ -7,9 +7,9 @@ primary_topic: reinforcement-learning
 
 # Mathematics Behind Policy Optimization
 
-Build the optimization background used by the recovered TRPO reading. This is a partial route: dedicated MDP, value-function, and policy-gradient notes still need to be written.
+Build the background used by the TRPO and PPO readings: the optimization tools, then the reinforcement-learning ideas, then the two papers.
 
-The sequence is a teaching order. Every linked page contains recovered writing and remains a draft.
+The sequence is a teaching order. Every linked page is still a draft.
 
 ## Reading Order
 
@@ -21,7 +21,13 @@ The sequence is a teaching order. Every linked page contains recovered writing a
 6. [Conjugate Gradient](../../notes/conjugate-gradient/index.md) — Follow the iterative method.
 7. [Kullback–Leibler Divergence](../../notes/kl-divergence/index.md) — Review the divergence definition.
 8. [Lagrange Multipliers](../../notes/lagrange-multipliers/index.md) — Review constrained optimization.
-9. [Trust Region Policy Optimization](../../papers/trust-region-policy-optimization/index.md) — Connect the tools to the policy update and improvement bound.
+9. [Markov Decision Processes, Values and Advantages](../../notes/markov-decision-processes/index.md) — Returns, values, advantages and where a walker spends its time.
+10. [Policy Gradients and Advantage Estimation](../../notes/policy-gradients-and-advantage-estimation/index.md) — Push the moves that went well; baselines, TD residuals and GAE.
+11. [Total Variation and Pinsker's Inequality](../../notes/total-variation-and-pinsker/index.md) — How different two policies' choices are, and the bound by KL.
+12. [Fisher Information](../../notes/fisher-information/index.md) — The curvature of the KL divergence.
+13. [Natural Gradient](../../notes/natural-gradient/index.md) — Steepest ascent inside a KL ball.
+14. [Trust Region Policy Optimization](../../papers/trust-region-policy-optimization/index.md) — Connect the tools to the policy update and improvement bound.
+15. [Proximal Policy Optimization Algorithms](../../papers/proximal-policy-optimization/index.md) — The same idea with a clipped ratio and first-order steps.
 
 ## Questions to Follow
 

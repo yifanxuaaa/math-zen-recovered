@@ -238,7 +238,7 @@ The paper's settings: $\delta = 0.01$, $k = 10$, Fisher–vector products on 10%
 | Policy gradient | ${\theta \leftarrow \theta + \alpha\, g}$ | step length $\alpha$ in parameters | one gradient | improves for a small enough $\alpha$ | a good $\alpha$ for one network ruins another |
 | Natural policy gradient (Kakade, 2002) | ${\theta \leftarrow \theta + \alpha\, F^{-1} g}$ | fixed $\alpha$, a fixed penalty | gradient and a solve with $F$ | the same, and [independent of the parametrization](../../notes/natural-gradient/index.md#invariance) | the KL of a step drifts as $F$ changes; in the paper its hopper and walker never learned to move forward |
 | TRPO (2015) | ${\theta \leftarrow \theta + 2^{-j} \beta\, s}$, ${s \approx F^{-1} g}$ | mean KL $\leq \delta$, checked | gradient, $k$ Fisher–vector products, a few evaluations of $\hat L$ | Algorithm 1 never lowers $\eta$; TRPO approximates it | complex; one update per batch of walks |
-| PPO (2017) | several epochs of minibatch steps on a clipped $\hat L$ | ratio $\pi_\theta / \pi_{\theta_{\text{old}}}$ clipped | several first-order passes over each batch | none | clipping does not bound the KL |
+| [PPO](../proximal-policy-optimization/index.md) (2017) | several epochs of minibatch steps on a clipped $\hat L$ | ratio $\pi_\theta / \pi_{\theta_{\text{old}}}$ clipped | several first-order passes over each batch | none | clipping does not bound the KL |
 
 ### Why it works
 
@@ -656,7 +656,7 @@ The bound can certify an improvement only when $\alpha < \frac{1-\gamma}{2\gamma
 
 **Samples are used once.** The surrogate is built from the current policy's walks, and after one update they are thrown away. The paper's hopper and walker ran 200 updates of 1 million simulator steps each (its Appendix E). The advantage estimates from single walks are noisy as well.
 
-**What came next.** Proximal Policy Optimization (Schulman et al., 2017) drops the second-order step. With the ratio $r_n = \pi_\theta(a_n \mid s_n)/\pi_{\theta_{\text{old}}}(a_n \mid s_n)$ of the [sampled surrogate](#sample), it maximizes
+**What came next.** [Proximal Policy Optimization](../proximal-policy-optimization/index.md) (Schulman et al., 2017) drops the second-order step. With the ratio $r_n = \pi_\theta(a_n \mid s_n)/\pi_{\theta_{\text{old}}}(a_n \mid s_n)$ of the [sampled surrogate](#sample), it maximizes
 
 $$
 \begin{gathered}

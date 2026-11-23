@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 226" width="340" height="226" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Bytes copied while writers are held: a tar of the overlayfs upper directory copies at least the whole copied-up big file; LayerFS capture copies nothing; its Commit later reads only the sealed cell of that file</title>
+<text x="6.0" y="14.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">bytes copied while writers wait (log scale)</text>
+<rect x="6.0" y="24.0" width="14.0" height="9.0" rx="2" fill="#c34f4b" stroke="#c34f4b" stroke-width="1"/>
+<text x="24.0" y="33.0" text-anchor="start" fill="#5d6b60" font-size="11.5">overlayfs: tar the upper dir</text>
+<rect x="196.0" y="24.0" width="14.0" height="9.0" rx="2" fill="#ffffff" stroke="#3275b4" stroke-width="1.6"/>
+<text x="214.0" y="33.0" text-anchor="start" fill="#5d6b60" font-size="11.5">LayerFS: read later</text>
+<line x1="64.0" y1="42" x2="64.0" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="64.0" y="216.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">1 KiB</text>
+<line x1="190.7" y1="42" x2="190.7" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="190.7" y="216.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">1 MiB</text>
+<line x1="317.3" y1="42" x2="317.3" y2="202" stroke="#d3d9c6" stroke-width="1"/>
+<text x="317.3" y="216.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">1 GiB</text>
+<text x="6.0" y="66.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">8 MiB</text>
+<rect x="64" y="46" width="164.7" height="12" rx="2" fill="#c34f4b"/>
+<text x="232.7" y="56.0" text-anchor="start" fill="#26392f" font-size="11.5">≥ 8 MiB</text>
+<text x="64.0" y="73.0" text-anchor="start" fill="#318454" font-weight="600" font-size="11.5">LayerFS seal: 0 B copied</text>
+<rect x="64.0" y="79.0" width="27.5" height="10.0" rx="2" fill="#ffffff" stroke="#3275b4" stroke-width="1.6"/>
+<text x="97.5" y="88.0" text-anchor="start" fill="#26392f" font-size="11.5">4.5 KiB of it read later, writes going on</text>
+<text x="6.0" y="118.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">24 MiB</text>
+<rect x="64" y="98" width="184.7" height="12" rx="2" fill="#c34f4b"/>
+<text x="252.7" y="108.0" text-anchor="start" fill="#26392f" font-size="11.5">≥ 24 MiB</text>
+<text x="64.0" y="125.0" text-anchor="start" fill="#318454" font-weight="600" font-size="11.5">LayerFS seal: 0 B copied</text>
+<rect x="64.0" y="131.0" width="27.5" height="10.0" rx="2" fill="#ffffff" stroke="#3275b4" stroke-width="1.6"/>
+<text x="97.5" y="140.0" text-anchor="start" fill="#26392f" font-size="11.5">4.5 KiB of it read later, writes going on</text>
+<text x="6.0" y="170.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">1 GiB</text>
+<rect x="64" y="150" width="253.3" height="12" rx="2" fill="#c34f4b"/>
+<text x="313.3" y="160.0" text-anchor="end" fill="#ffffff" font-size="11.5">≥ 1 GiB</text>
+<text x="64.0" y="177.0" text-anchor="start" fill="#318454" font-weight="600" font-size="11.5">LayerFS seal: 0 B copied</text>
+<rect x="64.0" y="183.0" width="27.5" height="10.0" rx="2" fill="#ffffff" stroke="#3275b4" stroke-width="1.6"/>
+<text x="97.5" y="192.0" text-anchor="start" fill="#26392f" font-size="11.5">4.5 KiB of it read later, writes going on</text>
+</svg>

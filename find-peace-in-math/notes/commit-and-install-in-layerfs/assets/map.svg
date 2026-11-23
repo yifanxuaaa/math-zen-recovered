@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362 212" width="362" height="212" font-family="'DM Sans', system-ui, sans-serif" font-size="11" fill="#5d6b60">
+<title>The LayerFS Overlay: eight parts. A file call goes from the Kernel, outside LayerFS, to the Lookup, the Writer and the Notebook; the Notebook is sealed by the Sealer, and the Publisher and Installer commit it and lay a new Base under the Notebook. The Lookup reads the Notebook and the Base.</title>
+<defs><marker id="head-muted" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#5d6b60"/></marker><marker id="head-tone" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#554b74"/></marker></defs>
+<path d="M90.0 18V100H1" fill="none" stroke="#d3d9c6" stroke-width="1.5" stroke-dasharray="2 3"/>
+<text x="95.0" y="24.0" fill="#5d6b60" font-style="italic" font-size="10.5">LayerFS</text>
+<text x="356.0" y="13.0" fill="#5d6b60" font-weight="600" text-anchor="end">6 of 6</text>
+<rect x="6" y="44" width="76" height="44" rx="7" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="44.0" y="70.5" fill="#26392f" font-weight="700" font-size="13" text-anchor="middle">Kernel</text>
+<rect x="98" y="44" width="76" height="44" rx="7" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="136.0" y="70.5" fill="#26392f" font-weight="700" font-size="13" text-anchor="middle">Lookup</text>
+<rect x="190" y="44" width="76" height="44" rx="7" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="228.0" y="70.5" fill="#26392f" font-weight="700" font-size="13" text-anchor="middle">Writer</text>
+<rect x="282" y="44" width="76" height="44" rx="7" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="320.0" y="70.5" fill="#26392f" font-weight="700" font-size="13" text-anchor="middle">Notebook</text>
+<rect x="282" y="126" width="76" height="44" rx="7" fill="#eae7f8" stroke="#554b74" stroke-width="1.6"/>
+<text x="320.0" y="152.5" fill="#554b74" font-weight="700" font-size="13" text-anchor="middle">Sealer</text>
+<rect x="190" y="126" width="76" height="44" rx="7" fill="#eae7f8" stroke="#554b74" stroke-width="1.6"/>
+<text x="228.0" y="152.5" fill="#554b74" font-weight="700" font-size="13" text-anchor="middle">Publisher</text>
+<rect x="98" y="126" width="76" height="44" rx="7" fill="#eae7f8" stroke="#554b74" stroke-width="1.6"/>
+<text x="136.0" y="152.5" fill="#554b74" font-weight="700" font-size="13" text-anchor="middle">Installer</text>
+<rect x="6" y="126" width="76" height="44" rx="7" fill="#eae7f8" stroke="#554b74" stroke-width="1.6"/>
+<text x="44.0" y="152.5" fill="#554b74" font-weight="700" font-size="13" text-anchor="middle">Base</text>
+<text x="6.0" y="13.0" fill="#26392f" font-weight="600" font-size="12">A file call</text>
+<line x1="44.0" y1="18.0" x2="44.0" y2="42.0" stroke="#5d6b60" stroke-width="1.5" marker-end="url(#head-muted)"/>
+<line x1="83.0" y1="66.0" x2="96.0" y2="66.0" stroke="#5d6b60" stroke-width="1.5" marker-end="url(#head-muted)"/>
+<line x1="175.0" y1="66.0" x2="188.0" y2="66.0" stroke="#5d6b60" stroke-width="1.5" marker-end="url(#head-muted)"/>
+<line x1="267.0" y1="66.0" x2="280.0" y2="66.0" stroke="#5d6b60" stroke-width="1.5" marker-end="url(#head-muted)"/>
+<line x1="320.0" y1="89.0" x2="320.0" y2="124.0" stroke="#5d6b60" stroke-width="1.5" marker-end="url(#head-muted)"/>
+<text x="314.0" y="111.0" fill="#5d6b60" font-weight="600" text-anchor="end">seal</text>
+<line x1="281.0" y1="148.0" x2="268.0" y2="148.0" stroke="#554b74" stroke-width="2" marker-end="url(#head-tone)"/>
+<line x1="189.0" y1="148.0" x2="176.0" y2="148.0" stroke="#554b74" stroke-width="2" marker-end="url(#head-tone)"/>
+<line x1="97.0" y1="148.0" x2="84.0" y2="148.0" stroke="#554b74" stroke-width="2" marker-end="url(#head-tone)"/>
+<text x="90.0" y="185.0" fill="#554b74" font-weight="600" text-anchor="middle">new Base</text>
+<path d="M306.0 43V37Q306.0 31 300.0 31H156.0Q150.0 31 150.0 37V42" fill="none" stroke="#5d6b60" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#head-muted)"/>
+<path d="M68.0 125V118Q68.0 112 74.0 112H116.0Q122.0 112 122.0 106V90" fill="none" stroke="#5d6b60" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#head-muted)"/>
+<line x1="198" y1="186" x2="218" y2="186" stroke="#5d6b60" stroke-width="1.5"/>
+<text x="224.0" y="190.0">call, change, commit</text>
+<line x1="198" y1="201" x2="218" y2="201" stroke="#5d6b60" stroke-width="1.7" stroke-dasharray="4 3"/>
+<text x="224.0" y="205.0">read</text>
+</svg>

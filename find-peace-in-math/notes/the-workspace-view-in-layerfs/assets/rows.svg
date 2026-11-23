@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 353" width="340" height="353" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The Notebook’s two tables in key order during the Commit: a name’s rows, and an inode’s rows, sit side by side by generation, so each lookup is one seek that starts at the live generation and stops above the floor</title>
+<text x="6.0" y="16.0" font-size="12" fill="#26392f" text-anchor="start" font-weight="600">Rows in key order (floor 0, view: gen 1 and 2)</text>
+<text x="6.0" y="32.0" font-size="11.5" fill="#26392f" text-anchor="start" font-weight="700">fs_entry: key (parent, name, generation)</text>
+<text x="10.0" y="50.0" font-size="10.5" fill="#5d6b60" text-anchor="start">parent</text>
+<text x="52.0" y="50.0" font-size="10.5" fill="#5d6b60" text-anchor="start">name</text>
+<text x="128.0" y="50.0" font-size="10.5" fill="#5d6b60" text-anchor="start">gen</text>
+<text x="172.0" y="50.0" font-size="10.5" fill="#5d6b60" text-anchor="start">serial</text>
+<line x1="6" y1="55" x2="334" y2="55" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="6.0" y="61.0" width="210.0" height="16.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.4" stroke-dasharray="2 2"/>
+<text x="10.0" y="74.0" font-size="11" fill="#26392f" text-anchor="start">1</text>
+<text x="52.0" y="74.0" font-size="11" fill="#26392f" text-anchor="start" font-weight="600">README.md</text>
+<text x="128.0" y="74.0" font-size="11" fill="#5d6b60" text-anchor="start">—</text>
+<text x="172.0" y="74.0" font-size="11" fill="#5d6b60" text-anchor="start">—</text>
+<path d="M 222 70 L 230 70" stroke="#554b74" stroke-width="1.4"/>
+<text x="234.0" y="68.0" font-size="10.5" fill="#554b74" text-anchor="start">seek: no row in</text>
+<text x="234.0" y="80.0" font-size="10.5" fill="#554b74" text-anchor="start">(0, 2] → ask the</text>
+<text x="234.0" y="92.0" font-size="10.5" fill="#554b74" text-anchor="start">Base</text>
+<rect x="6.0" y="80.0" width="210.0" height="16.0" rx="3" fill="#f1f5fa" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="10.0" y="93.0" font-size="11" fill="#5d6b60" text-anchor="start">1</text>
+<text x="52.0" y="93.0" font-size="11" fill="#26392f" text-anchor="start">build</text>
+<text x="128.0" y="93.0" font-size="11" fill="#5d6b60" text-anchor="start">1</text>
+<text x="172.0" y="93.0" font-size="11" fill="#5d6b60" text-anchor="start" font-weight="700">×</text>
+<rect x="6.0" y="99.0" width="210.0" height="16.0" rx="3" fill="#f1f5fa" stroke="#3275b4" stroke-width="1"/>
+<text x="10.0" y="112.0" font-size="11" fill="#26392f" text-anchor="start">1</text>
+<text x="52.0" y="112.0" font-size="11" fill="#26392f" text-anchor="start">lib</text>
+<text x="128.0" y="112.0" font-size="11" fill="#26392f" text-anchor="start">1</text>
+<text x="172.0" y="112.0" font-size="11" fill="#26392f" text-anchor="start">2</text>
+<path d="M 222 108 L 230 108" stroke="#554b74" stroke-width="1.4"/>
+<text x="234.0" y="106.0" font-size="10.5" fill="#554b74" text-anchor="start">seek: generation 1</text>
+<text x="234.0" y="118.0" font-size="10.5" fill="#554b74" text-anchor="start">row</text>
+<rect x="6.0" y="118.0" width="210.0" height="16.0" rx="3" fill="#f1f5fa" stroke="#3275b4" stroke-width="1"/>
+<text x="10.0" y="131.0" font-size="11" fill="#26392f" text-anchor="start">1</text>
+<text x="52.0" y="131.0" font-size="11" fill="#26392f" text-anchor="start">notes.md</text>
+<text x="128.0" y="131.0" font-size="11" fill="#26392f" text-anchor="start">1</text>
+<text x="172.0" y="131.0" font-size="11" fill="#26392f" text-anchor="start">70,002</text>
+<rect x="6.0" y="137.0" width="210.0" height="16.0" rx="3" fill="#f1f5fa" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="10.0" y="150.0" font-size="11" fill="#5d6b60" text-anchor="start">1</text>
+<text x="52.0" y="150.0" font-size="11" fill="#26392f" text-anchor="start">src</text>
+<text x="128.0" y="150.0" font-size="11" fill="#5d6b60" text-anchor="start">1</text>
+<text x="172.0" y="150.0" font-size="11" fill="#5d6b60" text-anchor="start" font-weight="700">×</text>
+<text x="6.0" y="183.0" font-size="11.5" fill="#26392f" text-anchor="start" font-weight="700">fs_inode: key (serial, generation)</text>
+<text x="10.0" y="201.0" font-size="10.5" fill="#5d6b60" text-anchor="start">serial</text>
+<text x="72.0" y="201.0" font-size="10.5" fill="#5d6b60" text-anchor="start">gen</text>
+<text x="128.0" y="201.0" font-size="10.5" fill="#5d6b60" text-anchor="start">kind</text>
+<line x1="6" y1="206" x2="334" y2="206" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="6.0" y="212.0" width="210.0" height="16.0" rx="3" fill="#f1f5fa" stroke="#3275b4" stroke-width="1"/>
+<text x="10" y="225" font-size="11" fill="#26392f">1</text>
+<text x="72" y="225" font-size="11" fill="#26392f">1</text>
+<text x="128" y="225" font-size="11" fill="#26392f">dir</text>
+<rect x="6.0" y="231.0" width="210.0" height="16.0" rx="3" fill="#f1f5fa" stroke="#3275b4" stroke-width="1"/>
+<text x="10" y="244" font-size="11" fill="#26392f">9</text>
+<text x="72" y="244" font-size="11" fill="#26392f">1</text>
+<text x="128" y="244" font-size="11" fill="#26392f">file</text>
+<rect x="6.0" y="250.0" width="210.0" height="16.0" rx="3" fill="#f1f5fa" stroke="#3275b4" stroke-width="1" opacity="0.5"/>
+<text x="10" y="263" font-size="11" fill="#26392f" opacity="0.5">70,002</text>
+<text x="72" y="263" font-size="11" fill="#26392f" opacity="0.5">1</text>
+<text x="128" y="263" font-size="11" fill="#26392f" opacity="0.5">file</text>
+<rect x="6.0" y="269.0" width="210.0" height="16.0" rx="3" fill="#fbf4ec" stroke="#cf7b26" stroke-width="2.4"/>
+<text x="10" y="282" font-size="11" fill="#26392f">70,002</text>
+<text x="72" y="282" font-size="11" fill="#26392f">2</text>
+<text x="128" y="282" font-size="11" fill="#26392f">file</text>
+<path d="M 222 278 L 230 278" stroke="#554b74" stroke-width="1.4"/>
+<text x="234.0" y="258.0" font-size="10.5" fill="#554b74" text-anchor="start">seek for 70,002</text>
+<text x="234.0" y="270.0" font-size="10.5" fill="#554b74" text-anchor="start">starts at gen 2:</text>
+<text x="234.0" y="282.0" font-size="10.5" fill="#554b74" text-anchor="start">the live row wins</text>
+<rect x="6.0" y="294.0" width="12.0" height="9.0" rx="2" fill="#f1f5fa" stroke="#3275b4" stroke-width="1"/>
+<text x="22.0" y="303.0" font-size="10.5" fill="#5d6b60" text-anchor="start">sealed (gen 1)</text>
+<rect x="112.0" y="294.0" width="12.0" height="9.0" rx="2" fill="#fbf4ec" stroke="#cf7b26" stroke-width="1"/>
+<text x="128.0" y="303.0" font-size="10.5" fill="#5d6b60" text-anchor="start">live (gen 2)</text>
+<rect x="206.0" y="294.0" width="12.0" height="9.0" rx="2" fill="#ffffff" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="222.0" y="303.0" font-size="10.5" fill="#5d6b60" text-anchor="start">whiteout</text>
+<text x="6.0" y="321.0" font-size="10.5" fill="#5d6b60" text-anchor="start">Rows at or below the floor would sit just under each run</text>
+<text x="6.0" y="334.0" font-size="10.5" fill="#5d6b60" text-anchor="start">of rows; no seek reaches them. Not drawn: the rows</text>
+<text x="6.0" y="347.0" font-size="10.5" fill="#5d6b60" text-anchor="start">rm -rf build left for its 100 files and for build/ itself.</text>
+</svg>

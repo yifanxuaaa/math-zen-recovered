@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" width="340" height="250" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Generations of one Workspace on a number line: retired generations at or below installed leave the view; the captured generation is sealed for a Commit; new rows go to the active one; the view is installed &lt; g &lt;= active</title>
+<text x="6.0" y="16.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">generations of one Notebook</text>
+<line x1="12" y1="92" x2="324" y2="92" stroke="#5d6b60" stroke-width="1.2"/>
+<rect x="32.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="62.0" y="57.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="12">retired</text>
+<text x="62.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 1</text>
+<line x1="62.0" y1="88" x2="62.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="62.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">1</text>
+<rect x="104.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="134.0" y="57.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="12">retired</text>
+<text x="134.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 2</text>
+<line x1="134.0" y1="88" x2="134.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="134.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">2</text>
+<rect x="176.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#dde8f3" stroke="#3275b4" stroke-width="1.6"/>
+<text x="206.0" y="57.0" text-anchor="middle" fill="#3275b4" font-weight="600" font-size="12">sealed</text>
+<text x="206.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 3</text>
+<line x1="206.0" y1="88" x2="206.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="206.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">3</text>
+<rect x="248.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.6"/>
+<text x="278.0" y="57.0" text-anchor="middle" fill="#cf7b26" font-weight="600" font-size="12">live</text>
+<text x="278.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 4</text>
+<line x1="278.0" y1="88" x2="278.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="278.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">4</text>
+<path d="M 134.0 116 L 130.0 123 L 138.0 123 Z" fill="#5d6b60"/>
+<text x="134.0" y="137.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="11.5">installed</text>
+<text x="134.0" y="150.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="11.5">= 2</text>
+<path d="M 206.0 116 L 202.0 123 L 210.0 123 Z" fill="#3275b4"/>
+<text x="206.0" y="137.0" text-anchor="middle" fill="#3275b4" font-weight="600" font-size="11.5">captured</text>
+<text x="206.0" y="150.0" text-anchor="middle" fill="#3275b4" font-weight="600" font-size="11.5">= 3</text>
+<path d="M 278.0 116 L 274.0 123 L 282.0 123 Z" fill="#cf7b26"/>
+<text x="278.0" y="137.0" text-anchor="middle" fill="#cf7b26" font-weight="600" font-size="11.5">active</text>
+<text x="278.0" y="150.0" text-anchor="middle" fill="#cf7b26" font-weight="600" font-size="11.5">= 4</text>
+<path d="M 174 162 L 174 168 L 310 168 L 310 162" fill="none" stroke="#26392f" stroke-width="1.2"/>
+<text x="242.0" y="183.0" text-anchor="middle" fill="#26392f" font-size="11.5">the view: installed &lt; g ≤ active</text>
+<path d="M 26 162 L 26 168 L 166 168 L 166 162" fill="none" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="96.0" y="183.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">in the Base now</text>
+<text x="6.0" y="204.0" text-anchor="start" fill="#26392f" font-size="11.5">Capture: active 3 → captured 3, active 4. No row moves.</text>
+<text x="6.0" y="218.0" text-anchor="start" fill="#26392f" font-size="11.5">Install: installed 2 → 3. Rows of 3 retire later.</text>
+<text x="6.0" y="232.0" text-anchor="start" fill="#5d6b60" font-size="11.5">A row is found as the newest one in the view;</text>
+<text x="6.0" y="246.0" text-anchor="start" fill="#5d6b60" font-size="11.5">no row at all means the Base decides.</text>
+</svg>

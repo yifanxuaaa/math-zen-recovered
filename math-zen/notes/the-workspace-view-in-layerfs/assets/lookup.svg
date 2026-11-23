@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 408" width="340" height="408" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The lookup of README.md in the agent’s Workspace during its Commit: one seek finds no row for the name in the live or the sealed page, so the Base answers, reading three inode-table pages and one directory page: README.md is serial 7</title>
+<rect x="6.0" y="6.0" width="77.5" height="24.0" rx="12" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="44.8" y="22.0" font-size="12" fill="#26392f" text-anchor="middle" font-weight="600">Kernel</text>
+<rect x="89.5" y="6.0" width="77.5" height="24.0" rx="12" fill="#ffffff" stroke="#26392f" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="128.2" y="22.0" font-size="12" fill="#26392f" text-anchor="middle" font-weight="600">Lookup</text>
+<rect x="173.0" y="6.0" width="77.5" height="24.0" rx="12" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="211.8" y="22.0" font-size="12" fill="#26392f" text-anchor="middle" font-weight="600">Notebook</text>
+<rect x="256.5" y="6.0" width="77.5" height="24.0" rx="12" fill="#eae7f8" stroke="#554b74" stroke-width="1.6"/>
+<text x="295.2" y="22.0" font-size="12" fill="#554b74" text-anchor="middle" font-weight="600">Base</text>
+<line x1="287.2" y1="37" x2="138.2" y2="37" stroke="#554b74" stroke-width="1.5"/>
+<path d="M 143.2 33.5 L 138.2 37 L 143.2 40.5" fill="none" stroke="#554b74" stroke-width="1.5"/>
+<text x="4" y="60" font-size="11.5" fill="#26392f"><tspan font-weight="700" fill="#554b74">Base → Lookup:</tspan> directory 1 binds README.md to serial 7</text>
+<text x="4.0" y="74.0" font-size="11.5" fill="#5d6b60" text-anchor="start">Neither page had a row for (1, README.md): one seek, no row.</text>
+<rect x="4.0" y="112.0" width="332.0" height="60.0" rx="5" fill="#fbf4ec" stroke="#cf7b26" stroke-width="1.2"/>
+<text x="10.0" y="127.0" font-size="11.5" fill="#cf7b26" text-anchor="start" font-weight="700">live</text>
+<text x="10.0" y="141.0" font-size="10.5" fill="#5d6b60" text-anchor="start">gen 2</text>
+<rect x="4.0" y="178.0" width="332.0" height="112.0" rx="5" fill="#f1f5fa" stroke="#3275b4" stroke-width="1.2"/>
+<text x="10.0" y="193.0" font-size="11.5" fill="#3275b4" text-anchor="start" font-weight="700">sealed</text>
+<text x="10.0" y="207.0" font-size="10.5" fill="#5d6b60" text-anchor="start">gen 1</text>
+<rect x="4.0" y="306.0" width="332.0" height="98.0" rx="5" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1.2"/>
+<text x="10.0" y="321.0" font-size="11.5" fill="#5d6b60" text-anchor="start" font-weight="700">Base</text>
+<text x="10.0" y="335.0" font-size="10.5" fill="#5d6b60" text-anchor="start">snapshot</text>
+<text x="10.0" y="347.0" font-size="10.5" fill="#5d6b60" text-anchor="start">read-only</text>
+<text x="60.0" y="125.0" font-size="10.5" fill="#5d6b60" text-anchor="start">names (fs_entry)</text>
+<text x="196.0" y="125.0" font-size="10.5" fill="#5d6b60" text-anchor="start">inodes (fs_inode)</text>
+<text x="60.0" y="191.0" font-size="10.5" fill="#5d6b60" text-anchor="start">names (fs_entry)</text>
+<text x="196.0" y="191.0" font-size="10.5" fill="#5d6b60" text-anchor="start">inodes (fs_inode)</text>
+<text x="60.0" y="143.0" font-size="10.5" fill="#5d6b60" text-anchor="start">none since the seal</text>
+<line x1="4" y1="298" x2="336" y2="298" stroke="#5d6b60" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="170.0" y="302.0" font-size="10.5" fill="#5d6b60" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">floor: installed 0 (rows at or below it are never read)</text>
+<rect x="196.0" y="132.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#cf7b26" stroke-width="1"/>
+<text x="201.0" y="143.0" font-size="10.5" fill="#26392f" text-anchor="start">70,002 · file · 2</text>
+<rect x="60.0" y="198.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="65.0" y="209.0" font-size="10.5" fill="#5d6b60" text-anchor="start">1 · build</text>
+<text x="184.0" y="209.5" font-size="12" fill="#5d6b60" text-anchor="middle" font-weight="700">×</text>
+<rect x="60.0" y="216.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#3275b4" stroke-width="1"/>
+<text x="65.0" y="227.0" font-size="10.5" fill="#26392f" text-anchor="start">1 · lib → 2</text>
+<rect x="60.0" y="234.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#3275b4" stroke-width="1"/>
+<text x="65.0" y="245.0" font-size="10.5" fill="#26392f" text-anchor="start">1 · notes.md → 70,002</text>
+<rect x="60.0" y="252.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="65.0" y="263.0" font-size="10.5" fill="#5d6b60" text-anchor="start">1 · src</text>
+<text x="184.0" y="263.5" font-size="12" fill="#5d6b60" text-anchor="middle" font-weight="700">×</text>
+<rect x="196.0" y="198.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="2.4"/>
+<text x="201.0" y="209.0" font-size="10.5" fill="#26392f" text-anchor="start">1 · dir · born 0</text>
+<rect x="196.0" y="216.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#3275b4" stroke-width="1"/>
+<text x="201.0" y="227.0" font-size="10.5" fill="#26392f" text-anchor="start">9 · file · born 0</text>
+<rect x="196.0" y="234.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#3275b4" stroke-width="1"/>
+<text x="201.0" y="245.0" font-size="10.5" fill="#26392f" text-anchor="start">70,002 · file · born 1</text>
+<rect x="60.0" y="150.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.4" stroke-dasharray="2 2"/>
+<text x="65.0" y="161.0" font-size="10.5" fill="#26392f" text-anchor="start" font-weight="600">1 · README.md: no row</text>
+<rect x="60.0" y="270.0" width="132.0" height="15.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.4" stroke-dasharray="2 2"/>
+<text x="65.0" y="281.0" font-size="10.5" fill="#26392f" text-anchor="start" font-weight="600">1 · README.md: no row</text>
+<text x="62.0" y="320.0" font-size="10.5" fill="#5d6b60" text-anchor="start">inode table · 70,001</text>
+<text x="196.0" y="320.0" font-size="10.5" fill="#5d6b60" text-anchor="start">directory trees</text>
+<line x1="97.0" y1="344" x2="97.0" y2="352" stroke="#5d6b60" stroke-width="1"/>
+<line x1="97.0" y1="368" x2="97.0" y2="376" stroke="#5d6b60" stroke-width="1"/>
+<rect x="62.0" y="328.0" width="70.0" height="16.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="2.4"/>
+<text x="97.0" y="340.0" font-size="10.5" fill="#26392f" text-anchor="middle">root</text>
+<rect x="62.0" y="352.0" width="70.0" height="16.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="2.4"/>
+<text x="97.0" y="364.0" font-size="10.5" fill="#26392f" text-anchor="middle">branch</text>
+<rect x="62.0" y="376.0" width="70.0" height="16.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="2.4"/>
+<text x="97.0" y="388.0" font-size="10.5" fill="#26392f" text-anchor="middle">leaf</text>
+<rect x="196.0" y="340.0" width="136.0" height="16.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="2.4"/>
+<text x="264.0" y="352.0" font-size="10.5" fill="#26392f" text-anchor="middle">dir 1 (/): 20 names</text>
+<rect x="196.0" y="370.0" width="136.0" height="16.0" rx="3" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="264.0" y="382.0" font-size="10.5" fill="#5d6b60" text-anchor="middle">dir 2 (src): 1,000 names</text>
+<path d="M 132 384 C 162 384, 166 348, 196 348" fill="none" stroke="#26392f" stroke-width="1.4"/>
+</svg>

@@ -44,6 +44,7 @@ const TOPICS = {
   'memory-and-disk': { corner: 'algorithms', tone: 'math' },
   parsing: { corner: 'algorithms', tone: 'math' },
   'layerfs-storage': { corner: 'layerfs', tone: 'math' },
+  'layerfs-overlay': { corner: 'layerfs', tone: 'language' },
   hashing: { corner: 'algorithms', tone: 'math' },
   trees: { corner: 'algorithms', tone: 'math' },
   strings: { corner: 'algorithms', tone: 'math' },

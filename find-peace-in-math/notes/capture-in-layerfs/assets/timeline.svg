@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 404" width="340" height="404" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>After a successful Commit: generation 1 is part of the new Base R1 and has been retired; the writes that came after the Capture (d.o, the rewrite of b.o, e.o) are in the live page, generation 2</title>
+<text x="6.0" y="13.0" text-anchor="start" fill="#5d6b60" font-size="11.5">build writes, in the order the kernel sends them</text>
+<rect x="6.0" y="20.0" width="51.3" height="26.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="31.7" y="37.0" text-anchor="middle" fill="#26392f" font-size="11.5">a.o</text>
+<text x="31.7" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">answered</text>
+<rect x="61.3" y="20.0" width="51.3" height="26.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="87.0" y="37.0" text-anchor="middle" fill="#26392f" font-size="11.5">b.o</text>
+<text x="87.0" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">answered</text>
+<rect x="116.7" y="20.0" width="51.3" height="26.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="142.3" y="37.0" text-anchor="middle" fill="#26392f" font-size="11.5">c.o</text>
+<text x="142.3" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">answered</text>
+<rect x="172.0" y="20.0" width="51.3" height="26.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="197.7" y="37.0" text-anchor="middle" fill="#26392f" font-size="11.5">d.o</text>
+<text x="197.7" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">answered</text>
+<rect x="227.3" y="20.0" width="51.3" height="26.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="253.0" y="37.0" text-anchor="middle" fill="#26392f" font-size="11.5">b.o²</text>
+<text x="253.0" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">answered</text>
+<rect x="282.7" y="20.0" width="51.3" height="26.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="308.3" y="37.0" text-anchor="middle" fill="#26392f" font-size="11.5">e.o</text>
+<text x="308.3" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">answered</text>
+<rect x="6.0" y="70.0" width="64.0" height="22.0" rx="11" fill="#eae7f8" stroke="#554b74" stroke-width="1.6"/>
+<text x="38.0" y="85.0" text-anchor="middle" fill="#554b74" font-weight="600" font-size="12">Sealer</text>
+<text x="78.0" y="85.0" text-anchor="start" fill="#554b74" font-size="11.5">installed: R1 holds generation 1</text>
+<rect x="6.0" y="104.0" width="328.0" height="74.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.6"/>
+<text x="12.0" y="119.0" text-anchor="start" fill="#cf7b26" font-weight="600" font-size="12">Live page · generation 2</text>
+<rect x="12.0" y="126.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#cf7b26" stroke-width="1"/>
+<text x="42.0" y="141.0" text-anchor="middle" fill="#26392f" font-size="11">d.o</text>
+<rect x="76.0" y="126.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#cf7b26" stroke-width="1"/>
+<text x="106.0" y="141.0" text-anchor="middle" fill="#26392f" font-size="11">b.o²</text>
+<rect x="140.0" y="126.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#cf7b26" stroke-width="1"/>
+<text x="170.0" y="141.0" text-anchor="middle" fill="#26392f" font-size="11">e.o</text>
+<rect x="6.0" y="184.0" width="328.0" height="74.0" rx="3" fill="#ffffff" stroke="#d3d9c6" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="12.0" y="199.0" text-anchor="start" fill="#5d6b60" font-weight="600" font-size="12">Sealed page: none</text>
+<text x="170.0" y="230.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">generation 1 is in the Base now</text>
+<rect x="6.0" y="264.0" width="328.0" height="74.0" rx="3" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1.6"/>
+<text x="12.0" y="279.0" text-anchor="start" fill="#5d6b60" font-weight="600" font-size="12">Base · committed root R1</text>
+<rect x="12.0" y="286.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="42.0" y="301.0" text-anchor="middle" fill="#26392f" font-size="11">big file</text>
+<rect x="76.0" y="286.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="106.0" y="301.0" text-anchor="middle" fill="#26392f" font-size="11">src → lib</text>
+<rect x="140.0" y="286.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="170.0" y="301.0" text-anchor="middle" fill="#26392f" font-size="11">build/ ×</text>
+<rect x="204.0" y="286.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="234.0" y="301.0" text-anchor="middle" fill="#26392f" font-size="11">notes.md</text>
+<rect x="268.0" y="286.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="298.0" y="301.0" text-anchor="middle" fill="#26392f" font-size="11">new build/</text>
+<rect x="12.0" y="311.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="42.0" y="326.0" text-anchor="middle" fill="#26392f" font-size="11">a.o</text>
+<rect x="76.0" y="311.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="106.0" y="326.0" text-anchor="middle" fill="#26392f" font-size="11">b.o</text>
+<rect x="140.0" y="311.0" width="60.0" height="21.0" rx="3" fill="#ffffff" stroke="#318454" stroke-width="1"/>
+<text x="170.0" y="326.0" text-anchor="middle" fill="#26392f" font-size="11">c.o</text>
+<line x1="24" y1="364" x2="320" y2="364" stroke="#5d6b60" stroke-width="1"/>
+<line x1="50" y1="360" x2="50" y2="368" stroke="#5d6b60" stroke-width="1"/>
+<text x="50.0" y="379.0" text-anchor="middle" fill="#26392f" font-size="11.5">0</text>
+<line x1="140" y1="360" x2="140" y2="368" stroke="#5d6b60" stroke-width="1"/>
+<text x="140.0" y="379.0" text-anchor="middle" fill="#26392f" font-size="11.5">1</text>
+<line x1="230" y1="360" x2="230" y2="368" stroke="#5d6b60" stroke-width="1"/>
+<text x="230.0" y="379.0" text-anchor="middle" fill="#26392f" font-size="11.5">2</text>
+<line x1="320" y1="360" x2="320" y2="368" stroke="#5d6b60" stroke-width="1"/>
+<text x="320.0" y="379.0" text-anchor="middle" fill="#26392f" font-size="11.5">3</text>
+<path d="M 146 362 L 236 362" stroke="#26392f" stroke-width="3" opacity="0.25"/>
+<text x="140.0" y="355.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="11">installed</text>
+<text x="230.0" y="355.0" text-anchor="middle" fill="#cf7b26" font-weight="600" font-size="11">active</text>
+<text x="6.0" y="398.0" text-anchor="start" fill="#5d6b60" font-size="11.5">queue: RETIRE 1 · done in 12 steps · revision 111</text>
+</svg>

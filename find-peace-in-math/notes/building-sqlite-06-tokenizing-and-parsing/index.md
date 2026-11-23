@@ -65,6 +65,13 @@ Reading: SQLite docs: "SQL As Understood By SQLite".
 ## Items to Recheck
 
 - Placeholder. Nothing is written yet; the lesson outline is a proposal.
+- Carried over from the Lesson 5 review (the code at `minisql-05` stays as tagged); the parser replaces Lesson 5's column-list reader, so fix these in it:
+  - Digit separators: `DEFAULT 1_000` reads as 1, where `sqlite3` prints 1000. Accept `_` between digits, as SQLite's tokenizer does.
+  - A constant in parentheses, `DEFAULT (5)`, is legal; minisql-05 refuses it.
+  - Two DEFAULTs on one column: the first value leaks (32 bytes); keep taking the last, as `sqlite3` does.
+  - `SELECT * FROM sqlite_temp_schema` says "no such table"; `sqlite3` returns no rows.
+  - Lesson 2's `.rows` prints REALs with C's `%.20g` (0.10000000000000000555), where `sqlite3`'s quote mode prints `%!.20g` digits (0.1000000000000000055). Use Lesson 5's REAL printing there too.
+  - The comment in `tests/fixtures/make.sh` says all 40,000 random reals run from 1e-300 to 1e300; half run from 1e-20 to 1e20.
 
 ## Topic
 

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" width="400" height="262" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Row 1 of owners: the id column holds NULL; the rowid fills it in</title>
+<desc>The CREATE statement says id INTEGER PRIMARY KEY. The cell of row 1 on page 13: 0f 01 04 00 13 1d 41 6e 61 35 35 35 2d 30 31 30 31. Payload size 15, rowid 1, a record header of 4 bytes with serial types 0, 19, 29 (NULL, text of 3 bytes, text of 8), then Ana and 555-0101. SELECT * prints the rowid where the record has NULL: 1|Ana|555-0101.</desc>
+<defs><marker id="rid-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#2d6a4f"/></marker></defs>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">owners, row 1</text>
+<text x="8.0" y="44.0" text-anchor="start" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">CREATE TABLE owners(</text>
+<text x="8.0" y="62.0" text-anchor="start" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">  id INTEGER PRIMARY KEY, name TEXT, phone TEXT)</text>
+<rect x="30.0" y="49.0" width="182.0" height="18.0" fill="none" id="rid-ipk" stroke="#2d6a4f" stroke-width="1.5" rx="3" opacity="0"/>
+<text x="8.0" y="88.0" text-anchor="start" fill="#5d6b60" font-size="13">its cell on page 13, 17 bytes</text>
+<rect x="8.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b0" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="18.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0f</text>
+<rect x="30.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b1" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="40.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">01</text>
+<rect x="52.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b2" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="62.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">04</text>
+<rect x="74.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b3" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="84.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">00</text>
+<rect x="96.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b4" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="106.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">13</text>
+<rect x="118.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b5" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="128.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">1d</text>
+<rect x="140.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b6" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="150.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">41</text>
+<rect x="162.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b7" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="172.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">6e</text>
+<rect x="184.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b8" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="194.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">61</text>
+<rect x="206.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b9" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="216.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">35</text>
+<rect x="228.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b10" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="238.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">35</text>
+<rect x="250.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b11" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="260.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">35</text>
+<rect x="272.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b12" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="282.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">2d</text>
+<rect x="294.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b13" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="304.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">30</text>
+<rect x="316.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b14" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="326.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">31</text>
+<rect x="338.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b15" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="348.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">30</text>
+<rect x="360.0" y="96.0" width="20.0" height="22.0" fill="#f2f4ee" id="rid-b16" stroke="#d3d9c6" stroke-width="1" rx="2"/>
+<text x="370.0" y="112.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">31</text>
+<line x1="8.0" y1="121.0" x2="28.0" y2="121.0" stroke="#5d6b60" stroke-width="1" id="rid-u0" opacity="0.35"/>
+<text x="8.0" y="136.0" text-anchor="start" fill="#5d6b60" id="rid-l0" font-size="13">size</text>
+<line x1="30.0" y1="121.0" x2="50.0" y2="121.0" stroke="#5d6b60" stroke-width="1" id="rid-u1" opacity="0.35"/>
+<text x="30.0" y="152.0" text-anchor="start" fill="#5d6b60" id="rid-l1" font-size="13">rowid</text>
+<line x1="52.0" y1="121.0" x2="138.0" y2="121.0" stroke="#5d6b60" stroke-width="1" id="rid-u2" opacity="0.35"/>
+<text x="95.0" y="136.0" text-anchor="middle" fill="#5d6b60" id="rid-l2" font-size="13">header</text>
+<line x1="140.0" y1="121.0" x2="138.0" y2="121.0" stroke="#5d6b60" stroke-width="1" id="rid-u3" opacity="0.35"/>
+<text x="140.0" y="152.0" text-anchor="start" fill="#5d6b60" id="rid-l3" font-size="13">id</text>
+<line x1="140.0" y1="121.0" x2="204.0" y2="121.0" stroke="#5d6b60" stroke-width="1" id="rid-u4" opacity="0.35"/>
+<text x="172.0" y="136.0" text-anchor="middle" fill="#5d6b60" id="rid-l4" font-size="13">name</text>
+<line x1="206.0" y1="121.0" x2="380.0" y2="121.0" stroke="#5d6b60" stroke-width="1" id="rid-u5" opacity="0.35"/>
+<text x="293.0" y="152.0" text-anchor="middle" fill="#5d6b60" id="rid-l5" font-size="13">phone</text>
+<text x="8.0" y="186.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">printed</text>
+<rect x="8.0" y="194.0" width="120.0" height="26.0" fill="#ffffff" id="rid-o0" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="14.0" y="212.0" text-anchor="start" fill="#5d6b60" font-size="13">id:</text>
+<text x="122.0" y="212.0" text-anchor="end" fill="#26392f" id="rid-ov0" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">1</text>
+<rect x="140.0" y="194.0" width="120.0" height="26.0" fill="#ffffff" id="rid-o1" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="146.0" y="212.0" text-anchor="start" fill="#5d6b60" font-size="13">name:</text>
+<text x="254.0" y="212.0" text-anchor="end" fill="#26392f" id="rid-ov1" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">Ana</text>
+<rect x="272.0" y="194.0" width="120.0" height="26.0" fill="#ffffff" id="rid-o2" stroke="#d3d9c6" stroke-width="1" rx="3"/>
+<text x="278.0" y="212.0" text-anchor="start" fill="#5d6b60" font-size="13">phone:</text>
+<text x="386.0" y="212.0" text-anchor="end" fill="#26392f" id="rid-ov2" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">555-0101</text>
+<text x="8.0" y="244.0" text-anchor="start" fill="#2d6a4f" id="rid-line" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">SELECT *:  1|Ana|555-0101</text>
+<path id="rid-arrow-path" d="M41.0 120 C 41.0 160, 60 170, 60 192" stroke="#2d6a4f" stroke-width="1.6" fill="none" marker-end="url(#rid-arrow)" opacity="0"/>
+</svg>

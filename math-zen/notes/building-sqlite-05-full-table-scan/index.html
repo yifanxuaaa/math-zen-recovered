@@ -14,6 +14,11 @@
     <link rel="stylesheet" href="../../styles.css">
     <script src="../../assets/peek.js" defer></script>
     <script src="../../assets/zen.js" defer></script>
+    <script type="module" src="assets/cursor.js"></script>
+    <script type="module" src="assets/pushpull.js"></script>
+    <script type="module" src="assets/rowid.js"></script>
+    <script type="module" src="assets/short.js"></script>
+    <script type="module" src="assets/real.js"></script>
   </head>
   <body class="language">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -35,9 +40,9 @@
         <div>
           <p class="eyebrow">Note</p>
           <h1>A Full Table Scan</h1>
-          <p class="page-tags"><span class="tag tag-planned">Planned</span></p>
+          <p class="page-tags"><span class="tag tag-draft">Draft</span></p>
           <p class="paper-meta"><span>Databases</span></p>
-          <p class="draft-note">Building a SQLite, lesson 5 of 18 (Reading a database file). A placeholder: what the lesson will cover.</p>
+          <p class="draft-note">Building a SQLite, lesson 5 of 18 (Reading a database file): the first SQL statement, SELECT * FROM t, and the cursor that hands out a table's rows one at a time, in the order a caller asks for them.</p>
         </div>
         <!-- This page's one mascot gesture. -->
         <img class="mascot" src="../../assets/tiles/bamboo.webp" alt="A boy holding a bamboo stalk with his eyes closed, his panda leaning in beside him." width="324" height="324" fetchpriority="high">
@@ -46,18 +51,175 @@
       <div class="paper-layout container">
         <article class="prose">
           <h2 id="goal">Goal</h2>
-          <p><code>SELECT * FROM t</code> prints the same rows as <code>sqlite3</code>, in the same order.</p>
+          <p><a class="note-link" id="uses-building-sqlite-03-b-tree-pages" href="../../notes/building-sqlite-03-b-tree-pages/">Lesson 3</a> printed every row of a table, and <a class="note-link" id="uses-building-sqlite-04-schema-table" href="../../notes/building-sqlite-04-schema-table/">Lesson 4</a> found the table by its name. So this should already work:</p>
+          <figure class="code" data-lang="text"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">$ sqlite3 vet.db 'SELECT * FROM owners' | head -2</span></span><span class="code-line"><span class="code-text">1|Ana|555-0101</span></span><span class="code-line"><span class="code-text">2|Ben|555-0102</span></span><span class="code-line"><span class="code-text">$ ./minisql vet.db .rows owners | head -2        # Lesson 4</span></span><span class="code-line"><span class="code-text">1,NULL,'Ana','555-0101'</span></span><span class="code-line"><span class="code-text">2,NULL,'Ben','555-0102'</span></span></code></pre></figure>
+          <p>It does not. The goal of this lesson is the first SQL statement minisql reads, printing exactly the bytes <code>sqlite3</code> prints, for every table:</p>
+          <figure class="code" data-lang="text"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">$ ./minisql vet.db 'SELECT * FROM owners' | head -2</span></span><span class="code-line"><span class="code-text">1|Ana|555-0101</span></span><span class="code-line"><span class="code-text">2|Ben|555-0102</span></span><span class="code-line"><span class="code-text">$ ./minisql vet.db 'SELECT * FROM pets' | head -3</span></span><span class="code-line"><span class="code-text">Rex|dog|3|</span></span><span class="code-line"><span class="code-text">Tom|cat||</span></span><span class="code-line"><span class="code-text">Pip, Jr.|bird|2|</span></span></code></pre></figure>
+          <p>This is <code>sqlite3</code>'s default output, its <strong>list mode</strong>: values joined by <code>|</code>, NULL as nothing, one row per line, in rowid order. Until <a class="note-link" id="uses-building-sqlite-06-tokenizing-and-parsing" href="../../notes/building-sqlite-06-tokenizing-and-parsing/">Lesson 6</a> parses SQL, minisql reads only this one statement.</p>
           <h2 id="the-idea">The idea</h2>
+          <p id="missing" class="point"><strong>Lesson 3 already printed every row. What is missing?</strong> The naive fix is to keep Lesson 3's walk and change the punctuation: <code>|</code> for <code>,</code>, no quotes, nothing for NULL, no rowid in front. Try it on vet.db and the test file scan.db:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Table</th>
+          <th><code>sqlite3</code> prints</th>
+          <th>The walk, with the punctuation changed</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>owners, row 1</td>
+          <td><code>1|Ana|555-0101</code></td>
+          <td><code>|Ana|555-0101</code></td>
+          </tr>
+          <tr>
+          <td>reals, row 1</td>
+          <td><code>0.1|100.0|1.5</code></td>
+          <td><code>0.10000000000000000555|100|1.5</code></td>
+          </tr>
+          <tr>
+          <td>stock, row 1</td>
+          <td><code>bone|3|2.0|none|ABC|1|-7|0.25|</code></td>
+          <td><code>bone|3</code></td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Three rows, three misses, and a fourth no table shows: the walk cannot stop, so even a preview of 3 rows reads every page. Each miss is one beat below, the stopping first.</p>
+          <p id="cursor" class="point"><strong>The cursor, a bookmark:</strong> Lesson 3's walk is like a friend reading you a whole book aloud: you hear every page, wanted or not. A <strong>cursor</strong> is a bookmark instead: it marks one row, and you move it when you are ready. A cursor can do four things:</p>
           <ul>
-          <li><strong>Full table scan</strong>: reading every row of a table, from the first leaf to the last.</li>
-          <li><strong>Cursor</strong>: an iterator over a B-tree. It holds the page it is on, the cell it is at, and a stack of the interior pages above it with the child it took in each, so it can climb back up when a leaf runs out.</li>
-          <li><strong>Key order</strong>: leaves are visited left to right, so rows come out in rowid order, which is the order <code>sqlite3</code> prints them in.</li>
+          <li>start: put the bookmark on the first row;</li>
+          <li>next: move it to the next row;</li>
+          <li>at the end? has it passed the last row?</li>
+          <li>read: give the row it marks.</li>
           </ul>
-          <p><strong>Picture:</strong> A cursor walks the leaves of a real table left to right, with its stack of (page, cell) pairs beside it. Step moves one row; at a leaf's last cell the stack pops to the parent and pushes the next child, and a counter shows the page reads so far. It moves only when you press Play, and replays a real minisql run.</p>
-          <p>Builds on: B-Trees (Algorithms corner), <a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/">Big-O and Cost</a>, <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/">The External-Memory Model</a>.</p>
+          <p>A table's rows live only on the leaves of its tree, in rowid order from the leftmost leaf to the rightmost, as in a <a class="note-link" id="uses-b-trees" href="../../notes/b-trees/#b-plus-tree">B+ tree</a>; interior pages only point the way. To find the next row, the bookmark must remember where it is at every level of the tree: on the root, which child it went down; on the leaf, which cell it is on. So it is the same stack as Lesson 3's walk, one <strong>frame</strong> per level, each holding a page and a position in it, (page, cell). Moving to the next row usually just moves the top frame to the next cell. At the end of a leaf it pops the leaf (it <strong>climbs</strong>), moves its parent's frame to the next child, and reads that child (it <strong>descends</strong>). Step through a real scan of pets, 1,600 rows on 8 leaves:</p>
+          <p><img src="assets/cursor.svg" alt="The table pets as a tree: the root, page 2, with 8 child page numbers, above the 8 leaves in two rows of four with their rowids; beside page 6, the overflow pages 7 and 8 of row 700's photo. Below, the cursor's stack, two frames of (page, cell), and the rows handed out so far." width="400" height="300" data-live="cursor" decoding="async"></p>
+          <p>The cursor reads each tree page once, when it first steps onto it: 9 reads for 1,600 rows. Most moves read nothing, and a move onto a new leaf reads one or a few pages, so the cost per row is <strong>amortized</strong> O(1), a small constant on average (<a class="note-link" id="uses-big-o-and-cost" href="../../notes/big-o-and-cost/#the-b-tree-cursor">Big-O and Cost, the B-tree cursor</a>).</p>
+          <p id="push-pull" class="point"><strong>Push against pull:</strong> the walk <strong>pushes</strong> rows at you: its loop runs, and your code is a function it calls. The cursor lets you <strong>pull</strong> them: your loop runs, and asks the cursor for each row. Only a cursor can pause, come back later, and take turns with another. Suppose you want only the first 3 rows of pets:</p>
+          <p><img src="assets/pushpull.svg" alt="Two panels, the walk on the left and the cursor on the right, each with the 9 pages of pets' tree. To take the first 3 rows, the walk reads all 9; the cursor reads 2, the root and the first leaf." width="400" height="250" data-live="pushpull" decoding="async"></p>
+          <ul>
+          <li><strong>Stopping early.</strong> A program that shows one screen of rows just stops asking.</li>
+          <li><strong>Reading two tables side by side.</strong> A row from one, then rows from the other, then the next row from the first: with two cursors that is a plain loop; two walks would each run to their end.</li>
+          </ul>
+          <p>The price is small: the same reads in the same order, and two function calls per row. Without printing, a scan of big.db took 11.28 ms through the walk and 12.82 ms through the cursor (<a class="self-link" href="#cost">Cost</a>).</p>
+          <p id="rowid" class="point"><strong>Where the id went:</strong> owners was made by <code>CREATE TABLE owners(id INTEGER PRIMARY KEY, name TEXT, phone TEXT)</code>. A column declared <code>INTEGER PRIMARY KEY</code> is the <strong>rowid</strong> itself, the number that orders the tree. SQLite keeps it once, as the cell's key, and stores NULL in its place in the <a class="note-link" id="uses-building-sqlite-02-varints-and-records" href="../../notes/building-sqlite-02-varints-and-records/">record</a>, so <code>SELECT *</code> must print the rowid there:</p>
+          <p><img src="assets/rowid.svg" alt="The cell of row 1 of owners on page 13, 17 bytes: payload size 15, rowid 1, a record header of 4 bytes with serial types 0, 19 and 29, then Ana and 555-0101. Below, the three printed columns, id, name and phone." width="400" height="262" data-live="rowid" decoding="async"></p>
+          <p>Which column that is, only the <code>CREATE</code> statement says, so minisql now reads its column list. The type must be the one word <code>INTEGER</code>: <code>id INT PRIMARY KEY</code> is an ordinary column.</p>
+          <details>
+          <summary>Which declarations make the rowid</summary>
+          <table>
+          <thead>
+          <tr>
+          <th>Declaration</th>
+          <th>The rowid?</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>id INTEGER PRIMARY KEY</code>, or <code>id integer primary key ASC</code></td>
+          <td>yes</td>
+          </tr>
+          <tr>
+          <td><code>id INTEGER, …, PRIMARY KEY(id)</code>, even <code>PRIMARY KEY(id DESC)</code></td>
+          <td>yes</td>
+          </tr>
+          <tr>
+          <td><code>id INT PRIMARY KEY</code>, <code>id BIGINT PRIMARY KEY</code>, <code>id INTEGER(5) PRIMARY KEY</code></td>
+          <td>no: an ordinary column</td>
+          </tr>
+          <tr>
+          <td><code>id INTEGER PRIMARY KEY DESC</code></td>
+          <td>no: a quirk SQLite keeps for old files</td>
+          </tr>
+          <tr>
+          <td><code>PRIMARY KEY(id, v)</code></td>
+          <td>no: two columns</td>
+          </tr>
+          </tbody>
+          </table>
+          </details>
+          <p id="short-rows" class="point"><strong>Short rows:</strong> <code>ALTER TABLE stock ADD COLUMN price REAL DEFAULT 2</code> changes only the <code>CREATE</code> statement, not the rows, which could take minutes to rewrite. So an older row has a shorter record, and a reader fills each missing column with its <code>DEFAULT</code>, or NULL:</p>
+          <p><img src="assets/short.svg" alt="Table stock: 9 columns, item, qty, price, note, code, flag, delta, ratio and later, with their DEFAULTs 2, 'none', x'414243', TRUE, -7 and 0.25. Rows 1 and 2 have records of 2 values; the 7 other columns come from the DEFAULTs. Row 3 has 9 values." width="400" height="252" data-live="short" decoding="async"></p>
+          <p>ALTER TABLE accepts only a constant <code>DEFAULT</code>. minisql reads NULL, TRUE, FALSE, plain numbers, strings and blobs; it refuses a constant in parentheses, <code>DEFAULT (5)</code>, or a hex number, <code>0x10</code>, when a row needs it, and it misreads a number with digit separators: <code>DEFAULT 1_000</code> prints 1 where <code>sqlite3</code> prints 1000 (recorded for Lesson 6's tokenizer).</p>
+          <p id="real" class="point"><strong>Printing a real:</strong> list mode prints a real with 15 significant digits, a tie rounded up, and always a point: <code>100.0</code>, <code>1.0e+100</code>, where C's <code>printf</code> gives <code>100</code> and <code>1e+100</code>. A whole number stored in a REAL column prints as a real too.</p>
+          <details>
+          <summary>A side trip: SQLite's own digits</summary>
+          <p>SQLite does not use C's <code>printf</code> for these digits but its own, which rounds a tie up, and minisql copies it: on 320,000 random doubles it printed exactly what <code>sqlite3</code> printed. <a class="note-link" id="uses-floating-point-numbers" href="../../notes/floating-point-numbers/#sqlite-printing">Floating-Point Numbers</a> explains the method. Pick a value and Step from its bytes to the screen:</p>
+          <p><img src="assets/real.svg" alt="A real from table reals: its 8 bytes, its exact value, its first 15 significant digits, and what sqlite3 prints in list mode (%!.15g) and quote mode (%!.20g), beside C's %.15g." width="384" height="252" data-live="real" decoding="async"></p>
+          </details>
+          <p id="text" class="point"><strong>Text and blobs, as they are:</strong> byte for byte, newlines and <code>|</code> included, except that a value stops at its first zero byte, and a control character other than a tab, a newline, or a carriage return before a newline shows as <code>^</code> and a letter or symbol (escape, 0x1b, is <code>^[</code>).</p>
+          <p>Builds on: <a class="note-link" href="../../notes/b-trees/#b-plus-tree">B-Trees, the B+ tree</a>, <a class="note-link" href="../../notes/big-o-and-cost/">Big-O and Cost</a>, <a class="note-link" id="uses-external-memory-model" href="../../notes/external-memory-model/#scan">The External-Memory Model</a>.</p>
           <h2 id="the-code">The code</h2>
-          <p>Adds <code>src/exec.c</code>. The code blocks come from the tag <code>minisql-05</code>: the lines this lesson adds to <code>minisql-04</code> are marked, and numbered notes give the reason for each step.</p>
+          <p>What the lesson adds, in lines of code without comments or blank lines (from <code>git diff minisql-04 minisql-05</code>):</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Part</th>
+          <th>Files</th>
+          <th>Lines</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>The cursor</td>
+          <td><code>btree.c</code>, <code>btree.h</code> (the four functions alone: 31)</td>
+          <td>62</td>
+          </tr>
+          <tr>
+          <td>The <code>SELECT</code> loop and printing</td>
+          <td><code>exec.c</code>, <code>exec.h</code>, <code>main.c</code>, <code>record_values</code></td>
+          <td>121</td>
+          </tr>
+          <tr>
+          <td>The column-list reader, to be replaced by Lesson 6's parser</td>
+          <td><code>schema.c</code>, <code>schema.h</code></td>
+          <td>217</td>
+          </tr>
+          <tr>
+          <td>SQLite's digits for a real</td>
+          <td><code>record.c</code></td>
+          <td>66</td>
+          </tr>
+          <tr>
+          <td>The fixes from Lesson 4's review</td>
+          <td><code>schema.c</code></td>
+          <td>91</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>The cursor first:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/btree.c</span><span class="code-tag">minisql-05</span><span class="code-range">lines 98–127</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">98</span><span class="code-gutter"></span><span class="code-text"><span class="c-com">/* From the page on top of the stack down to the leftmost leaf below it, one page read per</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">99</span><span class="code-gutter"></span><span class="code-text"><span class="c-com">   level: SQLite's moveToLeftmost. An interior frame's next is 0 here, its first child. */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">100</span><span class="code-gutter"></span><span class="code-text"><span class="c-key">static</span> <span class="c-key">const</span> <span class="c-type">char</span> *leftmost(<span class="c-key">struct</span> cursor *c) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">101</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">const</span> <span class="c-type">char</span> *err = NULL;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">102</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">struct</span> frame *f = &amp;c-&gt;stack[c-&gt;depth - <span class="c-num">1</span>];</span></span><span class="code-line"><span class="code-n" aria-hidden="true">103</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">while</span> (err == NULL &amp;&amp; f-&gt;type == INTERIOR_TABLE) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">104</span><span class="code-gutter"></span><span class="code-text">        err = push(c, btree_child(c, f, f-&gt;next));</span></span><span class="code-line"><span class="code-n" aria-hidden="true">105</span><span class="code-gutter"></span><span class="code-text">        f = &amp;c-&gt;stack[c-&gt;depth - <span class="c-num">1</span>];</span></span><span class="code-line"><span class="code-n" aria-hidden="true">106</span><span class="code-gutter"></span><span class="code-text">    }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">107</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> err;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">108</span><span class="code-gutter"></span><span class="code-text">}</span></span><span class="code-line"><span class="code-n" aria-hidden="true">109</span><span class="code-gutter"></span><span class="code-text"> </span></span><span class="code-line"><span class="code-n" aria-hidden="true">110</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text"><span class="c-key">const</span> <span class="c-type">char</span> *cursor_first(<span class="c-key">struct</span> cursor *c, <span class="c-key">struct</span> db *db, <span class="c-type">uint32_t</span> root) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">111</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">const</span> <span class="c-type">char</span> *err = push_root(c, db, root);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">112</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (err == NULL) err = leftmost(c);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">113</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">    <span class="c-key">if</span> (err == NULL &amp;&amp; c-&gt;stack[c-&gt;depth - <span class="c-num">1</span>].cells == <span class="c-num">0</span>) c-&gt;depth = <span class="c-num">0</span>;  <span class="c-com">/* an empty table */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">114</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> err;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">115</span><span class="code-gutter"></span><span class="code-text">}</span></span><span class="code-line"><span class="code-n" aria-hidden="true">116</span><span class="code-gutter"></span><span class="code-text"> </span></span><span class="code-line"><span class="code-n" aria-hidden="true">117</span><span class="code-gutter"></span><span class="code-text"><span class="c-key">const</span> <span class="c-type">char</span> *cursor_next(<span class="c-key">struct</span> cursor *c) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">118</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (c-&gt;depth == <span class="c-num">0</span>) <span class="c-key">return</span> NULL;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">119</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">struct</span> frame *f = &amp;c-&gt;stack[c-&gt;depth - <span class="c-num">1</span>];          <span class="c-com">/* a leaf */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">120</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">    <span class="c-key">if</span> (++f-&gt;next &lt; f-&gt;cells) <span class="c-key">return</span> NULL;              <span class="c-com">/* its next cell: no page read */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">121</span><span class="code-gutter"><span class="code-mark" aria-label="note 5">5</span></span><span class="code-text">    <span class="c-key">do</span> {                                                <span class="c-com">/* the leaf is done: climb */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">122</span><span class="code-gutter"><span class="code-mark" aria-label="note 6">6</span></span><span class="code-text">        <span class="c-key">if</span> (--c-&gt;depth == <span class="c-num">0</span>) <span class="c-key">return</span> NULL;               <span class="c-com">/* past the root: the end */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">123</span><span class="code-gutter"></span><span class="code-text">        f = &amp;c-&gt;stack[c-&gt;depth - <span class="c-num">1</span>];</span></span><span class="code-line"><span class="code-n" aria-hidden="true">124</span><span class="code-gutter"></span><span class="code-text">    } <span class="c-key">while</span> (++f-&gt;next &gt; f-&gt;cells);                     <span class="c-com">/* until a page has a child left */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">125</span><span class="code-gutter"><span class="code-mark" aria-label="note 7">7</span></span><span class="code-text">    <span class="c-key">const</span> <span class="c-type">char</span> *err = push(c, btree_child(c, f, f-&gt;next));</span></span><span class="code-line"><span class="code-n" aria-hidden="true">126</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> err ? err : leftmost(c);                     <span class="c-com">/* then down its leftmost path */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">127</span><span class="code-gutter"></span><span class="code-text">}</span></span></code></pre>
+          <ol class="code-notes"><li>Down the leftmost path: read the child the frame points at, push it, and repeat until the top of the stack is a leaf. One page read per level.</li><li><code>cursor_first</code>: the root (<code>push_root</code>, Lesson 3's <code>push</code> with its guards), then down to the first leaf. h page reads.</li><li>An empty table is a root leaf with no cells: the cursor starts past the end.</li><li>The usual case: the next cell of the same leaf. No page read; only the top frame changes.</li><li>The leaf is done: pop it, and move the parent's frame to its next child, until a page has a child left. Child number <code>cells</code> is the right-most one, so <code>&gt; cells</code> means none is left.</li><li>Popped past the root: there are no more rows, and <code>cursor_eof</code> is true.</li><li>Read the next child and go down its leftmost path. A page is read only here and in <code>cursor_first</code>, so each page of the tree is read once per scan.</li></ol></figure>
+          <p><code>SELECT *</code> is then a loop that the caller holds, the pull of <a class="self-link" href="#push-pull">Push against pull</a>:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/exec.c</span><span class="code-tag">minisql-05</span><span class="code-range">lines 61–85</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">61</span><span class="code-gutter"></span><span class="code-text"><span class="c-key">static</span> <span class="c-key">const</span> <span class="c-type">char</span> *scan(<span class="c-key">struct</span> db *db, <span class="c-type">uint32_t</span> root, <span class="c-key">const</span> <span class="c-key">struct</span> table *t) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">62</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">struct</span> cursor c;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">63</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">struct</span> row r;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">64</span><span class="code-gutter"></span><span class="code-text">    <span class="c-type">unsigned</span> n;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">65</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">struct</span> value *v = malloc(t-&gt;k * <span class="c-key">sizeof</span> *v);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">66</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">const</span> <span class="c-type">char</span> *err = v ? cursor_first(&amp;c, db, root) : <span class="c-str">&quot;out of memory&quot;</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">67</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">    <span class="c-key">for</span> (; err == NULL &amp;&amp; !cursor_eof(&amp;c); err = cursor_next(&amp;c)) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">68</span><span class="code-gutter"></span><span class="code-text">        <span class="c-key">if</span> ((err = cursor_row(&amp;c, &amp;r)) != NULL) <span class="c-key">break</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">69</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">        <span class="c-key">if</span> ((err = record_values(r.payload, r.len, v, t-&gt;k, &amp;n)) != NULL) <span class="c-key">break</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">70</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">        <span class="c-key">for</span> (<span class="c-type">unsigned</span> j = n; j &lt; t-&gt;k; j++) {          <span class="c-com">/* a row older than the column */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">71</span><span class="code-gutter"></span><span class="code-text">            v[j] = t-&gt;col[j].dflt;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">72</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">if</span> (!t-&gt;col[j].has_default &amp;&amp; (<span class="c-type">int</span>)j != t-&gt;ipk) err = unread(&amp;t-&gt;col[j]);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">73</span><span class="code-gutter"></span><span class="code-text">        }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">74</span><span class="code-gutter"></span><span class="code-text">        <span class="c-key">if</span> (err) <span class="c-key">break</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">75</span><span class="code-gutter"></span><span class="code-text">        <span class="c-key">for</span> (<span class="c-type">unsigned</span> j = <span class="c-num">0</span>; j &lt; t-&gt;k; j++) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">76</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">if</span> (j &gt; <span class="c-num">0</span>) putchar_unlocked(<span class="c-str">'|'</span>);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">77</span><span class="code-gutter"><span class="code-mark" aria-label="note 5">5</span></span><span class="code-text">            <span class="c-key">if</span> ((<span class="c-type">int</span>)j == t-&gt;ipk) printf(<span class="c-str">&quot;%lld&quot;</span>, (<span class="c-type">long</span> <span class="c-type">long</span>)r.rowid); <span class="c-com">/* the rowid itself */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">78</span><span class="code-gutter"><span class="code-mark" aria-label="note 6">6</span></span><span class="code-text">            <span class="c-key">else</span> put_value(&amp;v[j], t-&gt;col[j].affinity);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">79</span><span class="code-gutter"></span><span class="code-text">        }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">80</span><span class="code-gutter"></span><span class="code-text">        putchar_unlocked(<span class="c-str">'\n'</span>);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">81</span><span class="code-gutter"></span><span class="code-text">    }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">82</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (v) cursor_close(&amp;c);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">83</span><span class="code-gutter"></span><span class="code-text">    free(v);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">84</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> err;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">85</span><span class="code-gutter"></span><span class="code-text">}</span></span></code></pre>
+          <ol class="code-notes"><li>One array of k values, reused for every row.</li><li>The loop of the whole lesson: first, then next until eof.</li><li><code>record_values</code> reads the record's header once, so any column is then one lookup, as SQLite's <code>aType</code> and <code>aOffset</code> arrays allow.</li><li>A record with fewer values than the table has columns: a row older than an <code>ALTER TABLE ADD COLUMN</code>. Each missing column gets its <code>DEFAULT</code>.</li><li>The <code>INTEGER PRIMARY KEY</code> column prints the rowid, whatever the record holds there.</li><li>Everything else goes through <code>put_value</code>: NULL as nothing, a real with <code>real_text(…, 15)</code>, and a whole number in a REAL column as a real, as SQLite's <code>OP_RealAffinity</code> does.</li></ol></figure>
+          <p>Which column is the rowid comes from the <code>CREATE</code> statement, read token by token:</p>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/schema.c</span><span class="code-tag">minisql-05</span><span class="code-range">lines 372–386</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">372</span><span class="code-gutter"></span><span class="code-text">            <span class="c-type">unsigned</span> words = <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">373</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">            <span class="c-key">for</span> (z = sql_token(z, &amp;t); is_name(&amp;t) &amp;&amp; !constraint(&amp;t); z = sql_token(z, &amp;t), words++) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">374</span><span class="code-gutter"></span><span class="code-text">                <span class="c-type">char</span> *word = token_name(&amp;t);            <span class="c-com">/* the type: words, then maybe (n) */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">375</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">                col-&gt;integer = words == <span class="c-num">0</span> &amp;&amp; word &amp;&amp; strcasecmp(word, <span class="c-str">&quot;INTEGER&quot;</span>) == <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">376</span><span class="code-gutter"></span><span class="code-text">                free(word);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">377</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">                col-&gt;affinity = affinity(col-&gt;affinity, &amp;t);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">378</span><span class="code-gutter"></span><span class="code-text">            }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">379</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">if</span> (words != <span class="c-num">1</span>) col-&gt;integer = <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">380</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">            <span class="c-key">if</span> (punct(&amp;t, <span class="c-str">'('</span>)) col-&gt;integer = <span class="c-num">0</span>, z = skip_parens(z, &amp;t);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">381</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">if</span> (col-&gt;affinity == <span class="c-num">0</span>) col-&gt;affinity = <span class="c-str">'A'</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">382</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">while</span> (t.kind != TK_END &amp;&amp; !punct(&amp;t, <span class="c-str">','</span>) &amp;&amp; !punct(&amp;t, <span class="c-str">')'</span>)) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">383</span><span class="code-gutter"></span><span class="code-text">                <span class="c-key">if</span> (token_is(&amp;t, <span class="c-str">&quot;PRIMARY&quot;</span>)) {                <span class="c-com">/* PRIMARY KEY, not DESC */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">384</span><span class="code-gutter"></span><span class="code-text">                    z = sql_token(sql_token(z, &amp;t), &amp;t);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">385</span><span class="code-gutter"><span class="code-mark" aria-label="note 5">5</span></span><span class="code-text">                    <span class="c-key">if</span> (col-&gt;integer &amp;&amp; !token_is(&amp;t, <span class="c-str">&quot;DESC&quot;</span>)) tb-&gt;ipk = (<span class="c-type">int</span>)tb-&gt;k - <span class="c-num">1</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">386</span><span class="code-gutter"></span><span class="code-text">                } <span class="c-key">else</span> <span class="c-key">if</span> (token_is(&amp;t, <span class="c-str">&quot;DEFAULT&quot;</span>)) {</span></span></code></pre>
+          <ol class="code-notes"><li>The type is the words after the name, up to the first constraint keyword (<code>PRIMARY</code>, <code>NOT</code>, <code>DEFAULT</code>…).</li><li>Exactly one word, <code>INTEGER</code>, in any case and maybe quoted: only that type can make the rowid.</li><li>The column's <strong>affinity</strong>, the kind of value it prefers, by SQLite's rules: INT anywhere makes it integer (so <code>FLOATING POINT</code> is integer!), then CHAR, CLOB or TEXT text, BLOB blob, REAL, FLOA or DOUB real, any other type numeric, and no type blob. Here it decides only whether a whole number prints as a real.</li><li><code>INTEGER(5)</code> has a size after it: not the rowid.</li><li><code>PRIMARY KEY</code> on an <code>INTEGER</code> column, unless <code>DESC</code>. A table constraint, <code>PRIMARY KEY(id)</code>, is read at lines 356–359 and matched to its column at lines 399–401, <code>DESC</code> or not.</li></ol></figure>
+          <details>
+          <summary>A real, rounded as SQLite rounds it</summary>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/record.c</span><span class="code-tag">minisql-05</span><span class="code-range">lines 169–188</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">169</span><span class="code-gutter"></span><span class="code-text"><span class="c-type">int</span> real_text(<span class="c-type">double</span> d, <span class="c-type">int</span> digits, <span class="c-type">char</span> *out) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">170</span><span class="code-gutter"></span><span class="code-text">    <span class="c-type">char</span> z[<span class="c-num">24</span>], *o = out;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">171</span><span class="code-gutter"></span><span class="code-text">    <span class="c-type">int</span> n = <span class="c-num">1</span>, dp = <span class="c-num">1</span>;                              <span class="c-com">/* digits, and where the point goes */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">172</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-key">if</span> (d &lt; <span class="c-num">0</span>) *o++ = <span class="c-str">'-'</span>, d = -d;                  <span class="c-com">/* -0.0 is not below 0: it prints 0.0 */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">173</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (isinf(d)) <span class="c-key">return</span> (<span class="c-type">int</span>)(o - out) + sprintf(o, <span class="c-str">&quot;Inf&quot;</span>);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">174</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (d == <span class="c-num">0</span>) strcpy(z, <span class="c-str">&quot;0&quot;</span>);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">175</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">    <span class="c-key">else</span> dp = real_digits(d, z, &amp;n);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">176</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (n &gt; digits) {                               <span class="c-com">/* round half up: 0.5 goes up */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">177</span><span class="code-gutter"></span><span class="code-text">        n = digits;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">178</span><span class="code-gutter"></span><span class="code-text">        <span class="c-type">int</span> j = n - <span class="c-num">1</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">179</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">        <span class="c-key">if</span> (z[n] &gt;= <span class="c-str">'5'</span>) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">180</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">while</span> (j &gt;= <span class="c-num">0</span> &amp;&amp; z[j] == <span class="c-str">'9'</span>) z[j--] = <span class="c-str">'0'</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">181</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">if</span> (j &gt;= <span class="c-num">0</span>) z[j]++;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">182</span><span class="code-gutter"></span><span class="code-text">            <span class="c-key">else</span> memmove(z + <span class="c-num">1</span>, z, n), z[<span class="c-num">0</span>] = <span class="c-str">'1'</span>, dp++;  <span class="c-com">/* 999... became 1000... */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">183</span><span class="code-gutter"></span><span class="code-text">        }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">184</span><span class="code-gutter"></span><span class="code-text">    }</span></span><span class="code-line"><span class="code-n" aria-hidden="true">185</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">while</span> (n &gt; <span class="c-num">1</span> &amp;&amp; z[n - <span class="c-num">1</span>] == <span class="c-str">'0'</span>) n--;           <span class="c-com">/* no trailing zeros */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">186</span><span class="code-gutter"><span class="code-mark" aria-label="note 4">4</span></span><span class="code-text">    <span class="c-key">if</span> (dp - <span class="c-num">1</span> &lt; -<span class="c-num">4</span> || dp - <span class="c-num">1</span> &gt;= digits)            <span class="c-com">/* 1.0e+100: one digit, the point, the rest */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">187</span><span class="code-gutter"></span><span class="code-text">        <span class="c-key">return</span> (<span class="c-type">int</span>)(o - out) + sprintf(o, <span class="c-str">&quot;%c.%.*se%c%02d&quot;</span>, z[<span class="c-num">0</span>], n &gt; <span class="c-num">1</span> ? n - <span class="c-num">1</span> : <span class="c-num">1</span>, n &gt; <span class="c-num">1</span> ? z + <span class="c-num">1</span> : <span class="c-str">&quot;0&quot;</span>,</span></span><span class="code-line"><span class="code-n" aria-hidden="true">188</span><span class="code-gutter"></span><span class="code-text">                                        dp - <span class="c-num">1</span> &lt; <span class="c-num">0</span> ? <span class="c-str">'-'</span> : <span class="c-str">'+'</span>, dp - <span class="c-num">1</span> &lt; <span class="c-num">0</span> ? <span class="c-num">1</span> - dp : dp - <span class="c-num">1</span>);</span></span></code></pre>
+          <ol class="code-notes"><li>A sign first. −0.0 is not below 0, so it prints <code>0.0</code>; an infinity prints <code>Inf</code>.</li><li>The digits as <code>sqlite3FpDecode</code> computes them: the double is multiplied by powers of ten in double-double arithmetic (two doubles per number, about 32 digits) until it is a whole number of 18 or 19 digits. <code>real_digits</code> and <code>mul2</code> above copy SQLite's code.</li><li>Round at the 15th digit by looking at the 16th alone (<code>digits</code> is 15 here): 5 or more rounds up, so a tie goes up. C's <code>printf</code> rounds the exact value, and a tie to even.</li><li>The <code>e</code> form when the power of ten is below −4 or at least 15, as C's <code>%g</code> does, but always with a point: <code>1.0e+100</code>.</li></ol></figure>
+          <p>Lesson 2's quote mode, <code>.rows</code>, still prints reals with C's <code>%.20g</code>. It agrees with <code>sqlite3</code> on Lesson 2's test values, but not on every real: <code>0.1</code> is <code>0.10000000000000000555</code> there and <code>0.1000000000000000055</code> in <code>sqlite3</code>'s quote mode, <code>%!.20g</code>.</p>
+          </details>
+          <details>
+          <summary>The fixes carried over from Lesson 4's review</summary>
+          <ul>
+          <li><strong>A name that starts with a digit is a name.</strong> A table can be called <code>2x</code>. In SQL it is quoted, <code>SELECT * FROM &quot;2x&quot;</code>; in the dot commands an argument is a page number only if it is all digits, so <code>.count 2x</code> now finds the table.</li>
+          <li><strong><code>sqlite3</code>'s schema checks and messages</strong> (<code>sqlite3InitCallback</code> in <code>prepare.c</code>), in its order: a row without a root page, a name that is not text, or a statement that does not start with &quot;CREATE&quot;; then a root page past the end of the file, negative or not a whole number; then names:</li>
+          </ul>
+          <figure class="code" data-lang="c"><figcaption><span class="code-file">src/schema.c</span><span class="code-tag">minisql-05</span><span class="code-range">lines 93–107</span></figcaption><pre><code><span class="code-line"><span class="code-n" aria-hidden="true">93</span><span class="code-gutter"></span><span class="code-text"><span class="c-key">static</span> <span class="c-key">const</span> <span class="c-type">char</span> *add_name(<span class="c-key">struct</span> schema *s, <span class="c-type">unsigned</span> r) {</span></span><span class="code-line"><span class="code-n" aria-hidden="true">94</span><span class="code-gutter"></span><span class="code-text">    <span class="c-type">char</span> why[<span class="c-num">300</span>] = <span class="c-str">&quot;&quot;</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">95</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">const</span> <span class="c-key">struct</span> entry *e = &amp;s-&gt;rows[r];</span></span><span class="code-line"><span class="code-n" aria-hidden="true">96</span><span class="code-gutter"></span><span class="code-text">    <span class="c-type">int</span> table = strcmp(e-&gt;type, <span class="c-str">&quot;table&quot;</span>) == <span class="c-num">0</span> || strcmp(e-&gt;type, <span class="c-str">&quot;view&quot;</span>) == <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">97</span><span class="code-gutter"></span><span class="code-text">    <span class="c-type">unsigned</span> start, compared = <span class="c-num">0</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">98</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (!table &amp;&amp; strcmp(e-&gt;type, <span class="c-str">&quot;index&quot;</span>) != <span class="c-num">0</span>) <span class="c-key">return</span> NULL;   <span class="c-com">/* a trigger */</span></span></span><span class="code-line"><span class="code-n" aria-hidden="true">99</span><span class="code-gutter"><span class="code-mark" aria-label="note 1">1</span></span><span class="code-text">    <span class="c-type">long</span> old = put(s, table ? &amp;s-&gt;tables : &amp;s-&gt;indexes, r);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">100</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (old &lt; <span class="c-num">0</span>) <span class="c-key">return</span> <span class="c-str">&quot;out of memory&quot;</span>;</span></span><span class="code-line"><span class="code-n" aria-hidden="true">101</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">if</span> (old != r &amp;&amp; table)</span></span><span class="code-line"><span class="code-n" aria-hidden="true">102</span><span class="code-gutter"><span class="code-mark" aria-label="note 2">2</span></span><span class="code-text">        snprintf(why, <span class="c-key">sizeof</span> why, <span class="c-str">&quot;%s %s already exists&quot;</span>, s-&gt;rows[old].type, e-&gt;name);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">103</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">else</span> <span class="c-key">if</span> (old != r)</span></span><span class="code-line"><span class="code-n" aria-hidden="true">104</span><span class="code-gutter"></span><span class="code-text">        snprintf(why, <span class="c-key">sizeof</span> why, <span class="c-str">&quot;index %s already exists&quot;</span>, e-&gt;name);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">105</span><span class="code-gutter"><span class="code-mark" aria-label="note 3">3</span></span><span class="code-text">    <span class="c-key">else</span> <span class="c-key">if</span> (table &amp;&amp; lookup(s, &amp;s-&gt;indexes, e-&gt;name, &amp;start, &amp;compared))</span></span><span class="code-line"><span class="code-n" aria-hidden="true">106</span><span class="code-gutter"></span><span class="code-text">        snprintf(why, <span class="c-key">sizeof</span> why, <span class="c-str">&quot;there is already an index named %s&quot;</span>, e-&gt;name);</span></span><span class="code-line"><span class="code-n" aria-hidden="true">107</span><span class="code-gutter"></span><span class="code-text">    <span class="c-key">return</span> *why ? malformed(e-&gt;name, why) : NULL;</span></span></code></pre>
+          <ol class="code-notes"><li>Tables and views in one hash table, indexes in another, as in SQLite. <code>put</code> returns the row already there under the same name, in any case of its ASCII letters.</li><li><code>malformed database schema (T) - table T already exists</code>, or <code>view T already exists</code> when the first one is a view.</li><li>A table may not take an index's name; an index may take a table's, and <code>sqlite3</code> reads that file.</li></ol></figure>
+          <ul>
+          <li><strong>A statement stored as a blob</strong> is read as text, as <code>sqlite3</code> reads it.</li>
+          <li><strong>The comment on an empty page 1</strong> in <code>btree.c</code> now says that <code>sqlite3</code> leaves page 1 an interior page with no cells as the schema grows (many.db at 43 tables) as well as when it shrinks.</li>
+          <li><strong>A failed copy of a statement</strong> (out of memory) is &quot;out of memory&quot;, not a row with no statement, which <code>.schema</code> took for an automatic index and skipped.</li>
+          </ul>
+          </details>
+          <p>Everything else (the tokens, the <code>DEFAULT</code> reader, the escaping of control characters) is in the tag <code>minisql-05</code>:</p>
+          <figure class="code" data-lang="sh"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">git checkout minisql-05</span></span><span class="code-line"><span class="code-text">cd minisql &amp;&amp; make &amp;&amp; make test</span></span><span class="code-line"><span class="code-text">./minisql <span class="c-str">&quot;$TMPDIR/minisql/fixtures/vet.db&quot;</span> <span class="c-str">'SELECT * FROM owners'</span></span></span></code></pre></figure>
           <h2 id="cost">Cost</h2>
+          <p>In the table, &quot;exact&quot; means the count itself, not a bound (<a class="note-link" href="../../notes/big-o-and-cost/#exact">Big-O and Cost, exact counts</a>). With the chapter's N rows, k columns, L bytes in a row's payload, r rows per leaf, f children per interior page, h levels and P bytes per page:</p>
           <table>
           <thead>
           <tr>
@@ -70,46 +232,158 @@
           </thead>
           <tbody>
           <tr>
-          <td>Move to the first row · exact</td>
-          <td>h</td>
+          <td><code>cursor_first</code> · exact</td>
+          <td>h: 2 on pets, 3 on big.db</td>
           <td>0</td>
           <td>O(h)</td>
           <td>O(h·P)</td>
           </tr>
           <tr>
-          <td>Move to the next row · worst</td>
-          <td>up to h − 1 (climb, then down to the next leaf)</td>
+          <td><code>cursor_next</code> · worst</td>
+          <td>up to h − 1: climb, then down to the next leaf</td>
           <td>0</td>
           <td>O(h)</td>
           <td>O(h·P)</td>
           </tr>
           <tr>
-          <td>Move to the next row · amortized</td>
-          <td>about 1/r</td>
+          <td><code>cursor_next</code> · <a class="note-link" href="../../notes/big-o-and-cost/#amortized">amortized</a></td>
+          <td>about (1 + 1/(f − 1))/r: 9/1,600 on pets</td>
           <td>0</td>
           <td>O(1)</td>
           <td>O(h·P)</td>
           </tr>
           <tr>
-          <td>Scan all N rows · exact</td>
-          <td>(N/r)(1 + 1/(f−1)): 11,111 leaves + 29 interior pages on the 45 MB file</td>
+          <td>scan all N rows · exact</td>
+          <td>every leaf and interior page once, and each overflow page once: 8 + 1 + 2 on pets; 11,111 + 29 on big.db. The measured reads add the 100-byte header and the schema page</td>
           <td>0</td>
           <td>O(N + total payload bytes)</td>
-          <td>O(h·P): 3 × 4,096 bytes on the 45 MB file</td>
+          <td>O(h·P + L): 3 × 4,096 bytes of pages on big.db</td>
+          </tr>
+          <tr>
+          <td>decode a row of k columns · exact</td>
+          <td>0 (the page is in memory)</td>
+          <td>0</td>
+          <td>O(k) to read the header once, then O(1) a column</td>
+          <td>O(k)</td>
+          </tr>
+          <tr>
+          <td>print a row · exact</td>
+          <td>0</td>
+          <td>0</td>
+          <td>O(bytes printed)</td>
+          <td>O(1) beyond the output buffer</td>
           </tr>
           </tbody>
           </table>
-          <p>Page reads dominate: every page of the table is read once, in order, so with a cold cache the scan runs at the speed the disk reads; decoding and printing the rows comes second.</p>
-          <p>Measured: to be filled from <code>bench/results.csv</code> when the lesson is written.</p>
-          <h2 id="how-sqlite-does-it">How SQLite does it</h2>
-          <p><code>vdbe.c</code>, the opcodes <code>OP_Rewind</code>, <code>OP_Next</code> and <code>OP_Column</code>.</p>
-          <p>Reading: SQLite docs: &quot;The Virtual Database Engine&quot;.</p>
-          <h2 id="checks">Checks</h2>
+          <p>On a cold disk the page reads dominate: every page once, close to file order, the cost of a <a class="note-link" href="../../notes/external-memory-model/#scan">scan</a>. With the file cached, as below, printing dominates.</p>
+          <p><strong>Measured</strong>, from <code>make bench</code>:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Workload</th>
+          <th>minisql: time, peak RAM</th>
+          <th>sqlite3: time, peak RAM</th>
+          <th>reads predicted → measured</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>process start only</td>
+          <td>3.17 ms, 1,424 KiB</td>
+          <td>5.14 ms, 1,840 KiB</td>
+          <td>0 → 0</td>
+          </tr>
+          <tr>
+          <td><code>SELECT * FROM owners</code>, vet.db: 12 rows</td>
+          <td>3.24 ms, 1,488 KiB</td>
+          <td>5.91 ms, 2,784 KiB</td>
+          <td>3 (100 B + page 1 + page 13) → 3, 8,292 B</td>
+          </tr>
+          <tr>
+          <td><code>SELECT * FROM pets</code>, vet.db: 1,600 rows</td>
+          <td>3.53 ms, 1,536 KiB</td>
+          <td>6.71 ms, 2,912 KiB</td>
+          <td>13 (100 B + page 1 + 9 tree + 2 overflow pages) → 13, 49,252 B</td>
+          </tr>
+          <tr>
+          <td><code>SELECT * FROM t</code>, big.db: 400,000 rows, 45,633,536 bytes</td>
+          <td>83.30 ms, 1,536 KiB</td>
+          <td>142.87 ms, 11,536 KiB</td>
+          <td>11,142 (100 B + page 1 + 11,140) → 11,142, 45,633,636 B</td>
+          </tr>
+          <tr>
+          <td><code>.rows t</code>, big.db: Lesson 3's walk, quote mode</td>
+          <td>148.30 ms, 1,520 KiB</td>
+          <td>195.81 ms, 11,568 KiB</td>
+          <td>11,142 → 11,142</td>
+          </tr>
+          <tr>
+          <td>the scan of big.db in one process, no printing: the walk (push)</td>
+          <td>11.28 ms</td>
+          <td></td>
+          <td>11,141 (100 B + 11,140) → 11,141</td>
+          </tr>
+          <tr>
+          <td>the same scan: the cursor (pull)</td>
+          <td>12.82 ms</td>
+          <td></td>
+          <td>11,141 → 11,141</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Apple M3 Max, 36 GiB, macOS 26.4.1, Apple clang 16.0.0 with -O2, sqlite3 3.51.0 (Apple build), tag <code>minisql-05</code>. Median of 51 runs, wall time including process start; the last two rows are the median of 11 rounds inside one process. Peak RSS of one run (<code>/usr/bin/time -l</code>); warm OS cache; both programs wrote to /dev/null. The machine was shared with other work, at a load average of 2.7 to 3.0 on 14 cores, so differences under about a millisecond are noise, which covers every vet.db row. Every page read was predicted exactly.</p>
           <ul>
-          <li>Tests: <code>tests/lesson-05.sh</code> runs the same input through minisql and <code>sqlite3</code> and compares the output.</li>
-          <li>Timing: <code>make bench</code>, compared with <code>sqlite3</code> on the same file, and the predicted page reads beside the measured ones.</li>
+          <li><strong>The cursor costs little, perhaps nothing.</strong> Without printing it took 1.5 ms more than the walk on big.db: 14% of the bare scan, 2% of <code>SELECT *</code>, between medians of 11 rounds on a loaded machine, so possibly noise.</li>
+          <li><strong>Printing is the cost.</strong> <code>SELECT *</code> on big.db takes 80 ms beyond process start, the scan alone 11 to 13: the rest is writing 43,088,895 bytes. <code>.rows</code> takes 65 ms more for 8% more text, so that pair compares printers, not iterators. A 64 KiB output buffer made no difference beyond the noise.</li>
+          <li><strong>Memory.</strong> minisql's 1,424 KiB is mostly process start; a scan adds about 100 KiB. <code>sqlite3</code> keeps pages it has read in a cache of 2,000 pages, about 8 MB at 4,096 bytes a page: with <code>PRAGMA cache_size=10</code> its peak on big.db falls from 11.8 MB to 2.9 MB.</li>
           </ul>
+          <h2 id="how-sqlite-does-it">How SQLite does it</h2>
+          <p>From SQLite's source, version 3.51.0. <code>EXPLAIN</code> shows the program <code>sqlite3</code> compiles for <code>SELECT * FROM owners</code>, a loop of <strong>opcodes</strong>, the instructions of its virtual machine:</p>
+          <figure class="code" data-lang="text"><figcaption><span class="code-file">Terminal</span></figcaption><pre><code><span class="code-line"><span class="code-text">$ sqlite3 vet.db 'EXPLAIN SELECT * FROM owners'</span></span><span class="code-line"><span class="code-text">addr  opcode         p1    p2    p3    p4             p5  comment</span></span><span class="code-line"><span class="code-text">----  -------------  ----  ----  ----  -------------  --  -------------</span></span><span class="code-line"><span class="code-text">0     Init           0     9     0                    0   Start at 9</span></span><span class="code-line"><span class="code-text">1     OpenRead       0     13    0     3              0   root=13 iDb=0; owners</span></span><span class="code-line"><span class="code-text">2     Rewind         0     8     0                    0</span></span><span class="code-line"><span class="code-text">3       Rowid          0     1     0                    0   r[1]=owners.rowid</span></span><span class="code-line"><span class="code-text">4       Column         0     1     2                    0   r[2]= cursor 0 column 1</span></span><span class="code-line"><span class="code-text">5       Column         0     2     3                    0   r[3]= cursor 0 column 2</span></span><span class="code-line"><span class="code-text">6       ResultRow      1     3     0                    0   output=r[1..3]</span></span><span class="code-line"><span class="code-text">7     Next           0     3     0                    1</span></span><span class="code-line"><span class="code-text">8     Halt           0     0     0                    0</span></span><span class="code-line"><span class="code-text">9     Transaction    0     0     6     0              1   usesStmtJournal=0</span></span><span class="code-line"><span class="code-text">10    Goto           0     1     0                    0</span></span></code></pre></figure>
+          <ul>
+          <li><strong>The loop is the program's</strong> (<code>vdbe.c</code>). <code>OP_OpenRead</code> opens a cursor on page 13, owners' root; <code>OP_Rewind</code> calls <code>sqlite3BtreeFirst</code>; <code>OP_Next</code> calls <code>sqlite3BtreeNext</code> and jumps back to 3 while there is a row; <code>OP_ResultRow</code> returns the row from <code>sqlite3_step</code>, whose caller asks for the next. Pull all the way down.</li>
+          <li><strong>The cursor</strong> (<code>btree.c</code>). <code>sqlite3BtreeFirst</code> is <code>moveToRoot</code> and <code>moveToLeftmost</code>. <code>sqlite3BtreeNext</code> increments <code>pCur-&gt;ix</code>, the cell index, and returns at once while it is below <code>nCell</code>; otherwise <code>btreeNext</code> calls <code>moveToParent</code> until a page has a child left, then <code>moveToLeftmost</code>. Its stack is <code>apPage[]</code> and <code>aiIdx[]</code>, the same frames as minisql's.</li>
+          <li><strong>The id column</strong> (<code>expr.c</code>, <code>build.c</code>). <code>sqlite3ExprCodeGetColumnOfTable</code> emits <code>OP_Rowid</code> instead of <code>OP_Column</code> for the column <code>pTab-&gt;iPKey</code>, instruction 3 above. <code>sqlite3AddPrimaryKey</code> sets <code>iPKey</code> only for a column whose type is the standard name <code>INTEGER</code> (<code>COLTYPE_INTEGER</code>) and, in a column constraint, not <code>DESC</code>.</li>
+          <li><strong>List mode</strong> (<code>shell.c.in</code>). The shell asks for each value as text, <code>sqlite3_column_text</code>, which renders a real with <code>&quot;%!.15g&quot;</code> (<code>vdbeMemRenderNum</code>), and prints it through <code>escapeOutput</code>. In <code>printf.c</code> the <code>!</code> flag keeps the point and allows up to 26 digits.</li>
+          </ul>
+          <p>Reading: &quot;The Virtual Database Engine&quot; and &quot;The SQLite Bytecode Engine&quot; (opcode list), sqlite.org.</p>
+          <details>
+          <summary>More: the column cache, DEFAULTs, and REAL columns</summary>
+          <ul>
+          <li><strong>Reading a column</strong> (<code>OP_Column</code> in <code>vdbe.c</code>). A <code>VdbeCursor</code> keeps <code>aType[]</code> and <code>aOffset[]</code>, the serial type and the start of each value of the current row, and <code>nHdrParsed</code>, how far the header has been read. It reads the header lazily, only as far as the column asked for, and keeps it until the cursor moves (<code>cacheStatus</code>). minisql reads it all at once, since <code>SELECT *</code> asks for every column.</li>
+          <li><strong>Short rows.</strong> <code>sqlite3ColumnDefault</code> (<code>update.c</code>) puts a column's <code>DEFAULT</code> into the <code>OP_Column</code> instruction itself, as its P4 operand: <code>EXPLAIN SELECT * FROM stock</code> shows <code>2</code>, <code>none</code>, <code>(blob)</code>, <code>1</code>, <code>-7</code> and <code>0.25</code> there. When <code>nHdrParsed</code> shows the record has fewer values than the column number, <code>OP_Column</code> copies that value, or NULL. <code>sqlite3ValueFromExpr</code> (<code>vdbemem.c</code>) made it from the literal, with the column's affinity applied: in a TEXT column <code>DEFAULT 5.00</code> stays the text <code>5.00</code>; in an INTEGER column it becomes 5. minisql reads the literals whose value the affinity does not change, and refuses the rest when a row needs them.</li>
+          <li><strong>REAL columns.</strong> A whole real stored in a REAL column is written as an integer, which takes 1 to 8 bytes instead of 8, and <code>OP_RealAffinity</code> after <code>OP_Column</code> turns it back into a real.</li>
+          <li><strong>The digits.</strong> <code>sqlite3FpDecode</code> (<code>util.c</code>) scales the double with <code>dekkerMul2</code> into an unsigned 64-bit integer and rounds its decimal digits half up. Those 18 or 19 digits are close to the exact value's but not always equal to them, beyond about 1e±22 especially; with the rounding of ties, that is why its last printed digit can differ from C's.</li>
+          </ul>
+          </details>
+          <h2 id="checks">Checks</h2>
+          <p><code>tests/lesson-05.sh</code>, run by <code>make test</code>, compares minisql with <code>sqlite3</code> on databases that <code>sqlite3</code> built (<code>tests/fixtures/make.sh</code>). It passes at tag <code>minisql-05</code>, and so do the tests of Lessons 1 to 4.</p>
+          <ul>
+          <li><strong>Same bytes.</strong> 618 statements, <code>SELECT * FROM</code> every rowid table of 34 files: minisql prints what <code>sqlite3</code> prints, byte for byte, and fails when it fails.</li>
+          <li><strong>Each page once, the schema first</strong>, in the walk's order: so on every table, by the trace, up to big.db's 11,140 pages.</li>
+          <li><strong>Reals.</strong> 40,000 random reals (half of them from 1e-300 to 1e300, half from 1e-20 to 1e20), and the whole numbers 1 to 1,000 in a REAL column, print as <code>sqlite3</code> prints them. Outside the tests, two runs of 160,000 random doubles differed nowhere; the tie 1234567890123445.0 is in scan.db.</li>
+          <li><strong>Refusals.</strong> Other statements, a view, a virtual table, a WITHOUT ROWID table, a missing table, a <code>DEFAULT</code> minisql cannot read when a row needs it, and a generated column (one computed from others) each get their own message.</li>
+          <li><strong>The fixes from Lesson 4</strong>, each against <code>sqlite3</code>'s own message.</li>
+          </ul>
+          <details>
+          <summary>The databases and tests in detail</summary>
+          <ul>
+          <li><strong>vet.db</strong>, the lesson's example: pets (1,600 rows, a photo on 2 overflow pages) and owners, whose <code>id INTEGER PRIMARY KEY</code> prints as the rowid.</li>
+          <li><strong>scan.db</strong>: six tables of rowid aliases and look-alikes (the table above), stock (seven columns added by ALTER TABLE with <code>DEFAULT</code>s 2, 'none', x'414243', TRUE, −7 and 0.25, and one without), reals (0.1, 1e100, 100.0, −0.0, ±infinity, 1e14 and 1e15, a tie, the smallest and largest doubles, whole numbers in REAL and <code>FLOATING POINT</code> columns), texts (a newline, <code>|</code>, UTF-8, tab, a carriage return alone and before a newline, escape, bell, a zero byte, DEL), blobs (one starting with a zero byte, control bytes, UTF-8, an invalid byte), an empty table, and the names <code>2x</code>, <code>[order]</code> and <code>`odd &quot;&quot;name&quot;&quot;`</code>.</li>
+          <li><strong>reals.db</strong> (the random reals), <strong>nan.db</strong> (a real whose bytes were made a NaN, which <code>sqlite3</code> reads as NULL, and so does minisql now, in <code>.rows</code> too), <strong>hexdefault.db</strong> and <strong>generated.db</strong> (the two refusals that <code>sqlite3</code> reads).</li>
+          <li><strong>The fixes:</strong> badroot.db and negroot.db (a root page of 99 and −2: <code>malformed database schema (u) - invalid rootpage</code>), dupname.db (<code>table T already exists</code>), idxname.db (<code>there is already an index named ix</code>), nullname.db (<code>malformed database schema (?)</code>), notsql.db (a statement that is not CREATE), tblidx.db (an index named like a table: read by both) and blobsql.db (every statement a blob: read by both), all made with <code>PRAGMA writable_schema</code>; <code>.count 2x</code> and <code>.rows 2x</code>; and a failed <code>malloc</code> of pets' statement, made by a small library loaded into minisql, which now says &quot;out of memory&quot;.</li>
+          <li><code>tests/lesson-02.sh</code> expected &quot;no page 3x&quot; for <code>.rows 3x</code>; from this tag 3x is a name, &quot;no such table: 3x&quot;.</li>
+          <li>Damaged copies of vet.db and scan.db, 240 in the test and 1,500 more outside it (4,896 runs on the debug build): every run ended with rows or a message, never a crash or a hang.</li>
+          <li>shared.db (Lesson 4) is the one difference left: <code>sqlite3</code> prints 225,720 rows by reading its shared pages again and again; minisql stops after M page reads and calls it malformed.</li>
+          </ul>
+          </details>
           <h2 id="where-it-is-used">Where it is used</h2>
+          <ul>
+          <li><a class="note-link" href="../../notes/building-sqlite-06-tokenizing-and-parsing/">Tokenizing and Parsing</a>: a real parser replaces the one-statement reader and the column-list reader.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-07-filtering-and-counting/">Filtering and Counting</a>: a <code>WHERE</code> test runs inside the cursor's loop, on columns read through the record header.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-08-index-lookup/">Looking Up Rows with an Index</a>: a cursor that starts at a given key instead of the first row.</li>
+          <li><a class="note-link" href="../../notes/building-sqlite-09-pager-and-page-cache/">The Pager and the Page Cache</a>: pages kept in a cache that the cursors share, instead of each frame's own buffer.</li>
+          </ul>
           <ul class="rows">
             <li><a class="row-title" href="../../notes/building-sqlite-03-b-tree-pages/#uses-building-sqlite-05-full-table-scan">B-Tree Pages: Cells, Leaves and Interior Pages</a><span class="row-meta">Note · in How SQLite does it</span></li>
           </ul>
@@ -120,7 +394,17 @@
             <h2 id="on-this-page">On this page</h2>
             <ol>
               <li><a href="#goal">Goal</a></li>
-              <li><a href="#the-idea">The idea</a></li>
+              <li><a href="#the-idea">The idea</a>
+                <ol>
+                  <li><a href="#missing">Lesson 3 already printed every row. What is missing? The naive fix is to keep Lesson 3's walk and change the punctuation</a></li>
+                  <li><a href="#cursor">The cursor, a bookmark</a></li>
+                  <li><a href="#push-pull">Push against pull</a></li>
+                  <li><a href="#rowid">Where the id went</a></li>
+                  <li><a href="#short-rows">Short rows</a></li>
+                  <li><a href="#real">Printing a real</a></li>
+                  <li><a href="#text">Text and blobs, as they are</a></li>
+                </ol>
+              </li>
               <li><a href="#the-code">The code</a></li>
               <li><a href="#cost">Cost</a></li>
               <li><a href="#how-sqlite-does-it">How SQLite does it</a></li>

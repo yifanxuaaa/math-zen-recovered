@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 298" width="360" height="298" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Top: the decimal 0.1 lies between two neighbouring doubles, 0.099999999999999991673... and 0.10000000000000000555...; it is stored as the nearer one, the upper. Bottom: the exact sum of the stored 0.1 and 0.2, 0.30000000000000001665..., lies exactly halfway between the double that 0.3 becomes, 0.29999999999999998889..., and the next one, 0.30000000000000004440...; the tie goes to the upper one, whose last bit is 0.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Decimals fall between doubles</text>
+<line x1="26.0" y1="78.0" x2="334.0" y2="78.0" stroke="#5d6b60" stroke-width="1.2"/>
+<circle cx="40.0" cy="78.0" r="4.5" fill="#2d6a4f" stroke="#2d6a4f" stroke-width="1.2"/>
+<circle cx="320.0" cy="78.0" r="4.5" fill="#2d6a4f" stroke="#2d6a4f" stroke-width="1.2"/>
+<line x1="26.0" y1="210.0" x2="334.0" y2="210.0" stroke="#5d6b60" stroke-width="1.2"/>
+<circle cx="40.0" cy="210.0" r="4.5" fill="#2d6a4f" stroke="#2d6a4f" stroke-width="1.2"/>
+<circle cx="320.0" cy="210.0" r="4.5" fill="#2d6a4f" stroke="#2d6a4f" stroke-width="1.2"/>
+<line x1="208.0" y1="64.0" x2="208.0" y2="92.0" stroke="#b2573f" stroke-width="2"/>
+<text x="208.0" y="58.0" text-anchor="middle" fill="#b2573f" font-size="12">the decimal 0.1</text>
+<text x="26.0" y="102.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">0.099999999999999991673…</text>
+<text x="334.0" y="120.0" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#2d6a4f" font-weight="600">0.10000000000000000555…</text>
+<text x="334.0" y="138.0" text-anchor="end" fill="#2d6a4f" font-size="12">stored: the nearer double</text>
+<line x1="180.0" y1="196.0" x2="180.0" y2="224.0" stroke="#b2573f" stroke-width="2"/>
+<text x="180.0" y="174.0" text-anchor="middle" fill="#b2573f" font-size="12">exact sum of the stored 0.1 and 0.2:</text>
+<text x="180.0" y="190.0" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#b2573f">0.30000000000000001665…</text>
+<text x="26.0" y="234.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">0.29999999999999998889…</text>
+<text x="26.0" y="252.0" text-anchor="start" fill="#5d6b60" font-size="12">0.3 is stored as this</text>
+<text x="334.0" y="270.0" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#2d6a4f" font-weight="600">0.30000000000000004440…</text>
+<text x="334.0" y="286.0" text-anchor="end" fill="#2d6a4f" font-size="12">0.1 + 0.2 gives this</text>
+</svg>

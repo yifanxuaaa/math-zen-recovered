@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" width="360" height="262" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Two comparisons of an integer with a double. 9223372036854775807, the largest 64-bit integer, against 9223372036854775808.0, which is 2^63: converting the integer to a double rounds it up to 2^63, so a plain comparison says equal; SQLite sees that the double is at least 2^63, beyond every 64-bit integer, so the integer is smaller. 9007199254740993 against 9007199254740992.0: the conversion rounds the integer down, so a plain comparison says equal; SQLite truncates the double to the integer 9007199254740992 instead, and 9007199254740993 is larger.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">An integer against a double</text>
+<text x="16.0" y="48.0" text-anchor="start" fill="#5d6b60" font-size="12">integer i</text>
+<text x="110.0" y="48.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">9223372036854775807</text>
+<text x="16.0" y="68.0" text-anchor="start" fill="#5d6b60" font-size="12">double r</text>
+<text x="110.0" y="68.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">9223372036854775808.0</text>
+<text x="16.0" y="94.0" text-anchor="start" fill="#b2573f" font-size="12">plain C: (double) i rounds up to 2^63: equal ✗</text>
+<text x="16.0" y="114.0" text-anchor="start" fill="#2d6a4f" font-size="12">SQLite: r ≥ 2^63, beyond every int64</text>
+<text x="16.0" y="132.0" text-anchor="start" fill="#2d6a4f" font-weight="600" font-size="12">→ i &lt; r ✓</text>
+<text x="16.0" y="168.0" text-anchor="start" fill="#5d6b60" font-size="12">integer i</text>
+<text x="110.0" y="168.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">9007199254740993</text>
+<text x="16.0" y="188.0" text-anchor="start" fill="#5d6b60" font-size="12">double r</text>
+<text x="110.0" y="188.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">9007199254740992.0</text>
+<text x="16.0" y="214.0" text-anchor="start" fill="#b2573f" font-size="12">plain C: (double) i rounds down to 2^53: equal ✗</text>
+<text x="16.0" y="234.0" text-anchor="start" fill="#2d6a4f" font-size="12">SQLite: (int64) r = 9007199254740992</text>
+<text x="16.0" y="252.0" text-anchor="start" fill="#2d6a4f" font-weight="600" font-size="12">→ i > r ✓</text>
+</svg>

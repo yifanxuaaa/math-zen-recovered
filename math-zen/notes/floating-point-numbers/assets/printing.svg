@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" width="360" height="262" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The double that 0.1 + 0.2 gives, whose exact value starts 0.300000000000000044408920985006..., printed four ways and read back. %.15g gives 0.3, which reads back as another double, 0.3. %.17g gives 0.30000000000000004, %.20g gives 0.30000000000000004441 and the shortest form is 0.30000000000000004; all three read back as the same double.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Printing the double 0.1 + 0.2</text>
+<text x="16.0" y="42.0" text-anchor="start" fill="#5d6b60" font-size="12">stored, exactly:</text>
+<text x="16.0" y="60.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">0.300000000000000044408920985006…</text>
+<text x="16.0" y="96.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#5d6b60">%.15g</text>
+<text x="96.0" y="96.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">0.3</text>
+<text x="96.0" y="114.0" text-anchor="start" fill="#b2573f" font-size="12">reads back as another double, 0.3 ✗</text>
+<text x="16.0" y="138.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#5d6b60">%.17g</text>
+<text x="96.0" y="138.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">0.30000000000000004</text>
+<text x="96.0" y="156.0" text-anchor="start" fill="#2d6a4f" font-size="12">reads back as the same double ✓</text>
+<text x="16.0" y="180.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#5d6b60">%.20g</text>
+<text x="96.0" y="180.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">0.30000000000000004441</text>
+<text x="96.0" y="198.0" text-anchor="start" fill="#2d6a4f" font-size="12">reads back as the same double ✓</text>
+<text x="16.0" y="222.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#5d6b60">shortest</text>
+<text x="96.0" y="222.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f" font-weight="600">0.30000000000000004</text>
+<text x="96.0" y="240.0" text-anchor="start" fill="#2d6a4f" font-size="12">reads back as the same double ✓</text>
+</svg>

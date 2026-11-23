@@ -21,7 +21,7 @@ tags: []
 <!-- recovered:start -->
 ### The idea
 
-Every lesson of "Building a SQLite" ends with a Cost table, and its rows read like "find a table, linear search · worst: O(E)" or "move to the next row · amortized: about 1/r page reads". Each row answers one question: when the data grows, how does the work grow? The answer comes in a small vocabulary: an O(·) over sizes with names, and one word for the case, worst, expected, amortized or exact. This note explains that vocabulary with pictures, so the lessons can link here.
+Every lesson of "Building a SQLite" ends with a Cost table, and its rows read like "find a table, linear search · worst: O(E)" or "move to the next row · amortized: about (1 + 1/(f − 1))/r page reads". Each row answers one question: when the data grows, how does the work grow? The answer comes in a small vocabulary: an O(·) over sizes with names, and one word for the case, worst, expected, amortized or exact. This note explains that vocabulary with pictures, so the lessons can link here.
 
 The habit under all of it: count steps, not seconds, and watch how the count grows with the input. Seconds depend on the machine; the count does not.
 
@@ -175,7 +175,7 @@ All but the last two rows run in memory, where what dominates in practice is how
 - [The Database File, Cost](../building-sqlite-01-file-and-pages/index.md#cost): every row is [exact](#exact) and O(1); opening reads 100 bytes whatever the file's size.
 - [B-Tree Pages, Cost](../building-sqlite-03-b-tree-pages/index.md#cost): costs over [named sizes](#named-sizes); walking the rows is [exact](#exact), 11,140 page reads on big.db.
 - [The Schema Table, Cost](../building-sqlite-04-schema-table/index.md#cost): a linear search over E entries, O(E) [worst](#worst), against its hash table's O(1) [expected](#expected) lookup and O(1) [amortized](#amortized) insert.
-- [A Full Table Scan, Cost](../building-sqlite-05-full-table-scan/index.md#cost): plans the cursor's next row as about 1/r reads [amortized](#amortized), up to h − 1 [worst](#worst).
+- [A Full Table Scan, Cost](../building-sqlite-05-full-table-scan/index.md#cost): counts the cursor's next row as about (1 + 1/(f − 1))/r reads [amortized](#amortized), up to h − 1 [worst](#worst).
 - [Inserting into a Leaf Page, Cost](../building-sqlite-10-inserting-into-a-leaf/index.md#cost): plans an [exact](#exact) insert of h reads and 2 writes, and a [worst case](#worst) that defragments the page.
 - [Splitting Pages, Cost](../building-sqlite-11-splitting-pages/index.md#cost): plans splits as rare, O(1/r) extra writes per insert [amortized](#amortized), every level in the [worst case](#worst).
 - [Deleting Rows and Merging Pages, Cost](../building-sqlite-12-deleting-and-merging/index.md#cost): plans rebalancing as O(1) [amortized](#amortized), every level in the [worst case](#worst).

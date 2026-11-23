@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>The table pets as a tree, and the cursor that walks its rows</title>
+<desc>Page 2, the root, holds the numbers of 8 leaves, 3, 4, 5, 6, 9, 10, 11, 12; below it the 8 leaves with their rowids, and beside page 6 the overflow pages 7 and 8 of row 700's photo. Below, the cursor's stack, one (page, cell) frame per level, and the rows it has handed out.</desc>
+<defs><marker id="cur-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5d6b60"/></marker></defs>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">Table pets, and a cursor in it</text>
+<text x="392.0" y="20.0" text-anchor="end" fill="#26392f" id="cur-reads" font-size="13" font-weight="600">page reads: 0</text>
+<path id="cur-edge" d="" stroke="#2d6a4f" stroke-width="2.2" fill="none" opacity="0"/>
+<rect x="120.0" y="36.0" width="272.0" height="28.0" fill="#e5efe6" id="cur-p2" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="114.0" y="55.0" text-anchor="end" fill="#26392f" font-size="13" font-weight="600">page 2</text>
+<rect x="122.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot0" stroke="none" rx="2"/>
+<text x="137.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">3</text>
+<line x1="154.0" y1="40.0" x2="154.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="156.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot1" stroke="none" rx="2"/>
+<text x="171.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">4</text>
+<line x1="188.0" y1="40.0" x2="188.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="190.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot2" stroke="none" rx="2"/>
+<text x="205.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">5</text>
+<line x1="222.0" y1="40.0" x2="222.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="224.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot3" stroke="none" rx="2"/>
+<text x="239.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">6</text>
+<line x1="256.0" y1="40.0" x2="256.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="258.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot4" stroke="none" rx="2"/>
+<text x="273.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">9</text>
+<line x1="290.0" y1="40.0" x2="290.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="292.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot5" stroke="none" rx="2"/>
+<text x="307.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">10</text>
+<line x1="324.0" y1="40.0" x2="324.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="326.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot6" stroke="none" rx="2"/>
+<text x="341.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">11</text>
+<line x1="358.0" y1="40.0" x2="358.0" y2="60.0" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="360.0" y="39.0" width="30.0" height="22.0" fill="none" id="cur-slot7" stroke="none" rx="2"/>
+<text x="375.0" y="55.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">12</text>
+<rect x="6.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p3" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="42.5" y="101.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 3</text>
+<text x="42.5" y="117.0" text-anchor="middle" fill="#26392f" font-size="13">1–222</text>
+<rect x="10.0" y="122.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="10.0" y="122.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar3" stroke="none" rx="1"/>
+<rect x="82.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p4" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="118.5" y="101.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 4</text>
+<text x="118.5" y="117.0" text-anchor="middle" fill="#26392f" font-size="13">223–437</text>
+<rect x="86.0" y="122.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="86.0" y="122.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar4" stroke="none" rx="1"/>
+<rect x="158.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p5" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="194.5" y="101.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 5</text>
+<text x="194.5" y="117.0" text-anchor="middle" fill="#26392f" font-size="13">438–653</text>
+<rect x="162.0" y="122.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="162.0" y="122.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar5" stroke="none" rx="1"/>
+<rect x="234.0" y="84.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p6" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="270.5" y="101.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 6</text>
+<text x="270.5" y="117.0" text-anchor="middle" fill="#26392f" font-size="13">654–771</text>
+<rect x="238.0" y="122.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="238.0" y="122.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar6" stroke="none" rx="1"/>
+<rect x="6.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p9" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="42.5" y="153.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 9</text>
+<text x="42.5" y="169.0" text-anchor="middle" fill="#26392f" font-size="13">772–986</text>
+<rect x="10.0" y="174.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="10.0" y="174.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar9" stroke="none" rx="1"/>
+<rect x="82.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p10" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="118.5" y="153.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 10</text>
+<text x="118.5" y="169.0" text-anchor="middle" fill="#26392f" font-size="13">987–1201</text>
+<rect x="86.0" y="174.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="86.0" y="174.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar10" stroke="none" rx="1"/>
+<rect x="158.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p11" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="194.5" y="153.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 11</text>
+<text x="194.5" y="169.0" text-anchor="middle" fill="#26392f" font-size="13">1202–1416</text>
+<rect x="162.0" y="174.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="162.0" y="174.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar11" stroke="none" rx="1"/>
+<rect x="234.0" y="136.0" width="73.0" height="44.0" fill="#e2e8f3" id="cur-p12" stroke="#5d6b60" stroke-width="1" rx="3"/>
+<text x="270.5" y="153.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 12</text>
+<text x="270.5" y="169.0" text-anchor="middle" fill="#26392f" font-size="13">1417–1600</text>
+<rect x="238.0" y="174.0" width="65.0" height="3.0" fill="#f2f4ee" stroke="none" rx="1"/>
+<rect x="238.0" y="174.0" width="0.0" height="3.0" fill="#2d6a4f" id="cur-bar12" stroke="none" rx="1"/>
+<rect x="318.0" y="84.0" width="74.0" height="44.0" fill="#f3e6d4" id="cur-p7" stroke="#5d6b60" stroke-width="1" rx="3" stroke-dasharray="3 2"/>
+<text x="355.0" y="101.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 7</text>
+<text x="355.0" y="117.0" text-anchor="middle" fill="#26392f" font-size="13">overflow</text>
+<rect x="318.0" y="136.0" width="74.0" height="44.0" fill="#f3e6d4" id="cur-p8" stroke="#5d6b60" stroke-width="1" rx="3" stroke-dasharray="3 2"/>
+<text x="355.0" y="153.0" text-anchor="middle" fill="#26392f" font-size="13" font-weight="600">page 8</text>
+<text x="355.0" y="169.0" text-anchor="middle" fill="#26392f" font-size="13">overflow</text>
+<text x="8.0" y="208.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">the cursor's stack</text>
+<rect x="8.0" y="246.0" width="196.0" height="24.0" fill="#ffffff" id="cur-f0" stroke="#d3d9c6" stroke-width="1" rx="3" opacity="0.35"/>
+<text x="14.0" y="263.0" text-anchor="start" fill="#26392f" id="cur-ft0" font-size="13"></text>
+<rect x="8.0" y="218.0" width="196.0" height="24.0" fill="#ffffff" id="cur-f1" stroke="#d3d9c6" stroke-width="1" rx="3" opacity="0.35"/>
+<text x="14.0" y="235.0" text-anchor="start" fill="#26392f" id="cur-ft1" font-size="13"></text>
+<text x="8.0" y="290.0" text-anchor="start" fill="#5d6b60" font-size="13">one (page, cell) frame per level, from 0</text>
+<text x="214.0" y="208.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">handed out</text>
+<text x="214.0" y="232.0" text-anchor="start" fill="#26392f" id="cur-rows" font-size="13">rows: 0</text>
+<text x="214.0" y="252.0" text-anchor="start" fill="#26392f" id="cur-per" font-size="13">tree reads per row: –</text>
+<text x="214.0" y="272.0" text-anchor="start" fill="#2d6a4f" id="cur-line" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace"></text>
+</svg>

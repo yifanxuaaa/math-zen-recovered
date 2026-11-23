@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 274" width="360" height="274" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Two round trips. Text, double, text: any decimal of 15 significant digits comes back the same; 16 digits can fail, as 9007199254740993 becomes the double 9007199254740992. Double, text, double: 17 significant digits always give the same double back; 16 can fail, as the double 0.1 + 0.2 printed with %.16g is 0.3, which reads back as another double.</title>
+<text x="12.0" y="20.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">Two round trips</text>
+<text x="16.0" y="46.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">text → double → text</text>
+<text x="16.0" y="65.0" text-anchor="start" fill="#2d6a4f" font-size="12">15 digits always come back</text>
+<text x="16.0" y="88.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">9007199254740993</text>
+<text x="344.0" y="88.0" text-anchor="end" fill="#5d6b60" font-size="12">text, 16 digits</text>
+<text x="16.0" y="110.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">9007199254740992</text>
+<text x="344.0" y="110.0" text-anchor="end" fill="#5d6b60" font-size="12">the nearest double</text>
+<text x="16.0" y="132.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#b2573f">9007199254740992</text>
+<text x="344.0" y="132.0" text-anchor="end" fill="#5d6b60" font-size="12">printed with %.16g: changed</text>
+<text x="16.0" y="162.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="13">double → text → double</text>
+<text x="16.0" y="181.0" text-anchor="start" fill="#2d6a4f" font-size="12">17 digits always come back</text>
+<text x="16.0" y="204.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">0.30000000000000004</text>
+<text x="344.0" y="204.0" text-anchor="end" fill="#5d6b60" font-size="12">the double 0.1 + 0.2</text>
+<text x="16.0" y="226.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#26392f">0.3</text>
+<text x="344.0" y="226.0" text-anchor="end" fill="#5d6b60" font-size="12">printed with %.16g</text>
+<text x="16.0" y="248.0" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#b2573f">0.29999999999999998…</text>
+<text x="344.0" y="248.0" text-anchor="end" fill="#5d6b60" font-size="12">read back: another double</text>
+</svg>

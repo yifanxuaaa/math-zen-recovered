@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Stop after 3 rows: the walk against the cursor</title>
+<desc>Left, Lesson 3's walk: it reads the pages of pets, 2, 3, 4, 5, 6, 9, 10, 11, 12, and calls your code with each one. Right, the cursor: your code asks for one row at a time and stops after 3. Below each, the page reads and the rows used.</desc>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" font-size="15" font-weight="600">Wanted: the first 3 rows of pets</text>
+<text x="8.0" y="48.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">The walk calls you</text>
+<text x="8.0" y="66.0" text-anchor="start" fill="#5d6b60" font-size="13">push: its loop, your function</text>
+<rect x="8.0" y="78.0" width="18.0" height="26.0" fill="#e5efe6" id="pp-push2" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="17.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">2</text>
+<rect x="28.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push3" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="37.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">3</text>
+<rect x="48.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push4" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="57.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">4</text>
+<rect x="68.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push5" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="77.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">5</text>
+<rect x="88.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push6" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="97.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">6</text>
+<rect x="108.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push9" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="117.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">9</text>
+<rect x="128.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push10" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="137.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">10</text>
+<rect x="148.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push11" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="157.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">11</text>
+<rect x="168.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-push12" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="177.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">12</text>
+<text x="8.0" y="128.0" text-anchor="start" fill="#26392f" id="pp-push-reads" font-size="13" font-weight="600">page reads: 0</text>
+<text x="8.0" y="148.0" text-anchor="start" fill="#26392f" id="pp-push-rows" font-size="13">rows you used: 0</text>
+<text x="8.0" y="168.0" text-anchor="start" fill="#2d6a4f" id="pp-push-now" font-size="13"></text>
+<text x="8.0" y="186.0" text-anchor="start" fill="#2d6a4f" id="pp-push-now2" font-size="13"></text>
+<text x="208.0" y="48.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">You call the cursor</text>
+<text x="208.0" y="66.0" text-anchor="start" fill="#5d6b60" font-size="13">pull: your loop, its functions</text>
+<rect x="208.0" y="78.0" width="18.0" height="26.0" fill="#e5efe6" id="pp-pull2" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="217.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">2</text>
+<rect x="228.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull3" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="237.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">3</text>
+<rect x="248.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull4" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="257.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">4</text>
+<rect x="268.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull5" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="277.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">5</text>
+<rect x="288.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull6" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="297.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">6</text>
+<rect x="308.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull9" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="317.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">9</text>
+<rect x="328.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull10" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="337.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">10</text>
+<rect x="348.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull11" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="357.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">11</text>
+<rect x="368.0" y="78.0" width="18.0" height="26.0" fill="#e2e8f3" id="pp-pull12" stroke="#d3d9c6" stroke-width="1" rx="2" opacity="0.4"/>
+<text x="377.0" y="96.0" text-anchor="middle" fill="#26392f" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">12</text>
+<text x="208.0" y="128.0" text-anchor="start" fill="#26392f" id="pp-pull-reads" font-size="13" font-weight="600">page reads: 0</text>
+<text x="208.0" y="148.0" text-anchor="start" fill="#26392f" id="pp-pull-rows" font-size="13">rows you used: 0</text>
+<text x="208.0" y="168.0" text-anchor="start" fill="#2d6a4f" id="pp-pull-now" font-size="13"></text>
+<text x="208.0" y="186.0" text-anchor="start" fill="#2d6a4f" id="pp-pull-now2" font-size="13"></text>
+<line x1="200.0" y1="40.0" x2="200.0" y2="192.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="8.0" y="216.0" text-anchor="start" fill="#26392f" id="pp-big" font-size="13"></text>
+<text x="8.0" y="236.0" text-anchor="start" fill="#26392f" id="pp-big2" font-size="13"></text>
+</svg>

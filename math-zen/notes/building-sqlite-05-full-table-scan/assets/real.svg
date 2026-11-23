@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 252" width="384" height="252" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>A real in the file and on the screen</title>
+<desc>For one stored value: its 8 bytes, its exact value, its first 15 significant digits, and what sqlite3 prints: 0.1 in list mode (%!.15g), 0.1000000000000000055 in quote mode (%!.20g). Four more values to choose from: 1.0/3, 1e100, 1234567890123445.0 and 100 in a REAL column.</desc>
+<text x="8.0" y="20.0" text-anchor="start" fill="#26392f" id="real-title" font-size="15" font-weight="600">0.1, column x</text>
+<text x="8.0" y="50.0" text-anchor="start" fill="#26392f" id="real-n0" font-size="13" font-weight="600">the bytes</text>
+<text x="8.0" y="66.0" text-anchor="start" fill="#5d6b60" id="real-s0" font-size="13">serial type 7: 8 bytes, a double</text>
+<text x="108.0" y="50.0" text-anchor="start" fill="#26392f" id="real-v0" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">3f b9 99 99 99 99 99 9a</text>
+<text x="8.0" y="84.0" text-anchor="start" fill="#26392f" id="real-n1" font-size="13" font-weight="600">exact value</text>
+<text x="8.0" y="100.0" text-anchor="start" fill="#5d6b60" id="real-s1" font-size="13">what the 8 bytes mean, every digit</text>
+<text x="108.0" y="84.0" text-anchor="start" fill="#26392f" id="real-v1" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0.1000000000000000055511151231257…</text>
+<text x="8.0" y="118.0" text-anchor="start" fill="#26392f" id="real-n2" font-size="13" font-weight="600">15 digits</text>
+<text x="8.0" y="134.0" text-anchor="start" fill="#5d6b60" id="real-s2" font-size="13">16th digit 0: round down</text>
+<text x="108.0" y="118.0" text-anchor="start" fill="#26392f" id="real-v2" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">100000000000000 | 0…</text>
+<text x="8.0" y="152.0" text-anchor="start" fill="#26392f" id="real-n3" font-size="13" font-weight="600">list mode</text>
+<text x="8.0" y="168.0" text-anchor="start" fill="#5d6b60" id="real-s3" font-size="13">SELECT *: %!.15g, always a point</text>
+<text x="108.0" y="152.0" text-anchor="start" fill="#26392f" id="real-v3" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0.1</text>
+<text x="8.0" y="186.0" text-anchor="start" fill="#26392f" id="real-n4" font-size="13" font-weight="600">quote mode</text>
+<text x="8.0" y="202.0" text-anchor="start" fill="#5d6b60" id="real-s4" font-size="13">sqlite3's quote mode: %!.20g</text>
+<text x="108.0" y="186.0" text-anchor="start" fill="#26392f" id="real-v4" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0.1000000000000000055</text>
+<text x="8.0" y="220.0" text-anchor="start" fill="#26392f" id="real-n5" font-size="13" font-weight="600">C's %.15g</text>
+<text x="8.0" y="236.0" text-anchor="start" fill="#5d6b60" id="real-s5" font-size="13">the same digits, no point</text>
+<text x="108.0" y="220.0" text-anchor="start" fill="#26392f" id="real-v5" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace">0.1</text>
+</svg>

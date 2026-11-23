@@ -156,7 +156,7 @@ Everything about LayerFS is from LayerFS 2.0, branch `layerfs_v2_0_0` at commit 
 
 ### Where it is used
 
-- [Why LayerFS Has Its Own Overlay: LayerFS and overlayfs](../layerfs-overlay-and-overlayfs/index.md#three-costs-side-by-side): the story's rename on both systems.
+- [Why LayerFS Has Its Own Overlay: LayerFS and overlayfs](../layerfs-overlay-and-overlayfs/index.md#cost): the story's rename on both systems.
 - [The Workspace View: Base and Overlay in LayerFS](../the-workspace-view-in-layerfs/index.md#lookup): how a lookup reads these rows.
 - [Capture: Sealing the Overlay While Writes Go On in LayerFS](../capture-in-layerfs/index.md#capture): where the sealed page comes from.
 - [Commit, Merge and Install, Seen From the Workspace in LayerFS](../commit-and-install-in-layerfs/index.md#merge): how these rows become the next Base, and how a merge follows a moved file by its serial.

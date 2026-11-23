@@ -38,7 +38,7 @@ Press Play or Step. Each step is a short conversation between the parts across t
 
 ![The eight parts of the LayerFS Overlay as two rows. A file call comes from the Kernel, outside LayerFS, and runs right through the Lookup and the Writer into the Notebook; the Notebook is sealed down to the Sealer, and the commit runs left through the Publisher and the Installer, which lays a new Base under the Notebook. The Lookup reads the Notebook and the Base (dashed). Highlighted here: the Sealer, the Publisher, the Installer and the Base.](assets/map.svg)
 
-LayerFS Overlay, 6 of 6. Before: [Capture: Sealing the Overlay While Writes Go On in LayerFS](../capture-in-layerfs/index.md). The first chapter, [Why LayerFS Has Its Own Overlay](../layerfs-overlay-and-overlayfs/index.md#the-same-story-on-both-systems), plays the whole story on both systems.
+LayerFS Overlay, 6 of 6. Before: [Capture: Sealing the Overlay While Writes Go On in LayerFS](../capture-in-layerfs/index.md). The first chapter, [Why LayerFS Has Its Own Overlay](../layerfs-overlay-and-overlayfs/index.md#the-story), plays the whole story on both systems, one Workspace per Bash call.
 
 After the **Sealer** has sealed the live page, the **Publisher** turns sealed rows into stored objects and moves the Branch head, merging first if it moved, and the **Installer** lays the new Base under the **Notebook** and tells the kernel what to forget.
 
@@ -149,7 +149,7 @@ overlayfs has no commit and no merge, so its column shows what is done instead. 
 
 ![Bars. Bytes one Commit of the story writes: LayerFS at most 124 kB, a Docker commit of the overlayfs upper directory at least 29.3 MB, all of lib/ included. Below, inode-table pages the Commit writes and the merge reads, for repositories of a thousand to ten million files: they grow with the height of the tree, not with its size.](assets/cost.svg)
 
-For the story LayerFS stores at most 124 kB (123,985 B) before compression and delta encoding. A Docker commit writes at least 29,261,824 B, about 29.3 MB and 236 times as much: an image layer is a tar of paths, and the renamed `lib/` is a new path either way, so all of it goes in, with `big.txt` whole. That is the snapshot figure of [chapter 1](../layerfs-overlay-and-overlayfs/index.md#three-costs-side-by-side). From $10^3$ to $10^7$ files the inode table grows from 11 to 100,796 pages, while construction writes 5 to 13 of them and the merge reads 15 to 39. In practice what dominates is the Store's reads and writes and, when several Workspaces commit at once, the wait for the lane. The model behind these numbers took 0.040 s of CPU and 36.8 MiB peak RSS; it times nothing in LayerFS.
+For the story LayerFS stores at most 124 kB (123,985 B) before compression and delta encoding. A Docker commit writes at least 29,261,824 B, about 29.3 MB and 236 times as much: an image layer is a tar of paths, and the renamed `lib/` is a new path either way, so all of it goes in, with `big.txt` whole. [Chapter 1](../layerfs-overlay-and-overlayfs/index.md#cost) counts the same kind of archive call by call, one upper directory per Bash call. From $10^3$ to $10^7$ files the inode table grows from 11 to 100,796 pages, while construction writes 5 to 13 of them and the merge reads 15 to 39. In practice what dominates is the Store's reads and writes and, when several Workspaces commit at once, the wait for the lane. The model behind these numbers took 0.040 s of CPU and 36.8 MiB peak RSS; it times nothing in LayerFS.
 
 ### Where the numbers come from
 
@@ -165,7 +165,7 @@ Everything about LayerFS is from LayerFS 2.0, branch `layerfs_v2_0_0` at commit 
 
 ### Where it is used
 
-- [Why LayerFS Has Its Own Overlay](../layerfs-overlay-and-overlayfs/index.md#the-same-story-on-both-systems): the Commit at the end of the shared story.
+- [Why LayerFS Has Its Own Overlay](../layerfs-overlay-and-overlayfs/index.md#how-layerfs-works): the Commit at the end of every call of the shared story.
 - [Capture: Sealing the Overlay While Writes Go On in LayerFS](../capture-in-layerfs/index.md#success-and-failure): what happens to the sealed page after a success or a definite failure.
 - [Names Without Copy-Up](../names-serials-and-whiteouts-in-layerfs/index.md#inode-numbers-that-stay-put): inode numbers that a merge keeps, and when it does not.
 <!-- recovered:end -->

@@ -174,7 +174,7 @@ Everything about LayerFS is from LayerFS 2.0, branch `layerfs_v2_0_0` at commit 
 
 - [Capture](../capture-in-layerfs/index.md#maintenance): a sealed page is read by the same composition; maintenance clears its stale rows and steps.
 - [Commit, Merge and Install](../commit-and-install-in-layerfs/index.md#construct): a Commit walks a sealed file's cells, runs and pieces and stores only bytes not already committed.
-- [Why LayerFS Has Its Own Overlay](../layerfs-overlay-and-overlayfs/index.md#three-costs-side-by-side): the bytes copied for a small edit in a big file.
+- [Why LayerFS Has Its Own Overlay](../layerfs-overlay-and-overlayfs/index.md#cost): the bytes copied for a small edit in a big file.
 <!-- recovered:end -->
 
 ## Items to Recheck

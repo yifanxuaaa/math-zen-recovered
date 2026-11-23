@@ -1,18 +1,15 @@
-# Figures and numbers for "Why LayerFS Has Its Own Overlay: LayerFS and overlayfs".
+# Figure, and the shared Notebook model, for "Why LayerFS Has Its Own Overlay: LayerFS and overlayfs".
 #
 #   python3 tools/figures/layerfs-overlay-and-overlayfs.py \
 #       ../find-peace-in-math/notes/layerfs-overlay-and-overlayfs/assets [--model]
 #
-# overlayfs.svg   how overlayfs builds its merged view: an upper directory over a lower one,
-#                 a copied-up file, a whiteout and an opaque directory.
-# scenario.svg    the plain version of scenario.js: the last step of the shared story on
-#                 both systems, overlayfs above, LayerFS below.
-# costs.svg       bars, log scale: bytes copied by the 40-byte edit, by a snapshot after the
-#                 story's four changes, and by `mv src lib`.
 # throughput.svg  LayerFS 1.0.0's release fio ratios against libfuse passthrough, as the
 #                 LayerFS 2.0 README quotes them: where a kernel filesystem wins.
-# With --model it also prints every number the page and scenario.js quote, and the
-# model's CPU time and peak RSS.
+# The page's other pictures have their own scripts: layerfs-overlay-intro.py (intro, cycle),
+# layerfs-overlay-overlayfs.py (overlayfs), layerfs-overlay-stack.py (stack) and
+# layerfs-overlay-layerfs.py (layerfs, percall), which imports this file's Notebook model.
+# With --model it also prints the one-mount story's numbers (the cell row of the 40-byte
+# edit, the Notebook rows per change) and the model's CPU time and peak RSS.
 #
 # The story (DESIGN.md, "The shared scenario", and the review's decided facts), with
 # sizes taken from LayerFS's own tests and benchmarks:
@@ -62,7 +59,7 @@
 #                                                       active; copies no rows
 import math, os, resource, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from plot import Figure, INK, MUTED, RULE, PAPER
+from plot import Figure, INK, MUTED
 
 CELL = 4096                 # layerfs-overlay contract/types.rs CELL_BYTES
 MIB = 2 ** 20
@@ -234,7 +231,7 @@ def lower_paths(base):
 
 
 def play():
-    """the story on both systems; returns the per-step numbers scenario.js shows"""
+    """the story on both systems in one mount; returns the per-step numbers"""
     base = base_tree()
     play.base = base
     lower = lower_paths(base)
@@ -324,195 +321,9 @@ def model():
 
 # ---------- the pictures ----------
 # The Overlay chapters' colours (DESIGN.md, "Colours"), as the hex of their tokens:
-RED = '#c34f4b'; RED_SOFT = '#f6e4e3'          # --color-plot-red: overlayfs, the contrast
-ORANGE = '#cf7b26'; ORANGE_SOFT = '#f8ead9'    # --color-plot-orange: the live page
-BLUE = '#3275b4'; BLUE_SOFT = '#e0eaf4'        # --color-plot-blue: the sealed page
-GREEN = '#318454'; GREEN_SOFT = '#e0efe5'      # --color-plot-green: shared, nothing copied
-SURFACE = '#fefdf9'                            # --color-surface: the Base
-TONE_SOFT = '#eae7f8'; TONE_INK = '#554b74'    # --color-language-soft / -ink
+RED = '#c34f4b'          # --color-plot-red: overlayfs, the contrast
+GREEN = '#318454'        # --color-plot-green: shared, nothing copied
 W = 340
-
-
-def box(o, x, y, w, h, fill=PAPER, stroke=INK, sw=1.1, dash=None, rx=3):
-    d = f' stroke-dasharray="{dash}"' if dash else ''
-    o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
-
-
-def hatch_defs(o):
-    o.append(f'<defs><pattern id="ov-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-             f'<rect width="5" height="5" fill="{GREEN_SOFT}"/><line x1="0" y1="0" x2="0" y2="5" stroke="{GREEN}" stroke-width="1.2" opacity="0.55"/></pattern></defs>')
-
-
-def overlayfs_svg(fname):
-    """upper over lower: a merged view, a copied-up file, a whiteout, an opaque directory"""
-    fig = Figure(W, 286, 'overlayfs: the merged view shows the upper directory over the lower one. A changed file was copied up whole, a deleted name is a whiteout in the upper directory, and an opaque directory hides the lower one of the same name')
-    o = fig.o
-    cols = [('a.txt', 'lower'), ('big.csv', 'copied'), ('old.log', 'whiteout'), ('cache/', 'opaque'), ('new.md', 'upper')]
-    cw, x0 = 62, 8
-    X = lambda j: x0 + j * (cw + 4)
-    rows = [(26, 'merged', 'what processes see'), (96, 'upper', 'writable, this mount’s own'), (166, 'lower', 'read-only, may be shared')]
-    labels = []
-    for y, name, sub in rows:
-        labels.append((y, name, sub))
-    for j, (name, what) in enumerate(cols):
-        x = X(j)
-        # lower
-        if what != 'upper':
-            box(o, x, 166, cw, 40, SURFACE, MUTED, 1)
-            fig.text(x + cw / 2, 182, name, anchor='middle', fill=INK, halo=False, size=11)
-            fig.text(x + cw / 2, 197, '24 MiB' if what == 'copied' else 'files' if what == 'opaque' else '', anchor='middle', halo=False, size=10.5)
-        # upper
-        if what == 'copied':
-            box(o, x, 96, cw, 40, RED_SOFT, RED, 1.6)
-            fig.text(x + cw / 2, 112, name, anchor='middle', fill=INK, halo=False, size=11)
-            fig.text(x + cw / 2, 127, 'copied', anchor='middle', fill=RED, halo=False, size=10.5)
-        elif what == 'whiteout':
-            box(o, x, 96, cw, 40, PAPER, MUTED, 1.2, dash='4 3')
-            fig.text(x + cw / 2, 113, '×', anchor='middle', fill=MUTED, halo=False, size=15)
-            fig.text(x + cw / 2, 128, 'whiteout', anchor='middle', halo=False, size=10.5)
-        elif what == 'opaque':
-            box(o, x, 96, cw, 40, PAPER, INK, 1.2)
-            fig.text(x + cw / 2, 112, name, anchor='middle', fill=INK, halo=False, size=11)
-            fig.text(x + cw / 2, 127, 'opaque', anchor='middle', halo=False, size=10.5)
-        elif what == 'upper':
-            box(o, x, 96, cw, 40, PAPER, INK, 1.2)
-            fig.text(x + cw / 2, 112, name, anchor='middle', fill=INK, halo=False, size=11)
-            fig.text(x + cw / 2, 127, 'new', anchor='middle', halo=False, size=10.5)
-        # merged
-        if what != 'whiteout':
-            src = 'lower' if what == 'lower' else 'upper'
-            box(o, x, 26, cw, 40, PAPER, INK, 1.2)
-            fig.text(x + cw / 2, 42, name, anchor='middle', fill=INK, halo=False, size=11)
-            fig.text(x + cw / 2, 57, f'from {src}', anchor='middle', halo=False, size=10.5)
-            top = 166 if what == 'lower' else 96
-            o.insert(2, f'<line x1="{x + cw / 2:.1f}" y1="{top}" x2="{x + cw / 2:.1f}" y2="67" stroke="{MUTED}" stroke-width="1" stroke-dasharray="2 3"/>')
-        else:
-            fig.text(x + cw / 2, 50, 'hidden', anchor='middle', halo=False, size=10.5)
-    for y, name, sub in labels:   # over the connectors, with a halo
-        fig.text(6, y - 6, f'<tspan font-weight="600" fill="{INK}">{name}</tspan>  {sub}', halo=True, size=11.5)
-    # copy-up arrow
-    xc = X(1) + cw / 2
-    o.append(f'<path d="M {xc + 14:.1f} 165 L {xc + 14:.1f} 139" stroke="{RED}" stroke-width="1.8" fill="none"/>')
-    o.append(f'<path d="M {xc + 10:.1f} 144 L {xc + 14:.1f} 138 L {xc + 18:.1f} 144" stroke="{RED}" stroke-width="1.8" fill="none"/>')
-    fig.text(6, 228, f'<tspan fill="{RED}" font-weight="600">copy-up:</tspan> the first write copies the whole file up.', halo=False, size=11.5)
-    fig.text(6, 245, f'<tspan fill="{INK}" font-weight="600">whiteout:</tspan> a removed lower name, hidden.', halo=False, size=11.5)
-    fig.text(6, 262, f'<tspan fill="{INK}" font-weight="600">opaque:</tspan> the upper directory hides the lower one.', halo=False, size=11.5)
-    fig.text(6, 279, f'<tspan fill="{INK}" font-weight="600">workdir</tspan> (not drawn): scratch space for copy-ups.', halo=False, size=11.5)
-    fig.save(fname)
-
-
-# The scenario's two panels: geometry shared with scenario.js.
-PH = 324                     # one panel's height
-BANDS = [(30, 106), (144, 60), (212, 64)]   # (top, height) of the three bands
-
-
-def chips(o, fig, x0, y0, width, items):
-    """flow layout of labelled chips, as scenario.js lays them out"""
-    x, y = x0, y0
-    for text, style in items:
-        w = 6.4 * len(text) + 12
-        if x + w > x0 + width and x > x0:
-            x, y = x0, y + 22
-        fill, stroke, dash, ink = style
-        box(o, x, y, w, 18, fill, stroke, 1.4, dash=dash, rx=4)
-        fig.text(x + w / 2, y + 13, text, anchor='middle', fill=ink, halo=False, size=11)
-        x += w + 4
-
-
-STYLE = {
-    'lower': (SURFACE, RULE, None, MUTED),
-    'copy': (RED_SOFT, RED, None, INK),
-    'new': (PAPER, INK, None, INK),
-    'white': (PAPER, MUTED, '3 2', MUTED),
-    'live': (ORANGE_SOFT, ORANGE, None, INK),
-    'sealed': (BLUE_SOFT, BLUE, None, INK),
-    'base': (SURFACE, RULE, None, MUTED),
-    'shared': (GREEN_SOFT, GREEN, None, INK),
-    'ghost': (PAPER, RULE, '3 2', MUTED),
-}
-
-
-def panel(o, fig, y, title, colour, bands, say, stats):
-    box(o, 2, y + 2, W - 4, PH - 6, PAPER, RULE, 1, rx=6)
-    fig.text(10, y + 20, title, fill=colour, halo=False, size=13, weight=700)
-    for (top, h), (name, items) in zip(BANDS, bands):
-        fig.text(10, y + top + 12, name, fill=MUTED, halo=False, size=11)
-        o.append(f'<line x1="10" y1="{y + top + 16}" x2="{W - 10}" y2="{y + top + 16}" stroke="{RULE}" stroke-width="1"/>')
-        chips(o, fig, 10, y + top + 20, W - 20, [(t, STYLE[s]) for t, s in items])
-    for j, line in enumerate(say):
-        fig.text(10, y + 290 + 15 * j, line, fill=INK, halo=False, size=11.5)
-    fig.text(W - 10, y + 20, stats, anchor='end', fill=MUTED, halo=False, size=11)
-
-
-def scenario_svg(fname, r):
-    """the last step of scenario.js: both systems after the Commit"""
-    d = r['default']; x = r['layerfs']
-    copied = d['steps'][-1][0] + d['snapshot']
-    fig = Figure(W, 2 * PH + 4, f'The shared story at its end on both systems. overlayfs: the upper directory holds lib, a copy of all 1,000 files of src with the edited big.txt, whiteouts for src and build, and the new notes.md; a snapshot archived {d["snapshot"]:,} bytes, and the second agent’s changes cannot reach this mount. LayerFS: the Notebook’s sealed page has been installed; the new Base holds the four changes and the second agent’s, merged; nothing was copied')
-    o = fig.o
-    lower = [('src/ 1,000 files', 'lower'), ('build/ 100 files', 'lower'), ('README.md', 'lower')]
-    panel(o, fig, 0, 'overlayfs', RED, [
-        ('upper dir: this mount’s own', [('lib/ 1,000 copies, big.txt too', 'copy'),
-                                         ('× src', 'white'), ('× build', 'white'), ('notes.md', 'new')]),
-        ('snapshot', [('container paused', 'copy'), (f'{d["snapshot"]:,} B archived', 'copy')]),
-        ('lower dir: frozen while mounted', lower + [('B’s commit', 'ghost')]),
-    ], ['The lower may not change while mounted:', 'to see B’s work, unmount and remount.'],
-        f'{copied:,} B copied')
-    panel(o, fig, PH + 4, 'LayerFS', TONE_INK, [
-        ('Notebook: live page', [('empty: writes go on here', 'ghost')]),
-        ('Notebook: sealed page', [('installed, retiring', 'ghost')]),
-        ('Base: committed, read-only, shared', [('lib/ (was src/)', 'base'), ('lib/big.txt +40 B', 'base'), ('notes.md', 'base'),
-                                               ('README.md by B', 'shared'), ('lib/util.rs by B', 'shared')]),
-    ], ['Installed: the merge is the new Base. The kernel', 'forgets 2 files: README.md and lib/util.rs.'],
-        '0 B copied')
-    fig.save(fname)
-
-
-def costs_svg(fname, r):
-    """bytes copied, log scale; a zero is a hatched bar as long as what overlayfs copied there"""
-    d = r['default']
-    x = r['layerfs']
-    edit, snap, mv = d['steps'][0][0], d['snapshot'], d['steps'][1][0] - d['steps'][0][0]
-    groups = [
-        ('Change 40 B of big.txt, 24 MiB', edit, [('overlayfs', edit, RED, ''), ('LayerFS', sum(x['cell']), ORANGE, ' stored, one cell row')]),
-        ('Snapshot after the four changes', snap, [('overlayfs', snap, RED, ''), ('LayerFS', 0, GREEN, f'copied; {x["sealed"]} rows sealed')]),
-        (f'mv src lib: 1,000 files, {mv:,} B', mv, [('overlayfs', mv, RED, ''), ('redirect_dir', 0, GREEN, 'copied; 1 dir copied up'),
-                                                      ('LayerFS', 0, GREEN, 'copied; 3 rows')]),
-    ]
-    rows = sum(len(g[2]) for g in groups)
-    RH, GH, top_y = 20, 26, 44
-    y_axis = top_y + rows * RH + len(groups) * GH + 4
-    H = y_axis + 20
-    fig = Figure(W, H, 'Bytes copied, log scale: a 40-byte edit makes overlayfs copy the 24 MiB big.txt and LayerFS store 1,269 bytes; a snapshot archives 29 MB where a capture copies nothing; mv src lib copies 29 MB, big.txt included, under overlayfs’s default and nothing with redirect_dir or in LayerFS')
-    o = fig.o
-    hatch_defs(o)
-    x0, x1 = 92, 330
-    top = 1e8
-    X = lambda v: x0 + (x1 - x0) * math.log10(max(v, 1)) / math.log10(top)
-    fig.text(6, 14, 'bytes copied, log scale', fill=INK, halo=False, size=12, weight=600)
-    box(o, 6, 22, 12, 9, RED, RED, 1, rx=2); fig.text(22, 31, 'overlayfs', halo=False, size=11)
-    box(o, 80, 22, 12, 9, ORANGE, ORANGE, 1, rx=2); fig.text(96, 31, 'LayerFS stores', halo=False, size=11)
-    box(o, 186, 22, 12, 9, 'url(#ov-hatch)', GREEN, 0.8, rx=2); fig.text(202, 31, 'nothing copied: saved', halo=False, size=11)
-    for v, t in ((1, '1 B'), (1e3, '1 kB'), (1e6, '1 MB'), (1e8, '100 MB')):
-        o.append(f'<line x1="{X(v):.1f}" y1="{top_y}" x2="{X(v):.1f}" y2="{y_axis}" stroke="{RULE}" stroke-width="1"/>')
-        fig.text(X(v), y_axis + 13, t, anchor='middle' if v < 1e8 else 'end', fill=MUTED, halo=False, size=10.5)
-    y = top_y
-    for name, theirs, bars in groups:
-        y += GH
-        fig.text(6, y - 8, name, fill=INK, halo=True, size=11.5, weight=600)
-        for label, v, col, what in bars:
-            fig.text(x0 - 6, y + 12, label, anchor='end', fill=INK, halo=False, size=11)
-            if v:
-                o.append(f'<rect x="{x0}" y="{y + 2}" width="{X(v) - x0:.1f}" height="13" rx="2" fill="{col}"/>')
-                if X(v) > 230:
-                    fig.text(X(v) - 4, y + 12.5, f'{v:,} B', anchor='end', fill=PAPER, halo=False, size=10.5, weight=600)
-                else:
-                    fig.text(X(v) + 4, y + 12.5, f'{v:,} B{what}', fill=INK, halo=True, size=10.5)
-            else:
-                o.append(f'<rect x="{x0}" y="{y + 2}" width="{X(theirs) - x0:.1f}" height="13" rx="2" fill="url(#ov-hatch)" stroke="{GREEN}" stroke-width="0.8" stroke-dasharray="3 2"/>')
-                fig.text(x0 + 4, y + 12.5, f'0 B {what}', fill=INK, halo=True, size=10.5, weight=600)
-            y += RH
-    fig.save(fname)
 
 
 def throughput_svg(fname):
@@ -550,9 +361,5 @@ def throughput_svg(fname):
 if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    r = play()
-    overlayfs_svg(os.path.join(out, 'overlayfs.svg'))
-    scenario_svg(os.path.join(out, 'scenario.svg'), r)
-    costs_svg(os.path.join(out, 'costs.svg'), r)
     throughput_svg(os.path.join(out, 'throughput.svg'))
     if '--model' in sys.argv: model()

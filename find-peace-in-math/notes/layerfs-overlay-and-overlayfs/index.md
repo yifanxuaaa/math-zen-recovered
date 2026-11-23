@@ -10,7 +10,7 @@ tags: []
 
 # Why LayerFS Has Its Own Overlay: LayerFS and overlayfs
 
-> Linux already has an overlay filesystem. This page plays one agent's afternoon on overlayfs and on LayerFS side by side, counts what each copies, and says honestly where the kernel's overlay is still the better tool.
+> Linux already has an overlay filesystem. In LayerFS every Bash call an agent makes gets a Workspace of its own: mounted, used, committed and thrown away. This page plays those calls on overlayfs and on LayerFS, shows why overlayfs fits that rhythm badly, and says where the kernel's overlay is still the better tool.
 
 ## Prerequisites
 
@@ -22,174 +22,194 @@ tags: []
 ## Writing
 
 <!-- recovered:start -->
-### Many agents, one repository
+### Base and overlay
 
-Picture a dozen coding agents working on one repository at once. Each runs for a few minutes and needs the whole tree, dependencies and build output included, as a private copy it can change freely. It must be able to save its work while its commands are still running, and when two agents save, their work must come together on one branch.
+An overlay filesystem gives you a tree you can change freely without ever writing to the tree underneath. The tree underneath is the **base**: read-only, and shared by everyone who uses it. Over it lies a private, writable **overlay**, empty at first, like a sheet of tracing paper laid over a printed page. A read looks at the overlay first and falls through to the base wherever the overlay has nothing. A write lands on the overlay. A delete cannot erase anything in the base, so it puts a mark on the overlay that says "this name is gone", called a **whiteout**. Throwing the overlay away brings the base back exactly as it was.
 
-Copying the repository for each agent is too slow. The classic answer is an overlay: everyone shares one read-only copy, and each gets a thin private layer on top that records only what it changed. Linux has one built in, overlayfs, and container engines stand on it. LayerFS has its own instead. This page shows why, with one story played on both.
+![Three rows: what you see, a clear overlay sheet, and the read-only base. The sheet holds an edited big.txt, a whiteout over build/ and a new notes.md; README.md and util.rs show through from the base.](assets/intro.svg)
 
-**The story.** The repository has 70,000 files. Agent A mounts it and, in this order: changes one line, 40 bytes, in the middle of `src/big.txt`, a 24 MiB file; renames `src/`, 1,000 files with `big.txt` among them, to `lib/`; deletes `build/` and its 100 files; creates `notes.md` at the top. Then it commits, while agent B, working on the same branch, has already committed a change to `README.md` and one line of `src/util.rs`. The six Overlay chapters all use this story.
+Press Play or Step. overlayfs, in the Linux kernel, builds the sheet as a directory of whole files; LayerFS builds it as a **Notebook**, a small database with one row per changed name or file and bytes stored a few kilobytes at a time. Which suits the way LayerFS is used?
 
-### Who does what
+### One Bash call, one Workspace
 
-![The eight parts of the LayerFS Overlay as two rows. A file call comes from the Kernel, outside LayerFS, and runs right through the Lookup and the Writer into the Notebook; the Notebook is sealed down to the Sealer, and the commit runs left through the Publisher and the Installer, which lays a new Base under the Notebook. The Lookup reads the Notebook and the Base (dashed). Highlighted here: all eight parts.](assets/map.svg)
+LayerFS is built for ephemeral computing: compute exists only while a command runs. Each Bash tool call an agent makes gets its own **Workspace**, which mounts a fresh, empty overlay over the latest **commit** (a saved snapshot of the whole tree) of its **Branch** (a line of commits), runs the command, commits what changed, and unmounts. Nothing stays mounted between calls.
 
-LayerFS Overlay, 1 of 6. Next: [The Workspace View: Base and Overlay in LayerFS](../the-workspace-view-in-layerfs/index.md).
+![A Branch of commits 0, 1, 2 and agent B's, with one Workspace per call above it; call 3 is mounted over B's commit and has run its command.](assets/cycle.svg)
 
-The overlay of LayerFS has eight parts, each with one job:
+The next call starts from the newest commit, which may be another agent's. A background process the command left running may keep writing; the commit takes what is written so far ([chapter 5](../capture-in-layerfs/index.md#capture)). With thousands of calls an hour, every one passing through the overlay, six requirements follow:
 
-- **Kernel** asks the questions (look up, read, write, list) on behalf of the agent's programs. It is outside LayerFS.
-- **Base** is the committed snapshot this mount shows: read-only, and shared by every mount of that commit.
-- **Notebook** holds this mount's private changes: one row per changed name and per changed file.
-- **Lookup** answers "what is here?" by looking at the Notebook's live page, then its sealed page, then the Base.
-- **Writer** turns a write into rows of bytes, or into pieces that point at bytes already committed.
-- **Sealer** seals the Notebook's current page so a commit can read it while writes go on.
-- **Publisher** turns sealed rows into stored objects and moves the branch head, merging if someone moved it first.
-- **Installer** lays the new Base under the Notebook and tells the kernel what to forget.
+| Requirement | Why, when every call is a Workspace |
+| --- | --- |
+| **Instant mount,** in time that does not depend on the tree's size | every call mounts: 70,000 files must mount as fast as seven |
+| **Commit cost follows the change** | every call commits; a one-line edit should cost about a line |
+| **Depth does not grow with history** | call 1,000 must read a file as fast as call 1 |
+| **Renames cost what they name** | `mv` of a folder is an everyday command |
+| **Cheap to throw away** | each Workspace lives for one command |
+| **Each call starts from the latest commit,** other agents' included | the next command must see teammates' work |
 
-Chapters 2 to 6 open them up one or two at a time.
-
-> **LayerFS calls it …** The Kernel's side is the FUSE *kernel routes*. A mount is a *Workspace*; its Base is `base_root`, a committed root in the Store. The Notebook is the Workspace's *overlay database*, one SQLite file per Workspace, with tables `fs_entry` (names) and `fs_inode` (files), and cells and pieces for bytes. Its pages are *generations*: the active one, the captured one, and the installed floor. Sealing is *capture*, publishing a *Commit*, and laying the new Base `install` (`install_merged` after a merge).
+<a id="the-story"></a>
+**The story:** a repository of 70,000 files. Call 1 changes one 40-byte line in the middle of `src/big.txt`, a 24 MiB file; call 2 runs `mv src lib` (1,000 files, `big.txt` among them); agent B, on the same Branch, then commits a change to `README.md` and one line of `src/util.rs`; call 3 runs `rm -r build` (100 files); call 4 creates `notes.md`; calls 5 onwards each edit one more line of `lib/big.txt`. All six Overlay chapters use this story.
 
 ### How overlayfs works
 
-![overlayfs: the merged view shows the upper directory over the lower one. A changed file was copied up whole, a deleted name is a whiteout in the upper directory, and an opaque directory hides the lower one of the same name.](assets/overlayfs.svg)
+![One overlayfs mount after five operations: README.md read from the lower directory, big.txt copied up whole, build opaque over a whiteout, src moved to lib by copying all its files, and to-scale bars of 25,165,824 bytes copied to change 40.](assets/overlayfs.svg)
 
-overlayfs stacks directory trees. One or more read-only **lower** directories sit under a writable **upper** directory, and the mount shows their union: where a name exists in both, the upper one wins, and two directories of the same name are merged. A **work** directory on the same filesystem as the upper one is scratch space for preparing changes.
+An overlayfs mount stacks directories: read-only **lower** directories under one writable **upper**, with the **merged** directory showing the union and a **work** directory beside the upper as scratch space. Lookup asks the upper first, then each lower in turn.
 
-- **Copy-up.** The lower layer is never written. The first time a lower file is opened for writing, or its metadata changes, overlayfs copies the whole file, with its parent directories, into the upper layer, and from then on the upper copy is the file.
-- **Whiteouts.** Deleting a lower name leaves a *whiteout* in the upper layer, a special file that says "this name is gone".
-- **Opaque directories.** An upper directory marked *opaque* hides the whole lower directory of the same name.
-- **Options.** `redirect_dir` lets a lower directory be renamed by copying up the directory alone and recording where it came from; without it, the default, such a rename fails with `EXDEV`. `index` keeps hard links together across copy-up. `metacopy` copies only metadata for a change like `chmod`, and the data later, at the first write. `xino` makes inode numbers unique and stable across layers. `volatile` skips every sync to the upper filesystem.
-- **One rule above all.** The underlying directories must not change while the overlay is mounted; if they do, the behaviour is undefined. An upper or work directory in use by one mount may not be used by another.
+- **Copy-up:** The unit of change is the whole file: the first write to a lower file copies it up whole, through the work directory, before a byte changes (629,145 bytes copied per byte changed here). `metacopy` only delays the data copy to the first write.
+- **Whiteouts and opaque directories:** A delete leaves a whiteout, a 0/0 character device that hides the name. A directory made again over a whiteout is marked **opaque**, so nothing below shows through.
+- **Renaming a directory:** By default the kernel answers `EXDEV` (as if the new name were on another disk), and `mv` falls back to copying every file and deleting the originals. With `redirect_dir=on` only the directory is copied up, with an extended attribute pointing at its old path.
+- **Other options and one rule:** `index` keeps hard links together across copy-up, `xino` makes inode numbers unique, `volatile` skips syncs. The lowers must not change while mounted, and an upper belongs to one mount.
 
-### The same story on both systems
+Press Play for the five operations; the switch changes the rename mode.
 
-![The end of the story on both systems. overlayfs: the upper directory holds lib with copies of all 1,000 files, whiteouts for src and build, and notes.md; the snapshot archived 29,261,824 bytes, and agent B's commit cannot reach the mount. LayerFS: the sealed page is installed, and the new Base holds A's four changes and B's two files, merged; nothing was copied.](assets/scenario.svg)
+### overlayfs, call after call
 
-Press Play or Step. overlayfs is on the left (above, on a phone), LayerFS on the right; each band lists what that layer holds. Red chips are bytes overlayfs copied, orange ones rows in the Notebook's live page, blue ones its sealed page, green what came from the other agent without a copy, and a dashed grey chip with × is a whiteout. The button under the picture switches overlayfs to `redirect_dir=on`, which changes the rename.
+![A pile of 129 overlayfs lower layers, one per committed call; call 131's mount is refused with "max depth exceeded", past Docker's 128 and below the kernel's 500.](assets/stack.svg)
 
-The last two steps have no overlayfs counterpart: the other agent's work has no way into a running overlayfs mount, while LayerFS merges it and slides it underneath.
+Now give every Bash call its own overlayfs mount. overlayfs has no commit, so for call 2 to start where call 1 ended, call 1's upper must become one more lower: a **plate** on the stack (Docker pauses the container and archives the upper as a tar). Each call starts with an empty upper on a pile one plate higher, so every edit of `big.txt` copies all 24 MiB again. Press Play to watch the pile grow.
 
-### Three costs, side by side
+The `mount` system call itself stays quick. The cost is that every plate must already be a local directory, and history can only grow as a deeper stack.
 
-![Bytes copied, log scale: the 40-byte edit makes overlayfs copy 25,165,824 bytes and LayerFS store 1,269; a snapshot archives 29,261,824 bytes where a capture copies none; mv src lib copies 29,257,728 bytes under overlayfs's default and none with redirect_dir or in LayerFS.](assets/costs.svg)
+### Why overlayfs is a poor fit
 
-- **A small edit in a big file.** overlayfs copies all 25,165,824 bytes of `big.txt` before the 40 change. LayerFS stores 1,269: one 4 KiB cell of the Notebook, trimmed after the last byte written (1,128 bytes), plus a mask of one bit per stored byte (141 bytes), so that bytes not written keep coming from the Base. A write inside one cell never stores more than 4,608 bytes, whatever the file's size; [Bytes in the Overlay](../cells-pieces-and-fall-through-in-layerfs/index.md#cells) shows the cells.
-- **A snapshot.** overlayfs has none, so the snapshot is the container engine's. With the overlay2 storage driver, Docker builds a commit's new layer as a tar archive of the container's upper directory (`moby`, `daemon/graphdriver/overlay2`), and `docker commit` pauses the container by default. Here that archive holds 29,261,824 bytes of files: every file of `lib/`, `big.txt` whole, and `notes.md`. LayerFS's capture seals the 210 rows where they are, by moving a generation number, and copies none; [Capture](../capture-in-layerfs/index.md#capture) shows how writes go on meanwhile.
-- **A rename.** By default overlayfs answers `EXDEV`, and `mv` copies the whole tree, 29,257,728 bytes with the copy of `big.txt` made a moment earlier, then deletes `src/` name by name. With `redirect_dir=on` the rename itself copies nothing, though the snapshot still archives every file under the new name. LayerFS writes three rows: a whiteout for `src`, a row binding `lib` to the same directory, and one for the parent. Nothing under it changes, because LayerFS finds a directory's children by its number, not by its path; [Names Without Copy-Up](../names-serials-and-whiteouts-in-layerfs/index.md#cost) explains.
+The six requirements, what goes wrong, and what in overlayfs's design is to blame:
 
-Deleting `build/` costs both systems about the same, one whiteout per removed name, and creating `notes.md` is one written file either way.
+| Requirement | What goes wrong with overlayfs | Root cause in overlayfs's design |
+| --- | --- | --- |
+| Instant mount | quick only when every lower is local; a commit this machine does not hold (another agent's, or any on a fresh machine) is extracted whole first: 311,881,728 bytes *[modelled]* | A layer must be a local directory, not a reference to stored objects. |
+| Commit cost follows the change | a 40-byte edit makes a 24 MiB plate, archived with the container paused | The unit of change is a whole file (copy-up), and there is no commit: the container engine tars the upper. |
+| Depth does not grow with history | one plate per call: a lookup of an unchanged file walks $L + 1$ layers, and Docker refuses call 131 ("max depth exceeded", over 128 lowers; the kernel stops at 500); only a squash, copying the whole tree, gets the pile down | A layer is a directory tree addressed by path, so history can only be a stack of trees that share nothing. |
+| Renames cost what they name | `mv src lib` copies all 1,000 files by default; `redirect_dir` avoids that, but then the lower may not change even offline, and the redirect is a path again | Directories are addressed by path; a rename moves a path, not an object. |
+| Cheap to throw away | one upper is cheap to drop, but the plates kept as history hold about 3.5 GB by call 130 *[modelled]*, mostly copies of one file | Whole-file copies, kept once per layer. |
+| Each call starts from the latest commit | B's plate cannot be stacked: plates match by path, so it would bring back `src/` holding only `util.rs`; the merged tree is built outside and extracted, and no new lower can slide under a live mount | Files have no identity across layers but their path (`index` and `xino` only patch hard links and inode numbers), so nothing can merge; the lower must not change while mounted. |
 
-### Why overlayfs does not fit
+LayerFS keeps overlayfs's good idea, a private writable layer over a shared read-only base. It changes what the table blames: a layer becomes rows keyed by file identity rather than a directory of whole files, and history becomes a tree of commits that share structure, so the depth a lookup sees stays the same at every call.
 
-- **It has no commit.** What an agent did lives on as a directory of copied files and whiteouts. Keeping it as history means packing that directory into a layer, an archive of whole files by path, not a change on a branch.
-- **It copies whole files on first write**, in time at the write and in space for the rest of the mount. `metacopy` only delays it to the first open for writing.
-- **Writers cannot share an upper directory, and nothing merges their work.** Each agent has its own, and putting two together means comparing directories of whole files and whiteouts, with no common ancestor to merge against.
-- **The lower layer is frozen.** When another agent commits, a running mount cannot take its work in; it must be mounted again over a new lower layer. With `redirect_dir`, `index`, `metacopy` or `xino` in use, the lower layer may not change even while unmounted.
-- **Directory renames fail with `EXDEV` by default**, and the fallback is a full copy; `redirect_dir` avoids it at the price above.
+### How LayerFS works
 
-LayerFS keeps the overlay's good idea, a private layer over a shared read-only base, and changes what the layer is made of: rows in a small database instead of files in a directory. Rows can be sealed in place, read by a commit while writes continue, and merged by file identity with another agent's commit; the base can then be swapped underneath a live mount.
+![LayerFS at call 131, committing: an empty live page over one sealed page over the Base, and the newest root sharing all but one page of the one before. A strip below sets overlayfs's 129 plates at the same call against LayerFS's one root.](assets/layerfs.svg)
 
-### Where overlayfs wins
+Press Play or Step: the same calls on LayerFS, with overlayfs's pile at the same moment in the strip underneath. The commit a Workspace mounts over is its **Base**, stored as trees of pages, so a mount needs nothing local but a Notebook.
 
-![fio data bandwidth of LayerFS 1.0.0 as a multiple of libfuse passthrough: 0.31 on sequential writes, 0.40 on random writes, 0.81 on sequential reads, 1.49 to 2.23 on random read and write mixes. Measured once on LayerFS 1.0.0, not on 2.0; overlayfs was not in the run.](assets/throughput.svg)
+- **Mount:** copy an empty Notebook from a template and point it at the newest commit. Nothing is scanned or copied: the same work for 70 files or 70,000 ([chapter 2](../the-workspace-view-in-layerfs/index.md#pages)).
+- **Write:** the 40-byte edit becomes one row holding a 4 KiB cell, trimmed to 1,269 bytes with a mask of written bytes; the rest of `big.txt` falls through to the Base ([chapter 4](../cells-pieces-and-fall-through-in-layerfs/index.md#cells)).
+- **Rename:** LayerFS knows each file and directory by a number, its **serial**, not its path, so `mv src lib` writes three rows (a whiteout for `src`, `lib` bound to the same serial, the parent) and the 1,000 files under it do not move ([chapter 3](../names-serials-and-whiteouts-in-layerfs/index.md#six-operations-row-by-row)).
+- **Seal:** the Notebook's writable **live page** becomes its read-only **sealed page** when a number moves; no row is copied, and later writes go to a fresh live page ([chapter 5](../capture-in-layerfs/index.md#capture)).
+- **Publish:** the sealed rows become stored objects and a new root sharing every unchanged page of the old one; the Branch moves to it. B's commit, made on an older Base, is merged by serial, so `util.rs` lands in `lib/`, and call 3 just mounts over the merged root ([chapter 6](../commit-and-install-in-layerfs/index.md#merge)).
+- **Unmount:** delete the Notebook. The next call starts from one root, not a stack: at call 131, as at call 1, a lookup asks the live page, at most one sealed page and the Base.
 
-- **Speed of ordinary writes.** After copy-up, an overlayfs file is a file on the upper filesystem, written at the kernel's speed. Every LayerFS write leaves the kernel for the LayerFS daemon, at most 128 KiB per request, and becomes one small database transaction. The only LayerFS throughput figures published are release 1.0.0's fio runs against libfuse passthrough, a FUSE filesystem that does no work of its own: slower on sequential writes (0.31×), random writes (0.40×) and sequential reads (0.81×), faster on random mixes (1.49 to 2.23×). overlayfs, with no trip to user space at all, was not in that run, and LayerFS 2.0 has not been measured.
-- **One page cache for everyone.** A file no mount has changed is the lower file itself, so all overlayfs mounts read it through the same kernel inode and share its cached pages. Each LayerFS mount has its own kernel cache; what they share is the daemon's object cache.
-- **The whole of POSIX.** overlayfs passes through whatever the filesystems underneath support. LayerFS 1.0.0's POSIX conformance run kept 76 % of overlayfs's passes; the rest are the limits below.
-
-### What LayerFS gives up
-
-- **Ownership.** Every file shows one configured owner and group, and a `chown` to anyone else is refused. Set-id bits are not kept.
-- **Extended attributes and ACLs.** Not implemented; the kernel is told so and stops asking.
-- **Special files.** Only regular files, directories and symbolic links exist. A FIFO, socket or device node cannot be created.
-- **`statfs`.** It reports fixed declared values (2^30 blocks of 4 KiB, 2^30 files), not real free space.
-- **Separate times.** Access, change and modification times are one value.
-- **A page cache shared across mounts, and kernel-speed writes**, as above.
-
-These follow from the committed format, which LayerFS keeps on purpose: it has three kinds of file and stores only portable metadata (permission bits, size, one time), no owner.
-
-### Many Workspaces, one Base
-
-Many Workspaces of one commit share its Base and pay only for their own Notebooks.
-
-- **A Notebook starts as a copy of a template.** The daemon builds one empty overlay database when it starts; mounting copies that file, scans no tree and copies nothing of the Base. Unmounting deletes it.
-- **Admission caps how many there are.** A daemon admits a fixed number of Workspaces at once (16 by default in the library) and refuses one more.
-- **The object cache is shared.** Committed objects are read on demand and kept in one cache per daemon (64 MiB by default), keyed by the object's hash, so two Workspaces reading the same dependency read it once.
-- **Each mount has its own page cache**, unlike overlayfs mounts of one lower directory.
-
-In overlayfs the lower directory plays the Base and is shared just as freely; what each mount cannot share is its upper and work directory.
-
-### The six chapters
-
-1. **This page:** why, and how the two compare.
-2. [The Workspace View: Base and Overlay in LayerFS](../the-workspace-view-in-layerfs/index.md): the Base, the Notebook's tables and pages, and a lookup that asks at most two local layers and the Base, however long the history.
-3. [Names Without Copy-Up: Serials, Whiteouts and Renames in LayerFS](../names-serials-and-whiteouts-in-layerfs/index.md): files known by number, whiteouts, renames in a few rows, listings.
-4. [Bytes in the Overlay: Cells, Pieces and Fall-Through in LayerFS](../cells-pieces-and-fall-through-in-layerfs/index.md): the 40-byte edit in detail.
-5. [Capture: Sealing the Overlay While Writes Go On in LayerFS](../capture-in-layerfs/index.md): the snapshot that copies nothing.
-6. [Commit, Merge and Install, Seen From the Workspace in LayerFS](../commit-and-install-in-layerfs/index.md): from sealed rows to a new Base, with agent B's merge.
+Many Workspaces share one Base and pay only for their own Notebooks: committed objects are read on demand into one cache per daemon (64 MiB by default), so a dependency two Workspaces read is read once. A daemon admits a fixed number of Workspaces (16 by default in the library), and each mount keeps its own kernel page cache.
 
 ### Cost
 
-Sizes: $F$ bytes in a file; $k$ bytes written in one request (at most 256 KiB); $n$ names in a directory; $m$ names and $s$ bytes under a renamed directory; $d$ the parts of a path; $L$ overlayfs lower layers; $U$ bytes in the upper directory. For LayerFS: $N$ rows in a Notebook table; $R$ byte rows in the Notebook; $M$ files in the Base and $h$ the height of a Base tree, $O(\log M)$ or $O(\log n)$; $r$ sealed rows; $c_A$ the files A changed and $c$ those that differ after the merge. The LayerFS column summarizes the Cost sections of chapters [2](../the-workspace-view-in-layerfs/index.md#cost), [3](../names-serials-and-whiteouts-in-layerfs/index.md#cost), [4](../cells-pieces-and-fall-through-in-layerfs/index.md#cost), [5](../capture-in-layerfs/index.md#cost) and [6](../commit-and-install-in-layerfs/index.md#cost), which derive each row and give its full form.
+![Two charts over calls 1 to 200: overlayfs's lower layers climb one per call past Docker's 128 while LayerFS stays at 3; drawn to scale, overlayfs has copied 5.3 GB by call 200 while LayerFS's commits, 10.9 MB (modelled), lie on the floor.](assets/percall.svg)
+
+The two pictures as curves; the slider picks any call. At call 3 B's extracted tree makes overlayfs's layers dip and its bytes jump; past call 130 the curves are dashed, as only the kernel would allow. A call that edits `big.txt` stores 54,761 bytes on LayerFS (an upper bound from [chapter 6](../commit-and-install-in-layerfs/index.md#cost)'s model), 460 times less than overlayfs copies.
+
+Sizes: $N$ the call number; $L$ overlayfs lowers under a call ($N - 2$ here); $F$ bytes in a file; $k$ bytes per write request (at most 256 KiB); $m$ names and $s$ bytes under a renamed directory; $n$ names in a directory or removed; $d$ parts of a path; $U$ bytes in an upper; $T$ bytes of a whole tree. For LayerFS: $M$ files in the Base, $h$ a Base tree's height, $O(\log M)$; $R$ rows in the Notebook; $r$ sealed rows; $c_A$ files the committing agent changed and $c$ those differing after a merge. The LayerFS column summarizes chapters [2](../the-workspace-view-in-layerfs/index.md#cost), [3](../names-serials-and-whiteouts-in-layerfs/index.md#cost), [4](../cells-pieces-and-fall-through-in-layerfs/index.md#cost), [5](../capture-in-layerfs/index.md#cost) and [6](../commit-and-install-in-layerfs/index.md#cost).
 
 | Operation | overlayfs | LayerFS | Case |
 | --- | --- | --- | --- |
-| Look up a name | $O(L)$ directory lookups | $O(\log N)$, plus $O(\log M + \log n)$ Base pages if no row decides | worst |
-| First write of $k$ bytes to a committed file | $O(F + k)$: copy-up | $O(k + \lceil k/32\,\text{KiB}\rceil \log R)$, no Base read | worst |
-| Later write of $k$ bytes | $O(k)$ | $O(k + (k/4\,\text{KiB} + 2)\log R)$, more after a shrink | worst |
-| Rename a committed directory, same parent | $O(m + s)$ by `mv` after `EXDEV`; with `redirect_dir`, one directory copied up | $O(\log N + h)$: three rows, for any $m$ | worst |
-| Remove one name | parents copied up once, $O(d)$; one whiteout | $O(\log N + h)$: three rows | worst |
-| Remove an empty directory | $O(n \log n)$: reads the merged listing | $O(\log N + h)$: emptiness is one count | worst |
+| Mount at call $N$ | $O(L)$ to open the lowers; $O(T)$ first to extract a tree this machine does not hold | $O(1)$ in $M$ and $N$: copy a fixed template, bind a root | worst |
+| Look up an unchanged name at call $N$ | $O(L)$ directory lookups, $L$ growing by one per call to 128 (Docker) or 500 (kernel) | $O(\log R + h)$: at most 3 layers, for any $N$ | worst, cold cache |
+| First write of $k$ bytes to an $F$-byte file in a call | $O(F + k)$ time, $O(F)$ space: copy-up, again in every call | $O(k + \lceil k/32\,\text{KiB}\rceil \log R)$; at most 4,608 B per touched 4 KiB cell, no Base read | worst |
+| Later write of $k$ bytes in the same call | $O(k)$ | $O(k + (k/4\,\text{KiB} + 2)\log R)$, more after a shrink | worst |
+| Rename a directory of $m$ names, $s$ bytes | default: `mv` copies $O(m + s)$ after `EXDEV`; `redirect_dir`: one directory copied up | $O(\log R + h)$: 3 rows, for any $m$ | worst |
+| Remove $n$ names (`rm -r`) | parents copied up once, $O(d)$; $O(n)$ whiteouts, folded into one when the directory goes | $O(n \log R)$: about $2n + 3$ rows (203 for `build/`) | worst |
+| Remove an empty directory | $O(n \log n)$: reads the merged listing | $O(\log R + h)$: emptiness is one count | worst |
 | List a directory | $O(n \log n)$ time, $O(n)$ memory while open | $O(n)$ merge plus a seek per Notebook row, in windows of 1,024 names; $O(1{,}024)$ memory | worst |
-| Snapshot | none; a Docker commit archives $O(U)$, container paused | $O(1)$, 0 rows copied | worst |
-| Commit | none | $O(r \log M)$ pages, plus the changed and new bytes | worst |
-| Merge another writer's commit | none | $O((c_A + c)\log M)$, plus line merges | worst |
-| Take it into a running mount | not possible: unmount, mount again | install $O(1)$ for its own root; after a merge, $O(c \log M)$ to tell the kernel what changed | worst |
-| Space for one changed file | $O(F)$ | $O(k)$; at most 4,608 B per touched 4 KiB cell | worst |
+| Seal (snapshot) | none; Docker archives $O(U)$, container paused | $O(1)$, no row copied | worst |
+| Commit | none: the upper becomes the next plate | $O(r \log M)$ pages plus the changed bytes (21,860 to 54,761 B per call here, modelled upper bound); one compare-and-set | worst |
+| Take another agent's commit | cannot merge: build the merged tree elsewhere and extract it, $O(T)$ | merge in that agent's publish, $O((c_A + c)\log M)$ plus line merges; the next call mounts over it in $O(1)$ | worst |
+| Unmount | `umount`; the upper stays on disk as the next plate | delete one Notebook file | worst |
+| Layers after $N$ calls | $N - 2$ here; refused past 128 (call 131) or 500; a squash copies $O(T)$ | the Base + at most 2 | worst |
+| Space after $N$ calls | $O(F)$ per call that touches the $F$-byte file: 5.30 GB by call 200 (3.54 GB by call 130) | $O(h)$ pages plus the changed bytes per call: 10.9 MB by call 200 (modelled); no Notebook outlives its call | amortized per call |
 
-- **Look up.** overlayfs asks each layer of a merged directory until one decides. LayerFS seeks the name's rows in one B-tree of $N$ rows; the view holds rows of at most two local generations, the live page and the sealed one, so one seek sees both. With no row, the Base's trees answer in one page per level. However many commits came before, a name is decided by at most two local layers and the Base.
-- **Writes.** Copy-up reads and writes all $F$ bytes before the first byte changes. LayerFS writes only the cells the $k$ bytes touch, one [B-tree](../b-trees/index.md) search per 32 KiB slot or per row in the way, and reads nothing from the Base; a file once shrunk adds a short binary search per row. Each request of at most 128 KiB is also a round trip to the daemon and one transaction, which is why overlayfs wins on raw bandwidth.
-- **Rename and remove.** `mv` copies every byte and name under the directory. LayerFS changes two names and the parent's row (a move to another parent also walks up to $d$ links to rule out a cycle); a removal writes a whiteout row, keeps the file's row with no links, and updates the parent's count.
-- **Empty and list.** overlayfs reads every layer's listing and keeps the merged list while the directory is open. LayerFS keeps a count of entries with each directory, and merges three sorted listings (live, sealed, Base) in windows of 1,024 names.
-- **Snapshot.** The archive reads every byte the mount changed, with the container paused. Capture moves a generation number and copies no row; it waits only for replies already on their way.
-- **Commit, merge and install.** Construction rewrites the Base's pages on the paths to the $r$ sealed rows and stores only new objects; the merge walks the files A changed and reads each on the other side; after a merge the kernel gets one notice per file that changed, 2 in the story (`README.md` and `lib/util.rs`; [chapter 6](../commit-and-install-in-layerfs/index.md#invalidation)).
+- **Mount:** LayerFS copies one small template file and records a root; nothing reads the Base, so neither $M$ nor $N$ matters. overlayfs's `mount` is quick too, but the $L$ lowers must already be on local disk.
+- **Look up:** overlayfs asks the upper, then each lower, so a name from the bottom plate costs $L + 1$ lookups. LayerFS holds rows of at most two local pages, so one [B-tree](../b-trees/index.md) seek sees both; if no row decides, the Base answers in one page per level.
+- **Writes:** Copy-up moves all $F$ bytes before the first changes, and each call starts with an empty upper, so each call pays $F$ again. LayerFS writes only the cells the $k$ bytes touch, one search per 32 KiB slot or per row in the way, reading nothing from the Base; a shrunk file adds a binary search per row.
+- **Rename and remove:** `mv` copies everything under the directory. LayerFS finds children by the directory's serial, so unbind, bind and the parent's row are the whole rename (a move to another parent also walks up to $d$ links to rule out a cycle). A removal writes a whiteout row and keeps the file's row with no links, hence about $2n + 3$ rows: both systems spend about one mark per name.
+- **Empty and list:** overlayfs reads every layer's listing and keeps the merge while the directory is open. LayerFS keeps an entry count per directory and merges three sorted listings (live, sealed, Base) in windows of 1,024 names.
+- **Seal and commit:** The archive reads every byte of the upper, container paused. The seal moves a number and waits only for replies already on their way. Construction rewrites only the Base pages on the paths to the $r$ sealed rows (three inode pages per changed serial at 70,000 files) and stores only new objects.
+- **Another agent's commit:** the merge walks one side's changed serials and reads each on the other; only pages changed on both sides are new (3, at most 24,692 B, for B). A running Workspace gets the merged root laid underneath, and the kernel is told about the $c$ changed files ([chapter 6](../commit-and-install-in-layerfs/index.md#invalidation)). overlayfs's plates know paths, not files, so the merged tree is written out whole.
+- **Layers and space:** LayerFS's history is a tree sharing unchanged pages, so a view never deepens; overlayfs's is a stack of whole-file layers, deeper and bigger every call.
 
-The figures run no LayerFS code: the page's numbers come from a small model of both systems (below), which took 0.096 s of CPU and 56 MiB peak RSS. In practice, overlayfs's cost is disk bandwidth during copy-up and archiving; LayerFS's is the trip from the kernel to the daemon on every request, and reads of the Base from the Store when the object cache misses.
+The pictures run no LayerFS code; their numbers come from small models (below). The one-mount overlayfs model took 0.001 s of CPU and 17.0 MiB peak RSS, the stack model 0.30 s and 39.9 MiB, the LayerFS model (which runs the stack model too) 0.37 s and 58.3 MiB (Python 3.14.3, Apple M3 Max, macOS 26.4.1). In practice overlayfs's cost is disk bandwidth for copy-up, extraction and archiving; LayerFS's is the kernel-to-daemon trip on every request, and Store reads when the object cache misses.
+
+### Where overlayfs wins
+
+![fio data bandwidth of LayerFS 1.0.0 as a multiple of libfuse passthrough: 0.31 on sequential writes, 0.40 on random writes, 0.81 on sequential reads, 1.49 to 2.23 on random mixes. Measured once on 1.0.0, not on 2.0; overlayfs was not in the run.](assets/throughput.svg)
+
+- **Speed of ordinary writes:** after copy-up an overlayfs file is a plain file, written at kernel speed, while every LayerFS write goes to the daemon, at most 128 KiB per request, as one small database transaction. The only published LayerFS throughput is 1.0.0's, against libfuse passthrough (a FUSE filesystem doing no work of its own); overlayfs was not in that run, and 2.0 has not been measured.
+- **One page cache for everyone:** An unchanged file is the lower file itself, so all overlayfs mounts share its cached pages.
+- **The whole of POSIX:** overlayfs passes through what the filesystems underneath support; LayerFS 1.0.0's POSIX conformance run kept 76 % of overlayfs's passes. The rest are the limits below.
+
+### What LayerFS gives up
+
+| What | In LayerFS |
+| --- | --- |
+| Ownership | every file shows one configured owner and group; a `chown` to anyone else is refused, and set-id bits are not kept |
+| Extended attributes and ACLs | not implemented; the kernel is told so and stops asking |
+| Special files | only regular files, directories and symbolic links; no FIFO, socket or device node |
+| `statfs` | fixed declared values (2^30 blocks of 4 KiB, 2^30 files), not real free space |
+| Separate times | access, change and modification times are one value |
+| A page cache shared across mounts | each mount has its own; what Workspaces share is the daemon's object cache |
+| Kernel-speed writes | every request is a round trip to the daemon |
+
+The first five follow from the committed format, which LayerFS keeps on purpose: three kinds of file and only portable metadata (permission bits, size, one time), no owner.
+
+### The map and the six chapters
+
+![The eight parts of the LayerFS Overlay in two rows, all highlighted: Kernel, Lookup, Writer and Notebook on top; Sealer, Publisher, Installer and Base below, the Installer laying a new Base under the Notebook.](assets/map.svg)
+
+LayerFS Overlay, 1 of 6. Next: [The Workspace View: Base and Overlay in LayerFS](../the-workspace-view-in-layerfs/index.md).
+
+The **Kernel**, outside LayerFS, asks the questions; the **Base** and the **Notebook** hold the view; the **Lookup** reads it (live page, sealed page, Base); the **Writer** turns writes into cells, or pieces that point at committed bytes; the **Sealer** seals the live page; the **Publisher** stores sealed rows and moves the Branch, merging if it moved; the **Installer** lays the new Base under a running Workspace and tells the kernel what to forget.
+
+1. **This page:** why, and how the two compare.
+2. **[The Workspace View](../the-workspace-view-in-layerfs/index.md):** the Base, the Notebook's tables and pages, and lookup.
+3. **[Names Without Copy-Up](../names-serials-and-whiteouts-in-layerfs/index.md):** serials, whiteouts, renames, listings.
+4. **[Bytes in the Overlay](../cells-pieces-and-fall-through-in-layerfs/index.md):** the 40-byte edit in detail.
+5. **[Capture](../capture-in-layerfs/index.md):** the seal that copies nothing.
+6. **[Commit, Merge and Install](../commit-and-install-in-layerfs/index.md):** sealed rows to a new Base, and B's merge.
+
+> **LayerFS calls it …** The Kernel's side is the FUSE *kernel routes*. The Base is `base_root`, a committed root in the Store. The Notebook is the Workspace's *overlay database*, one SQLite file per Workspace, with tables `fs_entry` (names) and `fs_inode` (files), and cells and pieces for bytes. Its pages are *generations*: the active one, the captured one, and the installed floor. Sealing is *capture*, publishing a *Commit*, and laying the new Base `install` (`install_merged` after a merge).
 
 ### Where the numbers come from
 
-Everything about LayerFS is from LayerFS 2.0, branch `layerfs_v2_0_0` at commit `8676948f10`. Everything about overlayfs is from the kernel's `Documentation/filesystems/overlayfs.rst` as published at docs.kernel.org on 23 November 2026.
+Everything about LayerFS is from LayerFS 2.0, branch `layerfs_v2_0_0` at commit `8676948f10`; everything about overlayfs is from the kernel's `Documentation/filesystems/overlayfs.rst` (docs.kernel.org, 23 November 2026) unless a source file is named.
 
-- **The story's sizes.** 70,000 files is LayerFS's largest test fixture (`engine/crates/layerfs-store-service/tests/support/installed_store.rs`). The 24 MiB `big.txt` is the larger file of `core/crates/layerfs-content/tests/edit_localized.rs`; the change at byte 9,000,000 is the place used in [Files as Ropes and Trees in LayerFS](../files-as-ropes-and-trees-in-layerfs/index.md). `src/` and `build/` take the 1,000- and 100-file tiers of LayerFS's Project Init benchmark family (`docs/general/benchmark_agent_report.md`); the other files of `src/`, and `notes.md`, are 4 KiB, as in smallfile. The names are the chapters' own.
-- **Notebook constants** (`engine/crates/layerfs-overlay/src/contract/types.rs`): `CELL_BYTES` 4,096, `MASK_BYTES` 512, `PAGE_ROWS` 1,024, `WRITE_WINDOW` 256 KiB, `READ_WINDOW` 128 KiB. The cell row's 1,128 + 141 bytes follow `Window::trim` in `src/payload/cells.rs` (40 bytes written 1,088 bytes into the cell at 8,998,912; a mask of ⌈1,128/8⌉ bytes) and the `fs_data` checks in `sql/schema.sql`. The kernel's largest write is `READ_WINDOW`, set in `engine/crates/layerfs-fuse/src/mount/profile.rs`.
-- **Two local layers.** A capture is refused while a sealed page is out or a failed one is being folded back, and an install raises the floor to the sealed generation (`src/lifetime/generation.rs`, `composition.rs`), so the view never holds rows of more than two generations. The byte layers' query is capped at four rows (`LAYERS … LIMIT 4`, `src/database/statements.rs`); that is a bound in the query, not a layer that can occur.
-- **Rows per step.** A rename writes an unbind, a bind and its parents' rows and no row for the moved directory or anything beneath it (`layerfs-workspace/src/operations/namespace/rename.rs`); an unlink writes a whiteout and keeps the inode's row with no links (`.../remove.rs`); capture copies no rows (`generation.rs`). The model counts 2, 3, 202 and 3 rows for the four changes, 210 in all.
-- **What LayerFS gives up.** `engine/crates/layerfs-mount-ports/src/operations/unsupported.rs` (`ENOSYS` for extended attributes, locks, `fallocate`, `copy_file_range`; only regular files from `mknod`; one owner); `engine/crates/layerfs-fuse/src/attributes.rs` (three file kinds, one uid and gid, one time) and `src/request/inline.rs` (`DECLARED_BLOCKS`, `DECLARED_FILES` 2^30); permission bits only, `docs/architecture/engine/workspace/operations.md`.
-- **Many Workspaces.** Template copy and admission (`OwnerConfig { namespaces: 16 }`) in `engine/crates/layerfs-store-service/src/overlay/` (`workspaces.rs`, `owner.rs`); the 64 MiB shared object cache in `engine/crates/layerfs-daemon/src/install_types.rs`; per-mount kernel caches in `docs/general/workspace-filesystem-view.md`.
-- **[measured, release]** fio bandwidth and the pjdfstest comparison with kernel overlayfs are LayerFS 1.0.0's, quoted in the README at `8676948f10`; the fio run is against libfuse passthrough, not overlayfs. LayerFS 2.0 has no published throughput measurement.
-- **overlayfs.** Copy-up, whiteouts, opaque directories, `redirect_dir`, `index`, `metacopy`, `xino`, `volatile`, shared lower layers and the rule on changing underlying filesystems: the kernel documentation's sections of those names.
-- **Docker.** The overlay2 driver's `Diff` (`moby`, `daemon/graphdriver/overlay2/overlay.go`, read 23 November 2026) tars the upper directory; when the kernel has `redirect_dir` on, the driver compares the mount with its parent layer instead (`check.go`), and either way the layer is a tar archive of paths. "The container being committed and its processes will be paused" by default: Docker's `docker container commit` reference.
-- **Model.** `math-zen/tools/figures/layerfs-overlay-and-overlayfs.py --model` plays the story on two bookkeeping machines, one following the kernel documentation, one copying the Notebook rows above, and prints every number on this page and in the animation (Python 3.14.3, Apple M3 Max, macOS 26.4.1). It times nothing in LayerFS or the kernel.
+- **The story:** 70,000 files: LayerFS's largest test fixture (`layerfs-store-service/tests/support/installed_store.rs`); the 24 MiB `big.txt`: `layerfs-content/tests/edit_localized.rs`, edited at byte 9,000,000 as in [Files as Ropes and Trees](../files-as-ropes-and-trees-in-layerfs/index.md); 1,000 and 100 files: the Project Init benchmark tiers (`docs/general/benchmark_agent_report.md`); other files 4 KiB, as in smallfile. The cycle picture's 1,000 calls are illustrative.
+- **Mount:** The database is "copied at mount from a template built before readiness and deleted at terminal unmount", with no base scan, import or copy (`docs/general/workspace-filesystem-view.md`; `Owner::start_copy`, `AdmissionFull` in `layerfs-store-service/src/overlay/workspaces.rs`; 16 in `owner.rs`). No 2.0 mount timing exists; the claim is structural.
+- **Seal and commit:** A Commit "captures the shared published frontier" without waiting for commands (`docs/general/sdk.md`). A capture copies no rows and is refused while a sealed page is out (`layerfs-overlay/src/lifetime/generation.rs`, `composition.rs`), so at most two local pages; the byte query's `LIMIT 4` (`src/database/statements.rs`) is a bound, not a layer that occurs.
+- **Notebook constants:** in `layerfs-overlay/src/contract/types.rs`, `CELL_BYTES` 4,096, `MASK_BYTES` 512, `PAGE_ROWS` 1,024, `WRITE_WINDOW` 256 KiB, `READ_WINDOW` 128 KiB (the kernel's largest write, `layerfs-fuse/src/mount/profile.rs`). The 1,128 + 141 bytes follow `Window::trim` (`src/payload/cells.rs`: 40 bytes written 1,088 bytes into the cell at 8,998,912, a mask of ⌈1,128/8⌉ bytes) and the `fs_data` checks in `sql/schema.sql`.
+- **Rows per call:** A rename writes "no row for anything beneath a moved directory" (`layerfs-workspace/src/operations/namespace/rename.rs`); an unlink keeps the inode's row with no links (`remove.rs`). The model counts 2, 3, 203 and 4 rows for calls 1 to 4.
+- **Commit bytes [modelled, upper bound]:** chapter 6's model (`commit-and-install-in-layerfs.py --model`) at 70,000 inodes (height 3, 707 inode pages): 21,860 to 54,761 B per call, 7,122,752 B by call 131.
+- **Give-ups and caches:** `layerfs-mount-ports/src/operations/unsupported.rs`, `layerfs-fuse/src/attributes.rs`, `src/request/inline.rs` (`DECLARED_BLOCKS`, `DECLARED_FILES`), `docs/architecture/engine/workspace/operations.md`; the 64 MiB cache in `layerfs-daemon/src/install_types.rs`.
+- **Throughput [measured, release]:** fio bandwidth and the pjdfstest comparison with kernel overlayfs are LayerFS 1.0.0's, quoted in the README at `8676948f10`; the fio run is against libfuse passthrough, not overlayfs.
+- **overlayfs:** Behaviour and options: the documentation's sections of those names. From the source (Linux master, read 23 November 2026): `fs/overlayfs/copy_up.c` builds a copy-up in the work directory; `dir.c`, `ovl_create_over_whiteout`, marks a directory made over a whiteout opaque; `params.h`, `OVL_MAX_STACK` 500.
+- **Docker:** The overlay2 driver (`moby`, `daemon/graphdriver/overlay2/overlay.go`, read 23 November 2026) refuses more than `maxDepth` = 128 lowers with "max depth exceeded"; its `Diff` tars the upper directory, so a layer is a tar of paths. `docker container commit` pauses the container by default.
+- **overlayfs numbers [modelled]:** other files are 4 KiB; B's merged tree is built outside overlayfs and extracted as one plate (311,881,728 B; the squash copies 311,476,224 B); the Docker archive (3,225,321,472 B by call 130) counts file data, not tar headers, and is kept apart from bytes copied, since on one machine an upper could become the next lower without a copy. No time is modelled.
+- **Models:** in `math-zen/tools/figures/`, each with `--model`: `layerfs-overlay-overlayfs.py` (one mount), `layerfs-overlay-stack.py` (calls on overlayfs), `layerfs-overlay-layerfs.py` (calls on LayerFS, using the Notebook model in `layerfs-overlay-and-overlayfs.py` and chapter 6's commit model); `layerfs-overlay-intro.py` draws the first two pictures. None times LayerFS or the kernel.
 
 ### Where it is used
 
-Chapters 2 to 6, listed above, each open one part of this comparison: the [pages](../the-workspace-view-in-layerfs/index.md#pages) a lookup reads, the rename, the [1,269-byte edit](../cells-pieces-and-fall-through-in-layerfs/index.md#cells), the [capture](../capture-in-layerfs/index.md#capture) and agent B's [merge](../commit-and-install-in-layerfs/index.md#merge).
+Chapters 2 to 6, listed above, each open one step of the LayerFS calls.
 <!-- recovered:end -->
 
 ## Items to Recheck
 
 - Written by an agent to the author's direction of 23 November (chapter 1 of six Overlay chapters); the author has not reviewed it.
-- Reviewed by a fresh reader on 23 November 2026: the story now has the shared sizes (70,000 files, `src/big.txt` inside the renamed `src/`, B's `README.md` and `src/util.rs`), and the rerun model gives a rename of 29,257,728 bytes and a snapshot of 29,261,824 in both modes; the Docker sentence was checked in moby and Docker's reference; the summary table follows chapters 2 to 6; "at most two local layers and the Base" throughout.
-- The throughput bars are LayerFS 1.0.0 against libfuse passthrough, as the 2.0 README quotes them; 1.0.0's engine predates the 2.0 overlay database, and no run compares LayerFS 2.0 with overlayfs. Replace them when 2.0 is measured.
-- "Every file shows one owner" and the other give-ups are read from the FUSE route (`layerfs-fuse`, `layerfs-mount-ports`); the NFS route was not checked.
-- The overlayfs side models the kernel documentation, not a run: the objects `mv` and `rm -rf` create depend on the tools' order of operations; the bytes copied do not. The snapshot counts file bytes, not tar headers.
-- The LayerFS row counts are read from the code, not from a run; the rm -rf count assumes one unlink per file and the parent's row upserted once per generation.
-- "Mounts share a lower file's cached pages" follows from the documentation presenting non-directories from the lower filesystem; it does not say "page cache".
-- An unlinked file still open reads its own extra layer over at most two retained ones (`lifetime/orphan.rs`); no lookup reaches it, and chapter 4 says so.
-- The summary table follows chapters 2 to 6 as of this review; keep them in step.
-- `assets/map.svg` is drawn by the shared `tools/figures/layerfs-overlay-map.py`.
+- Rebuilt 23 November 2026 around one Workspace per Bash call, opening with base and overlay and putting "Why overlayfs is a poor fit" before LayerFS; the side-by-side animation, the three bars and the one-mount snapshot figure are gone.
+- Reviewed by a fresh reader on 23 November 2026: captions cut to one plain sentence and held longer; the LayerFS picture outlines in red the whole file overlayfs would copy and has a strip of overlayfs's plates against LayerFS's one root; the per-call bytes are drawn to scale, not log; prose trimmed.
+- Replace the throughput bars (1.0.0, which predates the overlay database, against libfuse passthrough) when 2.0 is measured against overlayfs.
+- The overlayfs side models the documentation and source, not a run; the objects `mv` and `rm -r` create depend on the tools' order of operations, the bytes copied do not.
+- Commit bytes are upper bounds: every directory and file page counts as 8,192 B, the 24 MiB rope's 5 file pages come from the Files as Ropes and Trees model, and later edits reuse that figure.
+- LayerFS row counts are read from the code, not a run; each call has a fresh Notebook, so calls 3 and 4 count the root's inode row again. Later edits take the worst-case cell row, 4,608 B; call 1's is exactly 1,269 B.
+- B's merge: LayerFS's total counts the merged root's 3 pages, not B's own objects; overlayfs's counts the extraction, not B's 8,192-byte plate. Without the merge on both sides the per-call ratio of 460× stays.
+- The give-ups are read from the FUSE route; the NFS route was not checked. "Mounts share a lower file's cached pages" follows from the documentation presenting non-directories from the lower filesystem; it does not say "page cache".
+- The Cost table follows chapters 2 to 6; keep them in step.
 
 ## Used in / Applications
 

@@ -92,7 +92,7 @@ LayerFS keeps overlayfs's good idea, a private writable layer over a shared read
 
 Press Play or Step: the same calls on LayerFS, with overlayfs's pile at the same moment in the strip underneath. The commit a Workspace mounts over is its **Base**, stored as trees of pages, so a mount needs nothing local but a Notebook.
 
-- **Mount:** copy an empty Notebook from a template and point it at the newest commit. Nothing is scanned or copied: the same work for 70 files or 70,000 ([chapter 2](../the-workspace-view-in-layerfs/index.md#pages)).
+- **Mount:** copy an empty Notebook from a template and point it at the newest commit. Nothing is scanned or copied: the same work for 70 files or 70,000 ([chapter 2](../the-workspace-view-in-layerfs/index.md#one-call-mounts)).
 - **Write:** the 40-byte edit becomes one row holding a 4 KiB cell, trimmed to 1,269 bytes with a mask of written bytes; the rest of `big.txt` falls through to the Base ([chapter 4](../cells-pieces-and-fall-through-in-layerfs/index.md#cells)).
 - **Rename:** LayerFS knows each file and directory by a number, its **serial**, not its path, so `mv src lib` writes three rows (a whiteout for `src`, `lib` bound to the same serial, the parent) and the 1,000 files under it do not move ([chapter 3](../names-serials-and-whiteouts-in-layerfs/index.md#six-operations-row-by-row)).
 - **Seal:** the Notebook's writable **live page** becomes its read-only **sealed page** when a number moves; no row is copied, and later writes go to a fresh live page ([chapter 5](../capture-in-layerfs/index.md#capture)).

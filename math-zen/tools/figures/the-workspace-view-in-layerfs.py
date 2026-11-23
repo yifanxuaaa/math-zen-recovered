@@ -3,13 +3,17 @@
 #   python3 tools/figures/the-workspace-view-in-layerfs.py \
 #       ../find-peace-in-math/notes/the-workspace-view-in-layerfs/assets [--model]
 #
-# lookup.svg  the plain version of lookup.js: its last step for `cat README.md`, a
-#             name the Notebook has no row for, found in the Base.
+# lookup.svg  the plain version of lookup.js: its last step. Four commands look down
+#             through the live page, the sealed page and the Base while the commit runs:
+#             cat README.md falls through to the Base, stat lib/big.txt stops at a sealed
+#             row, ls build at a whiteout, cat notes.md at a live row; with the seeks and
+#             Base page visits of each, and the layers one look may check on overlayfs at
+#             call 130 (layerfs-overlay-stack.py --model) against LayerFS.
+# mount.svg is drawn by the-workspace-view-mount.py; pages.svg and base.svg by
+# the-workspace-view-pages.py.
 # rows.svg    the Notebook's name table in key order: the rows of one name sit side by
 #             side, newest generation last, and a lookup is one seek into the window
 #             (installed, active].
-# depth.svg   layers one lookup may ask after H commits: LayerFS stays at three, an
-#             overlayfs stack that keeps each snapshot as a lower layer grows by one.
 # With --model it also prints every number the page quotes.
 #
 # The model has two halves, and neither runs LayerFS.
@@ -340,75 +344,109 @@ def text(o, x, y, t, size=11.5, fill=INK, anchor='start', weight=None, halo=Fals
     o.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"{w}{h}>{esc(t)}</text>')
 
 
-# Geometry shared with lookup.js.
-H_LOOKUP = 408
-ACTORS = ['Kernel', 'Lookup', 'Notebook', 'Base']
-PILL_X0, PILL_Y, PILL_H, PILL_GAP = 6, 6, 24, 6
-PILL_W = (W - 2 * PILL_X0 - PILL_GAP * 3) / 4
-def pill_x(j): return PILL_X0 + j * (PILL_W + PILL_GAP) + PILL_W / 2
-LANE_X, LABEL_W = 4, 52
-COL = [LANE_X + LABEL_W + 4, LANE_X + LABEL_W + 4 + 136]
-CHIP_W, CHIP_H, CHIP_GAP = 132, 15, 3
-LIVE = (112, 60); SEALED = (178, 112); FLOOR_Y = 298; BASEL = (306, 98)
-def chip_y(lane, k): return lane[0] + 20 + k * (CHIP_H + CHIP_GAP)
-CHIPS = [(LIVE, 1, 0, '70,002 · file · 2', False),
-         (SEALED, 0, 0, '1 · build', True), (SEALED, 0, 1, '1 · lib → 2', False),
-         (SEALED, 0, 2, '1 · notes.md → 70,002', False), (SEALED, 0, 3, '1 · src', True),
-         (SEALED, 1, 0, '1 · dir · born 0', False),
-         (SEALED, 1, 1, '9 · file · born 0', False), (SEALED, 1, 2, '70,002 · file · born 1', False)]
-PAGES = [('root', 62, 22, 70), ('branch', 62, 46, 70), ('leaf', 62, 70, 70),
-         ('dir 1 (/): 20 names', 196, 34, 136), ('dir 2 (src): 1,000 names', 196, 64, 136)]
+# Geometry shared with lookup.js: four columns, one per command; under the command headers
+# the live page, the sealed page and the Base, each a band; a look is an arrow down a
+# column that stops at the first layer with something to say.
+H_LOOKUP = 362
+def col_x(j): return 5 + j * 83
+COL_W = 79
+def col_cx(j): return col_x(j) + COL_W / 2
+HEAD_Y, HEAD_H = 6, 34
+LIVE = (64, 40); SEALED = (126, 40); BASEL = (194, 76)
+TILE_DX, TILE_W, TILE_H = 14, 63, 30
+def tile_x(j): return col_x(j) + TILE_DX
+def tile_cx(j): return tile_x(j) + TILE_W / 2
+TALLY_Y = 284
+STRIP_Y, STRIP_BX, STRIP_BW = 326, 150, 150
+OV_LAYERS = 129          # layerfs-overlay-stack.py --model: README.md at call 130
+LOOKS = [('cat', 'README.md', '3 seeks', '7 pages'), ('stat', 'lib/big.txt', '6 seeks', '11 pages'),
+         ('ls', 'build', '2 seeks', 'no page'), ('cat', 'notes.md', '3 seeks', 'no page')]
+GREEN_TINT = '#e0eee6'   # 16 % green on white
+
+
+def mix(c, p):
+    a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join(f'{round(255 + (v - 255) * p / 100):02x}' for v in a)
 
 
 def lookup_svg(fname):
-    """the path of `cat README.md`: no row in either page, the Base answers serial 7"""
-    fig = Figure(W, H_LOOKUP, 'The lookup of README.md in the agent’s Workspace during its Commit: one seek finds no row for the name in the live or the sealed page, so the Base answers, reading three inode-table pages and one directory page: README.md is serial 7')
+    """the last step of lookup.js: all four looks, where each stops, the tallies and the
+    overlayfs strip"""
+    fig = Figure(W, H_LOOKUP, 'Four commands look down through the live page, the sealed page and the Base while the commit runs: cat README.md falls through to the Base (3 seeks, 7 page visits), stat lib/big.txt stops at a sealed row, ls build at a whiteout, cat notes.md at a live row; on overlayfs at call 130 the lookup of README.md checks 129 layers')
     o = fig.o
-    for j, name in enumerate(ACTORS):
-        speaking, spoken = name == 'Base', name == 'Lookup'
-        rect(o, pill_x(j) - PILL_W / 2, PILL_Y, PILL_W, PILL_H, TONE_SOFT if speaking else PAPER,
-             TONE_INK if speaking else INK if spoken else RULE, 1.6 if speaking or spoken else 1,
-             dash='4 3' if spoken else None, rx=12)
-        text(o, pill_x(j), PILL_Y + 16, name, 12, TONE_INK if speaking else INK, 'middle', 600)
-    xa, xb = pill_x(3) - 8, pill_x(1) + 10
-    o.append(f'<line x1="{xa:.1f}" y1="37" x2="{xb:.1f}" y2="37" stroke="{TONE_INK}" stroke-width="1.5"/>')
-    o.append(f'<path d="M {xb + 5:.1f} 33.5 L {xb:.1f} 37 L {xb + 5:.1f} 40.5" fill="none" stroke="{TONE_INK}" stroke-width="1.5"/>')
-    o.append(f'<text x="4" y="60" font-size="11.5" fill="{INK}"><tspan font-weight="700" fill="{TONE_INK}">Base → Lookup:</tspan> directory 1 binds README.md to serial 7</text>')
-    text(o, 4, 74, 'Neither page had a row for (1, README.md): one seek, no row.', 11.5, MUTED)
-    for lane, title, sub, tint, edge in ((LIVE, 'live', ['gen 2'], ORANGE_TINT, ORANGE),
-                                          (SEALED, 'sealed', ['gen 1'], BLUE_TINT, BLUE),
-                                          (BASEL, 'Base', ['snapshot', 'read-only'], SURFACE, RULE)):
-        rect(o, LANE_X, lane[0], W - 2 * LANE_X, lane[1], tint, edge, 1.2, rx=5)
-        text(o, LANE_X + 6, lane[0] + 15, title, 11.5, MUTED if edge == RULE else edge, weight=700)
-        for k, line in enumerate(sub): text(o, LANE_X + 6, lane[0] + 29 + 12 * k, line, 10.5, MUTED)
-    for lane in (LIVE, SEALED):
-        text(o, COL[0], lane[0] + 13, 'names (fs_entry)', 10.5, MUTED)
-        text(o, COL[1], lane[0] + 13, 'inodes (fs_inode)', 10.5, MUTED)
-    text(o, COL[0], chip_y(LIVE, 0) + 11, 'none since the seal', 10.5, MUTED)
-    o.append(f'<line x1="{LANE_X}" y1="{FLOOR_Y}" x2="{W - LANE_X}" y2="{FLOOR_Y}" stroke="{MUTED}" stroke-width="1" stroke-dasharray="6 4"/>')
-    text(o, W / 2, FLOOR_Y + 4, 'floor: installed 0 (rows at or below it are never read)', 10.5, MUTED, 'middle', halo=True)
-    for lane, c, k, label, whiteout in CHIPS:
-        x, y = COL[c], chip_y(lane, k)
-        read = label.startswith('1 · dir')
-        rect(o, x, y, CHIP_W, CHIP_H, PAPER, INK if read else MUTED if whiteout else (ORANGE if lane is LIVE else BLUE),
-             2.4 if read else 1, dash='3 2' if whiteout else None)
-        text(o, x + 5, y + 11, label, 10.5, MUTED if whiteout else INK)
-        if whiteout: text(o, x + CHIP_W - 8, y + 11.5, '×', 12, MUTED, 'middle', 700)
-    for lane, y in ((LIVE, chip_y(LIVE, 1)), (SEALED, chip_y(SEALED, 4))):
-        rect(o, COL[0], y, CHIP_W, CHIP_H, PAPER, INK, 1.4, dash='2 2')
-        text(o, COL[0] + 5, y + 11, '1 · README.md: no row', 10.5, INK, weight=600)
-    by = BASEL[0]
-    text(o, 62, by + 14, 'inode table · 70,001', 10.5, MUTED)
-    text(o, 196, by + 14, 'directory trees', 10.5, MUTED)
-    for a in (0, 1):
-        _, x, y, w = PAGES[a]
-        o.append(f'<line x1="{x + w / 2}" y1="{by + y + 16}" x2="{x + w / 2}" y2="{by + y + 24}" stroke="{MUTED}" stroke-width="1"/>')
-    for j, (label, x, y, w) in enumerate(PAGES):
-        read = j in (0, 1, 2, 3)
-        rect(o, x, by + y, w, 16, PAPER, INK if read else RULE, 2.4 if read else 1)
-        text(o, x + w / 2, by + y + 12, label, 10.5, INK if read else MUTED, 'middle')
-    _, lx, ly, lw = PAGES[2]; _, dx, dy, _ = PAGES[3]
-    o.append(f'<path d="M {lx + lw} {by + ly + 8} C {lx + lw + 30} {by + ly + 8}, {dx - 30} {by + dy + 8}, {dx} {by + dy + 8}" fill="none" stroke="{INK}" stroke-width="1.4"/>')
+    halo = dict(halo=True)
+    def tile(j, y, look, name, sub, hot=False, faded=False):
+        fill, stroke, dash = {'live': (mix(ORANGE, 22), ORANGE, None), 'sealed': (mix(BLUE, 18), BLUE, None),
+                              'white': (PAPER, MUTED, '4 3'), 'base': (PAPER, MUTED, None),
+                              'ghost': ('none', RULE, '4 3')}[look]
+        op = 0.4 if faded else 1
+        o.append(f'<g opacity="{op}">')
+        rect(o, tile_x(j), y, TILE_W, TILE_H, fill, INK if hot else stroke, 2.6 if hot else 1.4, dash=None if hot else dash, rx=4)
+        grey = look in ('white', 'ghost')
+        text(o, tile_cx(j), y + 12, name, 11.5, MUTED if grey else INK, 'middle', 600)
+        text(o, tile_cx(j), y + 26, sub, 11, MUTED if look in ('base', 'ghost', 'white') else INK, 'middle')
+        o.append('</g>')
+    def down(x, y0, y1, width=2.2):
+        o.append(f'<line x1="{x:.1f}" y1="{y0}" x2="{x:.1f}" y2="{y1 - 4}" stroke="{INK}" stroke-width="{width}"/>')
+        o.append(f'<path d="M{x - 4.5:.1f} {y1 - 7} L{x:.1f} {y1} L{x + 4.5:.1f} {y1 - 7} Z" fill="{INK}"/>')
+    # command headers
+    for j, (verb, path, _, _) in enumerate(LOOKS):
+        rect(o, col_x(j), HEAD_Y, COL_W, HEAD_H, PAPER, INK, 2, rx=5)
+        o.append(f'<text x="{col_cx(j):.1f}" y="{HEAD_Y + 13}" font-size="11" fill="{INK}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">{verb}</text>')
+        text(o, col_cx(j), HEAD_Y + 27, path, 11.5, INK, 'middle', 600)
+    # the layers
+    for (y, h), fill, stroke in ((LIVE, mix(ORANGE, 8), ORANGE), (SEALED, mix(BLUE, 8), BLUE), (BASEL, SURFACE, RULE)):
+        rect(o, 3, y, W - 6, h, fill, stroke, 1.4, rx=6)
+    tile(3, LIVE[0] + 5, 'live', 'notes.md', 'appended', hot=True)
+    tile(1, SEALED[0] + 5, 'sealed', 'big.txt', 'edited', hot=True)
+    tile(2, SEALED[0] + 5, 'white', '× build', 'deleted', hot=True)
+    tile(3, SEALED[0] + 5, 'sealed', 'notes.md', 'created', faded=True)
+    tile(1, BASEL[0] + 8, 'base', 'big.txt', '24 MiB')
+    tile(2, BASEL[0] + 8, 'base', 'build/', 'hidden', faded=True)
+    tile(3, BASEL[0] + 8, 'ghost', 'notes.md', 'not here')
+    text(o, tile_cx(1), BASEL[0] + 54, 'its bytes stay here', 11, MUTED, 'middle')
+    text(o, tile_cx(3), SEALED[0] + SEALED[1] + 10, 'older row', 11, MUTED, 'middle', **halo)
+    # README.md's three short walks in the Base
+    mx, my, ms, mg = 12, BASEL[0] + 9, 11, 14
+    nx, ny, nw, nh = 35, BASEL[0] + 22, 45, 16
+    for k in range(3):
+        rect(o, mx, my + k * mg, ms, ms - 2, GREEN_TINT, INK, 1.8, rx=1.5)
+        if k < 2: o.append(f'<line x1="{mx + ms / 2}" y1="{my + k * mg + ms - 2}" x2="{mx + ms / 2}" y2="{my + (k + 1) * mg}" stroke="{MUTED}" stroke-width="1"/>')
+    rect(o, nx, ny, nw, nh, GREEN_TINT, INK, 1.8, rx=2)
+    text(o, nx + nw / 2, ny + 12, '/ names', 11, INK, 'middle')
+    o.append(f'<path d="M{mx + ms} {my + 2 * mg + 3} L{nx} {ny + nh - 3}" stroke="{INK}" stroke-width="1.6" fill="none"/>')
+    o.append(f'<path d="M{nx} {ny + 4} L{mx + ms} {my + 3}" stroke="{INK}" stroke-width="1.4" stroke-dasharray="3 2" fill="none"/>')
+    text(o, col_cx(0), BASEL[0] + 60, 'README.md', 11.5, INK, 'middle', 600)
+    rect(o, col_x(0) + 3, BASEL[0] + 4, COL_W - 6, BASEL[1] - 8, 'none', INK, 2.6, rx=5)
+    for r in (LIVE, SEALED):
+        o.append(f'<text x="{col_cx(0) + 7:.1f}" y="{r[0] + r[1] / 2 + 4}" font-size="11" fill="{MUTED}" font-style="italic">no row</text>')
+    # the looks
+    y0 = HEAD_Y + HEAD_H
+    down(col_cx(0), y0, BASEL[0] + 4)
+    down(tile_cx(1), y0, SEALED[0] + 5)
+    down(tile_cx(2), y0, SEALED[0] + 5)
+    down(tile_cx(3), y0, LIVE[0] + 5)
+    # the layers' names, over the looks
+    text(o, 8, LIVE[0] - 5, 'Live page · writes since the seal', 11.5, ORANGE, weight=700, **halo)
+    text(o, 8, SEALED[0] - 5, 'Sealed page · what the commit stores', 11.5, BLUE, weight=700, **halo)
+    text(o, 8, BASEL[0] - 5, 'Base · the commit mounted · 70,000 files', 11.5, MUTED, weight=700, **halo)
+    # tallies
+    for j, (_, _, seeks, pages) in enumerate(LOOKS):
+        text(o, col_cx(j), TALLY_Y, seeks, 11, INK, 'middle', 600)
+        text(o, col_cx(j), TALLY_Y + 14, pages, 11, MUTED if pages == 'no page' else INK, 'middle')
+    # the strip
+    y, bx, bw = STRIP_Y, STRIP_BX, STRIP_BW
+    o.append(f'<line x1="8" y1="{y - 24}" x2="{W - 8}" y2="{y - 24}" stroke="{RULE}" stroke-width="1"/>')
+    text(o, 8, y - 9, 'Layers one look may check', 11.5, INK, weight=600)
+    text(o, 8, y + 9, 'overlayfs, call 130', 11, RED, weight=600)
+    u = bw / OV_LAYERS
+    for k in range(OV_LAYERS):
+        o.append(f'<rect x="{bx + k * u:.2f}" y="{y}" width="{max(0.6, u - 0.4):.2f}" height="11" fill="{RED}"/>')
+    text(o, bx + bw + 5, y + 9, str(OV_LAYERS), 11, RED, weight=600)
+    text(o, 8, y + 26, 'LayerFS, any commit', 11, TONE_INK, weight=600)
+    for k, c in enumerate((ORANGE, BLUE, MUTED)):
+        o.append(f'<rect x="{bx + k * 5}" y="{y + 17}" width="3.4" height="11" fill="{c}"/>')
+    text(o, bx + 20, y + 26, '3 at most', 11, TONE_INK, weight=600)
     fig.save(fname)
 
 
@@ -467,7 +505,7 @@ def rows_svg(fname):
     rect(o, 206, yb - 9, 12, 9, PAPER, MUTED, 1, dash='3 2', rx=2); text(o, 222, yb, 'whiteout', 10.5, MUTED)
     text(o, 6, yb + 18, 'Rows at or below the floor would sit just under each run', 10.5, MUTED)
     text(o, 6, yb + 31, 'of rows; no seek reaches them. Not drawn: the rows', 10.5, MUTED)
-    text(o, 6, yb + 44, 'rm -rf build left for its 100 files and for build/ itself.', 10.5, MUTED)
+    text(o, 6, yb + 44, 'rm -r build left for its 100 files and for build/ itself.', 10.5, MUTED)
     fig.save(fname)
 
 
@@ -479,43 +517,9 @@ def wrap(t, width):
     return lines
 
 
-def depth(commits, during):
-    """layers one lookup may ask after `commits` Commits, while one is running or not"""
-    layerfs = 3 if during else 2       # live (+ sealed) + Base
-    overlayfs = 1 + 1 + commits        # upper + the base image + one lower per snapshot
-    return layerfs, overlayfs
-
-
-def depth_svg(fname):
-    hs = [0, 1, 2, 4, 8, 16]
-    RH = 34
-    Hh = 62 + RH * len(hs) + 22
-    fig = Figure(W, Hh, 'Layers one lookup may have to ask after H Commits: LayerFS three at most (live, sealed, Base), whatever H; an overlayfs stack that keeps each snapshot as a lower layer asks H + 2')
-    o = fig.o
-    text(o, 6, 16, 'Layers one lookup may ask after H snapshots', 12, INK, weight=600)
-    rect(o, 6, 25, 14, 9, TONE_SOFT, TONE_INK, 1.2, rx=2); text(o, 24, 34, 'LayerFS: live + sealed + Base', 10.5, MUTED)
-    rect(o, 190, 25, 14, 9, RED, RED, 1, rx=2); text(o, 208, 34, 'overlayfs stack', 10.5, MUTED)
-    x0, x1, top = 54, 318, 20
-    X = lambda v: x0 + (x1 - x0) * v / top
-    y_axis = 46 + RH * len(hs)
-    for v in (0, 5, 10, 15, 20):
-        o.append(f'<line x1="{X(v):.1f}" y1="44" x2="{X(v):.1f}" y2="{y_axis}" stroke="{RULE}" stroke-width="1"/>')
-        text(o, X(v), y_axis + 14, str(v), 10.5, MUTED, 'middle')
-    for j, h in enumerate(hs):
-        y = 48 + RH * j
-        lf, ov = depth(h, True)
-        text(o, 6, y + 17, f'H = {h}', 11.5, INK, weight=600)
-        rect(o, x0, y, X(lf) - x0, 12, TONE_SOFT, TONE_INK, 1.2, rx=2)
-        text(o, X(lf) + 4, y + 10, str(lf), 10.5, INK)
-        rect(o, x0, y + 15, X(ov) - x0, 12, RED, RED, 1, rx=2)
-        text(o, X(ov) + 4, y + 25, str(ov), 10.5, INK)
-    fig.save(fname)
-
-
 if __name__ == '__main__':
-    out = sys.argv[1]
+    out = next((a for a in sys.argv[1:] if not a.startswith('--')), '.')
     os.makedirs(out, exist_ok=True)
     lookup_svg(os.path.join(out, 'lookup.svg'))
     rows_svg(os.path.join(out, 'rows.svg'))
-    depth_svg(os.path.join(out, 'depth.svg'))
     if '--model' in sys.argv: model()

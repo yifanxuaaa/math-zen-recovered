@@ -72,5 +72,5 @@
 <text x="222.0" y="303.0" font-size="10.5" fill="#5d6b60" text-anchor="start">whiteout</text>
 <text x="6.0" y="321.0" font-size="10.5" fill="#5d6b60" text-anchor="start">Rows at or below the floor would sit just under each run</text>
 <text x="6.0" y="334.0" font-size="10.5" fill="#5d6b60" text-anchor="start">of rows; no seek reaches them. Not drawn: the rows</text>
-<text x="6.0" y="347.0" font-size="10.5" fill="#5d6b60" text-anchor="start">rm -rf build left for its 100 files and for build/ itself.</text>
+<text x="6.0" y="347.0" font-size="10.5" fill="#5d6b60" text-anchor="start">rm -r build left for its 100 files and for build/ itself.</text>
 </svg>

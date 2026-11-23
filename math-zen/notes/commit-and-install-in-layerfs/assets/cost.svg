@@ -1,55 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" width="360" height="424" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
-<title>Bars. Bytes one Commit of the story writes: LayerFS at most 124 kB, a Docker commit of the overlayfs upper directory at least 29.3 MB, all of lib/ included. Below, inode-table pages the Commit writes and the merge reads, for repositories of a thousand to ten million inodes: they grow with the height of the tree, not with its size.</title>
-<text x="6.0" y="18.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Bytes one Commit writes (the story)</text>
-<text x="90.0" y="46.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">LayerFS</text>
-<rect x="96.0" y="32.0" width="102.2" height="20.0" rx="2" fill="#318454" stroke="#318454" stroke-width="1" opacity="0.85"/>
-<text x="202.2" y="46.0" text-anchor="start" fill="#26392f" font-size="11">≤ 124 kB</text>
-<text x="90.0" y="76.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">Docker commit</text>
-<rect x="96.0" y="62.0" width="218.0" height="20.0" rx="2" fill="#c34f4b" stroke="#c34f4b" stroke-width="1" opacity="0.85"/>
-<text x="310.0" y="76.0" text-anchor="end" fill="#ffffff" font-size="11" font-weight="600">≥ 29.3 MB</text>
-<line x1="96.0" y1="94.0" x2="96.0" y2="98.0" stroke="#5d6b60" stroke-width="1"/>
-<text x="96.0" y="110.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">1 kB</text>
-<line x1="193.6" y1="94.0" x2="193.6" y2="98.0" stroke="#5d6b60" stroke-width="1"/>
-<text x="193.6" y="110.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">100 kB</text>
-<line x1="291.2" y1="94.0" x2="291.2" y2="98.0" stroke="#5d6b60" stroke-width="1"/>
-<text x="291.2" y="110.0" text-anchor="middle" fill="#5d6b60" font-size="10.5">10 MB</text>
-<line x1="96.0" y1="94.0" x2="340.0" y2="94.0" stroke="#5d6b60" stroke-width="1"/>
-<text x="6.0" y="128.0" text-anchor="start" fill="#5d6b60" font-size="11">log scale. Docker's layer holds all of lib/, big.txt whole.</text>
-<text x="6.0" y="158.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Inode-table pages, same story, growing repository</text>
-<rect x="96.0" y="168.0" width="10.0" height="10.0" rx="1" fill="#cf7b26" stroke="#cf7b26" stroke-width="1"/>
-<text x="110.0" y="177.0" text-anchor="start" fill="#26392f" font-size="10.5">written by construction</text>
-<rect x="236.0" y="168.0" width="10.0" height="10.0" rx="1" fill="#3275b4" stroke="#3275b4" stroke-width="1"/>
-<text x="250.0" y="177.0" text-anchor="start" fill="#26392f" font-size="10.5">read by the merge</text>
-<text x="90.0" y="201.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10³</text>
-<rect x="96.0" y="188.0" width="26.2" height="10.0" rx="1" fill="#cf7b26" stroke="#cf7b26" stroke-width="1"/>
-<text x="126.2" y="197.0" text-anchor="start" fill="#26392f" font-size="10">5 written</text>
-<rect x="96.0" y="200.0" width="78.5" height="10.0" rx="1" fill="#3275b4" stroke="#3275b4" stroke-width="1"/>
-<text x="178.5" y="209.0" text-anchor="start" fill="#26392f" font-size="10">15 read</text>
-<text x="6.0" y="211.0" text-anchor="start" fill="#5d6b60" font-size="10">height 2</text>
-<text x="90.0" y="241.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁴</text>
-<rect x="96.0" y="228.0" width="26.2" height="10.0" rx="1" fill="#cf7b26" stroke="#cf7b26" stroke-width="1"/>
-<text x="126.2" y="237.0" text-anchor="start" fill="#26392f" font-size="10">5 written</text>
-<rect x="96.0" y="240.0" width="78.5" height="10.0" rx="1" fill="#3275b4" stroke="#3275b4" stroke-width="1"/>
-<text x="178.5" y="249.0" text-anchor="start" fill="#26392f" font-size="10">15 read</text>
-<text x="6.0" y="251.0" text-anchor="start" fill="#5d6b60" font-size="10">height 2</text>
-<text x="90.0" y="281.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁵</text>
-<rect x="96.0" y="268.0" width="47.1" height="10.0" rx="1" fill="#cf7b26" stroke="#cf7b26" stroke-width="1"/>
-<text x="147.1" y="277.0" text-anchor="start" fill="#26392f" font-size="10">9 written</text>
-<rect x="96.0" y="280.0" width="141.2" height="10.0" rx="1" fill="#3275b4" stroke="#3275b4" stroke-width="1"/>
-<text x="241.2" y="289.0" text-anchor="start" fill="#26392f" font-size="10">27 read</text>
-<text x="6.0" y="291.0" text-anchor="start" fill="#5d6b60" font-size="10">height 3</text>
-<text x="90.0" y="321.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁶</text>
-<rect x="96.0" y="308.0" width="47.1" height="10.0" rx="1" fill="#cf7b26" stroke="#cf7b26" stroke-width="1"/>
-<text x="147.1" y="317.0" text-anchor="start" fill="#26392f" font-size="10">9 written</text>
-<rect x="96.0" y="320.0" width="141.2" height="10.0" rx="1" fill="#3275b4" stroke="#3275b4" stroke-width="1"/>
-<text x="241.2" y="329.0" text-anchor="start" fill="#26392f" font-size="10">27 read</text>
-<text x="6.0" y="331.0" text-anchor="start" fill="#5d6b60" font-size="10">height 3</text>
-<text x="90.0" y="361.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁷</text>
-<rect x="96.0" y="348.0" width="68.0" height="10.0" rx="1" fill="#cf7b26" stroke="#cf7b26" stroke-width="1"/>
-<text x="168.0" y="357.0" text-anchor="start" fill="#26392f" font-size="10">13 written</text>
-<rect x="96.0" y="360.0" width="204.0" height="10.0" rx="1" fill="#3275b4" stroke="#3275b4" stroke-width="1"/>
-<text x="304.0" y="369.0" text-anchor="start" fill="#26392f" font-size="10">39 read</text>
-<text x="6.0" y="371.0" text-anchor="start" fill="#5d6b60" font-size="10">height 4</text>
-<text x="6.0" y="396.0" text-anchor="start" fill="#5d6b60" font-size="11">Pages in the table grow from 11 to 100,796</text>
-<text x="6.0" y="410.0" text-anchor="start" fill="#5d6b60" font-size="11">(10,000×); the Commit's pages grow with the height.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 500" width="340" height="500" font-family="'DM Sans', system-ui, sans-serif" font-size="11" fill="#5d6b60">
+<title>Bars to scale. Bytes each commit of the story writes: LayerFS at most 54,761, 21,860, 24,692 for B’s merge, 29,883, 36,909 and 54,761 per later call (modelled); Docker archives 25,165,824, 29,257,728, nothing but a whiteout, 4,096 and 25,165,824 per call, and takes in B’s commit only by extracting a merged tree of 311,881,728 B. Below, inode-table pages one commit writes as the repository grows from a thousand to ten million files: they follow the height of the tree, not its size.</title>
+<text x="6.0" y="18.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="700">Bytes each commit writes, to scale</text>
+<rect x="96.0" y="28.0" width="10.0" height="10.0" rx="1" fill="#26392f" stroke="#26392f" stroke-width="1"/>
+<text x="110.0" y="37.0" text-anchor="start" fill="#26392f" font-size="11">LayerFS (modelled)</text>
+<rect x="220.0" y="28.0" width="10.0" height="10.0" rx="1" fill="#c34f4b" stroke="#c34f4b" stroke-width="1"/>
+<text x="234.0" y="37.0" text-anchor="start" fill="#26392f" font-size="11">Docker</text>
+<text x="90.0" y="64.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">call 1</text>
+<rect x="96.0" y="50.0" width="2.5" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="336.0" y="58.0" text-anchor="end" fill="#26392f" font-size="11">54,761</text>
+<rect x="96.0" y="61.0" width="129.2" height="9.0" rx="1" fill="#c34f4b" stroke="none" stroke-width="0"/>
+<text x="336.0" y="69.0" text-anchor="end" fill="#c34f4b" font-size="11">25,165,824</text>
+<text x="90.0" y="92.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">call 2</text>
+<rect x="96.0" y="78.0" width="2.5" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="336.0" y="86.0" text-anchor="end" fill="#26392f" font-size="11">21,860</text>
+<rect x="96.0" y="89.0" width="150.2" height="9.0" rx="1" fill="#c34f4b" stroke="none" stroke-width="0"/>
+<text x="336.0" y="97.0" text-anchor="end" fill="#c34f4b" font-size="11">29,257,728</text>
+<text x="90.0" y="120.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">B’s merge</text>
+<rect x="96.0" y="106.0" width="2.5" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="336.0" y="114.0" text-anchor="end" fill="#26392f" font-size="11">24,692</text>
+<rect x="96.0" y="117.0" width="154.0" height="9.0" rx="1" fill="#c34f4b" stroke="none" stroke-width="0"/>
+<text x="247.0" y="125.0" text-anchor="end" fill="#ffffff" font-size="11" font-weight="700">▸</text>
+<text x="336.0" y="125.0" text-anchor="end" fill="#c34f4b" font-size="11">311,881,728</text>
+<text x="90.0" y="148.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">call 3</text>
+<rect x="96.0" y="134.0" width="2.5" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="336.0" y="142.0" text-anchor="end" fill="#26392f" font-size="11">29,883</text>
+<rect x="96.0" y="145.0" width="1.5" height="9.0" rx="1" fill="#c34f4b" stroke="none" stroke-width="0"/>
+<text x="336.0" y="153.0" text-anchor="end" fill="#c34f4b" font-size="11">0 (a whiteout)</text>
+<text x="90.0" y="176.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">call 4</text>
+<rect x="96.0" y="162.0" width="2.5" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="336.0" y="170.0" text-anchor="end" fill="#26392f" font-size="11">36,909</text>
+<rect x="96.0" y="173.0" width="1.5" height="9.0" rx="1" fill="#c34f4b" stroke="none" stroke-width="0"/>
+<text x="336.0" y="181.0" text-anchor="end" fill="#c34f4b" font-size="11">4,096</text>
+<text x="90.0" y="204.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">5 … 130, each</text>
+<rect x="96.0" y="190.0" width="2.5" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="336.0" y="198.0" text-anchor="end" fill="#26392f" font-size="11">54,761</text>
+<rect x="96.0" y="201.0" width="129.2" height="9.0" rx="1" fill="#c34f4b" stroke="none" stroke-width="0"/>
+<text x="336.0" y="209.0" text-anchor="end" fill="#c34f4b" font-size="11">25,165,824</text>
+<line x1="96.0" y1="218.0" x2="250.0" y2="218.0" stroke="#5d6b60" stroke-width="1"/>
+<line x1="96.0" y1="218.0" x2="96.0" y2="222.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="96.0" y="233.0" text-anchor="middle" fill="#5d6b60" font-size="11">0</text>
+<line x1="225.2" y1="218.0" x2="225.2" y2="222.0" stroke="#5d6b60" stroke-width="1"/>
+<text x="225.2" y="233.0" text-anchor="middle" fill="#5d6b60" font-size="11">24 MiB</text>
+<text x="6.0" y="250.0" text-anchor="start" fill="#5d6b60" font-size="11">B’s commit: overlayfs extracts a merged tree (▸ off scale).</text>
+<text x="6.0" y="264.0" text-anchor="start" fill="#5d6b60" font-size="11">Every Docker layer is also one more plate under the next call.</text>
+<text x="6.0" y="294.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="700">Inode-table pages one commit writes</text>
+<rect x="96.0" y="304.0" width="10.0" height="10.0" rx="1" fill="#26392f" stroke="#26392f" stroke-width="1"/>
+<text x="110.0" y="313.0" text-anchor="start" fill="#26392f" font-size="11">one line (call 1)</text>
+<rect x="220.0" y="304.0" width="10.0" height="10.0" rx="1" fill="#5d6b60" stroke="#5d6b60" stroke-width="1"/>
+<text x="234.0" y="313.0" text-anchor="start" fill="#26392f" font-size="11">101 removed (call 3)</text>
+<text x="90.0" y="337.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10³</text>
+<rect x="96.0" y="324.0" width="41.3" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="141.3" y="332.0" text-anchor="start" fill="#26392f" font-size="11">2</text>
+<rect x="96.0" y="335.0" width="41.3" height="9.0" rx="1" fill="#5d6b60" stroke="none" stroke-width="0"/>
+<text x="141.3" y="343.0" text-anchor="start" fill="#26392f" font-size="11">2</text>
+<text x="336.0" y="338.0" text-anchor="end" fill="#5d6b60" font-size="11">height 2</text>
+<text x="90.0" y="365.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁴</text>
+<rect x="96.0" y="352.0" width="41.3" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="141.3" y="360.0" text-anchor="start" fill="#26392f" font-size="11">2</text>
+<rect x="96.0" y="363.0" width="41.3" height="9.0" rx="1" fill="#5d6b60" stroke="none" stroke-width="0"/>
+<text x="141.3" y="371.0" text-anchor="start" fill="#26392f" font-size="11">2</text>
+<text x="336.0" y="366.0" text-anchor="end" fill="#5d6b60" font-size="11">height 2</text>
+<text x="90.0" y="393.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁵</text>
+<rect x="96.0" y="380.0" width="62.0" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="162.0" y="388.0" text-anchor="start" fill="#26392f" font-size="11">3</text>
+<rect x="96.0" y="391.0" width="82.7" height="9.0" rx="1" fill="#5d6b60" stroke="none" stroke-width="0"/>
+<text x="182.7" y="399.0" text-anchor="start" fill="#26392f" font-size="11">4</text>
+<text x="336.0" y="394.0" text-anchor="end" fill="#5d6b60" font-size="11">height 3</text>
+<text x="90.0" y="421.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁶</text>
+<rect x="96.0" y="408.0" width="62.0" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="162.0" y="416.0" text-anchor="start" fill="#26392f" font-size="11">3</text>
+<rect x="96.0" y="419.0" width="82.7" height="9.0" rx="1" fill="#5d6b60" stroke="none" stroke-width="0"/>
+<text x="182.7" y="427.0" text-anchor="start" fill="#26392f" font-size="11">4</text>
+<text x="336.0" y="422.0" text-anchor="end" fill="#5d6b60" font-size="11">height 3</text>
+<text x="90.0" y="449.0" text-anchor="end" fill="#26392f" font-size="11" font-weight="600">N = 10⁷</text>
+<rect x="96.0" y="436.0" width="82.7" height="9.0" rx="1" fill="#26392f" stroke="none" stroke-width="0"/>
+<text x="182.7" y="444.0" text-anchor="start" fill="#26392f" font-size="11">4</text>
+<rect x="96.0" y="447.0" width="124.0" height="9.0" rx="1" fill="#5d6b60" stroke="none" stroke-width="0"/>
+<text x="224.0" y="455.0" text-anchor="start" fill="#26392f" font-size="11">6</text>
+<text x="336.0" y="450.0" text-anchor="end" fill="#5d6b60" font-size="11">height 4</text>
+<text x="6.0" y="474.0" text-anchor="start" fill="#5d6b60" font-size="11">The table grows from 11 to 100,796 pages (×9,163);</text>
+<text x="6.0" y="488.0" text-anchor="start" fill="#5d6b60" font-size="11">a commit’s pages grow with its height.</text>
 </svg>

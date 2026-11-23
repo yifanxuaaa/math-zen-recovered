@@ -3,15 +3,24 @@
 #   python3 tools/figures/commit-and-install-in-layerfs.py \
 #       ../find-peace-in-math/notes/commit-and-install-in-layerfs/assets [--model]
 #
-# commit.svg   the plain version of commit.js: its last step in the "head moved" story.
-#              The merged root is installed under the live page and the Installer has
-#              told the kernel to forget the two inodes the merge changed.
+# commit.svg   the plain version of commit.js: call 1's commit, its bytes stored. The
+#              inode table with 3 new pages on the path to big.txt's serial, every other
+#              page shared by the new root (green), and a strip with Docker's archive of
+#              the same call and the plates under the next call.
+# publish.svg  the plain version of publish.js, its last step: call 2 won the race for the
+#              head (c1 -> c2), agent B merged by serial (two change lists, no serial on
+#              both) and published B over c2; overlayfs would extract a merged tree.
+# install.svg  the plain version of install.js, story "merged root", its last step: the
+#              merged root is B's Base under the live page, the floor above the sealed
+#              page, and the kernel told to forget /, src and lib.
 # fields.svg   the structures a Commit touches: the Branch row and its compare-and-set,
 #              the set of serials a merge changed, and the install fields of the Notebook.
-# cost.svg     two bar groups: bytes one Commit of the story writes, LayerFS against a
-#              Docker commit of an overlayfs upper directory; and inode-table pages the
-#              Commit reads and writes as the repository grows from 10^3 to 10^7 inodes.
-# With --model it prints every number the page quotes and the step data of commit.js.
+# cost.svg     bytes each commit of the story writes, LayerFS against Docker, to scale;
+#              and inode-table pages one commit writes as the repository grows from 10^3
+#              to 10^7 files.
+# With --model it prints every number the page and its pictures quote. Chapter 1's
+# layerfs-overlay-layerfs.py imports this file's model (Table, update, story and the
+# byte constants); keep those names.
 #
 # The model copies, at the level of page counts and serial sets, these pieces of
 # LayerFS 2.0 (branch layerfs_v2_0_0 at 8676948f10):
@@ -25,23 +34,33 @@
 #   core/crates/layerfs-content/src/merge/serial.rs
 #       merge by serial: walk one side's changed serials from the base, read each on the
 #       other side; unchanged there -> take it; equal -> nothing; else decide.
+#   engine/crates/layerfs-store-service/src/store/commit.rs, commit_merge.rs
+#       head read, merge before the lane, then in the lane a second read and, if the head
+#       moved again, merge_in_lane over only what landed (at most LANE_MERGE_PATHS 1,024).
 #   engine/crates/layerfs-store-service/src/store/live.rs
-#       changed_serials(candidate, merged) and the scan of live rows against that set.
+#       hold_live: a live inode row of a changed serial, or a live name under a changed
+#       directory, refuses LiveConflict (at most 16 paths named).
 #   engine/crates/layerfs-store-service/src/store/commit_merge.rs
 #       stale_after_install: one inode notice per changed or vanished serial the
 #       Workspace showed, one entry notice per rebound name of a directory in both.
 # What it does not copy: the exact split points of the sorted engine (it re-partitions a
-# run of touched pages evenly), directory pages (counted as one page per changed
-# directory, true for directories under about 300 names), and file pages, which the
-# "Files as Ropes and Trees" page models (5 pages, one 40-byte piece and a file root for
-# the 24 MiB story file, big.txt).
+# run of touched pages evenly), directory pages (counted as one page of at most 8 KiB per
+# changed directory, true for directories under about 300 names), and file pages, which
+# the "Files as Ropes and Trees" page models (5 pages, one 40-byte piece and a file root
+# for the 24 MiB story file, big.txt).
 #
-# The story's repository has 70,000 files, the size of LayerFS's largest test fixture
+# The story is chapter 1's, one commit per Bash call: call 1 edits one 40-byte line of
+# src/big.txt (24 MiB); call 2 runs mv src lib; agent B, its long call mounted over c1,
+# commits README.md and one line of src/util.rs at the same moment as call 2, loses the
+# race for the head and merges by serial; call 3 runs rm -r build (100 files); call 4
+# creates notes.md (4 KiB); calls 5 on each edit one more line of lib/big.txt. The
+# repository has 70,000 files, the size of LayerFS's largest test fixture
 # (engine/crates/layerfs-store-service/tests/support/installed_store.rs); the model
 # counts it as N = 70,000 inodes. Serials are given breadth first as Init gives them
 # (engine/crates/layerfs-project/src/import/scan.rs), every inode page full at the start.
-# Where the story's inodes sit is chosen, as a fraction of N, and said below. The bars
-# also run the same story on repositories of 10^3 to 10^7 inodes.
+# Where the story's inodes sit is chosen, as a fraction of N, and said below.
+# Docker's side (bytes archived per call, plates, the extracted merged tree) is chapter
+# 1's stack model, layerfs-overlay-stack.py, loaded here and printed with --model.
 import math, os, resource, sys, time
 
 INK = '#26392f'; MUTED = '#5d6b60'; RULE = '#d3d9c6'; PAPER = '#ffffff'
@@ -185,34 +204,71 @@ def update(table, deleted=(), inserted=(), changed=()):
     return read, written, nbytes
 
 
+
 # ---------------------------------------------------------------------------
-# The story. Serials are breadth first: the root is 1, the top-level names follow in
-# byte order (README.md, build, docs, src, tests, ...), so they share the first leaf with
-# the root. build/'s 100 files are contiguous, as breadth-first numbering gives one
+# The story. Serials are breadth first: the root is 1 and the top-level names follow, so
+# they share the first leaf with the root; their numbers are chapter 2's illustrative ones
+# (src 2, README.md 7), which the series uses on every page. build/'s 100 files are contiguous, as breadth-first numbering gives one
 # directory's children; where they and src/'s files sit is chosen as a fraction of N.
 
 def story(n):
-    s = {
-        'root': 1, 'README.md': 2, 'build/': 3, 'src/': 5,
+    return {
+        'root': 1, 'src/': 2, 'build/': 3, 'README.md': 7,
         'build/* (100 files)': range(int(0.01 * n), int(0.01 * n) + 100),
         'src/util.rs': int(0.45 * n),
         'src/big.txt': int(0.60 * n),
         'notes.md (new)': n + 1,
-        'lib/todo.txt (new, after the capture)': n + 2,
     }
-    return s
 
 
-def changes(n):
+STORY_N = 70_000
+
+# Bytes of a commit, besides the inode pages.
+MIB = 2 ** 20
+BIG = 24 * MIB            # src/big.txt, later lib/big.txt: the edit_localized test's 24 MiB file
+SMALL = 4096              # notes.md and the story's other files, 4 KiB as in chapter 1
+FILE_PAGES_WRITTEN = 5    # Files as Ropes and Trees, model at 24 MiB
+PIECE = 40
+FILE_STATE = 93           # FileState bytes (docs/architecture/core/files/edits.md)
+FS_ROOT = 116             # FilesystemRoot value bytes (filesystem-trees/README.md)
+ROPE = FILE_PAGES_WRITTEN * PAGE_BYTES + PIECE + FILE_STATE   # an edited 24 MiB file
+
+
+def calls(n):
+    """what each call of the story changes, as serials and other objects"""
     s = story(n)
-    ours_deleted = [s['build/']] + list(s['build/* (100 files)'])
-    ours_changed = [s['root'], s['src/big.txt']]   # the root's listing (src -> lib, build gone, notes.md), the big file
-    ours_inserted = [s['notes.md (new)']]
-    theirs_changed = [s['README.md'], s['src/util.rs']]
-    return s, ours_deleted, ours_changed, ours_inserted, theirs_changed
+    build = [s['build/']] + list(s['build/* (100 files)'])
+    return {
+        1: dict(what='edit one line of src/big.txt', changed=[s['src/big.txt']], files=ROPE),
+        2: dict(what='mv src lib', changed=[s['root']], dirs=1),
+        3: dict(what='rm -r build', deleted=build, changed=[s['root']], dirs=1),
+        4: dict(what='create notes.md', inserted=[n + 1], changed=[s['root']], dirs=1, files=SMALL),
+        'ff': dict(what='edit one line of lib/big.txt', changed=[s['src/big.txt']], files=ROPE),
+    }
 
 
-# A tiny merge by serial over values, to show the decisions the story makes. A value is
+def commit_cost(table, c):
+    """pages and bytes one call's commit stores: inode pages exact (the model), each
+    directory and file page at most 8 KiB: an upper bound before compression and deltas"""
+    r, w, b = update(table, deleted=c.get('deleted', ()), inserted=c.get('inserted', ()), changed=c.get('changed', ()))
+    dirs, files = c.get('dirs', 0), c.get('files', 0)
+    objects = w + dirs + (FILE_PAGES_WRITTEN + 2 if files == ROPE else 1 if files else 0) + 1
+    serials = len(c.get('deleted', ())) + len(c.get('inserted', ())) + len(c.get('changed', ()))
+    return dict(read=r, pages=w, inode_bytes=b, bytes=b + dirs * PAGE_BYTES + files + FS_ROOT,
+                objects=objects, serials=serials)
+
+
+def merge_pages(table, n):
+    """B's merge: pages of the merged root that hold changes of both sides. What landed
+    (c1 -> c2) is the root's row; B changed README.md and util.rs. Every other page the
+    merged root has is byte-identical to one of c2's or of B's own candidate, so a Save,
+    which names objects by content, stores it once."""
+    s = story(n)
+    new = len(table.path_pages([s['root']]) & table.path_pages([s['README.md'], s['src/util.rs']]))
+    return dict(pages=new, bytes=new * PAGE_BYTES + FS_ROOT)
+
+
+# A tiny merge by serial over values, to show the decisions B's merge makes. A value is
 # (kind, content); None is absent. Base, ours and theirs are dicts serial -> value.
 def merge_by_serial(base, ours, theirs):
     changed_from = sorted(s for s in set(base) | set(ours) if base.get(s) != ours.get(s))
@@ -230,21 +286,36 @@ def merge_by_serial(base, ours, theirs):
     return result, changed_from, decisions
 
 
-def story_merge():
-    base = {1: ('dir', 'root: README.md build docs src tests'), 2: ('file', 'readme v0'),
-            3: ('dir', 'build'), 5: ('dir', 'src'), 7: ('file', 'util v0'), 8: ('file', 'big v0')}
-    for k in range(200, 300): base[k] = ('file', f'build file {k}')
-    ours = dict(base)
-    ours[1] = ('dir', 'root: README.md docs lib notes.md tests')    # src -> lib (same serial 5), build gone
-    ours[8] = ('file', 'big v1 (one line)')
-    ours[1000] = ('file', 'notes.md')
-    for k in [3] + list(range(200, 300)): del ours[k]
-    theirs = dict(base)
-    theirs[2] = ('file', 'readme v1')
-    theirs[7] = ('file', 'util v1')
-    merged, walked, decisions = merge_by_serial(base, ours, theirs)
-    changed = sorted(s for s in set(ours) | set(merged) if ours.get(s) != merged.get(s))
-    return walked, decisions, changed
+def story_merge(n=STORY_N):
+    """base c1, theirs c2 (call 2: the root's listing says lib, serial 2 kept), ours B
+    (README.md and util.rs). Returns the serials each side changed, the decisions, the
+    serials whose value differs between B's candidate and the merged root, and the
+    directory util.rs ends up in."""
+    s = story(n)
+    util = s['src/util.rs']
+    c1 = {1: ('dir', {'README.md': 7, 'build': 3, 'docs': 4, 'src': 2, 'tests': 6}), 7: ('file', 'readme v0'),
+          2: ('dir', {'util.rs': util, 'big.txt': s['src/big.txt']}), util: ('file', 'util v0')}
+    c2 = dict(c1)
+    c2[1] = ('dir', {'README.md': 7, 'build': 3, 'docs': 4, 'lib': 2, 'tests': 6})
+    b = dict(c1)
+    b[7] = ('file', 'readme vB')
+    b[util] = ('file', 'util vB')
+    landed = sorted(k for k in c2 if c2[k] != c1.get(k))
+    merged, walked, decisions = merge_by_serial(c1, b, c2)
+    changed = sorted(k for k in set(b) | set(merged) if b.get(k) != merged.get(k))
+    parent = next(name for name, ser in merged[1][1].items() if ser == 2)
+    return dict(landed=landed, walked=walked, decisions=decisions, changed=changed,
+                both=sorted(set(landed) & set(walked)), util_at=f'{parent}/util.rs')
+
+
+def notices(n=STORY_N):
+    """stale_after_install(shown = B's candidate, installed = the merged root): an inode
+    notice per changed serial the Workspace showed and, for a directory in both, an entry
+    notice per name whose binding differs"""
+    m = story_merge(n)
+    before = {'README.md', 'build', 'docs', 'src', 'tests'}
+    after = {'README.md', 'build', 'docs', 'lib', 'tests'}
+    return dict(inode=len(m['changed']), entry=len(before ^ after), names=sorted(before ^ after))
 
 
 def live_overlap(changed, live_inode_rows, live_entry_parents, cap=16):
@@ -256,67 +327,30 @@ def live_overlap(changed, live_inode_rows, live_entry_parents, cap=16):
     return found[:cap]
 
 
-STORY_N = 70_000
+def docker_story():
+    """Docker's side, from chapter 1's stack model: per call the bytes archived from the
+    upper directory and the plates under the next call; B's extracted merged tree"""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location('stack', os.path.join(here, 'layerfs-overlay-stack.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    ev = {e['call']: e for e in mod.play()}
+    return ev
 
 
-def model(out=print):
+def model():
     t0 = time.process_time()
     rows = []
     for n in [10 ** 3, 10 ** 4, STORY_N, 10 ** 5, 10 ** 6, 10 ** 7]:
         t = Table(n)
-        s, od, oc, oi, tc = changes(n)
-        c_o = len(od) + len(oc) + len(oi)
-        r, w, b = update(t, deleted=od, inserted=oi, changed=oc)     # construction
-        mr, mw, mb = update(t, deleted=od, inserted=oi, changed=oc + tc)  # merged root, built on theirs
-        theirs_read = len(t.path_pages(od + oc + [n]))               # values read on theirs, per serial
-        diff_read = len(t.path_pages(od + oc + [n])) + w             # inode_changes(base, ours)
-        changed_read = 2 * len(t.path_pages(tc))                      # changed_serials(candidate, merged)
-        # Pages of the merged root that hold changes from both sides: every other page it
-        # emits is byte-identical to one of our candidate or of the head, so the Save,
-        # which names objects by content, stores it once.
-        merge_new = len(t.path_pages(od + oc + [n]) & t.path_pages(tc))
-        rows.append(dict(n=n, h=t.height, pages=t.pages(), bytes=t.bytes(), c_o=c_o, read=r, written=w,
-                         wbytes=b, merge_read=diff_read + theirs_read, merge_written=mw, merge_bytes=mb, merge_new=merge_new,
-                         changed_read=changed_read, invalidate_read=changed_read,
-                         objects=w + 1 + FILE_PAGES_WRITTEN + 4, merge_objects=merge_new + 1))
+        per = {k: commit_cost(t, c) for k, c in calls(n).items()}
+        rows.append(dict(n=n, h=t.height, pages=t.pages(), bytes=t.bytes(), per=per, merge=merge_pages(t, n),
+                         theirs_read=len(t.path_pages([story(n)['README.md'], story(n)['src/util.rs']]))))
     cpu = time.process_time() - t0
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     rss_mib = rss / 2**20 if sys.platform == 'darwin' else rss / 1024
-    walked, decisions, changed = story_merge()
-    return rows, cpu, rss_mib, walked, decisions, changed
-
-
-# ---------------------------------------------------------------------------
-# Bytes of the story's Commit.
-MIB = 2 ** 20
-BIG = 24 * MIB            # lib/big.txt, the edit_localized test's 24 MiB file
-NEW_FILE = 4096           # notes.md, 4 KiB as in the first chapter's model
-FILE_PAGES_WRITTEN = 5    # Files as Ropes and Trees, model at 24 MiB
-PIECE = 40
-FILE_STATE = 93           # FileState bytes (docs/architecture/core/files/edits.md)
-FS_ROOT = 116             # FilesystemRoot value bytes (filesystem-trees/README.md)
-
-
-def layerfs_bytes(row):
-    """an upper bound on bytes the story's Commit stores, before compression or deltas:
-    inode pages exact (model), each directory and file page at most 8 KiB"""
-    dirs = 1 * PAGE_BYTES                       # the root's listing; lib/'s is unchanged
-    files = FILE_PAGES_WRITTEN * PAGE_BYTES + PIECE + FILE_STATE + NEW_FILE
-    merge = row['merge_new'] * PAGE_BYTES + FS_ROOT  # the merged root's own new pages
-    return row['wbytes'] + dirs + files + FS_ROOT + merge
-
-
-SMALL = 4096              # the story's small files, 4 KiB as in the first chapter's model
-SRC_FILES = 1000          # src/, renamed lib/, with big.txt among them
-
-
-def docker_bytes():
-    """a floor on the layer a Docker commit writes for the same story: file bytes before
-    tar headers. An image layer is a tar of paths. With redirect_dir off, mv copies all of
-    src/ into the upper directory as lib/; with it on, moby compares against the parent
-    layer instead (daemon/graphdriver/overlay2/check.go), where lib/ is a new path. Either
-    way every file of lib/ (big.txt whole and 999 small files) and notes.md go in."""
-    return BIG + (SRC_FILES - 1) * SMALL + NEW_FILE
+    return rows, cpu, rss_mib
 
 
 # ---------------------------------------------------------------------------
@@ -325,106 +359,268 @@ def docker_bytes():
 def esc(t): return str(t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
+def mix(c, p):
+    """c at p % over white, as color-mix(in oklab, c p%, white) roughly does"""
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    f = lambda v: round(v * p / 100 + 255 * (1 - p / 100))
+    return f'#{f(r):02x}{f(g):02x}{f(b):02x}'
+
+
 class Svg:
     def __init__(self, w, h, title):
         self.w, self.h = w, h
         self.o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
-                  f'font-family="\'DM Sans\', system-ui, sans-serif" font-size="12" fill="{MUTED}">',
+                  f'font-family="\'DM Sans\', system-ui, sans-serif" font-size="11" fill="{MUTED}">',
                   f'<title>{esc(title)}</title>']
 
     def rect(self, x, y, w, h, fill=PAPER, stroke=INK, sw=1.1, dash=None, rx=3, opacity=None):
         d = f' stroke-dasharray="{dash}"' if dash else ''
         op = f' opacity="{opacity}"' if opacity is not None else ''
-        self.o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}{op}/>')
+        self.o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(0, w):.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}{op}/>')
 
-    def text(self, x, y, t, anchor='start', fill=MUTED, size=12, weight=None, italic=False):
+    def text(self, x, y, t, anchor='start', fill=MUTED, size=11, weight=None, italic=False, mono=False):
         extra = (f' font-weight="{weight}"' if weight else '') + (' font-style="italic"' if italic else '')
+        extra += ' font-family="ui-monospace, monospace"' if mono else ''
         self.o.append(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" fill="{fill}" font-size="{size}"{extra}>{esc(t)}</text>')
 
     def line(self, x1, y1, x2, y2, stroke=MUTED, sw=1, dash=None):
         d = f' stroke-dasharray="{dash}"' if dash else ''
         self.o.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
 
-    def arrow(self, x1, y, x2, stroke=TONE_INK, sw=1.6, dash=None):
-        self.line(x1, y, x2, y, stroke, sw, dash)
-        d = 1 if x2 > x1 else -1
-        self.o.append(f'<path d="M {x2 - 6 * d:.1f} {y - 4:.1f} L {x2:.1f} {y:.1f} L {x2 - 6 * d:.1f} {y + 4:.1f}" fill="none" stroke="{stroke}" stroke-width="{sw}"/>')
+    def path(self, d, stroke=INK, sw=1.4, fill='none'):
+        self.o.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
 
     def save(self, path):
         self.o.append('</svg>')
         with open(path, 'w') as f: f.write('\n'.join(self.o) + '\n')
 
 
-def wrap(text, width):
-    lines = ['']
-    for word in text.split(' '):
-        if lines[-1] and len(lines[-1] + ' ' + word) > width: lines.append(word)
-        else: lines[-1] = (lines[-1] + ' ' + word).strip()
-    return lines
+def fmt(n): return f'{round(n):,}'
 
 
 # ---------------------------------------------------------------------------
-# commit.svg: the last step of commit.js, story "head moved". Geometry shared with it.
-CW, CH = 360, 412
-ACTORS = ['Notebook', 'Sealer', 'Publisher', 'Store', 'Installer', 'Kernel']
-PX0, PGAP, PY, PH = 4, 3, 6, 24
-PW = (CW - 2 * PX0 - PGAP * (len(ACTORS) - 1)) / len(ACTORS)
-TOP = 114
-def pill_x(j): return PX0 + j * (PW + PGAP) + PW / 2
+# commit.svg: commit.js at "Call 1 · bytes stored". Geometry shared with it.
+BX = [32, 87, 142, 197, 252, 307]
+ROOT_Y, BR_Y, LF_Y, OLD_X, NEW_X = 84, 132, 182, 116, 226
 
 
-def commit_svg(path):
-    g = Svg(CW, CH, 'The last step of a Commit whose Branch head had moved: the merged root Rm is the new Base under the live page, '
-                     'the sealed page is retired, the head moved from C1 to C2 by compare-and-set, and the Installer tells the kernel to forget '
-                     'the two inodes the merge changed, README.md and lib/util.rs.')
-    for j, name in enumerate(ACTORS):
-        on, asked = name == 'Installer', name == 'Kernel'
-        g.rect(pill_x(j) - PW / 2, PY, PW, PH, TONE_SOFT if on else PAPER, TONE_INK if on else INK if asked else RULE,
-               1.6 if on else 1.8 if asked else 1, dash='4 3' if asked else None, rx=12)
-        g.text(pill_x(j), PY + 16, name, 'middle', TONE_INK if on else INK, 11, 600)
-    g.arrow(pill_x(4) + 6, 38, pill_x(5) - 8)
-    who = 'Installer → Kernel:'
-    for k, line in enumerate(wrap(f'{who} forget inode README.md, forget inode lib/util.rs', 52)):
-        if k == 0:
-            g.o.append(f'<text x="6" y="62" fill="{INK}" font-size="12"><tspan font-weight="700" fill="{TONE_INK}">{esc(who)}</tspan>{esc(line[len(who):])}</text>')
+def leaf_x(k, i): return BX[k] + (12 if i else -12)
+
+
+def commit_svg(path, c1, docker1):
+    W, H = 340, 410
+    g = Svg(W, H, f'Call 1’s commit. The inode table of the Base, 1 root, 6 branches and 700 leaves (12 drawn): the new root of commit 1 '
+                  f'has new pages only on the path to big.txt’s serial, 3 of 707, and points at every other page of the old tree, shared, '
+                  f'not copied. It stores {fmt(c1)} B at most; Docker archives the call’s upper directory, {fmt(docker1)} B, and stacks one more plate.')
+    g.text(10, 18, 'Call 1 · bytes stored', fill=INK, size=13, weight=700)
+    g.text(W - 6, 18, 'head c0', 'end', TONE_INK, weight=700)
+    g.rect(10, 28, W - 16, 24, mix(BLUE, 10), BLUE, 1.4, rx=4)
+    g.text(16, 44, 'sealed', fill=BLUE, weight=700)
+    x = 62
+    for r in ['big.txt inode row', 'cell row 1,269 B']:
+        w = max(54, len(r) * 5.6 + 10)
+        g.rect(x, 32, w, 16, mix(BLUE, 22), BLUE, 1)
+        g.text(x + w / 2, 44, r, 'middle', INK)
+        x += w + 4
+    g.text(10, ROOT_Y + 4, 'root', italic=True)
+    shared_f, shared_s = mix(GREEN, 26), GREEN
+    for k in range(6):
+        g.line(OLD_X, ROOT_Y + 10, BX[k], BR_Y - 8, RULE, 1.1)
+        for i in (0, 1):
+            g.line(BX[k], BR_Y + 8, leaf_x(k, i), LF_Y - 7, RULE, 1.1)
+    for k in range(6):
+        if k == 3: g.line(NEW_X, ROOT_Y + 10, BX[k] + 5, BR_Y - 13, INK, 1.6)
+        else: g.line(NEW_X, ROOT_Y + 10, BX[k], BR_Y - 8, GREEN, 1.5)
+    g.line(BX[3] + 5, BR_Y + 3, leaf_x(3, 0) + 5, LF_Y - 12, INK, 1.6)
+    g.line(BX[3] + 5, BR_Y + 3, leaf_x(3, 1), LF_Y - 7, GREEN, 1.4)
+    for k in range(6):
+        if k == 3: g.rect(BX[k] - 22, BR_Y - 8, 44, 16, PAPER, MUTED, 1, dash='3 2')
+        else: g.rect(BX[k] - 22, BR_Y - 8, 44, 16, shared_f, shared_s, 1.2)
+        for i in (0, 1):
+            if (k, i) == (3, 0): g.rect(leaf_x(k, i) - 10, LF_Y - 7, 20, 14, PAPER, MUTED, 1, dash='3 2', rx=2)
+            else: g.rect(leaf_x(k, i) - 10, LF_Y - 7, 20, 14, shared_f, shared_s, 1.1, rx=2)
+    g.rect(leaf_x(3, 0) - 5, LF_Y - 12, 20, 14, PAPER, INK, 2)
+    g.text(leaf_x(3, 0) + 3, LF_Y + 15, 'big.txt', 'middle', INK, weight=600)
+    g.rect(BX[3] - 17, BR_Y - 13, 44, 16, PAPER, INK, 2)
+    g.text(BX[3] + 5, BR_Y - 1, 'new', 'middle', INK, weight=700)
+    g.rect(OLD_X - 30, ROOT_Y - 10, 60, 20, SURFACE, MUTED, 1.4, rx=4)
+    g.text(OLD_X, ROOT_Y + 4, 'c0', 'middle', MUTED, weight=700)
+    g.text(OLD_X, ROOT_Y - 15, 'old root', 'middle')
+    g.rect(NEW_X - 25, ROOT_Y - 15, 60, 20, PAPER, INK, 2, rx=4)
+    g.text(NEW_X + 5, ROOT_Y - 1, 'c1', 'middle', INK, weight=700)
+    g.text(NEW_X + 41, ROOT_Y - 1, 'new root', fill=INK)
+    g.text(10, LF_Y + 28, '1 root, 6 branches, 700 leaves (12 drawn)', italic=True)
+    g.text(10, 230, 'files', italic=True)
+    for fid, label, x in [('list', '/ listing', 112), ('big', 'big.txt', 172), ('util', 'util.rs', 232), ('notes', 'notes.md', 292)]:
+        if fid == 'notes': g.rect(x - 28, 220, 56, 16, 'none', RULE, 1, dash='3 2')
+        elif fid == 'big': g.rect(x - 28, 220, 56, 16, PAPER, INK, 2)
+        else: g.rect(x - 28, 220, 56, 16, shared_f, shared_s, 1.1)
+        g.text(x, 232, label, 'middle', MUTED if fid == 'notes' else INK, weight=700 if fid == 'big' else None)
+    g.text(172, 249, '5 pages', 'middle', INK, weight=600)
+    g.text(10, 249, 'green: shared', fill=GREEN, weight=600)
+    sy, BX0, BW, SCALE = 266, 84, 170, 30e6
+    X = lambda b: BX0 + BW * min(b, SCALE) / SCALE
+    g.line(10, sy, W - 6, sy, RULE)
+    g.text(10, sy + 16, 'What call 1’s commit writes', fill=INK, weight=700)
+    g.text(10, sy + 35, 'LayerFS', fill=INK, weight=600)
+    g.rect(BX0, sy + 25, BW, 13, SURFACE, RULE, 1, rx=2)
+    g.rect(BX0, sy + 25, max(2.5, X(c1) - BX0), 13, INK, 'none', 0, rx=2)
+    g.text(W - 6, sy + 35, f'{fmt(c1)} B', 'end', INK, weight=700)
+    g.text(10, sy + 54, 'Docker', fill=RED, weight=600)
+    g.rect(BX0, sy + 44, BW, 13, SURFACE, RULE, 1, rx=2)
+    g.rect(BX0, sy + 44, X(docker1) - BX0, 13, RED, 'none', 0, rx=2)
+    g.text(W - 6, sy + 54, f'{fmt(docker1)} B', 'end', RED, weight=700)
+    g.text(BX0, sy + 70, '0', 'middle')
+    g.line(X(BIG), sy + 58, X(BIG), sy + 61, MUTED)
+    g.text(X(BIG), sy + 70, '24 MiB', 'middle')
+    g.text(10, sy + 90, 'Under the next call’s mount', fill=INK, weight=700)
+    g.text(10, sy + 108, 'LayerFS', fill=INK, weight=600)
+    g.rect(BX0, sy + 98, BW, 13, SURFACE, RULE, 1, rx=2)
+    g.rect(BX0, sy + 98, 3, 13, INK, 'none', 0, rx=1)
+    g.text(W - 6, sy + 108, '1 root', 'end', INK, weight=700)
+    g.text(10, sy + 126, 'overlayfs', fill=RED, weight=600)
+    g.rect(BX0, sy + 116, BW, 13, SURFACE, RULE, 1, rx=2)
+    PX = lambda v: BX0 + BW * min(v, 140) / 140
+    g.rect(BX0, sy + 116, PX(2) - BX0, 13, mix(RED, 45), 'none', 0, rx=2)
+    g.line(PX(1), sy + 116, PX(1), sy + 129, PAPER)
+    g.line(PX(128), sy + 113, PX(128), sy + 133, INK, 1.4)
+    g.text(PX(128), sy + 143, 'Docker’s limit, 128', 'middle')
+    g.text(W - 6, sy + 126, '2 plates', 'end', RED, weight=700)
+    g.save(path)
+
+
+# ---------------------------------------------------------------------------
+# publish.svg: publish.js's last step.
+
+def publish_svg(path, m, merge, extract):
+    W, H = 340, 404
+    g = Svg(W, H, f'Two commits over c1 raced for the Branch head. Call 2 went through the lane first and moved the head from c1 to c2 '
+                  f'by compare-and-set; agent B then found c2, merged by serial (the changes that landed, serial 1, and B’s, serials 7 '
+                  f'and {m["walked"][-1]:,}, share no serial, so nothing conflicts and util.rs lands at {m["util_at"]}), and published B where head = c2. '
+                  f'The merged root has {merge["pages"]} new pages, at most {fmt(merge["bytes"])} B. overlayfs, matching by path, would extract a merged tree, {fmt(extract)} B.')
+    g.text(10, 18, 'B publishes', fill=INK, size=13, weight=700)
+    LA, LB, CW, GX, IN = 56, 92, 74, 150, 240 - 74 - 6
+    for y in (LA, LB): g.line(10, y + 13, 236, y + 13, RULE, 1, dash='2 3')
+    g.line(GX, LA - 20, GX, LB + 20, TONE_INK, 2.4, dash='5 3')
+    g.text(GX, LB + 33, 'the lane: one Commit at a time', 'middle', TONE_INK)
+    g.rect(240, 44, 94, 60, TONE_SOFT, TONE_INK, 1.6, rx=5)
+    g.text(287, 59, 'Branch head', 'middle', TONE_INK, weight=600)
+    g.text(287, 86, 'B', 'middle', GREEN, 22, 700)
+    g.text(10, LA + 4, 'call 2: published c2 ✓', fill=TONE_INK, weight=600)
+    g.rect(IN, LB - 12, CW, 26, mix(GREEN, 12), GREEN, 1.6, rx=5)
+    g.text(IN + CW / 2, LB - 1, 'agent B', 'middle', INK, weight=700)
+    g.text(IN + CW / 2, LB + 11, 'expects c2', 'middle')
+    g.text(IN + CW / 2, LB - 17, 'published ✓', 'middle', GREEN, weight=700)
+    g.text(W - 6, LB + 33, '1 row ✓', 'end', TONE_INK, weight=700)
+    g.text(W / 2, LB + 52, 'UPDATE: head := B where head = c2', 'middle', TONE_INK, weight=600)
+    z0 = 184
+    g.line(10, z0 - 22, W - 6, z0 - 22, RULE)
+    g.text(10, z0 - 6, 'landed: c1 → c2 (call 2)', fill=INK, weight=700)
+    g.text(W - 6, z0 - 6, 'B: c1 → B', 'end', GREEN, weight=700)
+    g.text(W / 2, z0 + 2, 'serial', 'middle')
+    rows = [('1', 'a', '/  (src → lib)'), ('7', 'b', 'README.md'), (f'{m["walked"][-1]:,}', 'b', 'src/util.rs')]
+    for i, (ser, side, what) in enumerate(rows):
+        y = z0 + 14 + 22 * i
+        g.line(10, y + 9, W - 6, y + 9, RULE, 1, dash='2 3')
+        g.text(W / 2, y + 4, ser, 'middle', INK, weight=700)
+        left = side == 'a'
+        col = INK if left else GREEN
+        cx = 10 if left else W - 6 - 112
+        g.rect(cx, y - 8, 112, 16, mix(col, 16), col, 1.8)
+        g.text(cx + 56, y + 4, what, 'middle', INK)
+        ex = W - 6 - 112 if left else 10
+        g.text(ex + 56, y + 4, '— unchanged —', 'middle')
+        ax, d = (128, 1) if left else (W - 6 - 118, -1)
+        g.path(f'M {ax} {y} L {ax + d * 14} {y}', col, 2)
+        g.path(f'M {ax + d * 9} {y - 4} L {ax + d * 14} {y} L {ax + d * 9} {y + 4}', col, 2)
+    y3 = z0 + 14 + 22 * 2
+    g.text(W / 2, y3 + 26, 'no serial on both lists: no conflict', 'middle', TONE_INK, weight=600)
+    ry = y3 + 44
+    g.text(10, ry + 2, 'merged:')
+    for x, w, label, col in [(58, 22, '/', INK), (90, 62, 'lib (2)', INK), (162, 96, f'util.rs ({m["walked"][-1]:,})', GREEN)]:
+        g.rect(x, ry - 11, w, 18, mix(col, 18 if col == GREEN else 8), col, 1.4)
+        g.text(x + w / 2, ry + 2, label, 'middle', INK, weight=600)
+    for x1, x2 in [(80, 90), (152, 162)]: g.line(x1, ry - 2, x2, ry - 2, INK, 1.2)
+    g.text(W - 6, ry + 2, 'B’s edit', 'end', GREEN, weight=700)
+    py = ry + 24
+    g.text(10, py + 4, 'pages:')
+    for i in range(merge['pages']): g.rect(58 + 13 * i, py - 7, 10, 14, PAPER, INK, 2, rx=2)
+    g.rect(100, py - 7, W - 6 - 100, 14, mix(GREEN, 26), GREEN, 1.2, rx=2)
+    g.text(100 + (W - 106) / 2, py + 4, '704 shared with c2 and B’s own', 'middle', INK, weight=600)
+    sy = 352
+    g.line(10, sy - 10, W - 6, sy - 10, RULE)
+    g.text(10, sy + 4, 'overlayfs at the same moment', fill=RED, weight=700)
+    g.text(10, sy + 22, 'B’s plate stacked by path:', fill=INK)
+    for x, w, label in [(150, 86, 'src/: util.rs only'), (240, 94, 'lib/util.rs: old')]:
+        g.rect(x, sy + 12, w, 16, mix(RED, 10), RED, 1.2)
+        g.text(x + w / 2, sy + 24, label, 'middle', INK)
+    g.text(10, sy + 46, 'so: extract a merged tree', fill=INK)
+    g.rect(150, sy + 36, W - 156, 13, RED, 'none', 0, rx=2)
+    g.text(150 + (W - 156) / 2, sy + 46, f'{fmt(extract)} B', 'middle', PAPER, weight=700)
+    g.save(path)
+
+
+# ---------------------------------------------------------------------------
+# install.svg: install.js, story "merged root", its last step.
+
+def install_svg(path, nt):
+    W, H = 340, 352
+    g = Svg(W, H, f'Install after a merge, in agent B’s long call. Its live page, page 2, keeps tests/out.log on top; the sealed page 1 is under '
+                  f'the floor; the merged root is the new Base, slid in under the Notebook with no byte copied. The kernel was told to forget '
+                  f'{nt["inode"] + nt["entry"]} entries, /’s attributes and the names {" and ".join(nt["names"])} in /; everything else it caches stays true, '
+                  f'and ls / now shows lib. overlayfs cannot change a lower layer while it is mounted.')
+    SX, SW, LY, SY, BY, PH = 34, 172, 44, 84, 124, 34
+    g.text(10, 18, 'Writes resume', fill=INK, size=13, weight=700)
+    g.text(W - 6, 18, 'head B', 'end', TONE_INK, weight=700)
+    g.text(SX, 38, 'Agent B’s view', italic=True)
+    g.rect(SX, LY, SW, PH, mix(ORANGE, 10), ORANGE, 1.6, rx=4)
+    g.text(SX + 6, LY + 12, 'page 2, live', fill=ORANGE, weight=700)
+
+    def chips(x, y, items, col):
+        for c in items:
+            w = len(c) * 5.8 + 12
+            g.rect(x, y - 11, w, 16, mix(col, 22), col, 1)
+            g.text(x + w / 2, y + 1, c, 'middle', INK)
+            x += w + 4
+    chips(SX + 6, LY + 27, ['tests/out.log'], ORANGE)
+    g.rect(SX, SY, SW, PH, PAPER, MUTED, 1, dash='3 2', rx=4)
+    g.text(SX + 6, SY + 12, 'page 1, under the floor', weight=700)
+    chips(SX + 6, SY + 27, ['README.md', 'src/util.rs'], MUTED)
+    g.rect(SX, BY, SW, PH, SURFACE, MUTED, 1.6, rx=4)
+    g.text(SX + SW / 2, BY + 21, 'Base: B: merged root', 'middle', MUTED, weight=700)
+    fy = SY - 4
+    g.path(f'M 12 {fy - 6} L 26 {fy} L 12 {fy + 6} Z', 'none', 0, MUTED)
+    g.text(4, fy - 9, 'floor', weight=700)
+    KX = 216
+    KW = W - 6 - KX
+    g.text(KX, 38, 'the kernel’s cache', italic=True)
+    g.rect(KX, 46, KW, 112, PAPER, INK, 1.2, dash='4 3', rx=4)
+    for i, c in enumerate(['/ attributes', '/src → 2', '/lib → none', '/README.md', 'src/util.rs']):
+        y = 64 + 19 * i
+        if i < 3:
+            g.text(KX + 7, y, c, fill=MUTED)
+            g.line(KX + 7, y - 4, KX + 7 + len(c) * 5.6, y - 4, MUTED, 1)
+            g.text(KX + KW - 6, y, 'forget', 'end', TONE_INK, weight=700)
         else:
-            g.text(6, 62 + 15 * k, line, fill=INK)
-    t = TOP
-    g.text(6, t + 12, 'Notebook', fill=INK, weight=600)
-    g.rect(6, t + 20, 168, 50, PAPER, RULE, 1, dash='4 3')
-    g.text(12, t + 34, 'sealed page G', fill=MUTED, size=11, weight=600)
-    g.text(12, t + 49, 'below the floor: retired', fill=MUTED, size=11)
-    g.text(12, t + 62, 'in pages (RETIRE)', fill=MUTED, size=11)
-    g.rect(6, t + 76, 168, 34, PAPER, ORANGE, 1.8)
-    g.text(12, t + 89, 'live page G+1', fill=ORANGE, size=11, weight=600)
-    g.text(12, t + 103, 'lib/todo.txt (new file)', fill=INK, size=11)
-    g.rect(6, t + 116, 168, 26, SURFACE, RULE, 1)
-    g.text(12, t + 133, 'Base = Rm', fill=MUTED, size=11, weight=600)
-    x = 186
-    g.text(x, t + 12, 'Store: Branch row', fill=INK, weight=600)
-    g.rect(x, t + 20, 168, 50, PAPER, INK, 1)
-    g.text(x + 6, t + 36, 'head = C2', fill=INK, size=11, weight=700)
-    g.text(x + 6, t + 50, 'C2: parent C1, merged from C0', fill=MUTED, size=10.5)
-    g.text(x + 6, t + 63, 'expected head: C1', fill=MUTED, size=10.5)
-    g.text(x, t + 88, 'Install fields', fill=INK, weight=600)
-    g.rect(x, t + 94, 168, 48, PAPER, INK, 1)
-    for k, (a, b) in enumerate([('base_root', 'Rm'), ('installed', 'G'), ('captured', 'none')]):
-        g.text(x + 6, t + 108 + 13 * k, a, fill=MUTED, size=11)
-        g.text(x + 162, t + 108 + 13 * k, b, 'end', INK, 11, 600)
-    y1 = t + 162
-    g.text(6, y1, 'Roots built', fill=INK, weight=600)
-    for k, name in enumerate(['R: our candidate', 'Rm: merged on C1']):
-        g.rect(6 + 176 * k, y1 + 6, 168, 22, PAPER, GREEN, 1.6)
-        g.text(14 + 176 * k, y1 + 21, name, fill=INK, size=11)
-    y2 = y1 + 50
-    g.text(6, y2, 'Serials the merge changed', fill=INK, weight=600)
-    for k, name in enumerate(['README.md', 'lib/util.rs']):
-        g.rect(6 + 116 * k, y2 + 6, 108, 22, PAPER, INK, 1)
-        g.text(60 + 116 * k, y2 + 21, name, 'middle', INK, 11)
-    y3 = y2 + 50
-    g.text(6, y3, 'Kernel caches', fill=INK, weight=600)
-    g.rect(6, y3 + 6, 348, 26, PAPER, INK, 1.4, dash='4 3')
-    g.text(14, y3 + 23, '2 notices: inode README.md, inode lib/util.rs', fill=INK, size=11)
+            g.text(KX + 7, y, c, fill=INK)
+            g.text(KX + KW - 6, y, '✓', 'end', GREEN, weight=700)
+    g.text(SX, 178, 'changed by the merge: serial 1 ( / )', fill=GREEN, weight=700)
+    g.text(SX, 194, 'live rows: no overlap ✓', fill=GREEN)
+    ly = 220
+    g.text(10, ly, 'ls /', fill=INK, weight=700, mono=True)
+    x = 44
+    for name in ['README.md', 'build', 'docs', 'lib', 'tests']:
+        w = len(name) * 6 + 12
+        lib = name == 'lib'
+        g.rect(x, ly - 11, w, 16, mix(GREEN, 22) if lib else SURFACE, GREEN if lib else RULE, 1.4 if lib else 1)
+        g.text(x + w / 2, ly + 1, name, 'middle', INK, weight=700 if lib else None)
+        x += w + 4
+    sy = 290
+    g.line(10, sy - 10, W - 6, sy - 10, RULE)
+    g.text(10, sy + 4, 'overlayfs at the same moment', fill=RED, weight=700)
+    for k, t in enumerate(['a lower layer must not change while it is mounted:', 'no new Base under a running mount; unmount, mount again',
+                           'over a new stack, and drop every cached page and name']):
+        g.text(10, sy + 22 + 16 * k, t, fill=INK)
     g.save(path)
 
 
@@ -432,146 +628,158 @@ def commit_svg(path):
 # fields.svg: the structures.
 
 def fields_svg(path):
-    W, H = 360, 420
+    W, H = 360, 456
     g = Svg(W, H, 'The structures a Commit touches. The Branch row in the Store, whose head moves only by a compare-and-set on its old value; '
-                  'the publish request, which carries the expected head; the sorted set of serials a merge changed; and the Notebook\'s '
-                  'install fields before and after an install.')
-    # Branch row
+                  'the sorted set of serials a merge changed; and the Notebook\'s install fields before and after an install.')
     g.text(6, 18, 'Branch row (Store)', fill=INK, weight=600, size=13)
-    cols = [('branch_id', '17 B'), ('base_layer_id', '33 B'), ('head_commit_id', '33 B')]
     x = 6
-    for k, (name, size) in enumerate(cols):
+    for k, (name, size) in enumerate([('Branch id', '17 B'), ('layer id', '33 B'), ('head commit', '33 B')]):
         w = [100, 120, 124][k]
         g.rect(x, 26, w, 40, SURFACE if k < 2 else TONE_SOFT, INK if k == 2 else RULE, 1.6 if k == 2 else 1)
         g.text(x + w / 2, 42, name, 'middle', INK, 11, 600)
         g.text(x + w / 2, 58, size, 'middle', MUTED, 11)
         x += w + 2
-    g.text(6, 84, 'Publish: one transaction, ending in', fill=MUTED, size=11)
-    g.o.append(f'<text x="6" y="100" fill="{INK}" font-size="10.5" font-family="ui-monospace, monospace">UPDATE branch SET head_commit_id = new</text>')
-    g.o.append(f'<text x="6" y="114" fill="{INK}" font-size="10.5" font-family="ui-monospace, monospace">WHERE branch_id = b AND base_layer_id = l</text>')
-    g.o.append(f'<text x="6" y="128" fill="{INK}" font-size="10.5" font-family="ui-monospace, monospace">  AND head_commit_id = expected</text>')
-    g.text(6, 146, '1 row updated: published. 0 rows: HeadMoved.', fill=MUTED, size=11)
-    # changed serials
+    g.text(6, 84, 'Publish: one transaction, ending in', fill=MUTED)
+    for k, t in enumerate(['UPDATE branch SET head_commit_id = new', 'WHERE branch_id = b AND base_layer_id = l', '  AND head_commit_id = expected']):
+        g.text(6, 100 + 14 * k, t, fill=INK, size=11, mono=True)
+    g.text(6, 146, '1 row changed: published. 0 rows: the head moved.', fill=MUTED)
     y = 176
     g.text(6, y, 'Serials a merge changed', fill=INK, weight=600, size=13)
-    vals = ['2', f'{story(STORY_N)["src/util.rs"]:,}', '…']   # README.md and util.rs
-    for k, v in enumerate(vals):
+    for k, v in enumerate(['1', '…']):
         g.rect(6 + 64 * k, y + 8, 60, 24, PAPER, INK, 1.2)
-        g.text(36 + 64 * k, y + 24, v, 'middle', INK, 11)
-    g.text(200, y + 18, 'sorted u64, shared,', fill=MUTED, size=11)
-    g.text(200, y + 32, 'binary search per row', fill=MUTED, size=11)
-    g.text(6, y + 50, 'differ between our candidate and the merged root', fill=MUTED, size=11)
-    # install fields
+        g.text(36 + 64 * k, y + 24, v, 'middle', INK)
+    g.text(200, y + 18, 'sorted 64-bit serials,', fill=MUTED)
+    g.text(200, y + 32, 'one binary search a row', fill=MUTED)
+    g.text(6, y + 50, 'that differ between our own root and the merged one (B’s: just /)', fill=MUTED)
     y = 252
-    g.text(6, y, 'Install fields (Notebook)', fill=INK, weight=600, size=13)
-    head = [('field', 'before', 'after install')]
-    rowsd = [('active', 'G+1', 'G+1'), ('captured', 'G', 'none'), ('installed', 'G−1', 'G'),
-             ('base_root', 'R0', 'R (ours) or Rm'), ('base_readers', '0 (waited for)', '0'),
-             ('maintenance', '', 'RETIRE G queued')]
+    g.text(6, y, 'Install fields (Notebook, in memory)', fill=INK, weight=600, size=13)
+    rowsd = [('field', 'before', 'after install'), ('live page', 'G+1', 'G+1'), ('sealed page', 'G', 'none'), ('floor', 'G−1', 'G'),
+             ('Base root', 'old', 'ours or merged'), ('Base reads open', '0 (waited for)', '0'), ('maintenance', '', 'retire G, queued')]
     xs = [6, 112, 212]
-    for k, (a, b, c) in enumerate(head + rowsd):
+    for k, (a, b, c) in enumerate(rowsd):
         yy = y + 22 + 22 * k
         if k == 0:
-            for xx, t in zip(xs, (a, b, c)): g.text(xx + 4, yy, t, fill=MUTED, size=11, weight=600)
+            for xx, t in zip(xs, (a, b, c)): g.text(xx + 4, yy, t, fill=MUTED, weight=600)
             g.line(6, yy + 6, 354, yy + 6, RULE)
             continue
-        g.text(xs[0] + 4, yy, a, fill=INK, size=11, weight=600)
-        g.text(xs[1] + 4, yy, b, fill=BLUE if b == 'G' else MUTED, size=11)
+        g.text(xs[0] + 4, yy, a, fill=INK, weight=600)
+        g.text(xs[1] + 4, yy, b, fill=BLUE if b == 'G' else MUTED)
         changed = b != c
-        g.text(xs[2] + 4, yy, c, fill=ORANGE if c == 'G+1' else INK if changed else MUTED, size=11, weight=600 if changed else None)
-    g.text(6, y + 22 + 22 * len(head + rowsd) + 4, 'Rows of G+1 are not touched; a merged install also deletes', fill=MUTED, size=11)
-    g.text(6, y + 22 + 22 * len(head + rowsd) + 18, 'carried mtime-only rows of changed serials.', fill=MUTED, size=11)
+        g.text(xs[2] + 4, yy, c, fill=ORANGE if c == 'G+1' else INK if changed else MUTED, weight=600 if changed else None)
+    g.text(6, y + 22 + 22 * len(rowsd) + 4, 'Rows of G+1 are not touched; a merged install also deletes', fill=MUTED)
+    g.text(6, y + 22 + 22 * len(rowsd) + 18, 'rows carried only for a time change of a changed serial.', fill=MUTED)
     g.save(path)
 
 
 # ---------------------------------------------------------------------------
 # cost.svg
 
-def fmt_dec(b):
-    return f'{b / 1e6:.1f} MB' if b >= 1e6 else f'{b / 1e3:.0f} kB'
-
-
-def fmt_bytes(b):
-    if b >= MIB: return f'{b / MIB:.1f} MiB'
-    return f'{b / 1024:.0f} KiB'
-
-
-def cost_svg(path, rows):
-    W, H = 360, 424
-    r5 = next(r for r in rows if r['n'] == STORY_N)
-    lb, db = layerfs_bytes(r5), docker_bytes()
-    g = Svg(W, H, f'Bars. Bytes one Commit of the story writes: LayerFS at most {fmt_dec(lb)}, a Docker commit of the overlayfs upper directory at least {fmt_dec(db)}, all of lib/ included. '
-                  'Below, inode-table pages the Commit writes and the merge reads, for repositories of a thousand to ten million inodes: they grow with the height of the tree, not with its size.')
-    g.text(6, 18, 'Bytes one Commit writes (the story)', fill=INK, weight=600, size=13)
-    lo, hi = math.log10(1e3), math.log10(1e8)
-    X0, X1 = 96, 340
-    X = lambda v: X0 + (math.log10(max(v, 1e3)) - lo) / (hi - lo) * (X1 - X0)
-    for k, (label, v, col, note) in enumerate([('LayerFS', lb, GREEN, f'≤ {fmt_dec(lb)}'),
-                                                ('Docker commit', db, RED, f'≥ {fmt_dec(db)}')]):
-        y = 32 + 30 * k
-        g.text(X0 - 6, y + 14, label, 'end', INK, 11, 600)
-        g.rect(X0, y, X(v) - X0, 20, col, col, 1, rx=2, opacity=0.85)
-        g.text(min(X(v) + 4, X1 - 60), y + 14, note, fill=INK, size=11) if X(v) + 70 < W else g.text(X(v) - 4, y + 14, note, 'end', PAPER, 11, 600)
-    for v, t in [(1e3, '1 kB'), (1e5, '100 kB'), (1e7, '10 MB')]:
-        g.line(X(v), 94, X(v), 98, MUTED)
-        g.text(X(v), 110, t, 'middle', MUTED, 10.5)
-    g.line(X0, 94, X1, 94, MUTED)
-    g.text(6, 128, 'log scale. Docker\'s layer holds all of lib/, big.txt whole.', fill=MUTED, size=11)
-    # pages vs N
-    y0 = 158
-    g.text(6, y0, 'Inode-table pages, same story, growing repository', fill=INK, weight=600, size=13)
-    rows = [r for r in rows if r['n'] != STORY_N]   # the bars: powers of ten
-    maxv = max(max(r['written'], r['merge_read']) for r in rows)
-    BX0, BX1 = 96, 300
-    Xp = lambda v: BX0 + v / maxv * (BX1 - BX0)
-    g.rect(96, y0 + 10, 10, 10, ORANGE, ORANGE, 1, rx=1); g.text(110, y0 + 19, 'written by construction', fill=INK, size=10.5)
-    g.rect(236, y0 + 10, 10, 10, BLUE, BLUE, 1, rx=1); g.text(250, y0 + 19, 'read by the merge', fill=INK, size=10.5)
-    y = y0 + 30
-    for r in rows:
-        label = 'N = 10' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[round(math.log10(r['n']))]
-        g.text(BX0 - 6, y + 13, label, 'end', INK, 11, 600)
-        g.rect(BX0, y, Xp(r['written']) - BX0, 10, ORANGE, ORANGE, 1, rx=1)
-        g.text(Xp(r['written']) + 4, y + 9, f'{r["written"]} written', fill=INK, size=10)
-        g.rect(BX0, y + 12, Xp(r['merge_read']) - BX0, 10, BLUE, BLUE, 1, rx=1)
-        g.text(Xp(r['merge_read']) + 4, y + 21, f'{r["merge_read"]} read', fill=INK, size=10)
-        g.text(6, y + 23, f'height {r["h"]}', fill=MUTED, size=10)
-        y += 40
-    g.text(6, y + 8, f'Pages in the table grow from {rows[0]["pages"]:,} to {rows[-1]["pages"]:,}', fill=MUTED, size=11)
-    g.text(6, y + 22, '(10,000×); the Commit\'s pages grow with the height.', fill=MUTED, size=11)
+def cost_svg(path, rows, ev):
+    W, H = 340, 500
+    r = next(r for r in rows if r['n'] == STORY_N)
+    per, merge = r['per'], r['merge']
+    bars = [('call 1', per[1]['bytes'], ev[1]['archived_now'], None),
+            ('call 2', per[2]['bytes'], ev[2]['archived_now'], None),
+            ('B’s merge', merge['bytes'], ev['B']['extract'], 'extracted'),
+            ('call 3', per[3]['bytes'], ev[3]['archived_now'], None),
+            ('call 4', per[4]['bytes'], ev[4]['archived_now'], None),
+            ('5 … 130, each', per['ff']['bytes'], ev[5]['archived_now'], None)]
+    g = Svg(W, H, 'Bars to scale. Bytes each commit of the story writes: LayerFS at most 54,761, 21,860, 24,692 for B’s merge, 29,883, 36,909 '
+                  'and 54,761 per later call (modelled); Docker archives 25,165,824, 29,257,728, nothing but a whiteout, 4,096 and 25,165,824 '
+                  'per call, and takes in B’s commit only by extracting a merged tree of 311,881,728 B. Below, inode-table pages one commit writes '
+                  'as the repository grows from a thousand to ten million files: they follow the height of the tree, not its size.')
+    g.text(6, 18, 'Bytes each commit writes, to scale', fill=INK, weight=700, size=13)
+    X0, X1, SCALE = 96, 250, 30e6
+    X = lambda v: X0 + (X1 - X0) * min(v, SCALE) / SCALE
+    g.rect(X0, 28, 10, 10, INK, INK, 1, rx=1); g.text(X0 + 14, 37, 'LayerFS (modelled)', fill=INK)
+    g.rect(X0 + 124, 28, 10, 10, RED, RED, 1, rx=1); g.text(X0 + 138, 37, 'Docker', fill=INK)
+    y = 50
+    for label, lf, dk, note in bars:
+        g.text(X0 - 6, y + 14, label, 'end', INK, weight=600)
+        g.rect(X0, y, max(2.5, X(lf) - X0), 9, INK, 'none', 0, rx=1)
+        g.text(W - 4, y + 8, f'{fmt(lf)}', 'end', INK)
+        if note:
+            g.rect(X0, y + 11, X1 - X0, 9, RED, 'none', 0, rx=1)
+            g.text(X1 - 3, y + 19, '▸', 'end', PAPER, weight=700)
+            g.text(W - 4, y + 19, f'{fmt(dk)}', 'end', RED)
+        else:
+            g.rect(X0, y + 11, max(1.5, X(dk) - X0), 9, RED, 'none', 0, rx=1)
+            g.text(W - 4, y + 19, f'{fmt(dk)}' if dk else '0 (a whiteout)', 'end', RED)
+        y += 28
+    g.line(X0, y, X1, y, MUTED)
+    for v, t in [(0, '0'), (BIG, '24 MiB')]:
+        g.line(X(v), y, X(v), y + 4, MUTED)
+        g.text(X(v), y + 15, t, 'middle')
+    g.text(6, y + 32, 'B’s commit: overlayfs extracts a merged tree (▸ off scale).', fill=MUTED)
+    g.text(6, y + 46, 'Every Docker layer is also one more plate under the next call.', fill=MUTED)
+    y0 = y + 76
+    g.text(6, y0, 'Inode-table pages one commit writes', fill=INK, weight=700, size=13)
+    g.rect(X0, y0 + 10, 10, 10, INK, INK, 1, rx=1); g.text(X0 + 14, y0 + 19, 'one line (call 1)', fill=INK)
+    g.rect(X0 + 124, y0 + 10, 10, 10, MUTED, MUTED, 1, rx=1); g.text(X0 + 138, y0 + 19, '101 removed (call 3)', fill=INK)
+    big = [x for x in rows if x['n'] != STORY_N]
+    maxv = max(x['per'][3]['pages'] for x in big)
+    Xp = lambda v: X0 + v / maxv * (X1 - 30 - X0)
+    yy = y0 + 30
+    for x in big:
+        lab = 'N = 10' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[round(math.log10(x['n']))]
+        g.text(X0 - 6, yy + 13, lab, 'end', INK, weight=600)
+        g.rect(X0, yy, Xp(x['per'][1]['pages']) - X0, 9, INK, 'none', 0, rx=1)
+        g.text(Xp(x['per'][1]['pages']) + 4, yy + 8, str(x['per'][1]['pages']), fill=INK)
+        g.rect(X0, yy + 11, Xp(x['per'][3]['pages']) - X0, 9, MUTED, 'none', 0, rx=1)
+        g.text(Xp(x['per'][3]['pages']) + 4, yy + 19, str(x['per'][3]['pages']), fill=INK)
+        g.text(W - 4, yy + 14, f'height {x["h"]}', 'end')
+        yy += 28
+    g.text(6, yy + 10, f'The table grows from {big[0]["pages"]:,} to {big[-1]["pages"]:,} pages (×{big[-1]["pages"] // big[0]["pages"]:,});', fill=MUTED)
+    g.text(6, yy + 24, 'a commit’s pages grow with its height.', fill=MUTED)
     g.save(path)
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '.'
-    rows, cpu, rss, walked, decisions, changed = model()
-    commit_svg(os.path.join(out, 'commit.svg'))
+    out = next((a for a in sys.argv[1:] if not a.startswith('--')), '.')
+    rows, cpu, rss = model()
+    ev = docker_story()
+    m = story_merge()
+    nt = notices()
+    r = next(x for x in rows if x['n'] == STORY_N)
+    commit_svg(os.path.join(out, 'commit.svg'), r['per'][1]['bytes'], ev[1]['archived_now'])
+    publish_svg(os.path.join(out, 'publish.svg'), m, r['merge'], ev['B']['extract'])
+    install_svg(os.path.join(out, 'install.svg'), nt)
     fields_svg(os.path.join(out, 'fields.svg'))
-    cost_svg(os.path.join(out, 'cost.svg'), rows)
-    if '--model' in sys.argv:
-        print('Inode table and the story Commit (pages):')
-        print(f'{"N":>12} {"h":>2} {"pages":>8} {"table MiB":>9} {"c_o":>4} {"read":>5} {"written":>7} {"wbytes":>7} {"merge read":>10} {"merge written":>13} {"changed read":>12}')
-        for r in rows:
-            print(f'{r["n"]:>12,} {r["h"]:>2} {r["pages"]:>8,} {r["bytes"] / MIB:>9.1f} {r["c_o"]:>4} {r["read"]:>5} {r["written"]:>7} {r["wbytes"]:>7,} {r["merge_read"]:>10} {r["merge_written"]:>13} {r["changed_read"]:>12}')
-        r5 = next(r for r in rows if r['n'] == STORY_N)
-        print(f'\nStory at N = {STORY_N:,}: our changed serials c_o = {r5["c_o"]}')
-        s = story(STORY_N)
-        for k, v in s.items():
-            print(f'  {k:42} {v if isinstance(v, int) else f"{v.start:,}..{v.stop - 1:,}"}')
-        print(f'Objects stored by construction: {r5["objects"]} = {r5["written"]} inode pages + 1 directory page + {FILE_PAGES_WRITTEN} file pages + piece + file root + new file + filesystem root')
-        print(f'Merged root: emits {r5["merge_written"]} inode pages, {r5["merge_new"]} new after content addressing; objects added {r5["merge_objects"]} (with its filesystem root)')
-        print('merge_new by N: ' + ', '.join(f'{r["n"]:,}: {r["merge_new"]}' for r in rows))
-        print(f'LayerFS Commit bytes (upper bound): {layerfs_bytes(r5):,} B = {fmt_dec(layerfs_bytes(r5))} = {fmt_bytes(layerfs_bytes(r5))}')
-        print(f'  inode pages {r5["wbytes"]:,} B exact; 1 directory page and {FILE_PAGES_WRITTEN} file pages at most {PAGE_BYTES:,} B each;'
-              f' piece {PIECE} B, FileState {FILE_STATE} B, new file {NEW_FILE} B, FilesystemRoot {FS_ROOT} B')
-        print(f'Docker commit layer (floor, file bytes before tar headers): {docker_bytes():,} B = {fmt_dec(docker_bytes())}')
-        print(f'Ratio: {docker_bytes() / layerfs_bytes(r5):.0f}x')
-        print(f'\nMerge by serial (story values): walked {len(walked)} changed serials of ours; decisions {decisions}')
-        print(f'changed_serials(candidate, merged) = {changed}  -> {len(changed)} serials, {len(changed)} inode notices, 0 entry notices')
-        s5 = story(STORY_N)
-        ch = sorted([s5['README.md'], s5['src/util.rs']])
-        print(f'Live check, head moved: overlap = {live_overlap(ch, [s5["lib/todo.txt (new, after the capture)"]], [s5["src/"]])}')
-        print(f'Live check, overlap story: overlap = {live_overlap(ch, [s5["src/util.rs"]], [])}  (LiveConflict names lib/util.rs)')
-        print(f'\nModel CPU {cpu:.3f} s, peak RSS {rss:.1f} MiB (Python {sys.version.split()[0]})')
+    cost_svg(os.path.join(out, 'cost.svg'), rows, ev)
+    if '--model' not in sys.argv:
+        return
+    print(f'Inode table at N = {STORY_N:,}: height {r["h"]}, {r["pages"]:,} pages, {r["bytes"] / MIB:.1f} MiB')
+    print('\nPer call (LayerFS: [modelled, upper bound]; Docker: chapter 1\'s stack model):')
+    lf_total = 0
+    for k in [1, 2, 'B', 3, 4, 'ff']:
+        if k == 'B':
+            lf_total += r['merge']['bytes']
+            print(f'  agent B   merged root: {r["merge"]["pages"]} new pages, <= {r["merge"]["bytes"]:,} B;'
+                  f' overlayfs extracts a merged tree, {ev["B"]["extract"]:,} B; plates under call 3: {ev["B"]["plates"]}')
+            continue
+        p = r['per'][k]
+        e = ev[5 if k == 'ff' else k]
+        if k != 'ff': lf_total += p['bytes']
+        print(f'  call {str(k):>3}  {calls(STORY_N)[k]["what"]:30} serials {p["serials"]:>3}; inode pages read {p["read"]}, written {p["pages"]} '
+              f'({p["inode_bytes"]:,} B exact); objects {p["objects"]}; stores <= {p["bytes"]:,} B | Docker archives {e["archived_now"]:,} B, plates now {e["plates"]}')
+    lf130 = lf_total + (130 - 4) * r['per']['ff']['bytes']
+    print(f'  after call 4: LayerFS {lf_total:,} B (B\'s merge included); Docker archived {ev[4]["archived"]:,} B')
+    print(f'  after call 130: LayerFS {lf130:,} B; Docker archived {ev[130]["archived"]:,} B, plates {ev[130]["plates"]} (call 131 refused)')
+    print('\nPer call, as the repository grows (inode pages written / bytes stored):')
+    for x in rows:
+        print(f'  N = {x["n"]:>10,}  h {x["h"]}  pages {x["pages"]:>7,}  ' + '  '.join(
+            f'call {k}: {x["per"][k]["pages"]} / {x["per"][k]["bytes"]:,}' for k in [1, 2, 3, 4])
+            + f'  merge new {x["merge"]["pages"]}, values read on theirs {x["theirs_read"]}')
+    print(f'\nB\'s merge by serial (base c1, theirs c2, ours B): landed {m["landed"]}, B walked {m["walked"]}, on both {m["both"]};'
+          f' decisions {m["decisions"]}; util.rs lands at {m["util_at"]}')
+    print(f'  serials that differ between B\'s candidate and the merged root: {m["changed"]}')
+    print(f'  kernel notices after the install: {nt["inode"]} inode (/) + {nt["entry"]} entry ({", ".join(nt["names"])}) = {nt["inode"] + nt["entry"]}')
+    print(f'  live check, merged story (tests/out.log: a new serial, its name under tests/, serial 6): {live_overlap(m["changed"], [STORY_N + 2], [6])}')
+    print(f'  live check, overlap story (/todo.md: a name under /, serial 1): {live_overlap(m["changed"], [STORY_N + 2], [1])}')
+    cpu_all = time.process_time()
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    peak = peak / 2**20 if sys.platform == 'darwin' else peak / 1024
+    print(f'\nModel CPU {cpu_all:.3f} s in all (the page-count model alone {cpu:.3f} s), peak RSS {peak:.1f} MiB (Python {sys.version.split()[0]})')
 
 
 if __name__ == '__main__':

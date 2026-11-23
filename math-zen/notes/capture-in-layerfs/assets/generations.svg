@@ -1,42 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" width="340" height="250" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
-<title>Generations of one Workspace on a number line: retired generations at or below installed leave the view; the captured generation is sealed for a Commit; new rows go to the active one; the view is installed &lt; g &lt;= active</title>
-<text x="6.0" y="16.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">generations of one Notebook</text>
-<line x1="12" y1="92" x2="324" y2="92" stroke="#5d6b60" stroke-width="1.2"/>
-<rect x="32.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="4 3"/>
-<text x="62.0" y="57.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="12">retired</text>
-<text x="62.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 1</text>
-<line x1="62.0" y1="88" x2="62.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
-<text x="62.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">1</text>
-<rect x="104.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1" stroke-dasharray="4 3"/>
-<text x="134.0" y="57.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="12">retired</text>
-<text x="134.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 2</text>
-<line x1="134.0" y1="88" x2="134.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
-<text x="134.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">2</text>
-<rect x="176.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#dde8f3" stroke="#3275b4" stroke-width="1.6"/>
-<text x="206.0" y="57.0" text-anchor="middle" fill="#3275b4" font-weight="600" font-size="12">sealed</text>
-<text x="206.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 3</text>
-<line x1="206.0" y1="88" x2="206.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
-<text x="206.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">3</text>
-<rect x="248.0" y="42.0" width="60.0" height="36.0" rx="3" fill="#f6e5d3" stroke="#cf7b26" stroke-width="1.6"/>
-<text x="278.0" y="57.0" text-anchor="middle" fill="#cf7b26" font-weight="600" font-size="12">live</text>
-<text x="278.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">g = 4</text>
-<line x1="278.0" y1="88" x2="278.0" y2="96" stroke="#5d6b60" stroke-width="1.2"/>
-<text x="278.0" y="109.0" text-anchor="middle" fill="#26392f" font-size="12">4</text>
-<path d="M 134.0 116 L 130.0 123 L 138.0 123 Z" fill="#5d6b60"/>
-<text x="134.0" y="137.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="11.5">installed</text>
-<text x="134.0" y="150.0" text-anchor="middle" fill="#5d6b60" font-weight="600" font-size="11.5">= 2</text>
-<path d="M 206.0 116 L 202.0 123 L 210.0 123 Z" fill="#3275b4"/>
-<text x="206.0" y="137.0" text-anchor="middle" fill="#3275b4" font-weight="600" font-size="11.5">captured</text>
-<text x="206.0" y="150.0" text-anchor="middle" fill="#3275b4" font-weight="600" font-size="11.5">= 3</text>
-<path d="M 278.0 116 L 274.0 123 L 282.0 123 Z" fill="#cf7b26"/>
-<text x="278.0" y="137.0" text-anchor="middle" fill="#cf7b26" font-weight="600" font-size="11.5">active</text>
-<text x="278.0" y="150.0" text-anchor="middle" fill="#cf7b26" font-weight="600" font-size="11.5">= 4</text>
-<path d="M 174 162 L 174 168 L 310 168 L 310 162" fill="none" stroke="#26392f" stroke-width="1.2"/>
-<text x="242.0" y="183.0" text-anchor="middle" fill="#26392f" font-size="11.5">the view: installed &lt; g ≤ active</text>
-<path d="M 26 162 L 26 168 L 166 168 L 166 162" fill="none" stroke="#5d6b60" stroke-width="1" stroke-dasharray="3 3"/>
-<text x="96.0" y="183.0" text-anchor="middle" fill="#5d6b60" font-size="11.5">in the Base now</text>
-<text x="6.0" y="204.0" text-anchor="start" fill="#26392f" font-size="11.5">Capture: active 3 → captured 3, active 4. No row moves.</text>
-<text x="6.0" y="218.0" text-anchor="start" fill="#26392f" font-size="11.5">Install: installed 2 → 3. Rows of 3 retire later.</text>
-<text x="6.0" y="232.0" text-anchor="start" fill="#5d6b60" font-size="11.5">A row is found as the newest one in the view;</text>
-<text x="6.0" y="246.0" text-anchor="start" fill="#5d6b60" font-size="11.5">no row at all means the Base decides.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 312" width="340" height="312" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Three rulers of generations with floor, sealed and live markers. At mount: floor 0, live 1. After the seal: floor 0, sealed 1, live 2; no row moved. After the install: floor 1, live 2; page 1 is under the floor and retires later. The band between the floor and live is the view.</title>
+<text x="10.0" y="22.0" text-anchor="start" fill="#26392f" font-size="12" font-weight="700">At mount</text>
+<text x="330.0" y="22.0" text-anchor="end" fill="#5d6b60" font-size="11">floor 0 · sealed – · live 1</text>
+<rect x="71.0" y="52.0" width="62.0" height="12.0" rx="2" fill="#eae7f8" stroke="#554b74" stroke-width="1"/>
+<line x1="14.0" y1="58.0" x2="300.0" y2="58.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="40.0" y="71.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">Base</text>
+<line x1="102.0" y1="54.0" x2="102.0" y2="62.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="102.0" y="71.0" text-anchor="middle" fill="#26392f" font-size="11">1</text>
+<line x1="164.0" y1="54.0" x2="164.0" y2="62.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="164.0" y="71.0" text-anchor="middle" fill="#26392f" font-size="11">2</text>
+<line x1="226.0" y1="54.0" x2="226.0" y2="62.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="226.0" y="71.0" text-anchor="middle" fill="#26392f" font-size="11">3</text>
+<line x1="288.0" y1="54.0" x2="288.0" y2="62.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="288.0" y="71.0" text-anchor="middle" fill="#26392f" font-size="11">4</text>
+<path d="M 34 44 L 46 44 L 40 55 Z" fill="#5d6b60"/>
+<text x="40.0" y="40.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">floor</text>
+<path d="M 96 44 L 108 44 L 102 55 Z" fill="#cf7b26"/>
+<text x="102.0" y="40.0" text-anchor="middle" fill="#cf7b26" font-size="11" font-weight="700">live</text>
+<text x="10.0" y="86.0" text-anchor="start" fill="#5d6b60" font-size="11">one empty live page over the Base</text>
+<text x="10.0" y="106.0" text-anchor="start" fill="#26392f" font-size="12" font-weight="700">After the seal</text>
+<text x="330.0" y="106.0" text-anchor="end" fill="#5d6b60" font-size="11">floor 0 · sealed 1 · live 2</text>
+<rect x="71.0" y="136.0" width="124.0" height="12.0" rx="2" fill="#eae7f8" stroke="#554b74" stroke-width="1"/>
+<line x1="14.0" y1="142.0" x2="300.0" y2="142.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="40.0" y="155.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">Base</text>
+<line x1="102.0" y1="138.0" x2="102.0" y2="146.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="102.0" y="155.0" text-anchor="middle" fill="#26392f" font-size="11">1</text>
+<line x1="164.0" y1="138.0" x2="164.0" y2="146.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="164.0" y="155.0" text-anchor="middle" fill="#26392f" font-size="11">2</text>
+<line x1="226.0" y1="138.0" x2="226.0" y2="146.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="226.0" y="155.0" text-anchor="middle" fill="#26392f" font-size="11">3</text>
+<line x1="288.0" y1="138.0" x2="288.0" y2="146.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="288.0" y="155.0" text-anchor="middle" fill="#26392f" font-size="11">4</text>
+<path d="M 34 128 L 46 128 L 40 139 Z" fill="#5d6b60"/>
+<text x="40.0" y="124.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">floor</text>
+<path d="M 96 128 L 108 128 L 102 139 Z" fill="#3275b4"/>
+<text x="102.0" y="124.0" text-anchor="middle" fill="#3275b4" font-size="11" font-weight="700">sealed</text>
+<path d="M 158 128 L 170 128 L 164 139 Z" fill="#cf7b26"/>
+<text x="164.0" y="124.0" text-anchor="middle" fill="#cf7b26" font-size="11" font-weight="700">live</text>
+<text x="10.0" y="170.0" text-anchor="start" fill="#26392f" font-size="11">three numbers changed, no row moved</text>
+<text x="10.0" y="190.0" text-anchor="start" fill="#26392f" font-size="12" font-weight="700">After the install</text>
+<text x="330.0" y="190.0" text-anchor="end" fill="#5d6b60" font-size="11">floor 1 · sealed – · live 2</text>
+<rect x="133.0" y="220.0" width="62.0" height="12.0" rx="2" fill="#eae7f8" stroke="#554b74" stroke-width="1"/>
+<line x1="14.0" y1="226.0" x2="300.0" y2="226.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="40.0" y="239.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">Base</text>
+<line x1="102.0" y1="222.0" x2="102.0" y2="230.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="102.0" y="239.0" text-anchor="middle" fill="#26392f" font-size="11">1</text>
+<line x1="164.0" y1="222.0" x2="164.0" y2="230.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="164.0" y="239.0" text-anchor="middle" fill="#26392f" font-size="11">2</text>
+<line x1="226.0" y1="222.0" x2="226.0" y2="230.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="226.0" y="239.0" text-anchor="middle" fill="#26392f" font-size="11">3</text>
+<line x1="288.0" y1="222.0" x2="288.0" y2="230.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="288.0" y="239.0" text-anchor="middle" fill="#26392f" font-size="11">4</text>
+<path d="M 96 212 L 108 212 L 102 223 Z" fill="#5d6b60"/>
+<text x="102.0" y="208.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">floor</text>
+<path d="M 158 212 L 170 212 L 164 223 Z" fill="#cf7b26"/>
+<text x="164.0" y="208.0" text-anchor="middle" fill="#cf7b26" font-size="11" font-weight="700">live</text>
+<text x="10.0" y="254.0" text-anchor="start" fill="#5d6b60" font-size="11">page 1 is under the floor; it retires later</text>
+<text x="10.0" y="290.0" text-anchor="start" fill="#5d6b60" font-size="11">The band is the view: a lookup takes the newest row above the</text>
+<text x="10.0" y="304.0" text-anchor="start" fill="#5d6b60" font-size="11">floor, up to live; no row at all, and the Base answers.</text>
 </svg>

@@ -1,53 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="360" height="420" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
-<title>The structures a Commit touches. The Branch row in the Store, whose head moves only by a compare-and-set on its old value; the publish request, which carries the expected head; the sorted set of serials a merge changed; and the Notebook's install fields before and after an install.</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 456" width="360" height="456" font-family="'DM Sans', system-ui, sans-serif" font-size="11" fill="#5d6b60">
+<title>The structures a Commit touches. The Branch row in the Store, whose head moves only by a compare-and-set on its old value; the sorted set of serials a merge changed; and the Notebook's install fields before and after an install.</title>
 <text x="6.0" y="18.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Branch row (Store)</text>
 <rect x="6.0" y="26.0" width="100.0" height="40.0" rx="3" fill="#fdfcf8" stroke="#d3d9c6" stroke-width="1"/>
-<text x="56.0" y="42.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">branch_id</text>
+<text x="56.0" y="42.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">Branch id</text>
 <text x="56.0" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="11">17 B</text>
 <rect x="108.0" y="26.0" width="120.0" height="40.0" rx="3" fill="#fdfcf8" stroke="#d3d9c6" stroke-width="1"/>
-<text x="168.0" y="42.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">base_layer_id</text>
+<text x="168.0" y="42.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">layer id</text>
 <text x="168.0" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="11">33 B</text>
 <rect x="230.0" y="26.0" width="124.0" height="40.0" rx="3" fill="#eae7f8" stroke="#26392f" stroke-width="1.6"/>
-<text x="292.0" y="42.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">head_commit_id</text>
+<text x="292.0" y="42.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="600">head commit</text>
 <text x="292.0" y="58.0" text-anchor="middle" fill="#5d6b60" font-size="11">33 B</text>
 <text x="6.0" y="84.0" text-anchor="start" fill="#5d6b60" font-size="11">Publish: one transaction, ending in</text>
-<text x="6" y="100" fill="#26392f" font-size="10.5" font-family="ui-monospace, monospace">UPDATE branch SET head_commit_id = new</text>
-<text x="6" y="114" fill="#26392f" font-size="10.5" font-family="ui-monospace, monospace">WHERE branch_id = b AND base_layer_id = l</text>
-<text x="6" y="128" fill="#26392f" font-size="10.5" font-family="ui-monospace, monospace">  AND head_commit_id = expected</text>
-<text x="6.0" y="146.0" text-anchor="start" fill="#5d6b60" font-size="11">1 row updated: published. 0 rows: HeadMoved.</text>
+<text x="6.0" y="100.0" text-anchor="start" fill="#26392f" font-size="11" font-family="ui-monospace, monospace">UPDATE branch SET head_commit_id = new</text>
+<text x="6.0" y="114.0" text-anchor="start" fill="#26392f" font-size="11" font-family="ui-monospace, monospace">WHERE branch_id = b AND base_layer_id = l</text>
+<text x="6.0" y="128.0" text-anchor="start" fill="#26392f" font-size="11" font-family="ui-monospace, monospace">  AND head_commit_id = expected</text>
+<text x="6.0" y="146.0" text-anchor="start" fill="#5d6b60" font-size="11">1 row changed: published. 0 rows: the head moved.</text>
 <text x="6.0" y="176.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Serials a merge changed</text>
 <rect x="6.0" y="184.0" width="60.0" height="24.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
-<text x="36.0" y="200.0" text-anchor="middle" fill="#26392f" font-size="11">2</text>
+<text x="36.0" y="200.0" text-anchor="middle" fill="#26392f" font-size="11">1</text>
 <rect x="70.0" y="184.0" width="60.0" height="24.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
-<text x="100.0" y="200.0" text-anchor="middle" fill="#26392f" font-size="11">31,500</text>
-<rect x="134.0" y="184.0" width="60.0" height="24.0" rx="3" fill="#ffffff" stroke="#26392f" stroke-width="1.2"/>
-<text x="164.0" y="200.0" text-anchor="middle" fill="#26392f" font-size="11">…</text>
-<text x="200.0" y="194.0" text-anchor="start" fill="#5d6b60" font-size="11">sorted u64, shared,</text>
-<text x="200.0" y="208.0" text-anchor="start" fill="#5d6b60" font-size="11">binary search per row</text>
-<text x="6.0" y="226.0" text-anchor="start" fill="#5d6b60" font-size="11">differ between our candidate and the merged root</text>
-<text x="6.0" y="252.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Install fields (Notebook)</text>
+<text x="100.0" y="200.0" text-anchor="middle" fill="#26392f" font-size="11">…</text>
+<text x="200.0" y="194.0" text-anchor="start" fill="#5d6b60" font-size="11">sorted 64-bit serials,</text>
+<text x="200.0" y="208.0" text-anchor="start" fill="#5d6b60" font-size="11">one binary search a row</text>
+<text x="6.0" y="226.0" text-anchor="start" fill="#5d6b60" font-size="11">that differ between our own root and the merged one (B’s: just /)</text>
+<text x="6.0" y="252.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="600">Install fields (Notebook, in memory)</text>
 <text x="10.0" y="274.0" text-anchor="start" fill="#5d6b60" font-size="11" font-weight="600">field</text>
 <text x="116.0" y="274.0" text-anchor="start" fill="#5d6b60" font-size="11" font-weight="600">before</text>
 <text x="216.0" y="274.0" text-anchor="start" fill="#5d6b60" font-size="11" font-weight="600">after install</text>
 <line x1="6.0" y1="280.0" x2="354.0" y2="280.0" stroke="#d3d9c6" stroke-width="1"/>
-<text x="10.0" y="296.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">active</text>
+<text x="10.0" y="296.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">live page</text>
 <text x="116.0" y="296.0" text-anchor="start" fill="#5d6b60" font-size="11">G+1</text>
 <text x="216.0" y="296.0" text-anchor="start" fill="#cf7b26" font-size="11">G+1</text>
-<text x="10.0" y="318.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">captured</text>
+<text x="10.0" y="318.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">sealed page</text>
 <text x="116.0" y="318.0" text-anchor="start" fill="#3275b4" font-size="11">G</text>
 <text x="216.0" y="318.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">none</text>
-<text x="10.0" y="340.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">installed</text>
+<text x="10.0" y="340.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">floor</text>
 <text x="116.0" y="340.0" text-anchor="start" fill="#5d6b60" font-size="11">G−1</text>
 <text x="216.0" y="340.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">G</text>
-<text x="10.0" y="362.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">base_root</text>
-<text x="116.0" y="362.0" text-anchor="start" fill="#5d6b60" font-size="11">R0</text>
-<text x="216.0" y="362.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">R (ours) or Rm</text>
-<text x="10.0" y="384.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">base_readers</text>
+<text x="10.0" y="362.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">Base root</text>
+<text x="116.0" y="362.0" text-anchor="start" fill="#5d6b60" font-size="11">old</text>
+<text x="216.0" y="362.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">ours or merged</text>
+<text x="10.0" y="384.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">Base reads open</text>
 <text x="116.0" y="384.0" text-anchor="start" fill="#5d6b60" font-size="11">0 (waited for)</text>
 <text x="216.0" y="384.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">0</text>
 <text x="10.0" y="406.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">maintenance</text>
 <text x="116.0" y="406.0" text-anchor="start" fill="#5d6b60" font-size="11"></text>
-<text x="216.0" y="406.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">RETIRE G queued</text>
+<text x="216.0" y="406.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">retire G, queued</text>
 <text x="6.0" y="432.0" text-anchor="start" fill="#5d6b60" font-size="11">Rows of G+1 are not touched; a merged install also deletes</text>
-<text x="6.0" y="446.0" text-anchor="start" fill="#5d6b60" font-size="11">carried mtime-only rows of changed serials.</text>
+<text x="6.0" y="446.0" text-anchor="start" fill="#5d6b60" font-size="11">rows carried only for a time change of a changed serial.</text>
 </svg>

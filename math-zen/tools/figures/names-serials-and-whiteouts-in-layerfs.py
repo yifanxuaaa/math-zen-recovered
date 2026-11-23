@@ -1,15 +1,18 @@
-# Figures and numbers for "Names Without Copy-Up: Serials, Whiteouts and Renames in LayerFS".
+# Figures and numbers for "Names Without Copy-Up: Serials, Whiteouts and Renames in LayerFS"
+# (chapter 3 of the LayerFS Overlay):
 #
 #   python3 tools/figures/names-serials-and-whiteouts-in-layerfs.py \
 #       ../find-peace-in-math/notes/names-serials-and-whiteouts-in-layerfs/assets [--model]
 #
-# rename.svg  the plain version of rename.js (its LayerFS run, last step): after `mv src lib`
-#             the live page holds three rows, and nothing under lib/ was touched.
-# merge.svg   the plain version of merge.js (the small directory, last window): the listing
-#             of the repository root merged from the Base page, the sealed rows and the live
-#             rows, three keys per window.
-# cost.svg    bars: what a directory rename writes, what proving a directory empty reads,
-#             and how many names a listing holds at once, LayerFS against overlayfs.
+# rename.svg    the plain version of rename.js (its step 8): call 2's mv src lib on both
+#               systems; overlayfs's 1,000 copies against LayerFS's three rows.
+# stickers.svg  the plain version of stickers.js (its last step): call 3's rm -r build and
+#               a lookup of build at call 130, through overlayfs's stack and LayerFS's view.
+# merge.svg     the plain version of merge.js (its last step): ls / as an ordered merge of
+#               the Base's names and the Notebook's rows, windows of 4 keys.
+# cost.svg      bars: files a directory rename copies, names an rmdir reads, names a listing
+#               holds, layers a lookup of a removed name asks at call 4 and call 130.
+# Always pass the assets folder (or another folder) as the first argument.
 # With --model it also prints every number the note quotes.
 #
 # The model copies, at the level of rows, the namespace of LayerFS 2.0
@@ -27,7 +30,7 @@
 #   layerfs-content/src/filesystem/directory/read.rs     list_after_bytes, the Base page
 # overlayfs is modelled from Documentation/filesystems/overlayfs.rst and fs/overlayfs/readdir.c
 # as counts of objects, not timed. The model times nothing in LayerFS or in Linux.
-import bisect, math, os, random, resource, sys, time
+import bisect, importlib.util, math, os, random, resource, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot import Figure, INK, MUTED, RULE, PAPER
 
@@ -61,7 +64,7 @@ class View:
         self.seeks = 0                      # index seeks of the Notebook
         self.base_reads = 0                 # facts asked of the Base
         self.writes = 0                     # rows inserted, updated or deleted
-        self.next_serial = 100
+        self.next_serial = 70_002           # illustrative, as on chapter 2
         self.reads = set()                  # distinct point reads of the running job
 
     def read(self, key):
@@ -285,15 +288,16 @@ def overlayfs_rmdir_reads(m):
 
 
 # ---------- the shared scenario ----------
-# Serials are illustrative: root 1, src 7, build 8, files under src from 12.
-SRC = {'main.rs': 12, 'parse.rs': 13, 'net': 14}
+# Serials are illustrative and match chapter 2: root 1, src 2, README.md 7, build 8,
+# big.txt 9; a few files under src from 12.
+SRC = {'big.txt': 9, 'main.rs': 12, 'net': 14}
 NET = {'http.rs': 15, 'tcp.rs': 16}
-ROOT = {'.gitignore': 2, 'Cargo.toml': 3, 'README.md': 4, 'build': 8, 'docs': 5, 'src': 7, 'tests': 6}
+ROOT = {'.gitignore': 3, 'Cargo.toml': 4, 'README.md': 7, 'build': 8, 'docs': 5, 'src': 2, 'tests': 6}
 
 
 def scenario(build_files=100):   # build/ holds 100 files in the shared story
     build = {f'out{i}.o': 200 + i for i in range(build_files)}
-    dirs = {1: ROOT, 7: SRC, 14: NET, 8: build, 5: {}, 6: {}}
+    dirs = {1: ROOT, 2: SRC, 14: NET, 8: build, 5: {}, 6: {}}
     kinds = {s: DIR if s in dirs else FILE for d in dirs.values() for s in d.values()}
     kinds[1] = DIR
     inodes = {s: dict(kind=k, nlink=1, entries=len(dirs.get(s, {})),
@@ -314,44 +318,44 @@ def model():
           f'path walk at most {MAXIMUM_PATH_COMPONENTS} components; largest serial {MAXIMUM_INODE_SERIAL:,}')
     print()
 
-    print('## The scenario, row by row')
-    v, build = scenario()
-    def op(label, fn, *args):
+    print('## The story, one call per command, each over an empty Notebook (rows written)')
+    def op(v, label, fn, *args):
         s0, w0, b0 = v.seeks, v.writes, v.base_reads
         out = fn(*args)
-        print(f'{label:<34} seeks {v.seeks - s0:>2}, base facts {v.base_reads - b0:>2}, rows written {v.writes - w0:>2}')
+        rows = sum(len(g) for g in v.entry.values()) + sum(len(g) for g in v.inode.values())
+        print(f'{label:<34} seeks {v.seeks - s0:>2}, base facts {v.base_reads - b0:>2}, rows written {v.writes - w0:>3}, rows in the Notebook {rows:>3}')
         return out
-    op('mv src lib', v.rename, 1, 'src', 1, 'lib')
-    rows_before = sum(len(g) for g in v.entry.values()) + sum(len(g) for g in v.inode.values())
-    w_rm = v.writes
-    for k, name in enumerate(build):
-        if k == 0: op(f'rm build/{name}', v.remove, 8, name, False)
-        else: v.remove(8, name, False)
-    op('rmdir build', v.remove, 1, 'build', True)
-    rows_after = sum(len(g) for g in v.entry.values()) + sum(len(g) for g in v.inode.values())
-    print(f'rm -rf build ({len(build)} files): {v.writes - w_rm} rows written, {rows_after - rows_before} new rows '
-          f'after the rename (the root row is shared), {2 * len(build) + 3} rows for build alone')
-    new = op('create notes.md', v.create, 1, 'notes.md', FILE)
-    op('ln notes.md docs/notes.md', v.link, new, 5, 'notes.md')
-    op('mv lib docs/lib (path docs)', v.rename, 1, 'lib', 5, 'lib', ['docs'])
-    try:
-        op('mv docs/lib docs/lib/net/x', v.rename, 5, 'lib', 14, 'x', ['docs', 'lib', 'net'])
-    except AssertionError as e:
-        print(f'{"mv docs/lib docs/lib/net/x":<34} refused: {e}; walked root -> docs -> lib (7)')
-    print('fs_entry rows (parent, name) -> (inode or None = whiteout, inherited):')
-    shown = 0
+    # call 2: mv src lib over the Base of commit 1
+    v, build = scenario()
+    op(v, 'call 2: mv src lib', v.rename, 1, 'src', 1, 'lib')
     for (p, n), g in sorted(v.entry.items()):
-        if p == 8:
-            shown += 1
-            if shown == 3: print(f'   ... one whiteout per file of build/, {len(build)} in all')
-            if shown > 2: continue
-        for gen, (ino, inh) in g.items(): print(f'   ({p}, {n!r}, gen {gen}) -> {ino}, inherited {int(inh)}')
-    print('fs_inode rows:')
-    for s, g in sorted(v.inode.items()):
-        if 202 <= s < 200 + len(build):
-            if s == 202: print(f'   ... one removed-file row per file of build/, {len(build)} in all')
-            continue
-        for gen, r in g.items(): print(f'   {s} gen {gen}: {r["kind"]}, nlink {r["nlink"]}, entries {r["entries"]}, subdirs {r["subdirs"]}')
+        for gen, (ino, inh) in g.items(): print(f'   ({p}, {n!r}) -> {ino}, inherited {int(inh)}')
+    # call 3: rm -r build over the Base of commit 2 (lib bound to 2, no src)
+    v, build = scenario()
+    v.base_dirs[1] = {k: x for k, x in ROOT.items() if k != 'src'} | {'lib': 2}
+    w0 = v.writes
+    for k, name in enumerate(build):
+        if k == 0: op(v, f'call 3: rm build/{name}', v.remove, 8, name, False)
+        else: v.remove(8, name, False)
+    op(v, 'call 3: rmdir build', v.remove, 1, 'build', True)
+    rows = sum(len(g) for g in v.entry.values()) + sum(len(g) for g in v.inode.values())
+    white = sum(1 for g in v.entry.values() for x in g.values() if x[0] is None)
+    print(f'call 3: rm -r build ({len(build)} files): {v.writes - w0} row writes, {rows} rows '
+          f'({white} whiteouts, {len(v.inode)} inode rows) = 2m + 3')
+    # call 4: create notes.md over the Base of commit 3 (no build)
+    v, _ = scenario()
+    v.base_dirs[1] = {k: x for k, x in ROOT.items() if k not in ('src', 'build')} | {'lib': 2}
+    new = op(v, 'call 4: create notes.md', v.create, 1, 'notes.md', FILE)
+    print(f'   notes.md is serial {new:,}; its 4 KiB of data is one more row, a cell (chapter 4): 4 rows')
+    # the other operations, on one view, for the row counts the page quotes
+    v, _ = scenario()
+    new = op(v, 'create notes.md', v.create, 1, 'notes.md', FILE)
+    op(v, 'ln notes.md docs/notes.md', v.link, new, 5, 'notes.md')
+    op(v, 'mv src docs/lib (path docs)', v.rename, 1, 'src', 5, 'lib', ['docs'])
+    try:
+        op(v, 'mv docs/lib docs/lib/net/x', v.rename, 5, 'lib', 14, 'x', ['docs', 'lib', 'net'])
+    except AssertionError as e:
+        print(f'{"mv docs/lib docs/lib/net/x":<34} refused: {e}; walked root -> docs -> lib (2)')
     print()
 
     print('## Rename and rm -rf against the size of the directory (rows written)')
@@ -370,24 +374,19 @@ def model():
     print('the last rmdir of build/ alone: LayerFS reads its entries count (one row), overlayfs reads the merged list')
     print()
 
-    print('## readdir: the small directory of the pictures, window of 3 keys')
-    v, _ = scenario()
-    v.rename(1, 'src', 1, 'lib')
-    for name in list(_): v.remove(8, name, False)
-    v.remove(1, 'build', True)
-    v.capture()
-    v.create(1, 'notes.md', FILE); v.create(1, 'build', DIR)
-    base = sorted(ROOT.items(), key=lambda x: name_bytes(x[0]))
-    after, w = None, 0
+    print('## readdir: ls / in one call that made all four changes (merge.js), window of 4 keys')
+    base = sorted(((k + '/' if k in ('build', 'docs', 'src', 'tests') else k), x) for k, x in ROOT.items())
+    base.sort(key=lambda x: name_bytes(x[0]))
+    live = sorted([('build/', None), ('lib/', 2), ('notes.md', 70_002), ('src/', None)], key=lambda x: name_bytes(x[0]))
+    after, w, listed, keys = None, 0, [], 0
     while True:
-        sealed = v.local_rows(1, v.active - 1, None); live = v.local_rows(1, v.active, None)
-        entries, after2, visited, trace, pages = list_window(base, sealed, live, after, 3)
-        w += 1
-        print(f'window {w} after {after!r}: base page {[n for n, _ in pages[0]]} (more: {pages[1]}), sealed {pages[2]}, live {pages[3]}')
+        entries, after2, visited, trace, pages = list_window(base, [], live, after, 4)
+        w += 1; listed += entries; keys += visited
+        print(f'window {w} after {after!r}: base page {[n for n, _ in pages[0]]} (more: {pages[1]}), live {pages[3]}')
         for key, layers, serial in trace: print(f'   {key!r}: {layers} -> {"listed " + str(serial) if serial else "hidden (whiteout)"}')
-        print(f'   visited {visited}, continuation {after2!r}')
         after = after2
         if after is None: break
+    print(f'{w} windows, {keys} keys visited, {len(listed)} names listed: {[n for n, _ in listed]}')
     print()
 
     print('## readdir: LayerFS test kernel_directory.rs (2 x PAGE_ROWS + 2 whiteouts over base names)')
@@ -414,149 +413,331 @@ def model():
         out, windows, held = list_all(base, [], live)
         assert len(out) == n - white
         print(f'| {n:,} | {white:,} | {windows:,} | {held:,} | {n:,} |')
+    per_call()
     cpu = time.process_time() - t0
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     rss_mib = rss / 2**20 if sys.platform == 'darwin' else rss / 1024
     print(f'\nmodel CPU time {cpu:.2f} s, peak RSS {rss_mib:.1f} MiB (Python {sys.version.split()[0]})')
 
 
-# ---------- the pictures ----------
+# ---------- overlayfs call after call: chapter 1's stack model, replayed ----------
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), os.path.join(HERE, name + '.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def stack_plates():
+    """the plates of layerfs-overlay-stack.py's play(): [B's merged tree, call 3's upper,
+    call 4's, ..., call 130's]. play() keeps one list and mutates it in place; the last
+    Mount it builds holds that list."""
+    S = load('layerfs-overlay-stack')
+    seen = {}
+
+    class Recorded(S.Mount):
+        def __init__(self, plates):
+            super().__init__(plates)
+            seen['plates'] = plates
+    S.Mount = Recorded
+    ev = S.play()
+    return S, seen['plates'], ev
+
+
+def per_call():
+    S, plates, ev = stack_plates()
+    print('## Names call after call: overlayfs (chapter 1 stack model) against LayerFS')
+    by = {e['call']: e for e in ev}
+    print(f"call 2's mv copies {by[2]['copied_now']:,} B; agent B's merged tree is then extracted as one plate "
+          f"({by['B']['extract']:,} B), which flattens call 2's copies and whiteout; call 3's whiteout stays")
+    print(f'plates after call {S.LAST_OK}: {len(plates)} (B\'s tree + calls 3..{S.LAST_OK})')
+    print('| call N | lower layers | lookup of build: layers to the whiteout | lookup of README.md | layers holding / (ls /) '
+          '| layers holding lib/ | whiteouts in the stack | LayerFS layers asked |')
+    for n in (4, 5, 10, 50, 100, 129, 130):
+        lowers = plates[:n - 2]                       # call n mounts over B's tree + calls 3..n-1
+        m = S.Mount(lowers)
+        _, build_steps = m.find('build')
+        _, readme_steps = m.find('README.md')
+        layers = m.layers()
+        holding_root = len(layers)                    # every layer has its own root directory
+        holding_lib = sum(1 for l in layers if l.get('lib', ('?',))[0] == 'd')
+        white = sum(1 for l in lowers for e in l.values() if e[0] == 'w')
+        print(f'| {n} | {len(lowers)} | {build_steps} | {readme_steps} | {holding_root} | {holding_lib} | {white} | 2 |')
+    print('build at call N: N - 2 layers (upper, then calls N-1 .. 3); LayerFS: the call\'s empty Notebook, then '
+          'the Base, which has no build after commit 3')
+
+
+# ---------- the pictures (geometry as rename.js, stickers.js, merge.js) ----------
+HERE = os.path.dirname(os.path.abspath(__file__))
 ORANGE = '#cf7b26'; BLUE = '#3275b4'; GREEN = '#318454'; RED = '#c34f4b'   # --color-plot-*
-LSOFT = '#eae7f8'; LINK = '#554b74'                                         # --color-language-*
+TONE_SOFT = '#eae7f8'; TONE = '#554b74'                                     # --color-language-*
 SURFACE = '#fefdf9'
 W = 340
 
 
-def box(o, x, y, w, h, fill=PAPER, stroke=INK, sw=1.1, dash=None, rx=3, opacity=1):
+def mix(hex_colour, p):
+    """hex_colour at p % over white, as the pictures' color-mix() does (in sRGB here)"""
+    c = [int(hex_colour[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join(f'{round(255 + (v - 255) * p / 100):02x}' for v in c)
+
+
+def esc(t):
+    return str(t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def rect(o, x, y, w, h, fill='none', stroke='none', sw=1, dash=None, rx=3, opacity=1):
     d = f' stroke-dasharray="{dash}"' if dash else ''
     op = f' opacity="{opacity}"' if opacity < 1 else ''
-    o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}{op}/>')
+    o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}{op}/>')
 
 
-def cross(o, x, y, s=4):
-    o.append(f'<path d="M {x - s} {y - s} L {x + s} {y + s} M {x + s} {y - s} L {x - s} {y + s}" stroke="{MUTED}" stroke-width="1.3"/>')
+def line(o, x1, y1, x2, y2, col, sw=1, dash=None):
+    d = f' stroke-dasharray="{dash}"' if dash else ''
+    o.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}"{d}/>')
+
+
+def cross(o, cx, cy, r=3.5, sw=1.4):
+    o.append(f'<path d="M {cx - r} {cy - r} L {cx + r} {cy + r} M {cx + r} {cy - r} L {cx - r} {cy + r}" stroke="{MUTED}" stroke-width="{sw}" fill="none"/>')
+
+
+def dots(o, x0, y0, cols, pitch, size, n, fill):
+    d = ''.join(f'M{x0 + (i % cols) * pitch:.2f} {y0 + (i // cols) * pitch:.2f}h{size}v{size}h-{size}z' for i in range(n))
+    o.append(f'<path d="{d}" fill="{fill}"/>')
+
+
+def sticker(fig, x, y, w, h, label):
+    rect(fig.o, x, y, w, h, PAPER, MUTED, 1.4, '4 3')
+    cross(fig.o, x + w - 9, y + h / 2)
+    if label: fig.text(x + 6, y + h / 2 + 4, esc(label), halo=False, size=11)
+
+
+def arrow_right(o, x0, y, x1, col, sw=1.4, dash=None):
+    line(o, x0, y, x1 - 4, y, col, sw, dash)
+    o.append(f'<path d="M{x1 - 6} {y - 3.5} L{x1} {y} L{x1 - 6} {y + 3.5} Z" fill="{col}"/>')
+
+
+def arrow_down(o, x, y0, y1, col, sw=2.2):
+    line(o, x, y0, x, y1 - 4, col, sw)
+    o.append(f'<path d="M{x - 4.5} {y1 - 7} L{x} {y1} L{x + 4.5} {y1 - 7} Z" fill="{col}"/>')
+
+
+def pills(fig, lit, call, x0=56, step=70, w=64):
+    fig.text(6, 17, esc(call), fill=INK, halo=False, size=11.5, weight=700)
+    for k, p in enumerate(('mount', 'run', 'commit', 'unmount')):
+        x = x0 + k * step
+        on = p == lit
+        rect(fig.o, x, 5, w, 17, TONE_SOFT if on else PAPER, TONE if on else RULE, 1.6 if on else 1, rx=8.5)
+        fig.text(x + w / 2, 17.5, p, anchor='middle', fill=TONE if on else MUTED, halo=False, size=11, weight=700 if on else None)
 
 
 def rename_svg(fname):
-    """rename.js, LayerFS run, last step: three rows in the live page, the tree shared."""
-    fig = Figure(W, 330, 'After mv src lib in LayerFS: the live page holds a whiteout for src, a row binding lib to serial 7, and the root row; every file under lib keeps its serial and no byte is copied')
+    """rename.js at its step 8: both systems have finished the rename"""
+    fig = Figure(W, 384, 'mv src lib in call 2. overlayfs copied all 1,000 files of src into its upper layer, 29,257,728 bytes, and a whiteout hides src; LayerFS wrote three rows, a whiteout over src, lib bound to the same serial 2 and the root, and the 1,000 files under serial 2 did not move')
     o = fig.o
-    fig.text(6, 16, 'mv src lib: what LayerFS wrote', fill=INK, halo=False, size=13, weight=600)
-    # the view as a tree
-    fig.text(6, 40, 'the view', fill=MUTED, halo=False, size=11.5)
-    def node(x, y, label, serial, look):
-        w = 8 + 6.6 * len(label) + 22
-        stroke = {'plain': MUTED, 'live': ORANGE, 'shared': GREEN, 'white': MUTED}[look]
-        fill = {'plain': PAPER, 'live': '#f6e4d1', 'shared': PAPER, 'white': PAPER}[look]
-        box(o, x, y, w, 20, fill, stroke, 1.6 if look != 'plain' else 1, '4 3' if look == 'white' else None)
-        fig.text(x + 5, y + 14, label, fill=INK, halo=False, size=12)
-        fig.text(x + w - 4, y + 14, str(serial), anchor='end', fill=MUTED, halo=False, size=10.5)
-        return x + w
-    node(6, 48, '/', 1, 'live')
-    o.append(f'<path d="M 16 68 V 132 M 16 84 H 30 M 16 132 H 30" fill="none" stroke="{MUTED}"/>')
-    end = node(30, 74, 'lib/', 7, 'live')
-    node(end + 8, 74, 'src', '', 'white'); cross(o, end + 8 + 30, 84, 3)
-    o.append(f'<path d="M 42 94 V 118 M 42 108 H 54" fill="none" stroke="{GREEN}"/>')
-    x = 54
-    for label, s in (('main.rs', 12), ('parse.rs', 13), ('net/', 14)):
-        x = node(x, 98, label, s, 'shared') + 4
-    node(30, 122, 'build/', 8, 'plain')
-    fig.text(6, 160, 'green: shared, untouched, the serials of src/', fill=MUTED, halo=False, size=11.5)
-    # the live page
-    fig.text(6, 186, 'live page of the Notebook: 3 rows', fill=INK, halo=False, size=12, weight=600)
-    rows = [('fs_entry', '(1, "src")', 'whiteout, inherited 1'),
-            ('fs_entry', '(1, "lib")', '→ 7, inherited 0'),
-            ('fs_inode', '1 (the root)', 'entries 7, subdirs 4')]
-    for j, (table, key, value) in enumerate(rows):
-        y = 194 + 26 * j
-        box(o, 6, y, W - 12, 22, '#f6e4d1', ORANGE, 1.4, '4 3' if j == 0 else None)
-        fig.text(12, y + 15, table, fill=MUTED, halo=False, size=11.5)
-        fig.text(74, y + 15, key, fill=INK, halo=False, size=12)
-        fig.text(W - 12, y + 15, value, anchor='end', fill=INK, halo=False, size=12)
-    fig.text(6, 290, 'rows under lib/: 0 · bytes copied: 0 · serials kept: all', fill=GREEN, halo=False, size=12, weight=600)
-    fig.text(6, 310, 'overlayfs: EXDEV, then mv copies every file of src/;', fill=RED, halo=False, size=11.5)
-    fig.text(6, 325, 'with redirect_dir=on it copies up src/ itself and sets an xattr', fill=RED, halo=False, size=11.5)
+    T = lambda x, y, t, **kw: fig.text(x, y, esc(t), halo=False, size=kw.pop('size', 11), **kw)
+    pills(fig, 'run', 'Call 2')
+    # overlayfs
+    OVY, OVH, OVW, LX, UX = 46, 112, 146, 6, 188
+    T(6, 38, 'overlayfs', fill=RED, weight=700, size=12)
+    T(W - 6, 38, 'default options', anchor='end')
+    rect(o, LX, OVY, OVW, OVH, SURFACE, MUTED, 1.2, rx=5)
+    rect(o, UX, OVY, OVW, OVH, PAPER, RED, 1.2, rx=5)
+    T(LX + 7, OVY + 15, 'lower · src/', fill=INK, weight=600, size=11.5)
+    T(LX + OVW - 7, OVY + 15, 'read-only', anchor='end')
+    T(UX + 7, OVY + 15, 'upper · lib/', fill=INK, weight=600, size=11.5)
+    T(UX + OVW - 7, OVY + 15, 'copies', anchor='end')
+    dots(o, UX + 8, OVY + 24, 40, 3.25, 2.4, 1000, RED)
+    sticker(fig, LX + 18, OVY + 38, OVW - 36, 30, 'src: hidden')
+    rect(o, 6, 166, W - 12, 9, RED, rx=2)
+    T(6, 189, '29,257,728 bytes copied · 1,000 of 1,000 files', fill=RED, weight=600)
+    line(o, 6, 196, W - 6, 196, RULE)
+    # LayerFS
+    LY, BW, NX, NW, LH = 214, 218, 230, 104, 132
+    TX, TW, TH = 12, 84, 16
+    slot = lambda k: LY + 36 + 19 * k
+    BX, BXW = 110, 108
+    T(6, LY - 8, 'LayerFS', fill=TONE, weight=700, size=12)
+    T(W - 6, LY - 8, 'the Notebook starts empty', anchor='end')
+    rect(o, 6, LY, BW, LH, SURFACE, RULE, 1.4, rx=6)
+    T(13, LY + 15, 'Base: the commit call 2 mounted', weight=700, size=11.5)
+    T(TX, LY + 30, '/ · serial 1', fill=INK, weight=600)
+    rect(o, 80, LY + 20, 34, 14, mix(ORANGE, 24), ORANGE, 1.2)
+    T(97, LY + 30.5, 'time', anchor='middle', fill=INK)
+    by, bh = slot(0), slot(4) + TH - slot(0)
+    rect(o, BX, by, BXW, bh, mix(GREEN, 8), GREEN, 1.6, rx=4)
+    T(BX + 6, by + 13, 'serial 2', fill=GREEN, weight=700)
+    dots(o, BX + 6, by + 19, 40, 2.4, 1.8, 1000, GREEN)
+    T(BX + BXW / 2, by + bh - 5, '1,000 stay put', anchor='middle', fill=GREEN, weight=700)
+    for k, (name, serial) in enumerate((('README.md', '7'), ('build/', '8'), ('docs/', '5'))):
+        rect(o, TX, slot(k), TW, TH, PAPER, MUTED, 1)
+        T(TX + 5, slot(k) + 12, name, fill=INK)
+        T(TX + TW - 5, slot(k) + 12, serial, anchor='end')
+    rect(o, TX, slot(4), TW, TH, PAPER, MUTED, 1)
+    arrow_right(o, TX + TW, slot(4) + TH / 2, BX, MUTED, 1.3, '2 3')
+    # the Notebook
+    rect(o, NX, LY, NW, LH, mix(ORANGE, 6), ORANGE, 1.4, rx=6)
+    T(NX + 7, LY + 15, 'Notebook', fill=ORANGE, weight=700, size=11.5)
+    for k, (key, value, white) in enumerate((('1, src', '×', True), ('1, lib', '→ 2', False), ('inode 1', 'time', False))):
+        y = LY + 26 + 29 * k
+        if white: rect(o, NX + 7, y, NW - 14, 24, PAPER, MUTED, 1.4, '4 3')
+        else: rect(o, NX + 7, y, NW - 14, 24, mix(ORANGE, 22), ORANGE, 1.4)
+        T(NX + 13, y + 16, key, fill=INK)
+        T(NX + NW - 13, y + 16, value, anchor='end', fill=MUTED if white else INK, weight=700)
+    T(NX + 7, LY + LH - 9, '3 rows', fill=ORANGE, weight=600)
+    sticker(fig, TX - 3, slot(4) - 1.5, TW + 6, TH + 3, 'src')
+    rect(o, TX, slot(3), TW, TH, mix(ORANGE, 22), ORANGE, 1.4)
+    T(TX + 5, slot(3) + 12, 'lib/', fill=INK)
+    T(TX + TW - 5, slot(3) + 12, '2', anchor='end', fill=INK)
+    arrow_right(o, TX + TW, slot(3) + TH / 2, BX, ORANGE, 1.6)
+    rect(o, 6, 356, W - 12, 9, PAPER, RULE, 1, rx=2)
+    line(o, 6.5, 354, 6.5, 367, GREEN, 2.4)
+    T(6, 379, '0 bytes copied · 3 rows written', fill=GREEN, weight=600)
+    fig.save(fname)
+
+
+def stickers_svg(fname):
+    """stickers.js at its last step: call 130"""
+    fig = Figure(W, 372, 'rm -r build in call 3, seen at call 130: LayerFS wrote 203 rows in call 3 and its commit left no build in the Base, so a lookup asks 2 layers; overlayfs kept call 3’s whiteout as a layer, and a lookup of build walks 128 layers to reach it')
+    o = fig.o
+    T = lambda x, y, t, **kw: fig.text(x, y, esc(t), halo=False, size=kw.pop('size', 11), **kw)
+    pills(fig, 'run', 'Call 130', 70, 67, 61)
+    # zone A, faded: call 3, done
+    o.append('<g opacity="0.4">')
+    T(6, 40, 'rm -r build, in call 3', fill=INK, weight=700, size=12)
+    rect(o, 6, 48, 156, 124, SURFACE, RULE, 1.4, rx=6)
+    rect(o, 12, 54, 120, 17, PAPER, MUTED, 1)
+    T(18, 66, 'build/ in / · 100 files', fill=INK)
+    T(84, 126, 'gone from the next Base', anchor='middle', fill=INK, weight=600)
+    rect(o, 172, 48, 162, 124, mix(ORANGE, 6), ORANGE, 1.4, rx=6)
+    T(180, 64, 'LayerFS: call 3’s Notebook', fill=ORANGE, weight=700, size=11.5)
+    T(253, 110, 'deleted with the call', anchor='middle')
+    T(253, 128, 'call 4 starts empty', anchor='middle')
+    o.append('</g>')
+    line(o, 6, 182, W - 6, 182, RULE)
+    T(6, 198, 'ls build, at call 130', fill=INK, weight=700, size=12)
+    # overlayfs's stack
+    SX, SW, SL = 8, 80, 94
+    T(6, 214, 'overlayfs · 128 layers', fill=RED, weight=700)
+    bY = 356 - 13
+    rect(o, SX, bY, SW, 13, SURFACE, MUTED, 1.1, rx=2)
+    T(SL, bY + 10, 'B’s merged tree')
+    c3 = bY - 2 - 13
+    rect(o, SX, c3, SW, 13, mix(RED, 14), RED, 1.2, rx=2)
+    sticker(fig, SX + 13, c3 - 1.5, 54, 16, 'build')
+    T(SL, c3 + 10, 'call 3’s layer', fill=RED)
+    h = 126 * 0.7
+    top = c3 - 1 - h
+    rect(o, SX, top, SW, h, RED, rx=0, opacity=0.85)
+    T(SL, top + h / 2 + 4, 'calls 4 … 129', fill=RED)
+    uY = top - 11
+    rect(o, SX, uY, SW, 9, PAPER, RED, 1, '3 2', rx=2)
+    T(SL, uY + 8, 'call 130’s upper', fill=RED)
+    arrow_down(o, 48, uY - 8, c3, INK)
+    # LayerFS
+    lx, lw = 190, 144
+    T(lx, 214, 'LayerFS · 2 layers', fill=TONE, weight=700)
+    rect(o, lx, 222, lw, 30, mix(ORANGE, 6), ORANGE, 1.4, rx=5)
+    T(lx + 8, 241, 'Notebook: empty')
+    rect(o, lx, 262, lw, 94, SURFACE, INK, 2.4, rx=5)
+    T(lx + 8, 277, 'Base: the names of /', weight=700)
+    for k, n in enumerate(('README.md', 'docs/', 'lib/', 'notes.md')):
+        x, y = lx + 5 + (k % 2) * 76, 286 + (k // 2) * 21
+        rect(o, x, y, 58 if k % 2 else 72, 16, PAPER, MUTED, 1)
+        T(x + 4, y + 12, n, fill=INK)
+    T(lx + lw - 8, 348, 'no build here', anchor='end', fill=INK, weight=600)
+    arrow_down(o, lx + lw - 14, 204, 264, INK)
     fig.save(fname)
 
 
 def merge_svg(fname):
-    """merge.js, small directory, last window."""
-    fig = Figure(W, 300, 'The last window of listing the repository root: the Base page, the sealed rows and the live rows merged in name order, three keys per window; src is hidden by its whiteout, build is the new directory from the live page')
+    """merge.js at its last step: ls / finished, 3 windows of 4 keys"""
+    fig = Figure(W, 344, 'ls / as two sorted lists zipped into one: the Base’s names of / and the Notebook’s rows, in windows of 4 keys (1,024 in LayerFS); stickers hide build/ and src/, and 7 names are printed after 9 keys and 3 windows. overlayfs at call 130 reads / in 129 layers; LayerFS in 2')
     o = fig.o
-    fig.text(6, 16, 'window 3 of 3 (3 keys per window; LayerFS: 1,024)', fill=INK, halo=False, size=12.5, weight=600)
-    cols = [('Base page', [('src', '7'), ('tests', '6')], PAPER, RULE),
-            ('sealed', [('src', None)], PAPER, BLUE),
-            ('live', [('notes.md', '100')], PAPER, ORANGE)]
-    cw = (W - 12 - 2 * 6) / 3
-    for j, (title, items, fill, stroke) in enumerate(cols):
-        x = 6 + j * (cw + 6)
-        fig.text(x + cw / 2, 40, title, anchor='middle', fill=INK, halo=False, size=12, weight=600)
-        for k, (name, serial) in enumerate(items):
-            y = 48 + 26 * k
-            box(o, x, y, cw, 22, SURFACE if j == 0 else fill, MUTED if serial is None else stroke, 1.4, '4 3' if serial is None else None)
-            fig.text(x + 6, y + 15, name, fill=INK, halo=False, size=12)
-            if serial is None: cross(o, x + cw - 10, y + 11, 3.5)
-            else: fig.text(x + cw - 6, y + 15, serial, anchor='end', fill=MUTED, halo=False, size=11)
-    fig.text(6, 128, 'keys visited in name order', fill=MUTED, halo=False, size=11.5)
-    steps = [('notes.md', 'live → 100', 'listed'), ('src', 'Base 7, sealed ×', 'hidden'), ('tests', 'Base → 6', 'listed')]
-    for k, (key, why, verdict) in enumerate(steps):
-        y = 136 + 24 * k
-        fig.text(10, y + 14, f'{k + 1}.', fill=MUTED, halo=False, size=12)
-        fig.text(28, y + 14, key, fill=INK, halo=False, size=12, weight=600)
-        fig.text(110, y + 14, why, fill=MUTED, halo=False, size=12)
-        fig.text(W - 8, y + 14, verdict, anchor='end', fill=GREEN if verdict == 'listed' else MUTED, halo=False, size=12)
-    fig.text(6, 228, 'the whole listing, 8 names over 3 windows:', fill=INK, halo=False, size=12, weight=600)
-    names = ['.gitignore', 'Cargo.toml', 'README.md', 'build', 'docs', 'lib', 'notes.md', 'tests']
-    line, y = '', 246
-    for nme in names:
-        if len(line + ' ' + nme) > 44:
-            fig.text(6, y, line, fill=INK, halo=False, size=12); y += 16; line = nme
-        else: line = (line + '  ' + nme).strip()
-    fig.text(6, y, line, fill=INK, halo=False, size=12)
-    fig.text(6, y + 22, 'no continuation: the directory is listed', fill=MUTED, halo=False, size=11.5)
+    T = lambda x, y, t, **kw: fig.text(x, y, esc(t), halo=False, size=kw.pop('size', 11), **kw)
+    CB, CO, CN, CW = 6, 120, 234, 100
+    slot = lambda k: 70 + 22 * k
+    T(6, 16, 'ls / inside one call', fill=INK, weight=700, size=12)
+    T(W - 6, 16, 'window: 4 keys here, 1,024 in LayerFS', anchor='end')
+    T(CB, 40, 'Base', weight=700, size=11.5); T(CB, 53, 'names of /')
+    T(CO, 40, 'ls prints', fill=INK, weight=700, size=11.5)
+    T(CN, 40, 'Notebook', fill=ORANGE, weight=700, size=11.5); T(CN, 53, 'rows of /')
+
+    def tag(x, y, name, serial, look, opacity=1):
+        if opacity < 1: o.append(f'<g opacity="{opacity}">')
+        if look == 'white':
+            rect(o, x, y, CW, 18, PAPER, MUTED, 1.4, '4 3'); cross(o, x + CW - 10, y + 9)
+            T(x + 6, y + 13, name)
+        else:
+            rect(o, x, y, CW, 18, mix(ORANGE, 22) if look == 'note' else SURFACE, ORANGE if look == 'note' else MUTED, 1.4 if look == 'note' else 1)
+            T(x + 5, y + 13, name, fill=INK); T(x + CW - 5, y + 13, serial, anchor='end')
+        if opacity < 1: o.append('</g>')
+    base = [('.gitignore', '3'), ('Cargo.toml', '4'), ('README.md', '7'), ('build/', '8'), ('docs/', '5'), ('src/', '2'), ('tests/', '6')]
+    note = [('build/', None), ('lib/', '2'), ('notes.md', '70,002'), ('src/', None)]
+    for k, (n, s) in enumerate(base): tag(CB, slot(k), n, s, 'base', 0.28)
+    for k, (n, s) in enumerate(note): tag(CN, slot(k), n, s, 'white' if s is None else 'note', 0.28)
+    out = [('.gitignore', '3', 'base'), ('Cargo.toml', '4', 'base'), ('README.md', '7', 'base'), ('docs/', '5', 'base'),
+           ('lib/', '2', 'note'), ('notes.md', '70,002', 'note'), ('tests/', '6', 'base')]
+    for k, (n, s, look) in enumerate(out): tag(CO, slot(k), n, s, look)
+    T(CO, slot(7) + 10, '3 windows, 9 keys', fill=TONE, weight=700)
+    T(CO, slot(7) + 24, 'nothing kept between', fill=TONE)
+    S = 270
+    line(o, 6, S - 14, W - 6, S - 14, RULE)
+    T(6, S + 2, 'Copies of / that ls / reads, at call 130', fill=INK, weight=600, size=11.5)
+    T(6, S + 22, 'overlayfs', fill=RED, weight=600)
+    u = 200 / 129
+    d = ''.join(f'M{92 + k * u:.2f} {S + 12}h{max(0.6, u - 0.45):.2f}v11h-{max(0.6, u - 0.45):.2f}z' for k in range(129))
+    o.append(f'<path d="{d}" fill="{RED}"/>')
+    T(297, S + 22, '129', fill=RED, weight=600)
+    T(6, S + 40, 'LayerFS', fill=TONE, weight=600)
+    rect(o, 92, S + 30, 3.4, 11, ORANGE, rx=0); rect(o, 97, S + 30, 3.4, 11, MUTED, rx=0)
+    T(106, S + 40, '2: the Notebook and the Base', fill=TONE, weight=600)
+    T(6, S + 60, 'held in memory: overlayfs, every name; LayerFS, ≤ 1,024 a list')
     fig.save(fname)
 
 
 def cost_svg(fname):
-    """bars on log scales: LayerFS against overlayfs, at m or n = 500 and 25,000"""
+    """bars on log scales: LayerFS against overlayfs"""
     panels = [
-        ('Rename a directory of m files: files copied', 'overlayfs with redirect_dir copies none either', [0, 0], [500, 25_000]),
-        ('Prove m removed names gone, at rmdir: names read', 'LayerFS reads one count instead', [0, 0], [1_000, 50_000]),
-        ('List a directory of n names: most held at once', 'LayerFS: one window, at most 1,024 per list', [500, 1_024], [500, 25_000]),
+        ('Rename a directory of m files: files copied', 'overlayfs with redirect_dir copies none either', ('m = 500', 'm = 25,000'), [0, 0], [500, 25_000]),
+        ('Prove m removed names gone, at rmdir: names read', 'LayerFS reads one count instead', ('m = 500', 'm = 25,000'), [0, 0], [1_000, 50_000]),
+        ('List a directory of n names: most held at once', 'LayerFS: one window, at most 1,024 per list', ('n = 500', 'n = 25,000'), [500, 1_024], [500, 25_000]),
+        ('Look up build, removed in call 3: layers asked', 'the same lookup at a later call', ('call 4', 'call 130'), [2, 2], [2, 128]),
     ]
     PH = 34 + 2 * 30
-    fig = Figure(W, 44 + len(panels) * (PH + 10), 'Bars on a log scale: renaming a directory copies no file in LayerFS and every file in overlayfs by default; proving a directory empty reads one count in LayerFS and the merged list in overlayfs; a listing holds at most a window of names in LayerFS and the whole directory in overlayfs')
+    fig = Figure(W, 44 + len(panels) * (PH + 10), 'Bars on a log scale: renaming a directory copies no file in LayerFS and every file in overlayfs by default; proving a directory empty reads one count in LayerFS and the merged list in overlayfs; a listing holds at most a window of names in LayerFS and the whole directory in overlayfs; a lookup of a name removed in call 3 asks 2 layers in LayerFS at any call and 128 in overlayfs at call 130')
     o = fig.o
-    x0, x1, top = 58, 290, 10 ** 5
+    x0, x1, top = 76, 290, 10 ** 5
     X = lambda v: x0 + (x1 - x0) * math.log10(max(v, 1)) / math.log10(top)
-    fig.text(6, 14, 'log scale, m or n = 500 and 25,000', fill=INK, halo=False, size=12, weight=600)
+    fig.text(6, 14, 'log scale', fill=INK, halo=False, size=12, weight=600)
     o.append(f'<rect x="6" y="22" width="14" height="9" rx="2" fill="{GREEN}"/>')
     fig.text(24, 31, 'LayerFS', fill=MUTED, halo=False, size=11.5)
     o.append(f'<rect x="84" y="22" width="14" height="9" rx="2" fill="{RED}"/>')
     fig.text(102, 31, 'overlayfs, default options', fill=MUTED, halo=False, size=11.5)
     y = 44
-    for title, note, ours, theirs in panels:
+    for title, note, sizes, ours, theirs in panels:
         fig.text(6, y + 12, title, fill=INK, halo=False, size=11.5, weight=600)
         fig.text(6, y + 27, note, fill=MUTED, halo=False, size=11)
-        for k, size in enumerate(('500', '25,000')):
+        for k, size in enumerate(sizes):
             yy = y + 34 + 30 * k
-            fig.text(6, yy + 15, size, fill=MUTED, halo=False, size=11.5)
+            fig.text(6, yy + 15, size, fill=MUTED, halo=False, size=11)
             for j, (v, col) in enumerate(((ours[k], GREEN), (theirs[k], RED))):
                 by = yy + 2 + 13 * j
                 if v == 0:
                     o.append(f'<line x1="{x0}" y1="{by:.1f}" x2="{x0}" y2="{by + 11:.1f}" stroke="{col}" stroke-width="2"/>')
                     fig.text(x0 + 5, by + 10, '0', fill=col, halo=False, size=11)
                 else:
-                    o.append(f'<rect x="{x0}" y="{by:.1f}" width="{X(v) - x0:.1f}" height="11" rx="1.5" fill="{col}"/>')
-                    fig.text(X(v) + 4, by + 10, f'{v:,}', fill=col, halo=False, size=11)
+                    o.append(f'<rect x="{x0}" y="{by:.1f}" width="{max(2, X(v) - x0):.1f}" height="11" rx="1.5" fill="{col}"/>')
+                    fig.text(max(x0 + 2, X(v)) + 4, by + 10, f'{v:,}', fill=col, halo=False, size=11)
         y += PH + 10
     fig.save(fname)
 
 
 if __name__ == '__main__':
-    out = sys.argv[1]
+    out = next((a for a in sys.argv[1:] if not a.startswith('--')), '.')
     os.makedirs(out, exist_ok=True)
     rename_svg(os.path.join(out, 'rename.svg'))
+    stickers_svg(os.path.join(out, 'stickers.svg'))
     merge_svg(os.path.join(out, 'merge.svg'))
     cost_svg(os.path.join(out, 'cost.svg'))
     if '--model' in sys.argv: model()

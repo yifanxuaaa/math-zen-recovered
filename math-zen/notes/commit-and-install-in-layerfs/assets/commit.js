@@ -1,46 +1,46 @@
-// The movable version of commit.svg.
+// The movable version of commit.svg: "Commit, the third step of every call".
 //
-// The story of the note, seen from the Workspace: the agent asks for a Commit after its
-// changes (one line of the 24 MiB src/big.txt, src/ renamed to lib/, build/ and its 100
-// files deleted, notes.md created), and a second agent on the same Branch may have
-// committed first.
-// Across the top stand the parts that take part; each step is a short conversation, who
-// asks whom for what and what comes back, written under them. Below: the Notebook's two
-// pages and the Base under them, the Branch row in the Store, the Notebook's install
-// fields, the roots built, the set of serials a merge changed and what the kernel is told.
+// Every Bash call mounts a Workspace over the latest commit, runs, commits and unmounts
+// (chapter 1). This picture follows the commit of each call of the shared story. The tree
+// drawn is the Base's inode table, the B+ tree of every file by serial: at 70,000 files,
+// 1 root page, 6 branch pages and 700 leaves (12 drawn). A commit rewrites only the pages
+// on the paths from the root to the serials the call changed (path copying), and the new
+// root points at every other page of the old tree: they are shared, not copied (green).
+// Directory listings and file trees are shared the same way (the row under the tree).
 //
-// Three stories (buttons): the head did not move; the head moved and the merge is clean;
-// the head moved and a row the agent wrote during the Commit overlaps what the merge
-// changed, so the Commit is refused and folds back.
+//   call 1   edit one line of src/big.txt     3 inode pages, 5 file pages + a piece
+//   call 2   mv src lib                       3 inode pages, /'s listing
+//   agent B  commits, merged by serial        3 new pages (the next picture)
+//   call 3   rm -r build (100 files)          4 inode pages (two leaves become one)
+//   call 4   create notes.md                  6 inode pages (the last leaf splits)
+//   5..130   one line of lib/big.txt each     3 inode pages, as call 1
+// Bytes stored per call are modelled upper bounds from
+// math-zen/tools/figures/commit-and-install-in-layerfs.py --model (every directory and
+// file page counted at 8 KiB). Which leaf holds which serial is chosen there: build/'s
+// files at 1 % of N, util.rs at 45 %, big.txt at 60 %, notes.md after the last.
 //
-// Colours, shared by the six Overlay pages: the part speaking in the Overlay corner's tone
-// (--color-language-ink on --color-language-soft); a dashed dark outline = the part spoken
-// to; a solid thick dark outline = read; orange = the live page; blue = the sealed page;
-// green = shared, no bytes copied; red = a refusal; the Base grey on the surface colour.
+// The strip at the bottom is the same call's commit on overlayfs under Docker
+// (layerfs-overlay-stack.py --model): the call's upper directory is archived as a tar,
+// the container paused, and becomes one more lower layer (a plate) under the next call.
+// Agent B's commit cannot be stacked by path, so a merged tree is extracted whole and the
+// pile starts again from it. Docker refuses a mount over more than 128 lowers.
 //
-// The counts come from the page-counting model in
-// math-zen/tools/figures/commit-and-install-in-layerfs.py --model, for a repository of
-// 70,000 files (LayerFS's largest test fixture): 104 changed serials of ours; construction
-// stores 9 inode-table pages, the root's listing, the 24 MiB file's 5 pages, its 40-byte
-// piece and file root, the new file and a filesystem root (19 objects); the merged root
-// adds 3 inode-table pages and its filesystem root (4 objects; its other pages are
-// byte-identical to pages already stored, so content addressing stores them once); the
-// merge changes 2 serials against our candidate, so the kernel gets 2 inode notices.
+// Colours, shared by the six Overlay chapters: sealed page blue; a new page a dark
+// outline; shared, no bytes copied, green; overlayfs red; the Base grey on the surface.
 //
-// Nothing moves until Play or Step is pressed; while playing, each step stays up about
-// 60 ms per character of its text (at least 3 s). With reduced motion each step appears
-// at once. Without JavaScript the plain picture (the last step of "head moved") stays.
+// Nothing moves until Play or Step is pressed; Play pauses (mid-motion too) and resumes.
+// While playing, each step stays up about 60 ms per character of its text (at least 4 s).
+// With reduced motion each step appears at once. Without JavaScript commit.svg stays.
 const NS = 'http://www.w3.org/2000/svg';
-const W = 360;
-const H = 412;
-const MOVE = 450;
-const TONE_SOFT = 'var(--color-language-soft)';
-const TONE_INK = 'var(--color-language-ink)';
-const ORANGE = 'var(--color-plot-orange)';
-const BLUE = 'var(--color-plot-blue)';
-const GREEN = 'var(--color-plot-green)';
-const RED = 'var(--color-plot-red)';
-const dwell = (text) => Math.max(3000, 60 * text.length);
+const W = 340;
+const H = 410;
+const dwell = (text) => Math.max(4000, 60 * text.length);
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (q) => 1 - (1 - q) ** 3;
+const mb = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : b >= 1e3 ? `${(b / 1e3).toFixed(1)} kB` : `${fmt(b)} B`);
 
 const svg = (tag, attrs = {}, text) => {
   const node = document.createElementNS(NS, tag);
@@ -54,238 +54,396 @@ const html = (tag, cls, text) => {
   if (text != null) node.textContent = text;
   return node;
 };
+const mix = (c, p) => `color-mix(in oklab, ${c} ${p}%, var(--color-figure))`;
+const BLUE = 'var(--color-plot-blue)';
+const GREEN = 'var(--color-plot-green)';
+const RED = 'var(--color-plot-red)';
+const INK = 'var(--color-ink)';
+const MUTED = 'var(--color-muted)';
+const RULE = 'var(--color-rule)';
+const SURFACE = 'var(--color-surface)';
+const FIG = 'var(--color-figure)';
+const TONE = 'var(--color-language-ink)';
 
-const ACTORS = ['Notebook', 'Sealer', 'Publisher', 'Store', 'Installer', 'Kernel'];
-const [NOTEBOOK, SEALER, PUBLISHER, STORE, INSTALLER, KERNEL] = ACTORS.keys();
-const PILL = { y: 6, h: 24, x0: 4, gap: 3 };
-PILL.w = (W - 2 * PILL.x0 - PILL.gap * (ACTORS.length - 1)) / ACTORS.length;
-const pillX = (j) => PILL.x0 + j * (PILL.w + PILL.gap) + PILL.w / 2;
-const TALK_Y = 62;
-const TOP = 114;
+// Per call: bytes stored (modelled upper bound), Docker's layer, new inode pages.
+const STORE = { 1: 54761, 2: 21860, 3: 29883, 4: 36909, ff: 54761 };
+const MERGE = 24692;                 // B's merged root: 3 new pages, at most
+const DOCKER = { 1: 25165824, 2: 29257728, 3: 0, 4: 4096, ff: 25165824 };
+const EXTRACT = 311881728;           // B's commit on overlayfs: the merged tree, extracted
+const DOCKER_MAX = 128;
+const LAST = 130;                    // the last call Docker mounts
 
-// One panel state. sealed: what the old page is ('live' before the capture, 'sealed',
-// 'retired', 'fold'); live: the row in G+1 (null before the capture); held: mutations
-// held; base, head, expects, fields; roots built; changed serials; kernel line.
-const START = {
-  sealed: 'live', live: null, held: false, base: 'R0', head: 'C1', expects: 'C0', headNote: 'another agent committed C1',
-  fields: ['R0', 'G−1', 'none'], roots: [], changed: null, kernel: '', refused: false,
-  ours: 0, objects: 0, nChanged: '—', notices: '—',
+// Geometry of the inode table.
+const BX = [32, 87, 142, 197, 252, 307];   // branch centres
+const ROOT_Y = 84;
+const BR_Y = 132;
+const LF_Y = 182;
+const OLD_X = 116;
+const NEW_X = 226;
+const leafX = (slot) => { const [k, i] = slot.split('-').map(Number); return BX[k] + (i ? 12 : -12); };
+const FILES = [
+  { id: 'list', label: '/ listing', x: 112 },
+  { id: 'big', label: 'big.txt', x: 172 },
+  { id: 'util', label: 'util.rs', x: 232 },
+  { id: 'notes', label: 'notes.md', x: 292 },
+];
+
+// What each call changes: leaves (slot, and how it is rewritten), branches, files.
+const CALLS = {
+  1: { leaves: [['3-0', 'edit']], branches: [3], files: { big: '5 pages' }, tag: { '3-0': 'big.txt' },
+    rows: ['big.txt inode row', 'cell row 1,269 B'] },
+  2: { leaves: [['0-0', 'edit']], branches: [0], files: { list: 'new' }, tag: { '0-0': '/' },
+    rows: ['× src', 'lib → serial 2', '/ inode row'] },
+  3: { leaves: [['0-0', 'edit'], ['0-1', 'join']], branches: [0], files: { list: 'new' }, tag: { '0-1': 'build/*' },
+    rows: ['101 whiteouts', '102 inode rows'] },
+  4: { leaves: [['0-0', 'edit'], ['5-1', 'split']], branches: [0, 5], files: { list: 'new', notes: 'new' }, tag: { '5-1': 'notes.md' },
+    rows: ['name row', '2 inode rows', 'cell 4,096 B'] },
+  ff: { leaves: [['3-0', 'edit']], branches: [3], files: { big: '5 pages' }, tag: { '3-0': 'big.txt' },
+    rows: ['big.txt inode row', 'cell ≤ 4,608 B'] },
+};
+const pagesOf = (c) => CALLS[c].leaves.reduce((n, [, how]) => n + (how === 'split' ? 2 : 1), 0) + CALLS[c].branches.length + 1;
+
+function fresh() {
+  return {
+    head: 'The Base under call 1', base: 'c0', headName: 'c0', started: false, call: null, label: null,
+    sealed: null, sealedA: 0,
+    nLeaf: 0, nBranch: 0, nRoot: 0, share: 0, filesA: 0, slide: 0,
+    notes: false, stored: 0, docker: 0, sweep: 0, merge: 0,
+    plates: 1, lfTotal: 0, dkTotal: 0, extract: 0, newPages: 0, note: null,
+  };
+}
+
+// The phases of one call's commit, as apply functions on the state.
+const begin = (s, call, label) => {
+  Object.assign(s, { call, label, nLeaf: 0, nBranch: 0, nRoot: 0, share: 0, filesA: 0, slide: 0, sweep: 0, merge: 0, stored: 0, docker: DOCKER[call] });
+};
+const sealP = (s, t, call) => { s.sealed = CALLS[call].rows; s.sealedA = ease(t); };
+const leafP = (s, t) => { s.nLeaf = ease(t); };
+const pathP = (s, t) => { s.nLeaf = 1; s.nBranch = ease(seg(t, 0, 0.5)); s.nRoot = ease(seg(t, 0.5, 1)); };
+const shareP = (s, t, call) => {
+  Object.assign(s, { nLeaf: 1, nBranch: 1, nRoot: 1 });
+  s.share = ease(seg(t, 0, 0.6));
+  s.filesA = ease(seg(t, 0.4, 1));
+  s.newPages = pagesOf(call);
+};
+const bytesP = (s, t, call) => {
+  Object.assign(s, { nLeaf: 1, nBranch: 1, nRoot: 1, share: 1, filesA: 1 });
+  s.stored = STORE[call];
+  s.sweep = ease(t);
+};
+const finishP = (s, t, call, plates) => {
+  Object.assign(s, { nLeaf: 1, nBranch: 1, nRoot: 1, share: 1, filesA: 1, sweep: 1, stored: STORE[call] });
+  s.slide = ease(t);
+  s.sealedA = 1 - ease(seg(t, 0, 0.4));
+  if (t >= 0.5) s.headName = s.label;
+  if (t >= 1) {
+    s.base = s.label; s.sealed = null; s.call = null; s.started = true;
+    Object.assign(s, { nLeaf: 0, nBranch: 0, nRoot: 0, share: 0, filesA: 0, slide: 0, sweep: 0 });
+    if (call === 4) s.notes = true;
+    s.lfTotal += STORE[call]; s.dkTotal += DOCKER[call]; s.plates = plates;
+  }
 };
 
-function storyOf(kind) {
-  const moved = kind !== 'unchanged';
-  const overlap = kind === 'overlap';
-  const live = overlap ? 'lib/util.rs (edited again)' : 'lib/todo.txt (new file)';
-  const s0 = moved ? { ...START } : { ...START, head: 'C0', headNote: 'nobody else committed' };
-  const steps = [];
-  const add = (change, talk, say) => {
-    const prev = steps.length ? steps[steps.length - 1] : s0;
-    steps.push({ ...prev, ...change, talk, say });
-  };
-  add({}, [], moved
-    ? 'The agent changed one line of the 24 MiB src/big.txt, renamed src/ to lib/, deleted build/ and its 100 files and created notes.md. It asks for a Commit. A second agent on the same Branch committed first: the head is C1, not the C0 this Workspace shows. Press Play or Step.'
-    : 'The agent changed one line of the 24 MiB src/big.txt, renamed src/ to lib/, deleted build/ and its 100 files and created notes.md. It asks for a Commit; nobody else has committed, so the head is still C0. Press Play or Step.');
-  add({ sealed: 'sealed', live: '(empty)', fields: ['R0', 'G−1', 'G'] },
-    [[PUBLISHER, SEALER, 'seal the live page'], [SEALER, NOTEBOOK, 'G is sealed, G+1 is live']],
-    'Capture: the live page G becomes the sealed page and an empty G+1 opens for the writes that keep coming. It is a flip of two fields; no row is copied (the Capture page explains it).');
-  add({ live, ours: 104, objects: 19, roots: ['R'] },
-    [[PUBLISHER, NOTEBOOK, 'sealed rows, 1,024 per page'], [PUBLISHER, STORE, 'store 19 new objects: candidate R']],
-    `Construction reads only the sealed rows: 104 serials changed (build/ and its 100 files, the root, big.txt, notes.md). They become stored objects: a 40-byte piece and 5 pages for the big file, 9 inode-table pages, the root’s new listing, notes.md, the roots. Meanwhile the agent keeps writing: ${live} lands in G+1, not in this Commit.`);
-  add({},
-    [[PUBLISHER, STORE, 'what is the Branch head?'], [STORE, PUBLISHER, moved ? 'C1, not the C0 you bound' : 'C0, as you bound']],
-    moved
-      ? 'The Publisher reads the head. The Workspace was built on C0, but the head is C1: the other agent’s Commit, which edited README.md and src/util.rs. Publishing R over it would lose that work, so R is merged with C1 first.'
-      : 'The Publisher reads the head: still C0, the value it expects. No merge is needed; R itself will be published.');
-  if (moved) {
-    add({ expects: 'C1', roots: ['R', 'Rm'], objects: 27, changed: ['README.md', 'lib/util.rs'], nChanged: '2' },
-      [[PUBLISHER, STORE, 'merge by serial: our 104, read on C1'], [STORE, PUBLISHER, 'Rm built on C1, 4 new objects']],
-      'A 3-way merge by serial, base C0: it walks only our 104 changed serials and reads each on C1. C1 left all of them as in C0, so each takes our value; nothing conflicts. util.rs keeps its serial, so the other agent’s edit appears at lib/util.rs. Against R, the merged root Rm differs in 2 serials.');
-    add({ held: true },
-      [[PUBLISHER, NOTEBOOK, 'hold mutations; any live row on these 2 serials?'], [NOTEBOOK, PUBLISHER, overlap ? 'yes: lib/util.rs' : 'no: lib/todo.txt is a new serial']],
-      overlap
-        ? 'Rows of G+1 were computed against the old Base. Mutations now wait, and the live rows are checked against the 2 changed serials: the agent edited lib/util.rs after the capture, and the merge changed that same serial. Installing Rm under that row would be wrong.'
-        : 'Rows of G+1 were computed against the old Base. Mutations now wait (reads go on), and the live rows are checked against the 2 changed serials by binary search: lib/todo.txt is a new serial in lib/, whose listing the merge did not change. No overlap: the hold lasts until the install.');
+// one step = { head, say, dur, apply(state, t) }
+const STEPS = [
+  { say: 'Each call ends with a commit. Under it lies the Base, the last commit’s inode table: 707 pages in 3 levels, 12 leaves drawn. Press Play or Step.',
+    dur: 0, apply() {} },
+  { head: 'Call 1 · seal',
+    say: 'Call 1 edited one 40-byte line of src/big.txt. Its commit seals the Notebook: two rows, the file’s and a 1,269-byte cell.',
+    dur: 900, apply(s, t) { begin(s, 1, 'c1'); sealP(s, t, 1); } },
+  { head: 'Call 1 · build a new leaf',
+    say: 'Only the leaf holding big.txt’s serial is rewritten, as a new page beside the old one. The other 699 leaves are not even read.',
+    dur: 1200, apply(s, t) { leafP(s, t); } },
+  { head: 'Call 1 · copy the path up',
+    say: 'Its branch and the root are rewritten too, one new page per level: 3 pages in all. The new root is commit 1’s root.',
+    dur: 1600, apply(s, t) { pathP(s, t); } },
+  { head: 'Call 1 · share the rest',
+    say: 'The new root points at every page the edit did not reach: 704 of 707 inode pages are shared, not copied. Green means no byte moved.',
+    dur: 1800, apply(s, t) { shareP(s, t, 1); } },
+  { head: 'Call 1 · bytes stored',
+    say: 'With big.txt’s 5 new file pages it stores 54,761 bytes at most. Docker archives the call’s upper directory instead: 25,165,824 bytes.',
+    dur: 2200, apply(s, t) { bytesP(s, t, 1); } },
+  { head: 'Call 1 · publish, unmount',
+    say: 'The head moves to commit 1 and the Workspace unmounts. The new root becomes the Base call 2 mounts over; overlayfs gains a plate.',
+    dur: 1800, apply(s, t) { finishP(s, t, 1, 2); } },
+  { head: 'Call 2 · mv src lib',
+    say: 'Call 2 renamed src to lib: only /’s row changed, so 3 new pages and a new / listing, 21,860 bytes. Docker’s tar holds all of lib/.',
+    dur: 3800, apply(s, t) {
+      begin(s, 2, 'c2'); sealP(s, seg(t, 0, 0.15), 2); leafP(s, seg(t, 0.12, 0.3)); pathP(s, seg(t, 0.3, 0.55));
+      if (t > 0.55) shareP(s, seg(t, 0.55, 0.75), 2);
+      if (t > 0.75) bytesP(s, seg(t, 0.75, 1), 2);
+    } },
+  { head: 'Call 2 · publish, unmount',
+    say: 'The head moves to commit 2. Call 2’s commit is done: three small pages and a listing, everything else of commit 1 shared.',
+    dur: 1600, apply(s, t) { finishP(s, t, 2, 3); } },
+  { head: 'Agent B’s commit lands',
+    say: 'Agent B’s commit lands next, merged by serial (the next picture): 3 new pages. overlayfs cannot merge; it extracts a whole merged tree.',
+    dur: 2000, apply(s, t) {
+      s.merge = ease(t); s.call = null; s.stored = MERGE; s.sweep = ease(t);
+      s.extract = EXTRACT * ease(t);
+      if (t >= 0.5) s.headName = 'B';
+      if (t >= 1) { s.base = 'B'; s.lfTotal += MERGE; s.plates = 1; }
+    } },
+  { head: 'Call 3 · rm -r build',
+    say: 'Call 3 removed build/ and its 100 files: their two leaves become one, plus /’s leaf, a branch and the root. 4 pages, 29,883 bytes.',
+    dur: 3800, apply(s, t) {
+      s.merge = 0; s.extract = EXTRACT;
+      begin(s, 3, 'c3'); sealP(s, seg(t, 0, 0.15), 3); leafP(s, seg(t, 0.12, 0.3)); pathP(s, seg(t, 0.3, 0.55));
+      if (t > 0.55) shareP(s, seg(t, 0.55, 0.75), 3);
+      if (t > 0.75) bytesP(s, seg(t, 0.75, 1), 3);
+    } },
+  { head: 'Call 3 · publish, unmount',
+    say: 'Docker’s layer for call 3 holds no file data at all, only a whiteout, yet the next call still stands on one more plate.',
+    dur: 1600, apply(s, t) { s.extract = EXTRACT; finishP(s, t, 3, 2); } },
+  { head: 'Call 4 · create notes.md',
+    say: 'Call 4 adds a 4 KiB file: the last leaf splits in two. 6 pages, 36,909 bytes, more than Docker’s 4,096: a small change still costs a path.',
+    dur: 3800, apply(s, t) {
+      s.extract = EXTRACT;
+      begin(s, 4, 'c4'); sealP(s, seg(t, 0, 0.15), 4); leafP(s, seg(t, 0.12, 0.3)); pathP(s, seg(t, 0.3, 0.55));
+      if (t > 0.55) shareP(s, seg(t, 0.55, 0.75), 4);
+      if (t > 0.75) bytesP(s, seg(t, 0.75, 1), 4);
+    } },
+  { head: 'Call 4 · publish, unmount',
+    say: 'The head moves on. Four calls and a merge have stored 168,105 bytes in all; Docker has archived 54,427,648 and stacked 3 plates.',
+    dur: 1600, apply(s, t) { s.extract = EXTRACT; finishP(s, t, 4, 3); } },
+  { head: 'Calls 5 to 130',
+    say: 'From call 5 on, each call edits one more line of lib/big.txt: 3 new pages every time, at call 130 as at call 5. Docker tars 24 MiB and adds a plate.',
+    dur: 7000, apply(s, t) {
+      s.extract = EXTRACT;
+      const k = Math.floor((LAST - 4) * t + 1e-9);
+      s.ffCall = 4 + Math.max(1, k);
+      s.label = `c${s.ffCall}`;
+      s.call = 'ff'; s.sealed = CALLS.ff.rows; s.sealedA = 1;
+      Object.assign(s, { nLeaf: 1, nBranch: 1, nRoot: 1, share: 1, filesA: 1, slide: 0, sweep: 1, stored: STORE.ff, docker: DOCKER.ff, newPages: 3 });
+      s.lfTotal += k * STORE.ff; s.dkTotal += k * DOCKER.ff; s.plates = 3 + k;
+      s.headName = s.label; s.base = `c${s.ffCall - 1}`;
+    } },
+  { head: 'After call 130',
+    say: 'By call 130 LayerFS has stored 7.07 MB, its tree still 3 levels deep. Docker archived 3.23 GB, and call 131 would stand on 129 plates: refused.',
+    dur: 900, apply(s, t) { s.over = ease(t); s.extract = EXTRACT; } },
+];
+
+function stateAt(k, t) {
+  const s = fresh();
+  for (let j = 1; j <= k; j += 1) {
+    s.over = 0;
+    STEPS[j].apply(s, j === k ? t : 1);
+    if (STEPS[j].head) s.head = STEPS[j].head;
   }
-  if (overlap) {
-    add({ held: false, refused: true, sealed: 'fold', live, fields: ['R0', 'G−1', 'none'], headNote: 'nothing published', kernel: 'nothing to send: the view did not change', notices: '0' },
-      [[PUBLISHER, NOTEBOOK, 'refused LiveConflict: lib/util.rs; fold G back']],
-      'The Commit is refused, LiveConflict naming lib/util.rs, before anything is published: the head stays C1, the hold is released and the sealed page G folds back under G+1 (FOLD, a definite failure). Nothing is lost; the next Commit takes G and G+1 together and decides lib/util.rs by a 3-way text merge.');
-    return steps;
-  }
-  add({ head: moved ? 'C2' : 'C1', headNote: moved ? 'C2: parent C1, merged from C0' : 'C1: parent C0' },
-    [[PUBLISHER, STORE, moved ? 'head := C2 where head = C1' : 'head := C1 where head = C0'], [STORE, PUBLISHER, moved ? '1 row: C2 published' : '1 row: C1 published']],
-    moved
-      ? 'Publish is one transaction in the Store: it inserts the Commit row and sets the Branch head to C2 only where the head is still C1, the value the merge used. One row changes: C2 exists from here on, whether or not the reply arrives.'
-      : 'Publish is one transaction in the Store: it inserts the Commit row and sets the head to C1 only where it is still C0. One row changes: C1 exists from here on, whether or not the reply arrives.');
-  add({ sealed: 'retired', base: moved ? 'Rm' : 'R', fields: [moved ? 'Rm' : 'R', 'G', 'none'], held: false },
-    [[INSTALLER, NOTEBOOK, `base_root := ${moved ? 'Rm' : 'R'}, installed := G, retire G`]],
-    moved
-      ? 'Install, in one transaction of the Notebook: the Base becomes Rm, the floor rises to G (so the sealed rows leave the view, retired later in pages), captured clears. G+1, with lib/todo.txt, stays on top, untouched. Then the hold is released.'
-      : 'Install, in one transaction of the Notebook: the Base becomes R, the floor rises to G and captured clears. R holds exactly what the sealed rows showed, so the view does not change. G+1 stays on top.');
-  add({ kernel: moved ? '2 notices: inode README.md, inode lib/util.rs' : 'nothing to send: the view did not change', notices: moved ? '2' : '0' },
-    [[INSTALLER, KERNEL, moved ? 'forget inode README.md, forget inode lib/util.rs' : 'nothing to forget']],
-    moved
-      ? 'The kernel may cache what the Workspace showed. Rm differs from R in 2 serials and in no listing, so the Installer sends 2 inode notices; every other cached name, page and attribute stays. Then the reply goes back: MergeCommitted, head C2.'
-      : 'The installed root is the Workspace’s own, so the kernel is told nothing: everything it caches is still true. The reply goes back: Committed, head C1.');
-  return steps;
+  return s;
 }
 
-function rect(x, y, w, h, style, rx = 3) {
-  return svg('rect', { x, y, width: Math.max(0, w), height: h, rx, style });
-}
-function label(x, y, text, { size = 11, color = 'var(--color-ink)', anchor = 'start', weight = 400 } = {}) {
-  return svg('text', { x, y, 'text-anchor': anchor, style: `font-size: ${size}px; fill: ${color}; font-weight: ${weight}` }, text);
-}
-function wrap(text, max) {
-  const lines = [''];
-  for (const word of text.split(' ')) {
-    const cur = lines[lines.length - 1];
-    if (cur && (cur + ' ' + word).length > max) lines.push(word);
-    else lines[lines.length - 1] = cur ? `${cur} ${word}` : word;
-  }
-  return lines;
-}
-const PLAIN = 'fill: var(--color-figure); stroke: var(--color-ink); stroke-width: 1';
-const QUIET = 'fill: var(--color-figure); stroke: var(--color-rule); stroke-width: 1';
-const THICK = 'fill: var(--color-figure); stroke: var(--color-ink); stroke-width: 2.4';
-
-function drawState(stage, s) {
+function draw(stage, s) {
   stage.replaceChildren();
-  const speaking = new Set(s.talk.map(([from]) => from));
-  const spoken = new Set(s.talk.map(([, to]) => to));
-  ACTORS.forEach((name, j) => {
-    const on = speaking.has(j);
-    const asked = !on && spoken.has(j);
-    const style = on ? `fill: ${TONE_SOFT}; stroke: ${TONE_INK}; stroke-width: 1.6`
-      : asked ? 'fill: var(--color-figure); stroke: var(--color-ink); stroke-width: 1.8; stroke-dasharray: 4 3'
-        : QUIET;
-    stage.append(rect(pillX(j) - PILL.w / 2, PILL.y, PILL.w, PILL.h, style, 12));
-    stage.append(label(pillX(j), PILL.y + 16, name, { anchor: 'middle', weight: 600, color: on ? TONE_INK : 'var(--color-ink)' }));
-  });
-  s.talk.forEach(([from, to], m) => {
-    const y = 38 + 8 * m;
-    const style = `fill: none; stroke: ${TONE_INK}; stroke-width: 1.6${m ? '; stroke-dasharray: 4 3' : ''}`;
-    const x1 = pillX(from);
-    const x2 = pillX(to);
-    const dir = Math.sign(x2 - x1);
-    const xa = x1 + dir * 6;
-    const xb = x2 - dir * 8;
-    stage.append(svg('line', { x1: xa, y1: y, x2: xb, y2: y, style }));
-    stage.append(svg('path', { d: `M ${xb - dir * 6} ${y - 4} L ${xb} ${y} L ${xb - dir * 6} ${y + 4}`, style: `fill: none; stroke: ${TONE_INK}; stroke-width: 1.6` }));
-  });
-  let line = 0;
-  s.talk.forEach(([from, to, text]) => {
-    const who = `${ACTORS[from]} → ${ACTORS[to]}:`;
-    wrap(`${who} ${text}`, 52).forEach((w, j) => {
-      const node = label(6, TALK_Y + 15 * line, '', { size: 12 });
-      if (j === 0) {
-        node.append(svg('tspan', { style: `font-weight: 700; fill: ${TONE_INK}` }, who), document.createTextNode(w.slice(who.length)));
-      } else node.textContent = w;
-      stage.append(node);
-      line += 1;
-    });
-  });
+  const add = (n) => { stage.append(n); return n; };
+  const text = (x, y, t, style = '', anchor = 'start') => add(svg('text', { x, y, 'text-anchor': anchor, style: `font-size: 11px; ${style}` }, t));
+  const rect = (x, y, w, h, style, rx = 3) => add(svg('rect', { x, y, width: Math.max(0, w), height: h, rx, style }));
+  const line = (x1, y1, x2, y2, style) => add(svg('line', { x1, y1, x2, y2, style }));
+  const call = s.call != null ? CALLS[s.call] : null;
+  const newBranches = call ? call.branches : [];
+  const newLeaves = call ? Object.fromEntries(call.leaves) : {};
+  const sharedFill = (a) => (a > 0 ? mix(GREEN, 6 + 20 * a) : SURFACE);
+  const sharedStroke = (a) => (a > 0.5 ? GREEN : MUTED);
 
-  // The Notebook: the old page, the live page, the Base under them.
-  stage.append(label(6, TOP + 12, 'Notebook', { size: 12, weight: 600 }));
-  const changes = ['big.txt: 1 line · src/ → lib/', 'build/ × · notes.md new'];
-  if (s.sealed === 'live' || s.sealed === 'sealed') {
-    const colour = s.sealed === 'live' ? ORANGE : BLUE;
-    stage.append(rect(6, TOP + 20, 168, 50, `fill: var(--color-figure); stroke: ${colour}; stroke-width: 1.8`));
-    stage.append(label(12, TOP + 34, s.sealed === 'live' ? 'live page G' : 'sealed page G', { color: colour, weight: 600 }));
-    changes.forEach((c, k) => stage.append(label(12, TOP + 49 + 13 * k, c)));
+  // header
+  text(10, 18, s.head, `font-size: 13px; font-weight: 700; fill: ${INK}`);
+  text(W - 6, 18, `head ${s.headName}`, `fill: ${TONE}; font-weight: 700`, 'end');
+
+  // the Notebook's sealed page
+  if (s.sealed && s.sealedA > 0) {
+    const g = add(svg('g', { style: `opacity: ${s.sealedA}` }));
+    g.append(svg('rect', { x: 10, y: 28, width: W - 16, height: 24, rx: 4, style: `fill: ${mix(BLUE, 10)}; stroke: ${BLUE}; stroke-width: 1.4` }));
+    g.append(svg('text', { x: 16, y: 44, style: `font-size: 11px; font-weight: 700; fill: ${BLUE}` }, 'sealed'));
+    let x = 62;
+    for (const r of s.sealed) {
+      const w = Math.max(54, r.length * 5.6 + 10);
+      g.append(svg('rect', { x, y: 32, width: w, height: 16, rx: 3, style: `fill: ${mix(BLUE, 22)}; stroke: ${BLUE}; stroke-width: 1` }));
+      g.append(svg('text', { x: x + w / 2, y: 44, 'text-anchor': 'middle', style: `font-size: 11px; fill: ${INK}` }, r));
+      x += w + 4;
+    }
   } else {
-    stage.append(rect(6, TOP + 20, 168, 50, 'fill: var(--color-figure); stroke: var(--color-rule); stroke-width: 1; stroke-dasharray: 4 3'));
-    stage.append(label(12, TOP + 34, 'sealed page G', { color: 'var(--color-muted)', weight: 600 }));
-    stage.append(label(12, TOP + 49, s.sealed === 'retired' ? 'below the floor: retired' : 'folds back under G+1', { color: 'var(--color-muted)' }));
-    stage.append(label(12, TOP + 62, s.sealed === 'retired' ? 'in pages (RETIRE)' : 'in pages (FOLD)', { color: 'var(--color-muted)' }));
+    text(10, 44, !s.started ? 'no Workspace mounted yet' : 'Notebook deleted at unmount', `fill: ${MUTED}; font-style: italic`);
   }
-  if (s.live != null) {
-    const hot = s.refused;
-    stage.append(rect(6, TOP + 76, 168, 34, `fill: var(--color-figure); stroke: ${ORANGE}; stroke-width: 1.8`));
-    stage.append(label(12, TOP + 89, 'live page G+1', { color: ORANGE, weight: 600 }));
-    stage.append(label(12, TOP + 103, s.live, { color: hot ? RED : 'var(--color-ink)', weight: hot ? 700 : 400 }));
-    if (s.held) {
-      // two bars: mutations wait
-      stage.append(rect(156, TOP + 81, 3, 10, `fill: ${TONE_INK}; stroke: none`, 0), rect(162, TOP + 81, 3, 10, `fill: ${TONE_INK}; stroke: none`, 0));
-      stage.append(label(166, TOP + 103, 'held', { anchor: 'end', color: TONE_INK, size: 10.5, weight: 600 }));
+
+  // roots: the old root (the Base), and the new one sliding into its place
+  const slide = s.slide;
+  const oldA = 1 - slide;
+  const newRootX = lerp(NEW_X, OLD_X, slide);
+  const rootBox = (x, label, style, a = 1, textStyle = `fill: ${INK}`) => {
+    const g = add(svg('g', { style: `opacity: ${a}` }));
+    g.append(svg('rect', { x: x - 30, y: ROOT_Y - 10, width: 60, height: 20, rx: 4, style }));
+    g.append(svg('text', { x, y: ROOT_Y + 4, 'text-anchor': 'middle', style: `font-size: 11px; font-weight: 700; ${textStyle}` }, label));
+  };
+  text(10, ROOT_Y + 4, 'root', `fill: ${MUTED}; font-style: italic`);
+
+  // edges of the old tree
+  const edgeOld = `stroke: ${RULE}; stroke-width: 1.1`;
+  for (let k = 0; k < 6; k += 1) {
+    line(OLD_X, ROOT_Y + 10, BX[k], BR_Y - 8, `${edgeOld}; opacity: ${oldA}`);
+    line(BX[k], BR_Y + 8, BX[k] - 12, LF_Y - 7, edgeOld);
+    line(BX[k], BR_Y + 8, BX[k] + 12, LF_Y - 7, edgeOld);
+  }
+  // edges of the new tree: green to what it shares, dark to its own new pages
+  if (s.nRoot > 0) {
+    for (let k = 0; k < 6; k += 1) {
+      const mine = newBranches.includes(k);
+      const tx = mine ? BX[k] + 5 * (1 - slide) : BX[k];
+      const a = mine ? s.nRoot : s.nRoot * s.share;
+      if (a <= 0) continue;
+      const tip = mine ? 1 : s.share;
+      line(newRootX, ROOT_Y + 10, lerp(newRootX, tx, tip), lerp(ROOT_Y + 10, BR_Y - 8 - 5 * (1 - slide) * (mine ? 1 : 0), tip),
+        `stroke: ${mine ? INK : GREEN}; stroke-width: ${mine ? 1.6 : 1.5}; opacity: ${a}`);
     }
   }
-  stage.append(rect(6, TOP + 116, 168, 26, 'fill: var(--color-surface); stroke: var(--color-rule); stroke-width: 1'));
-  stage.append(label(12, TOP + 133, `Base = ${s.base}`, { color: 'var(--color-muted)', weight: 600 }));
-
-  // The Store: the Branch row.
-  const x = 186;
-  stage.append(label(x, TOP + 12, 'Store: Branch row', { size: 12, weight: 600 }));
-  stage.append(rect(x, TOP + 20, 168, 50, PLAIN));
-  stage.append(label(x + 6, TOP + 36, `head = ${s.head}`, { weight: 700 }));
-  stage.append(label(x + 6, TOP + 50, s.headNote, { color: 'var(--color-muted)', size: 10.5 }));
-  stage.append(label(x + 6, TOP + 63, `expected head: ${s.expects}`, { color: 'var(--color-muted)', size: 10.5 }));
-  // Install fields.
-  stage.append(label(x, TOP + 88, 'Install fields', { size: 12, weight: 600 }));
-  stage.append(rect(x, TOP + 94, 168, 48, PLAIN));
-  ['base_root', 'installed', 'captured'].forEach((name, k) => {
-    stage.append(label(x + 6, TOP + 108 + 13 * k, name, { color: 'var(--color-muted)' }));
-    stage.append(label(x + 162, TOP + 108 + 13 * k, s.fields[k], { anchor: 'end', weight: 600 }));
-  });
-
-  // Roots built.
-  const y1 = TOP + 162;
-  stage.append(label(6, y1, 'Roots built', { size: 12, weight: 600 }));
-  const rootsText = { R: 'R: our candidate', Rm: 'Rm: merged on C1' };
-  if (!s.roots.length) stage.append(label(100, y1, 'none yet', { color: 'var(--color-muted)' }));
-  s.roots.forEach((r, k) => {
-    stage.append(rect(6 + 176 * k, y1 + 6, 168, 22, `fill: var(--color-figure); stroke: ${GREEN}; stroke-width: 1.6`));
-    stage.append(label(14 + 176 * k, y1 + 21, rootsText[r]));
-  });
-
-  // Serials the merge changed.
-  const y2 = y1 + 50;
-  stage.append(label(6, y2, 'Serials the merge changed', { size: 12, weight: 600 }));
-  if (s.changed == null) stage.append(label(186, y2, 'no merge', { color: 'var(--color-muted)' }));
-  else {
-    s.changed.forEach((name, k) => {
-      const hit = s.refused && name === 'lib/util.rs';
-      stage.append(rect(6 + 116 * k, y2 + 6, 108, 22, hit ? `fill: var(--color-figure); stroke: ${RED}; stroke-width: 2.4` : s.held ? THICK : PLAIN));
-      stage.append(label(60 + 116 * k, y2 + 21, name, { anchor: 'middle', color: hit ? RED : 'var(--color-ink)', weight: hit ? 700 : 400 }));
-    });
+  if (s.nBranch > 0) {
+    for (const k of newBranches) {
+      for (const i of [0, 1]) {
+        const slot = `${k}-${i}`;
+        const mine = slot in newLeaves;
+        const a = mine ? s.nBranch : s.nBranch * s.share;
+        if (a <= 0) continue;
+        const off = 5 * (1 - slide);
+        line(BX[k] + off, BR_Y + 8 - off, leafX(slot) + (mine ? off : 0), LF_Y - 7 - (mine ? off : 0),
+          `stroke: ${mine ? INK : GREEN}; stroke-width: ${mine ? 1.6 : 1.4}; opacity: ${a}`);
+      }
+    }
   }
 
-  // The kernel.
-  const y3 = y2 + 50;
-  stage.append(label(6, y3, 'Kernel caches', { size: 12, weight: 600 }));
-  const told = s.kernel !== '';
-  stage.append(rect(6, y3 + 6, 348, 26, told ? 'fill: var(--color-figure); stroke: var(--color-ink); stroke-width: 1.4; stroke-dasharray: 4 3' : QUIET));
-  stage.append(label(14, y3 + 23, told ? s.kernel : 'not told anything yet', { color: told ? 'var(--color-ink)' : 'var(--color-muted)' }));
+  // branch pages
+  for (let k = 0; k < 6; k += 1) {
+    const mine = newBranches.includes(k) && s.nBranch > 0;
+    const shareA = mine ? 0 : s.share;
+    const style = mine
+      ? `fill: ${FIG}; stroke: ${MUTED}; stroke-width: 1; stroke-dasharray: 3 2; opacity: ${1 - slide}`
+      : `fill: ${sharedFill(shareA)}; stroke: ${sharedStroke(shareA)}; stroke-width: 1.2`;
+    rect(BX[k] - 22, BR_Y - 8, 44, 16, style);
+  }
+  // leaf pages
+  text(10, LF_Y + 28, '1 root, 6 branches, 700 leaves (12 drawn)', `fill: ${MUTED}; font-style: italic`);
+  for (let k = 0; k < 6; k += 1) {
+    for (const i of [0, 1]) {
+      const slot = `${k}-${i}`;
+      const mine = slot in newLeaves && s.nLeaf > 0;
+      const shareA = mine ? 0 : s.share;
+      const style = mine
+        ? `fill: ${FIG}; stroke: ${MUTED}; stroke-width: 1; stroke-dasharray: 3 2; opacity: ${1 - slide}`
+        : `fill: ${sharedFill(shareA)}; stroke: ${sharedStroke(shareA)}; stroke-width: 1.1`;
+      if (slot === '5-1' && s.notes) {
+        // after call 4 the last leaf is two pages
+        rect(leafX(slot) - 10, LF_Y - 7, 9.5, 14, style, 2);
+        rect(leafX(slot) + 0.5, LF_Y - 7, 9.5, 14, style, 2);
+      } else rect(leafX(slot) - 10, LF_Y - 7, 20, 14, style, 2);
+    }
+  }
+  // new pages, drawn as fresh cards over the ones they replace
+  const card = (x, y, w, h, a, label) => {
+    if (a <= 0) return;
+    const off = 5 * (1 - slide);
+    const g = add(svg('g', { style: `opacity: ${a}` }));
+    g.append(svg('rect', { x: x + off, y: y - off, width: w, height: h, rx: 3, style: `fill: ${FIG}; stroke: ${INK}; stroke-width: 2` }));
+    if (label) g.append(svg('text', { x: x + off + w / 2, y: y - off + h - 4, 'text-anchor': 'middle', style: `font-size: 11px; font-weight: 700; fill: ${INK}` }, label));
+  };
+  for (const [slot, how] of call ? call.leaves : []) {
+    const x = leafX(slot) - 10;
+    if (how === 'split') { card(x - 5, LF_Y - 7, 10, 14, s.nLeaf); card(x + 6, LF_Y - 7, 10, 14, s.nLeaf); } else card(x, LF_Y - 7, 20, 14, s.nLeaf);
+    const tag = call.tag[slot];
+    if (tag && slide < 1) {
+      const g = add(svg('g', { style: `opacity: ${s.nLeaf * (1 - slide)}` }));
+      g.append(svg('text', { x: Math.min(leafX(slot) + 3, W - 30), y: LF_Y + 15, 'text-anchor': 'middle', style: `font-size: 11px; font-weight: 600; fill: ${INK}` }, how === 'join' ? '2 → 1' : tag));
+    }
+  }
+  for (const k of newBranches) card(BX[k] - 22, BR_Y - 8, 44, 16, s.nBranch, 'new');
+
+  // root boxes
+  rootBox(OLD_X, s.base, `fill: ${SURFACE}; stroke: ${MUTED}; stroke-width: 1.4`, oldA, `fill: ${MUTED}`);
+  if (oldA > 0) text(OLD_X, ROOT_Y - 15, s.nRoot > 0 && s.started ? 'old root' : 'the Base', `fill: ${MUTED}; opacity: ${oldA}`, 'middle');
+  if (s.nRoot > 0 && s.label) {
+    const g = add(svg('g', { style: `opacity: ${s.nRoot}` }));
+    const x = newRootX + 5 * (1 - slide);
+    g.append(svg('rect', { x: x - 30, y: ROOT_Y - 15, width: 60, height: 20, rx: 4, style: `fill: ${FIG}; stroke: ${INK}; stroke-width: 2` }));
+    g.append(svg('text', { x, y: ROOT_Y - 1, 'text-anchor': 'middle', style: `font-size: 11px; font-weight: 700; fill: ${INK}` }, s.label));
+    g.append(svg('text', { x: x + 36, y: ROOT_Y - 1, style: `font-size: 11px; fill: ${INK}; opacity: ${1 - slide}` }, 'new root'));
+  }
+  // the merge note (agent B)
+  if (s.merge > 0) {
+    const g = add(svg('g', { style: `opacity: ${s.merge}` }));
+    g.append(svg('rect', { x: NEW_X - 34, y: ROOT_Y - 15, width: 108, height: 20, rx: 4, style: `fill: ${mix(GREEN, 20)}; stroke: ${GREEN}; stroke-width: 1.6` }));
+    g.append(svg('text', { x: NEW_X + 20, y: ROOT_Y - 1, 'text-anchor': 'middle', style: `font-size: 11px; font-weight: 700; fill: ${INK}` }, 'B merged: 3 pages'));
+  }
+
+  // files and listings: shared, or new this call
+  text(10, 230, 'files', `fill: ${MUTED}; font-style: italic`);
+  for (const f of FILES) {
+    const present = f.id !== 'notes' || s.notes || (call && call.files.notes);
+    const mine = call && call.files[f.id] && s.filesA > 0;
+    let style;
+    if (!present) style = `fill: none; stroke: ${RULE}; stroke-width: 1; stroke-dasharray: 3 2`;
+    else if (mine) style = `fill: ${FIG}; stroke: ${INK}; stroke-width: 2`;
+    else style = `fill: ${sharedFill(s.share)}; stroke: ${sharedStroke(s.share)}; stroke-width: 1.1`;
+    rect(f.x - 28, 220, 56, 16, style);
+    text(f.x, 232, f.label, `fill: ${present ? INK : MUTED}; font-weight: ${mine ? 700 : 400}`, 'middle');
+    if (mine) text(f.x, 249, call.files[f.id], `fill: ${INK}; font-weight: 600; opacity: ${s.filesA}`, 'middle');
+  }
+  if (s.share > 0) text(10, 249, 'green: shared', `fill: ${GREEN}; font-weight: 600; opacity: ${s.share}`);
+
+  // the strip: the same call's commit, bytes to scale, and the plates under the next call
+  const sy = 266;
+  line(10, sy, W - 6, sy, `stroke: ${RULE}; stroke-width: 1`);
+  const BX0 = 84;
+  const BW = 170;
+  const SCALE = 30e6;
+  const X = (b) => BX0 + BW * Math.min(b, SCALE) / SCALE;
+  const callName = s.merge > 0 ? 'agent B’s commit' : s.call === 'ff' ? `call ${s.ffCall}’s commit` : s.call ? `call ${s.call}’s commit` : 'the commit';
+  text(10, sy + 16, `What ${callName} writes`, `fill: ${INK}; font-weight: 700`);
+  const showing = s.call != null || s.merge > 0;
+  text(10, sy + 35, 'LayerFS', `fill: ${INK}; font-weight: 600`);
+  rect(BX0, sy + 25, BW, 13, `fill: ${SURFACE}; stroke: ${RULE}; stroke-width: 1`, 2);
+  if (showing && s.stored && s.sweep > 0) rect(BX0, sy + 25, Math.max(2.5, X(s.stored * s.sweep) - BX0), 13, `fill: ${INK}`, 2);
+  text(W - 6, sy + 35, showing && s.sweep > 0 ? `${fmt(s.stored * s.sweep)} B` : '–', `fill: ${INK}; font-weight: 700`, 'end');
+  text(10, sy + 54, 'Docker', `fill: ${RED}; font-weight: 600`);
+  rect(BX0, sy + 44, BW, 13, `fill: ${SURFACE}; stroke: ${RULE}; stroke-width: 1`, 2);
+  let dk = '–';
+  if (s.merge > 0) {
+    rect(BX0, sy + 44, BW, 13, `fill: ${RED}; opacity: ${s.merge}`, 2);
+    text(BX0 + BW / 2, sy + 54, 'a merged tree, extracted ▸', `fill: ${FIG}; font-weight: 700; opacity: ${s.merge}`, 'middle');
+    dk = `${fmt(s.extract)} B`;
+  } else if (s.call != null && s.sweep > 0) {
+    if (s.docker) rect(BX0, sy + 44, Math.max(2, X(s.docker * s.sweep) - BX0), 13, `fill: ${RED}`, 2);
+    dk = `${fmt(s.docker * s.sweep)} B`;
+  }
+  text(W - 6, sy + 54, dk, `fill: ${RED}; font-weight: 700`, 'end');
+  text(BX0, sy + 70, '0', `fill: ${MUTED}`, 'middle');
+  line(X(25165824), sy + 58, X(25165824), sy + 61, `stroke: ${MUTED}; stroke-width: 1`);
+  text(X(25165824), sy + 70, '24 MiB', `fill: ${MUTED}`, 'middle');
+  // plates under the next call
+  const PX = (v) => BX0 + BW * Math.min(v, 140) / 140;
+  text(10, sy + 90, 'Under the next call’s mount', `fill: ${INK}; font-weight: 700`);
+  text(10, sy + 108, 'LayerFS', `fill: ${INK}; font-weight: 600`);
+  rect(BX0, sy + 98, BW, 13, `fill: ${SURFACE}; stroke: ${RULE}; stroke-width: 1`, 2);
+  rect(BX0, sy + 98, 3, 13, `fill: ${INK}`, 1);
+  text(W - 6, sy + 108, '1 root', `fill: ${INK}; font-weight: 700`, 'end');
+  text(10, sy + 126, 'overlayfs', `fill: ${RED}; font-weight: 600`);
+  rect(BX0, sy + 116, BW, 13, `fill: ${SURFACE}; stroke: ${RULE}; stroke-width: 1`, 2);
+  const over = s.plates > DOCKER_MAX;
+  rect(BX0, sy + 116, Math.max(2, PX(s.plates) - BX0), 13, `fill: ${over ? RED : mix(RED, 45)}`, 2);
+  if (s.plates <= 12) for (let i = 1; i < s.plates; i += 1) line(PX(i), sy + 116, PX(i), sy + 129, `stroke: ${FIG}; stroke-width: 1`);
+  line(PX(DOCKER_MAX), sy + 113, PX(DOCKER_MAX), sy + 133, `stroke: ${INK}; stroke-width: 1.4`);
+  text(PX(DOCKER_MAX), sy + 143, `Docker’s limit, ${DOCKER_MAX}`, `fill: ${MUTED}`, 'middle');
+  text(W - 6, sy + 126, `${fmt(s.plates)} plate${s.plates > 1 ? 's' : ''}${over ? ' ✗' : ''}`, `fill: ${RED}; font-weight: 700`, 'end');
 }
 
 function mount(img) {
   const figure = html('figure', 'live');
-  const view = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'A Commit seen from the Workspace, as parts talking: the Sealer seals the live page; the Publisher builds stored objects from the sealed rows, reads the Branch head, merges by serial when the head moved, checks that no row written since the capture overlaps what the merge changed, and publishes with a compare-and-set on the head; the Installer lays the new Base under the live page and tells the kernel to forget exactly the inodes the merge changed. In the third story the overlap check refuses the Commit and the sealed page folds back.' });
-  const stage = svg('g');
+  const view = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'The Base’s inode table as a tree of pages. Each call’s commit writes new pages only on the paths to what the call changed, and the new root points at every other page of the old tree, shared, not copied. A strip below sets the bytes against Docker’s archive of the same call and counts the plates overlayfs stacks.' });
+  const stage = svg('g', { style: 'stroke: none' });
   view.append(stage);
-
-  const key = html('ul', 'live-key');
-  for (const [color, text, extra] of [[ORANGE, 'live page', ''], [BLUE, 'sealed page', ''], [GREEN, 'root built', ''], ['var(--color-ink)', 'read', 'border-top-width: 3px'], ['var(--color-ink)', 'spoken to', 'border-top-style: dashed'], [RED, 'refused', '']]) {
-    const item = html('li');
-    const swatch = html('i');
-    swatch.style.cssText = `border-color: ${color}; ${extra}`;
-    item.append(swatch, text);
-    key.append(item);
-  }
   const controls = html('div', 'live-controls');
-  const button = (text, parent = controls) => { const b = html('button', null, text); b.type = 'button'; parent.append(b); return b; };
+  const button = (text) => { const b = html('button', null, text); b.type = 'button'; controls.append(b); return b; };
   const play = button('Play');
   const step = button('Step');
   const reset = button('Reset');
-  const options = html('div', 'live-options');
-  const choice = html('div', 'live-choice');
-  choice.append(html('span', null, 'Story:'));
-  const NAMES = { unchanged: 'Head unchanged', moved: 'Head moved', overlap: 'Live overlap' };
-  const pick = {};
-  for (const kind of Object.keys(NAMES)) pick[kind] = button(NAMES[kind], choice);
-  options.append(choice);
-  const stats = html('dl', 'live-stats live-stats-four');
+  const stats = html('dl', 'live-stats');
+  stats.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
   const stat = (name) => {
     const row = html('div');
     const value = html('dd');
@@ -293,76 +451,85 @@ function mount(img) {
     stats.append(row);
     return value;
   };
-  const sOurs = stat('our changed serials');
-  const sObjects = stat('objects stored');
-  const sChanged = stat('merge changed');
-  const sNotices = stat('kernel notices');
+  const sPages = stat('new inode pages this call');
+  const sPlates = stat('overlayfs plates under the next call');
+  const sStored = stat('LayerFS stored so far (modelled)');
+  const sDocker = stat('Docker archived so far');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
-  figure.append(view, key, controls, options, stats, say);
+  figure.append(view, controls, stats, say);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let kind = 'moved';
-  let states = storyOf(kind);
-  let at = 0;
-  let playing = false;
-  let timer = 0;
+  let k = 0;
+  let t = 1;
+  let mode = 'idle';     // idle | playing | paused
+  let running = false;
+  let last = 0;
   let frame = 0;
+  let timer = 0;
 
-  const textOf = (s) => s.say + s.talk.map((t) => t[2]).join(' ');
-  function draw() {
-    const s = states[at];
-    drawState(stage, s);
-    sOurs.textContent = String(s.ours);
-    sObjects.textContent = String(s.objects);
-    sChanged.textContent = s.nChanged;
-    sNotices.textContent = s.notices;
-    if (say.textContent !== s.say) say.textContent = s.say;
-    step.disabled = at >= states.length - 1;
-    for (const k of Object.keys(pick)) pick[k].setAttribute('aria-pressed', String(k === kind));
+  function render() {
+    const s = stateAt(k, t);
+    draw(stage, s);
+    sPages.textContent = s.call != null && s.nLeaf > 0 ? `${s.newPages || '…'} of 707` : '–';
+    sPlates.textContent = fmt(s.plates);
+    sStored.textContent = mb(s.lfTotal);
+    sDocker.textContent = mb(s.dkTotal);
+    if (say.textContent !== STEPS[k].say) say.textContent = STEPS[k].say;
+    step.disabled = k >= STEPS.length - 1;
+    play.textContent = mode === 'playing' ? 'Pause' : 'Play';
   }
-  function fadeIn() {
+  function tick(now) {
+    if (!figure.isConnected || !running) return;
+    if (mode === 'paused') return;
+    t = Math.min(1, t + Math.max(0, now - last) / STEPS[k].dur);
+    last = now;
+    render();
+    if (t < 1) { frame = requestAnimationFrame(tick); return; }
+    running = false;
+    settled();
+  }
+  function settled() {
+    if (mode !== 'playing') return;
+    if (k >= STEPS.length - 1) { mode = 'idle'; render(); return; }
+    timer = setTimeout(() => go(k + 1), dwell(STEPS[k].say));
+  }
+  function go(next) {
     cancelAnimationFrame(frame);
-    if (still.matches) { stage.style.opacity = '1'; return; }
-    const start = performance.now();
-    const tick = (now) => {
-      if (!figure.isConnected) return;
-      const q = Math.min(1, (now - start) / MOVE);
-      stage.style.opacity = String(0.35 + 0.65 * (1 - (1 - q) ** 3));
-      if (q < 1) frame = requestAnimationFrame(tick);
-    };
+    clearTimeout(timer);
+    k = next;
+    if (still.matches || !STEPS[k].dur) {
+      t = 1; running = false; render(); settled(); return;
+    }
+    t = 0; running = true; last = performance.now();
+    render();
     frame = requestAnimationFrame(tick);
   }
-  function advance() {
-    if (at >= states.length - 1) return false;
-    at += 1;
-    draw();
-    fadeIn();
-    return true;
-  }
-  function stop() { playing = false; clearTimeout(timer); play.textContent = 'Play'; }
-  function next() {
-    if (!playing || !figure.isConnected) return;
-    if (!advance() || at >= states.length - 1) { stop(); draw(); return; }
-    timer = setTimeout(next, dwell(textOf(states[at])));
-  }
-  function restart() { stop(); cancelAnimationFrame(frame); stage.style.opacity = '1'; at = 0; draw(); }
 
-  step.addEventListener('click', () => { stop(); advance(); });
-  play.addEventListener('click', () => {
-    if (playing) { stop(); return; }
-    if (at >= states.length - 1) at = 0;
-    playing = true;
-    play.textContent = 'Pause';
-    draw();
-    timer = setTimeout(next, at === 0 ? 300 : dwell(textOf(states[at])));
+  step.addEventListener('click', () => {
+    if (mode !== 'idle') mode = 'idle';
+    if (running) { cancelAnimationFrame(frame); running = false; }
+    if (k < STEPS.length - 1) go(k + 1); else render();
   });
-  reset.addEventListener('click', restart);
-  for (const k of Object.keys(pick)) {
-    pick[k].addEventListener('click', () => { kind = k; states = storyOf(k); restart(); });
-  }
+  play.addEventListener('click', () => {
+    if (mode === 'playing') {
+      mode = 'paused'; clearTimeout(timer); cancelAnimationFrame(frame); render(); return;
+    }
+    if (mode === 'paused') {
+      mode = 'playing'; render();
+      if (running) { last = performance.now(); frame = requestAnimationFrame(tick); } else settled();
+      return;
+    }
+    mode = 'playing';
+    if (k >= STEPS.length - 1) { k = 0; t = 1; }
+    render();
+    if (running) { last = performance.now(); frame = requestAnimationFrame(tick); } else timer = setTimeout(() => go(k + 1), k === 0 ? 300 : 900);
+  });
+  reset.addEventListener('click', () => {
+    mode = 'idle'; running = false; cancelAnimationFrame(frame); clearTimeout(timer); k = 0; t = 1; render();
+  });
 
-  draw();
+  render();
   (img.closest('p') ?? img).replaceWith(figure);
 }
 

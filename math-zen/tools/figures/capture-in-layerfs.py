@@ -3,11 +3,19 @@
 #   python3 tools/figures/capture-in-layerfs.py \
 #       ../find-peace-in-math/notes/capture-in-layerfs/assets [--model]
 #
-# generations.svg  the three numbers that make the pages: installed, captured, active, and
-#                  the view (installed, active] on a number line of generations.
-# timeline.svg     the plain version of timeline.js: its last step on the success path.
+# flip.svg         the plain version of flip.js, "a flip, not a copy": the seal has flipped
+#                  page 1's tab to sealed and the build's writes land on page 2, while
+#                  Docker, paused, sweeps a tar across the overlayfs upper directory and
+#                  the same writes wait.
+# generations.svg  chapter 2's ruler of generations with its floor, sealed and live
+#                  markers, at mount, after the seal and after the install.
+# timeline.svg     the plain version of timeline.js, "tickets and the rope": tickets 107
+#                  and 108 out, the seal waiting for them, two later writes queued.
 # seal-cost.svg    bytes copied while writers are held: LayerFS's capture against a tar of
 #                  the overlayfs upper directory, for three sizes of the story's big file.
+# The overlayfs numbers in flip.svg and flip.js are chapter 1's
+# (layerfs-overlay-stack.py --model): the copied-up big.txt is 25,165,824 B; Docker's
+# commits archive 3,225,321,472 B by call 130.
 # With --model it also prints every number the note quotes and the step data of
 # timeline.js, then the model's CPU time and peak RSS.
 #
@@ -464,139 +472,239 @@ SIZES = [('8 MiB', 8 * 2**20), ('24 MiB', 24 * 2**20), ('1 GiB', 2**30)]
 
 # ---------- the pictures ----------
 # The Overlay chapters' colours: orange = the live page, blue = the sealed page, the Base
-# muted on the surface, green = shared, red = overlayfs, the Overlay corner's tone for the
-# part speaking.
+# muted on the surface, green = shared or nothing copied, red = overlayfs and Docker, the
+# Overlay corner's tone for the part speaking. The stills use the geometry of flip.js and
+# timeline.js; mix() stands in for their color-mix() over the figure colour (white).
 ORANGE, BLUE, GREEN, RED = '#cf7b26', '#3275b4', '#318454', '#c34f4b'   # --color-plot-*
-ORANGE_SOFT, BLUE_SOFT = '#f6e5d3', '#dde8f3'   # 18 % of each on white, as timeline.js mixes
 SURFACE = '#fefdf9'                              # --color-surface
-TONE_SOFT, TONE_INK = '#eae7f8', '#554b74'       # --color-language-soft / -ink
+TONE_SOFT, TONE = '#eae7f8', '#554b74'           # --color-language-soft / -ink
 W = 340
+BIG = 24 * 2**20                                 # chapter 1's big.txt, copied up whole
+ARCHIVED_130 = 3_225_321_472                     # chapter 1: Docker's archives by call 130
 
 
-def box(o, x, y, w, h, fill=PAPER, stroke=INK, sw=1.1, dash=None, rx=3):
-    d = f' stroke-dasharray="{dash}"' if dash else ''
-    o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
+def mix(hex_colour, p):
+    c = [int(hex_colour[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#' + ''.join(f'{round(255 + (v - 255) * p / 100):02x}' for v in c)
+
+
+def esc(t):
+    return str(t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+class Pic:
+    def __init__(self, h, title):
+        self.fig = Figure(W, h, esc(title))
+        self.o = self.fig.o
+
+    def text(self, x, y, t, fill=MUTED, size=11, weight=None, anchor='start', fit=None, opacity=None):
+        extra = (f' font-weight="{weight}"' if weight else '') + (f' textLength="{fit}" lengthAdjust="spacingAndGlyphs"' if fit else '')
+        extra += f' opacity="{opacity}"' if opacity is not None else ''
+        self.o.append(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" fill="{fill}" font-size="{size}"{extra}>{esc(t)}</text>')
+
+    def rect(self, x, y, w, h, fill='none', stroke='none', sw=1, dash=None, rx=3, opacity=None):
+        extra = (f' stroke-dasharray="{dash}"' if dash else '') + (f' opacity="{opacity}"' if opacity is not None else '')
+        self.o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{extra}/>')
+
+    def line(self, x1, y1, x2, y2, stroke=MUTED, sw=1.2, dash=None):
+        d = f' stroke-dasharray="{dash}"' if dash else ''
+        self.o.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
+
+    def chip(self, x, y, w, label, colour, fill_p=24, dash=None, ink=INK):
+        self.rect(x, y, w, 17, mix(colour, fill_p) if fill_p else PAPER, colour, 1.2, dash)
+        fit = w - 6 if len(label) * 6 > w - 4 else None
+        self.text(x + w / 2, y + 12.5, label, ink, anchor='middle', fit=fit)
+
+    def sheet(self, x, y0, w, h, colour, tab_w, tab, dash=None):
+        self.rect(x, y0, w, h, mix(colour, 12), colour, 1.6, dash, rx=4)
+        th = 15
+        self.o.append(f'<path d="M {x} {y0} L {x} {y0 - th + 4} Q {x} {y0 - th} {x + 4} {y0 - th} L {x + tab_w - 4} {y0 - th} '
+                      f'Q {x + tab_w} {y0 - th} {x + tab_w} {y0 - th + 4} L {x + tab_w} {y0} Z" fill="{colour}"/>')
+        self.text(x + tab_w / 2, y0 - 4, tab, PAPER, weight=700, anchor='middle')
+
+    def ruler(self, y, gx, last=3, x0=14, x1=236):
+        self.line(x0, y, x1, y)
+        self.text(gx(0), y + 13, 'Base', MUTED, weight=700, anchor='middle')
+        for g in range(1, last + 1):
+            self.line(gx(g), y - 4, gx(g), y + 4)
+            self.text(gx(g), y + 13, str(g), INK, anchor='middle')
+
+    def marker(self, x, y, label, colour):
+        self.o.append(f'<path d="M {x - 6} {y - 14} L {x + 6} {y - 14} L {x} {y - 3} Z" fill="{colour}"/>')
+        self.text(x, y - 18, label, colour, weight=700, anchor='middle')
+
+    def save(self, fname):
+        self.fig.save(fname)
+
+
+def flip_svg(fname):
+    """flip.js at step 'Writes go on', with tar at 15 MiB of the 24 MiB copy"""
+    p = Pic(472, 'One call commits while its build still writes. LayerFS has flipped page 1’s tab from live to sealed and laid an empty live page 2 on top, copying no row; the build’s d.o and b.o land on page 2. Under it, overlayfs with Docker: the container is paused, a red tar sweeps the upper directory (15,728,640 of at least 25,165,824 B), and the same two writes are held. Copied at commit so far: LayerFS 0 B, Docker 15,728,640 B.')
+    p.text(10, 18, 'Writes go on', INK, 13, 700)
+    p.text(W - 10, 18, 'floor 0 · sealed 1 · live 2', anchor='end')
+    for i, label in enumerate(['1 mount', '2 run', '3 commit', '4 unmount']):
+        on = i == 2
+        x = 10 + i * 81
+        p.rect(x, 28, 75, 18, TONE_SOFT if on else PAPER, TONE if on else RULE, 1.5 if on else 1, rx=9)
+        p.text(x + 37.5, 41, label, TONE if on else MUTED, weight=700 if on else None, anchor='middle')
+    p.text(10, 66, 'LayerFS', INK, 12, 700)
+    p.text(62, 66, '· the Notebook’s pages')
+    p.rect(262, 74, 68, 32, SURFACE, MUTED, 1.1, '3 2', rx=4)
+    p.text(296, 88, 'build &', INK, weight=700, anchor='middle')
+    p.text(296, 101, 'still writing', anchor='middle')
+    slot = lambda y0, i: (16 + (i % 4) * 58, y0 + 8 + (i // 4) * 22)
+    p.sheet(10, 88, 240, 54, ORANGE, 76, 'live · 2')
+    for i, c in enumerate(['d.o', 'b.o']):
+        p.chip(*slot(88, i), 54, c, ORANGE)
+    p.sheet(10, 166, 240, 54, BLUE, 76, 'sealed · 1')
+    for i, c in enumerate(['big.txt', 'src → lib', 'build ×', 'notes.md', 'build/', 'a.o', 'b.o', 'c.o']):
+        p.chip(*slot(166, i), 54, c, BLUE)
+    p.text(296, 172, 'the seal copied', anchor='middle')
+    p.text(296, 194, '0 rows', GREEN, 18, 700, anchor='middle')
+    p.text(296, 210, 'writes go on', anchor='middle')
+    gx = lambda g: 34 + 58 * g
+    p.ruler(262, gx)
+    p.marker(gx(0), 262, 'floor', MUTED)
+    p.marker(gx(1), 262, 'sealed', BLUE)
+    p.marker(gx(2), 262, 'live', ORANGE)
+    p.line(10, 290, W - 10, 290, RULE, 1)
+    p.text(10, 308, 'overlayfs + Docker', RED, 12, 700)
+    p.o.append(f'<circle cx="214" cy="304" r="10" fill="{RED}"/>')
+    p.rect(209.5, 298, 3, 12, PAPER, rx=0)
+    p.rect(215.5, 298, 3, 12, PAPER, rx=0)
+    p.text(W - 10, 308, 'container paused', RED, weight=700, anchor='end')
+    p.rect(10, 318, 240, 60, SURFACE, RED, 1.4, rx=4)
+    p.text(16, 331, 'upper directory: whole files')
+    p.chip(16, 336, 170, 'big.txt · whole 24 MiB copy', RED, 22)
+    p.chip(190, 336, 54, 'notes.md', RED, 10)
+    for i, c in enumerate(['a.o', 'b.o', 'c.o']):
+        p.chip(16 + i * 39, 356, 36, c, RED, 10)
+    p.text(296, 330, 'held', RED, weight=700, anchor='middle')
+    for j, c in enumerate(['d.o', 'b.o']):
+        p.chip(262, 338 + 20 * j, 68, c, RED, 0, '3 2', MUTED)
+    frac = 15 * 2**20 / BIG
+    p.rect(10, 318, 240 * frac, 60, RED, opacity=0.22, rx=4)
+    p.line(10 + 240 * frac, 315, 10 + 240 * frac, 381, RED, 2.5)
+    p.text(10, 393, f'tar: {15 * 2**20:,} of ≥ {BIG:,} B', RED, weight=700)
+    y = 414
+    p.line(10, y - 12, W - 10, y - 12, RULE, 1)
+    p.text(10, y + 4, 'Copied at commit, this call', INK, weight=700)
+    for j, (label, colour, value, frac) in enumerate((('LayerFS seals', GREEN, '0 B', 0), ('Docker’s tars', RED, f'{15 * 2**20:,} B', 15 * 2**20 / ARCHIVED_130))):
+        yy = y + 15 + 21 * j
+        p.text(10, yy + 10, label, INK if j == 0 else RED, weight=600)
+        p.rect(100, yy, 120, 13, SURFACE, RULE, 1, rx=2)
+        p.rect(100, yy, max(2, 120 * frac), 13, colour, rx=0 if j == 0 else 2)
+        p.text(W - 10, yy + 10, value, colour, weight=700, anchor='end')
+    p.save(fname)
 
 
 def generations_svg(fname):
-    fig = Figure(W, 250, 'Generations of one Workspace on a number line: retired generations at or below installed leave the view; the captured generation is sealed for a Commit; new rows go to the active one; the view is installed &lt; g &lt;= active')
-    o = fig.o
-    fig.text(6, 16, 'generations of one Notebook', fill=INK, halo=False, size=12, weight=600)
-    x0, step, y = 26, 72, 92
-    o.append(f'<line x1="{x0 - 14}" y1="{y}" x2="{x0 + 4 * step + 10}" y2="{y}" stroke="{MUTED}" stroke-width="1.2"/>')
-    looks = [(0, 'retired', MUTED, SURFACE, RULE), (1, 'retired', MUTED, SURFACE, RULE),
-             (2, 'sealed', BLUE, BLUE_SOFT, BLUE), (3, 'live', ORANGE, ORANGE_SOFT, ORANGE)]
-    for g, word, ink, fill, stroke in looks:
-        x = x0 + g * step + step / 2
-        box(o, x - 30, y - 50, 60, 36, fill, stroke, 1.6 if g >= 2 else 1, dash='4 3' if g < 2 else None)
-        fig.text(x, y - 35, word, anchor='middle', fill=ink, halo=False, size=12, weight=600)
-        fig.text(x, y - 21, f'g = {g + 1}', anchor='middle', fill=MUTED, halo=False, size=11.5)
-        o.append(f'<line x1="{x}" y1="{y - 4}" x2="{x}" y2="{y + 4}" stroke="{MUTED}" stroke-width="1.2"/>')
-        fig.text(x, y + 17, str(g + 1), anchor='middle', fill=INK, halo=False, size=12)
-    # the three numbers
-    marks = [(1, 'installed', MUTED), (2, 'captured', BLUE), (3, 'active', ORANGE)]
-    for g, word, col in marks:
-        x = x0 + g * step + step / 2
-        o.append(f'<path d="M {x} {y + 24} L {x - 4} {y + 31} L {x + 4} {y + 31} Z" fill="{col}"/>')
-        fig.text(x, y + 45, word, anchor='middle', fill=col, halo=False, size=11.5, weight=600)
-        fig.text(x, y + 58, f'= {g + 1}', anchor='middle', fill=col, halo=False, size=11.5, weight=600)
-    # the view bracket
-    xa, xb = x0 + 2 * step + 4, x0 + 4 * step - 4
-    o.append(f'<path d="M {xa} {y + 70} L {xa} {y + 76} L {xb} {y + 76} L {xb} {y + 70}" fill="none" stroke="{INK}" stroke-width="1.2"/>')
-    fig.text((xa + xb) / 2, y + 91, 'the view: installed &lt; g ≤ active', anchor='middle', fill=INK, halo=False, size=11.5)
-    xr = x0 + 2 * step - 4
-    o.append(f'<path d="M {x0} {y + 70} L {x0} {y + 76} L {xr} {y + 76} L {xr} {y + 70}" fill="none" stroke="{MUTED}" stroke-width="1" stroke-dasharray="3 3"/>')
-    fig.text((x0 + xr) / 2, y + 91, 'in the Base now', anchor='middle', fill=MUTED, halo=False, size=11.5)
-    lines = ['Capture: active 3 → captured 3, active 4. No row moves.',
-             'Install: installed 2 → 3. Rows of 3 retire later.',
-             'A row is found as the newest one in the view;',
-             'no row at all means the Base decides.']
-    for j, t in enumerate(lines):
-        fig.text(6, 204 + 14 * j, t, fill=INK if j < 2 else MUTED, halo=False, size=11.5)
-    fig.save(fname)
+    """chapter 2's ruler at three moments: at mount, after the seal, after the install"""
+    p = Pic(312, 'Three rulers of generations with floor, sealed and live markers. At mount: floor 0, live 1. After the seal: floor 0, sealed 1, live 2; no row moved. After the install: floor 1, live 2; page 1 is under the floor and retires later. The band between the floor and live is the view.')
+    gx = lambda g: 40 + 62 * g
+    rows = [('At mount', 0, None, 1, 'one empty live page over the Base'),
+            ('After the seal', 0, 1, 2, 'three numbers changed, no row moved'),
+            ('After the install', 1, None, 2, 'page 1 is under the floor; it retires later')]
+    for j, (title, floor, sealed, live, note) in enumerate(rows):
+        y = 58 + 84 * j
+        p.text(10, y - 36, title, INK, 12, 700)
+        p.text(W - 10, y - 36, f'floor {floor} · sealed {sealed if sealed else "–"} · live {live}', anchor='end')
+        a = gx(floor) + 31
+        p.rect(a, y - 6, gx(live) + 31 - a, 12, TONE_SOFT, TONE, 1, rx=2)
+        p.ruler(y, gx, 4, 14, 300)
+        p.marker(gx(floor), y, 'floor', MUTED)
+        if sealed:
+            p.marker(gx(sealed), y, 'sealed', BLUE)
+        p.marker(gx(live), y, 'live', ORANGE)
+        p.text(10, y + 28, note, INK if j == 1 else MUTED)
+    p.text(10, 290, 'The band is the view: a lookup takes the newest row above the')
+    p.text(10, 304, 'floor, up to live; no row at all, and the Base answers.')
+    p.save(fname)
+
+
+def timeline_svg(fname):
+    """timeline.js at step 'Later writes queue'"""
+    p = Pic(402, 'The build’s writes: a.o answered; b.o and c.o written onto page 1, each holding a reply ticket, 107 and 108; a rope behind them; d.o and a rewrite of b.o queued behind the rope. The Sealer waits for tickets 107 and 108. Page 1 is live over the Base, commit 0; floor 0, live 1.')
+    p.text(10, 18, 'Later writes queue', INK, 13, 700)
+    p.text(W - 8, 18, 'floor 0 · sealed – · live 1', anchor='end')
+    p.text(10, 35, 'the build’s writes')
+    WX = lambda i: 10 + i * 54
+    looks = ['answered', 'out', 'out', 'waiting', 'waiting', None]
+    for i, (name, st) in enumerate(zip(['a.o', 'b.o', 'c.o', 'd.o', 'b.o', 'e.o'], looks)):
+        x = WX(i)
+        if st == 'answered':
+            p.rect(x, 42, 50, 17, mix(ORANGE, 30), ORANGE, 1.3)
+        elif st == 'out':
+            p.rect(x, 42, 50, 17, PAPER, ORANGE, 1.8)
+        elif st == 'waiting':
+            p.rect(x, 42, 50, 17, PAPER, MUTED, 1.2, '3 2')
+        else:
+            p.rect(x, 42, 50, 17, 'none', RULE, 1, '2 3')
+        p.text(x + 25, 54.5, name + (' ✓' if st == 'answered' else ''), INK if st else MUTED, weight=700 if st == 'out' else None, anchor='middle')
+        if st == 'waiting':
+            p.text(x + 25, 74, 'queued', anchor='middle')
+        if st == 'out':
+            p.rect(x + 7, 63, 36, 16, mix(ORANGE, 14), ORANGE, 1.2, rx=2)
+            p.line(x + 7, 63, x + 43, 63, PAPER, 1.4, '2 2')
+            p.text(x + 25, 75, str(106 + i), ORANGE, weight=700, anchor='middle')
+    rx = WX(3) - 2
+    p.line(rx, 34, rx, 80, TONE, 2.4, '5 3')
+    for y in (34, 80):
+        p.o.append(f'<circle cx="{rx}" cy="{y}" r="3.2" fill="{TONE}"/>')
+    p.rect(10, 88, 58, 20, TONE_SOFT, TONE, 1.5, rx=10)
+    p.text(39, 102, 'Sealer', TONE, weight=700, anchor='middle')
+    p.text(76, 102, 'the seal waits for tickets 107 and 108', TONE, weight=600)
+    p.sheet(10, 132, 320, 50, ORANGE, 82, 'live · 1')
+    for i, c in enumerate(['big.txt', 'src → lib', 'build ×', 'notes.md', 'build/', 'a.o', 'b.o', 'c.o']):
+        p.chip(16 + (i % 5) * 62.5, 139 + (i // 5) * 22, 60, c, ORANGE)
+    p.rect(10, 200, 320, 50, 'none', RULE, 1.2, '4 3', rx=4)
+    p.text(170, 230, 'no sealed page', anchor='middle')
+    p.rect(10, 262, 320, 40, SURFACE, MUTED, 1.2, rx=4)
+    p.text(18, 278, 'Base · commit 0', INK, weight=700)
+    p.text(18, 293, 'the commit this call mounted over')
+    gx = lambda g: 40 + 64 * g
+    p.ruler(340, gx)
+    p.marker(gx(0), 340, 'floor', MUTED)
+    p.marker(gx(1), 340, 'live', ORANGE)
+    p.text(250, 338, 'the view: above')
+    p.text(250, 351, 'the floor, to live')
+    p.text(10, 380, 'Maintenance: empty')
+    p.save(fname)
 
 
 def seal_cost_svg(fname):
     RH = 52
-    fig = Figure(W, 70 + RH * len(SIZES), 'Bytes copied while writers are held: a tar of the overlayfs upper directory copies at least the whole copied-up big file; LayerFS capture copies nothing; its Commit later reads only the sealed cell of that file')
-    o = fig.o
-    fig.text(6, 14, 'bytes copied while writers wait (log scale)', fill=INK, halo=False, size=12, weight=600)
-    box(o, 6, 24, 14, 9, RED, RED, 1, rx=2)
-    fig.text(24, 33, 'overlayfs: tar the upper dir', fill=MUTED, halo=False, size=11.5)
-    box(o, 196, 24, 14, 9, PAPER, BLUE, 1.6, rx=2)
-    fig.text(214, 33, 'LayerFS: read later', fill=MUTED, halo=False, size=11.5)
+    p = Pic(70 + RH * len(SIZES), 'Bytes copied while writers are held: a tar of the overlayfs upper directory copies at least the whole copied-up big file; LayerFS’s seal copies nothing, and its Commit later reads at most 4.5 KiB of that file while writes go on')
+    p.text(6, 14, 'bytes copied while writers wait (log scale)', INK, 12, 600)
+    p.rect(6, 24, 14, 9, RED, RED, 1, rx=2)
+    p.text(24, 33, 'overlayfs + Docker: tar the upper')
+    p.rect(206, 24, 14, 9, PAPER, BLUE, 1.6, rx=2)
+    p.text(224, 33, 'LayerFS: read later')
     x0, x1 = 64, 330
     lo, hi = 2 ** 10, 2 ** 31
     X = lambda v: x0 + (x1 - x0) * math.log(v / lo) / math.log(hi / lo)
     yax = 46 + RH * len(SIZES)
     for v, t in ((2**10, '1 KiB'), (2**20, '1 MiB'), (2**30, '1 GiB')):
-        o.append(f'<line x1="{X(v):.1f}" y1="42" x2="{X(v):.1f}" y2="{yax}" stroke="{RULE}" stroke-width="1"/>')
-        fig.text(X(v), yax + 14, t, anchor='middle', fill=MUTED, halo=False, size=11.5)
+        p.line(X(v), 42, X(v), yax, RULE, 1)
+        p.text(X(v), yax + 14, t, anchor='middle')
+    read = CELL_BYTES + MASK_BYTES
     for j, (label, size) in enumerate(SIZES):
         y = 46 + RH * j
-        fig.text(6, y + 20, label, fill=INK, halo=False, size=12, weight=600)
-        o.append(f'<rect x="{x0}" y="{y}" width="{X(size) - x0:.1f}" height="12" rx="2" fill="{RED}"/>')
+        p.text(6, y + 20, label, INK, 12, 600)
+        p.rect(x0, y, X(size) - x0, 12, RED, rx=2)
         right = X(size) > 250
-        fig.text(X(size) - 4 if right else X(size) + 4, y + 10, f'≥ {label}', anchor='end' if right else 'start',
-                 fill=PAPER if right else INK, halo=False, size=11.5)
-        fig.text(x0, y + 27, 'LayerFS seal: 0 B copied', fill=GREEN, halo=False, size=11.5, weight=600)
-        read = CELL_BYTES + MASK_BYTES
-        box(o, x0, y + 33, X(read) - x0, 10, PAPER, BLUE, 1.6, rx=2)
-        fig.text(X(read) + 6, y + 42, '4.5 KiB of it read later, writes going on', fill=INK, halo=False, size=11.5)
-    fig.save(fname)
-
-
-def timeline_svg(fname):
-    """the last step of timeline.js on the success path, drawn with its geometry"""
-    out = story('ok')
-    t = out['trace'][-1]
-    H = 404
-    fig = Figure(W, H, 'After a successful Commit: generation 1 is part of the new Base R1 and has been retired; the writes that came after the Capture (d.o, the rewrite of b.o, e.o) are in the live page, generation 2')
-    o = fig.o
-    name = {'b.o again': 'b.o²'}
-    cards = ['a.o', 'b.o', 'c.o', 'd.o', 'b.o²', 'e.o']
-    cw = (W - 12 - 5 * 4) / 6
-    fig.text(6, 13, 'build writes, in the order the kernel sends them', fill=MUTED, halo=False, size=11.5)
-    for j, c in enumerate(cards):
-        x = 6 + j * (cw + 4)
-        box(o, x, 20, cw, 26, ORANGE_SOFT, ORANGE, 1.4)
-        fig.text(x + cw / 2, 37, c, anchor='middle', fill=INK, halo=False, size=11.5)
-        fig.text(x + cw / 2, 58, 'answered', anchor='middle', fill=MUTED, halo=False, size=10.5)
-    box(o, 6, 70, 64, 22, TONE_SOFT, TONE_INK, 1.6, rx=11)
-    fig.text(38, 85, 'Sealer', anchor='middle', fill=TONE_INK, halo=False, size=12, weight=600)
-    fig.text(78, 85, 'installed: R1 holds generation 1', fill=TONE_INK, halo=False, size=11.5)
-    def page(y, title, col, fill, chips, chip_col, dash=None, empty=''):
-        box(o, 6, y, W - 12, 74, fill, col, 1.6, dash=dash)
-        fig.text(12, y + 15, title, fill=MUTED if col == RULE else col, halo=False, size=12, weight=600)
-        chw = (W - 24 - 4 * 4) / 5
-        if not chips and empty:
-            fig.text(W / 2, y + 46, empty, anchor='middle', fill=MUTED, halo=False, size=11.5)
-        for k, c in enumerate(chips):
-            x = 12 + (k % 5) * (chw + 4); yy = y + 22 + (k // 5) * 25
-            box(o, x, yy, chw, 21, PAPER, chip_col, 1)
-            fig.text(x + chw / 2, yy + 15, c, anchor='middle', fill=INK, halo=False, size=11)
-    live = [name.get(c, c) for c, g in t['chips'].items() if g == 2]
-    base = [name.get(c, c) for c, g in t['chips'].items() if g == 0]
-    page(104, f"Live page · generation {t['active']}", ORANGE, ORANGE_SOFT, live, ORANGE)
-    page(184, 'Sealed page: none', RULE, PAPER, [], RULE, dash='4 3', empty='generation 1 is in the Base now')
-    page(264, 'Base · committed root R1', RULE, SURFACE, base, GREEN)
-    y = 364
-    gx = lambda g: 50 + g * 90
-    o.append(f'<line x1="24" y1="{y}" x2="320" y2="{y}" stroke="{MUTED}" stroke-width="1"/>')
-    for g in range(4):
-        o.append(f'<line x1="{gx(g)}" y1="{y - 4}" x2="{gx(g)}" y2="{y + 4}" stroke="{MUTED}" stroke-width="1"/>')
-        fig.text(gx(g), y + 15, str(g), anchor='middle', fill=INK, halo=False, size=11.5)
-    o.append(f'<path d="M {gx(t["installed"]) + 6} {y - 2} L {gx(t["active"]) + 6} {y - 2}" stroke="{INK}" stroke-width="3" opacity="0.25"/>')
-    for g, word, col in ((t['installed'], 'installed', MUTED), (t['active'], 'active', ORANGE)):
-        fig.text(gx(g), y - 9, word, anchor='middle', fill=col, halo=False, size=11, weight=600)
-    fig.text(6, 398, f"queue: RETIRE 1 · done in {len(out['retire_steps'])} steps · revision {t['revision']}", fill=MUTED, halo=False, size=11.5)
-    fig.save(fname)
+        p.text(X(size) - 4 if right else X(size) + 4, y + 10, f'≥ {label}', PAPER if right else INK, anchor='end' if right else 'start')
+        p.text(x0, y + 27, 'LayerFS seal: 0 B copied', GREEN, weight=600)
+        p.rect(x0, y + 33, X(read) - x0, 10, PAPER, BLUE, 1.6, rx=2)
+        p.text(X(read) + 6, y + 42, '≤ 4.5 KiB of it read later')
+    p.save(fname)
 
 
 if __name__ == '__main__':
-    out = sys.argv[1]
+    out = next((a for a in sys.argv[1:] if not a.startswith('--')), '.')
     os.makedirs(out, exist_ok=True)
+    flip_svg(os.path.join(out, 'flip.svg'))
     generations_svg(os.path.join(out, 'generations.svg'))
-    seal_cost_svg(os.path.join(out, 'seal-cost.svg'))
     timeline_svg(os.path.join(out, 'timeline.svg'))
+    seal_cost_svg(os.path.join(out, 'seal-cost.svg'))
     if '--model' in sys.argv: model()

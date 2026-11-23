@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 372" width="340" height="372" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>rm -r build in call 3, seen at call 130: LayerFS wrote 203 rows in call 3 and its commit left no build in the Base, so a lookup asks 2 layers; overlayfs kept call 3’s whiteout as a layer, and a lookup of build walks 128 layers to reach it</title>
+<text x="6.0" y="17.0" text-anchor="start" fill="#26392f" font-weight="700" font-size="11.5">Call 130</text>
+<rect x="70.0" y="5.0" width="61.0" height="17.0" rx="8.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="100.5" y="17.5" text-anchor="middle" fill="#5d6b60" font-size="11">mount</text>
+<rect x="137.0" y="5.0" width="61.0" height="17.0" rx="8.5" fill="#eae7f8" stroke="#554b74" stroke-width="1.6"/>
+<text x="167.5" y="17.5" text-anchor="middle" fill="#554b74" font-weight="700" font-size="11">run</text>
+<rect x="204.0" y="5.0" width="61.0" height="17.0" rx="8.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="234.5" y="17.5" text-anchor="middle" fill="#5d6b60" font-size="11">commit</text>
+<rect x="271.0" y="5.0" width="61.0" height="17.0" rx="8.5" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="301.5" y="17.5" text-anchor="middle" fill="#5d6b60" font-size="11">unmount</text>
+<g opacity="0.4">
+<text x="6.0" y="40.0" text-anchor="start" fill="#26392f" font-weight="700" font-size="12">rm -r build, in call 3</text>
+<rect x="6.0" y="48.0" width="156.0" height="124.0" rx="6" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1.4"/>
+<rect x="12.0" y="54.0" width="120.0" height="17.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1"/>
+<text x="18.0" y="66.0" text-anchor="start" fill="#26392f" font-size="11">build/ in / · 100 files</text>
+<text x="84.0" y="126.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="11">gone from the next Base</text>
+<rect x="172.0" y="48.0" width="162.0" height="124.0" rx="6" fill="#fcf7f2" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="180.0" y="64.0" text-anchor="start" fill="#cf7b26" font-weight="700" font-size="11.5">LayerFS: call 3’s Notebook</text>
+<text x="253.0" y="110.0" text-anchor="middle" fill="#5d6b60" font-size="11">deleted with the call</text>
+<text x="253.0" y="128.0" text-anchor="middle" fill="#5d6b60" font-size="11">call 4 starts empty</text>
+</g>
+<line x1="6.0" y1="182.0" x2="334.0" y2="182.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="6.0" y="198.0" text-anchor="start" fill="#26392f" font-weight="700" font-size="12">ls build, at call 130</text>
+<text x="6.0" y="214.0" text-anchor="start" fill="#c34f4b" font-weight="700" font-size="11">overlayfs · 128 layers</text>
+<rect x="8.0" y="343.0" width="80.0" height="13.0" rx="2" fill="#fefdf9" stroke="#5d6b60" stroke-width="1.1"/>
+<text x="94.0" y="353.0" text-anchor="start" fill="#5d6b60" font-size="11">B’s merged tree</text>
+<rect x="8.0" y="328.0" width="80.0" height="13.0" rx="2" fill="#f7e6e6" stroke="#c34f4b" stroke-width="1.2"/>
+<rect x="21.0" y="326.5" width="54.0" height="16.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4" stroke-dasharray="4 3"/>
+<path d="M 62.5 331.0 L 69.5 338.0 M 69.5 331.0 L 62.5 338.0" stroke="#5d6b60" stroke-width="1.4" fill="none"/>
+<text x="27.0" y="338.5" text-anchor="start" fill="#5d6b60" font-size="11">build</text>
+<text x="94.0" y="338.0" text-anchor="start" fill="#c34f4b" font-size="11">call 3’s layer</text>
+<rect x="8.0" y="238.8" width="80.0" height="88.2" rx="0" fill="#c34f4b" stroke="none" stroke-width="1" opacity="0.85"/>
+<text x="94.0" y="286.9" text-anchor="start" fill="#c34f4b" font-size="11">calls 4 … 129</text>
+<rect x="8.0" y="227.8" width="80.0" height="9.0" rx="2" fill="#ffffff" stroke="#c34f4b" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="94.0" y="235.8" text-anchor="start" fill="#c34f4b" font-size="11">call 130’s upper</text>
+<line x1="48.0" y1="219.8" x2="48.0" y2="324.0" stroke="#26392f" stroke-width="2.2"/>
+<path d="M43.5 321 L48 328 L52.5 321 Z" fill="#26392f"/>
+<text x="190.0" y="214.0" text-anchor="start" fill="#554b74" font-weight="700" font-size="11">LayerFS · 2 layers</text>
+<rect x="190.0" y="222.0" width="144.0" height="30.0" rx="5" fill="#fcf7f2" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="198.0" y="241.0" text-anchor="start" fill="#5d6b60" font-size="11">Notebook: empty</text>
+<rect x="190.0" y="262.0" width="144.0" height="94.0" rx="5" fill="#fefdf9" stroke="#26392f" stroke-width="2.4"/>
+<text x="198.0" y="277.0" text-anchor="start" fill="#5d6b60" font-weight="700" font-size="11">Base: the names of /</text>
+<rect x="195.0" y="286.0" width="72.0" height="16.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1"/>
+<text x="199.0" y="298.0" text-anchor="start" fill="#26392f" font-size="11">README.md</text>
+<rect x="271.0" y="286.0" width="58.0" height="16.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1"/>
+<text x="275.0" y="298.0" text-anchor="start" fill="#26392f" font-size="11">docs/</text>
+<rect x="195.0" y="307.0" width="72.0" height="16.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1"/>
+<text x="199.0" y="319.0" text-anchor="start" fill="#26392f" font-size="11">lib/</text>
+<rect x="271.0" y="307.0" width="58.0" height="16.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1"/>
+<text x="275.0" y="319.0" text-anchor="start" fill="#26392f" font-size="11">notes.md</text>
+<text x="326.0" y="348.0" text-anchor="end" fill="#26392f" font-weight="600" font-size="11">no build here</text>
+<line x1="320.0" y1="204.0" x2="320.0" y2="260.0" stroke="#26392f" stroke-width="2.2"/>
+<path d="M315.5 257 L320 264 L324.5 257 Z" fill="#26392f"/>
+</svg>

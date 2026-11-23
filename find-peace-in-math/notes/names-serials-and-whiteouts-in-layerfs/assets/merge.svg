@@ -1,36 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="340" height="300" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
-<title>The last window of listing the repository root: the Base page, the sealed rows and the live rows merged in name order, three keys per window; src is hidden by its whiteout, build is the new directory from the live page</title>
-<text x="6.0" y="16.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12.5">window 3 of 3 (3 keys per window; LayerFS: 1,024)</text>
-<text x="58.7" y="40.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">Base page</text>
-<rect x="6.0" y="48.0" width="105.3" height="22" rx="3" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1.4"/>
-<text x="12.0" y="63.0" text-anchor="start" fill="#26392f" font-size="12">src</text>
-<text x="105.3" y="63.0" text-anchor="end" fill="#5d6b60" font-size="11">7</text>
-<rect x="6.0" y="74.0" width="105.3" height="22" rx="3" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1.4"/>
-<text x="12.0" y="89.0" text-anchor="start" fill="#26392f" font-size="12">tests</text>
-<text x="105.3" y="89.0" text-anchor="end" fill="#5d6b60" font-size="11">6</text>
-<text x="170.0" y="40.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">sealed</text>
-<rect x="117.3" y="48.0" width="105.3" height="22" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="123.3" y="63.0" text-anchor="start" fill="#26392f" font-size="12">src</text>
-<path d="M 209.16666666666666 55.5 L 216.16666666666666 62.5 M 216.16666666666666 55.5 L 209.16666666666666 62.5" stroke="#5d6b60" stroke-width="1.3"/>
-<text x="281.3" y="40.0" text-anchor="middle" fill="#26392f" font-weight="600" font-size="12">live</text>
-<rect x="228.7" y="48.0" width="105.3" height="22" rx="3" fill="#ffffff" stroke="#cf7b26" stroke-width="1.4"/>
-<text x="234.7" y="63.0" text-anchor="start" fill="#26392f" font-size="12">notes.md</text>
-<text x="328.0" y="63.0" text-anchor="end" fill="#5d6b60" font-size="11">100</text>
-<text x="6.0" y="128.0" text-anchor="start" fill="#5d6b60" font-size="11.5">keys visited in name order</text>
-<text x="10.0" y="150.0" text-anchor="start" fill="#5d6b60" font-size="12">1.</text>
-<text x="28.0" y="150.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">notes.md</text>
-<text x="110.0" y="150.0" text-anchor="start" fill="#5d6b60" font-size="12">live → 100</text>
-<text x="332.0" y="150.0" text-anchor="end" fill="#318454" font-size="12">listed</text>
-<text x="10.0" y="174.0" text-anchor="start" fill="#5d6b60" font-size="12">2.</text>
-<text x="28.0" y="174.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">src</text>
-<text x="110.0" y="174.0" text-anchor="start" fill="#5d6b60" font-size="12">Base 7, sealed ×</text>
-<text x="332.0" y="174.0" text-anchor="end" fill="#5d6b60" font-size="12">hidden</text>
-<text x="10.0" y="198.0" text-anchor="start" fill="#5d6b60" font-size="12">3.</text>
-<text x="28.0" y="198.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">tests</text>
-<text x="110.0" y="198.0" text-anchor="start" fill="#5d6b60" font-size="12">Base → 6</text>
-<text x="332.0" y="198.0" text-anchor="end" fill="#318454" font-size="12">listed</text>
-<text x="6.0" y="228.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">the whole listing, 8 names over 3 windows:</text>
-<text x="6.0" y="246.0" text-anchor="start" fill="#26392f" font-size="12">.gitignore  Cargo.toml  README.md  build</text>
-<text x="6.0" y="262.0" text-anchor="start" fill="#26392f" font-size="12">docs  lib  notes.md  tests</text>
-<text x="6.0" y="284.0" text-anchor="start" fill="#5d6b60" font-size="11.5">no continuation: the directory is listed</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 344" width="340" height="344" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>ls / as two sorted lists zipped into one: the Base’s names of / and the Notebook’s rows, in windows of 4 keys (1,024 in LayerFS); stickers hide build/ and src/, and 7 names are printed after 9 keys and 3 windows. overlayfs at call 130 reads / in 129 layers; LayerFS in 2</title>
+<text x="6.0" y="16.0" text-anchor="start" fill="#26392f" font-weight="700" font-size="12">ls / inside one call</text>
+<text x="334.0" y="16.0" text-anchor="end" fill="#5d6b60" font-size="11">window: 4 keys here, 1,024 in LayerFS</text>
+<text x="6.0" y="40.0" text-anchor="start" fill="#5d6b60" font-weight="700" font-size="11.5">Base</text>
+<text x="6.0" y="53.0" text-anchor="start" fill="#5d6b60" font-size="11">names of /</text>
+<text x="120.0" y="40.0" text-anchor="start" fill="#26392f" font-weight="700" font-size="11.5">ls prints</text>
+<text x="234.0" y="40.0" text-anchor="start" fill="#cf7b26" font-weight="700" font-size="11.5">Notebook</text>
+<text x="234.0" y="53.0" text-anchor="start" fill="#5d6b60" font-size="11">rows of /</text>
+<g opacity="0.28">
+<rect x="6.0" y="70.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="11.0" y="83.0" text-anchor="start" fill="#26392f" font-size="11">.gitignore</text>
+<text x="101.0" y="83.0" text-anchor="end" fill="#5d6b60" font-size="11">3</text>
+</g>
+<g opacity="0.28">
+<rect x="6.0" y="92.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="11.0" y="105.0" text-anchor="start" fill="#26392f" font-size="11">Cargo.toml</text>
+<text x="101.0" y="105.0" text-anchor="end" fill="#5d6b60" font-size="11">4</text>
+</g>
+<g opacity="0.28">
+<rect x="6.0" y="114.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="11.0" y="127.0" text-anchor="start" fill="#26392f" font-size="11">README.md</text>
+<text x="101.0" y="127.0" text-anchor="end" fill="#5d6b60" font-size="11">7</text>
+</g>
+<g opacity="0.28">
+<rect x="6.0" y="136.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="11.0" y="149.0" text-anchor="start" fill="#26392f" font-size="11">build/</text>
+<text x="101.0" y="149.0" text-anchor="end" fill="#5d6b60" font-size="11">8</text>
+</g>
+<g opacity="0.28">
+<rect x="6.0" y="158.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="11.0" y="171.0" text-anchor="start" fill="#26392f" font-size="11">docs/</text>
+<text x="101.0" y="171.0" text-anchor="end" fill="#5d6b60" font-size="11">5</text>
+</g>
+<g opacity="0.28">
+<rect x="6.0" y="180.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="11.0" y="193.0" text-anchor="start" fill="#26392f" font-size="11">src/</text>
+<text x="101.0" y="193.0" text-anchor="end" fill="#5d6b60" font-size="11">2</text>
+</g>
+<g opacity="0.28">
+<rect x="6.0" y="202.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="11.0" y="215.0" text-anchor="start" fill="#26392f" font-size="11">tests/</text>
+<text x="101.0" y="215.0" text-anchor="end" fill="#5d6b60" font-size="11">6</text>
+</g>
+<g opacity="0.28">
+<rect x="234.0" y="70.0" width="100.0" height="18.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4" stroke-dasharray="4 3"/>
+<path d="M 320.5 75.5 L 327.5 82.5 M 327.5 75.5 L 320.5 82.5" stroke="#5d6b60" stroke-width="1.4" fill="none"/>
+<text x="240.0" y="83.0" text-anchor="start" fill="#5d6b60" font-size="11">build/</text>
+</g>
+<g opacity="0.28">
+<rect x="234.0" y="92.0" width="100.0" height="18.0" rx="3" fill="#f4e2cf" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="239.0" y="105.0" text-anchor="start" fill="#26392f" font-size="11">lib/</text>
+<text x="329.0" y="105.0" text-anchor="end" fill="#5d6b60" font-size="11">2</text>
+</g>
+<g opacity="0.28">
+<rect x="234.0" y="114.0" width="100.0" height="18.0" rx="3" fill="#f4e2cf" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="239.0" y="127.0" text-anchor="start" fill="#26392f" font-size="11">notes.md</text>
+<text x="329.0" y="127.0" text-anchor="end" fill="#5d6b60" font-size="11">70,002</text>
+</g>
+<g opacity="0.28">
+<rect x="234.0" y="136.0" width="100.0" height="18.0" rx="3" fill="#ffffff" stroke="#5d6b60" stroke-width="1.4" stroke-dasharray="4 3"/>
+<path d="M 320.5 141.5 L 327.5 148.5 M 327.5 141.5 L 320.5 148.5" stroke="#5d6b60" stroke-width="1.4" fill="none"/>
+<text x="240.0" y="149.0" text-anchor="start" fill="#5d6b60" font-size="11">src/</text>
+</g>
+<rect x="120.0" y="70.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="125.0" y="83.0" text-anchor="start" fill="#26392f" font-size="11">.gitignore</text>
+<text x="215.0" y="83.0" text-anchor="end" fill="#5d6b60" font-size="11">3</text>
+<rect x="120.0" y="92.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="125.0" y="105.0" text-anchor="start" fill="#26392f" font-size="11">Cargo.toml</text>
+<text x="215.0" y="105.0" text-anchor="end" fill="#5d6b60" font-size="11">4</text>
+<rect x="120.0" y="114.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="125.0" y="127.0" text-anchor="start" fill="#26392f" font-size="11">README.md</text>
+<text x="215.0" y="127.0" text-anchor="end" fill="#5d6b60" font-size="11">7</text>
+<rect x="120.0" y="136.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="125.0" y="149.0" text-anchor="start" fill="#26392f" font-size="11">docs/</text>
+<text x="215.0" y="149.0" text-anchor="end" fill="#5d6b60" font-size="11">5</text>
+<rect x="120.0" y="158.0" width="100.0" height="18.0" rx="3" fill="#f4e2cf" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="125.0" y="171.0" text-anchor="start" fill="#26392f" font-size="11">lib/</text>
+<text x="215.0" y="171.0" text-anchor="end" fill="#5d6b60" font-size="11">2</text>
+<rect x="120.0" y="180.0" width="100.0" height="18.0" rx="3" fill="#f4e2cf" stroke="#cf7b26" stroke-width="1.4"/>
+<text x="125.0" y="193.0" text-anchor="start" fill="#26392f" font-size="11">notes.md</text>
+<text x="215.0" y="193.0" text-anchor="end" fill="#5d6b60" font-size="11">70,002</text>
+<rect x="120.0" y="202.0" width="100.0" height="18.0" rx="3" fill="#fefdf9" stroke="#5d6b60" stroke-width="1"/>
+<text x="125.0" y="215.0" text-anchor="start" fill="#26392f" font-size="11">tests/</text>
+<text x="215.0" y="215.0" text-anchor="end" fill="#5d6b60" font-size="11">6</text>
+<text x="120.0" y="234.0" text-anchor="start" fill="#554b74" font-weight="700" font-size="11">3 windows, 9 keys</text>
+<text x="120.0" y="248.0" text-anchor="start" fill="#554b74" font-size="11">nothing kept between</text>
+<line x1="6.0" y1="256.0" x2="334.0" y2="256.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="6.0" y="272.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11.5">Copies of / that ls / reads, at call 130</text>
+<text x="6.0" y="292.0" text-anchor="start" fill="#c34f4b" font-weight="600" font-size="11">overlayfs</text>
+<path d="M92.00 282h1.10v11h-1.10zM93.55 282h1.10v11h-1.10zM95.10 282h1.10v11h-1.10zM96.65 282h1.10v11h-1.10zM98.20 282h1.10v11h-1.10zM99.75 282h1.10v11h-1.10zM101.30 282h1.10v11h-1.10zM102.85 282h1.10v11h-1.10zM104.40 282h1.10v11h-1.10zM105.95 282h1.10v11h-1.10zM107.50 282h1.10v11h-1.10zM109.05 282h1.10v11h-1.10zM110.60 282h1.10v11h-1.10zM112.16 282h1.10v11h-1.10zM113.71 282h1.10v11h-1.10zM115.26 282h1.10v11h-1.10zM116.81 282h1.10v11h-1.10zM118.36 282h1.10v11h-1.10zM119.91 282h1.10v11h-1.10zM121.46 282h1.10v11h-1.10zM123.01 282h1.10v11h-1.10zM124.56 282h1.10v11h-1.10zM126.11 282h1.10v11h-1.10zM127.66 282h1.10v11h-1.10zM129.21 282h1.10v11h-1.10zM130.76 282h1.10v11h-1.10zM132.31 282h1.10v11h-1.10zM133.86 282h1.10v11h-1.10zM135.41 282h1.10v11h-1.10zM136.96 282h1.10v11h-1.10zM138.51 282h1.10v11h-1.10zM140.06 282h1.10v11h-1.10zM141.61 282h1.10v11h-1.10zM143.16 282h1.10v11h-1.10zM144.71 282h1.10v11h-1.10zM146.26 282h1.10v11h-1.10zM147.81 282h1.10v11h-1.10zM149.36 282h1.10v11h-1.10zM150.91 282h1.10v11h-1.10zM152.47 282h1.10v11h-1.10zM154.02 282h1.10v11h-1.10zM155.57 282h1.10v11h-1.10zM157.12 282h1.10v11h-1.10zM158.67 282h1.10v11h-1.10zM160.22 282h1.10v11h-1.10zM161.77 282h1.10v11h-1.10zM163.32 282h1.10v11h-1.10zM164.87 282h1.10v11h-1.10zM166.42 282h1.10v11h-1.10zM167.97 282h1.10v11h-1.10zM169.52 282h1.10v11h-1.10zM171.07 282h1.10v11h-1.10zM172.62 282h1.10v11h-1.10zM174.17 282h1.10v11h-1.10zM175.72 282h1.10v11h-1.10zM177.27 282h1.10v11h-1.10zM178.82 282h1.10v11h-1.10zM180.37 282h1.10v11h-1.10zM181.92 282h1.10v11h-1.10zM183.47 282h1.10v11h-1.10zM185.02 282h1.10v11h-1.10zM186.57 282h1.10v11h-1.10zM188.12 282h1.10v11h-1.10zM189.67 282h1.10v11h-1.10zM191.22 282h1.10v11h-1.10zM192.78 282h1.10v11h-1.10zM194.33 282h1.10v11h-1.10zM195.88 282h1.10v11h-1.10zM197.43 282h1.10v11h-1.10zM198.98 282h1.10v11h-1.10zM200.53 282h1.10v11h-1.10zM202.08 282h1.10v11h-1.10zM203.63 282h1.10v11h-1.10zM205.18 282h1.10v11h-1.10zM206.73 282h1.10v11h-1.10zM208.28 282h1.10v11h-1.10zM209.83 282h1.10v11h-1.10zM211.38 282h1.10v11h-1.10zM212.93 282h1.10v11h-1.10zM214.48 282h1.10v11h-1.10zM216.03 282h1.10v11h-1.10zM217.58 282h1.10v11h-1.10zM219.13 282h1.10v11h-1.10zM220.68 282h1.10v11h-1.10zM222.23 282h1.10v11h-1.10zM223.78 282h1.10v11h-1.10zM225.33 282h1.10v11h-1.10zM226.88 282h1.10v11h-1.10zM228.43 282h1.10v11h-1.10zM229.98 282h1.10v11h-1.10zM231.53 282h1.10v11h-1.10zM233.09 282h1.10v11h-1.10zM234.64 282h1.10v11h-1.10zM236.19 282h1.10v11h-1.10zM237.74 282h1.10v11h-1.10zM239.29 282h1.10v11h-1.10zM240.84 282h1.10v11h-1.10zM242.39 282h1.10v11h-1.10zM243.94 282h1.10v11h-1.10zM245.49 282h1.10v11h-1.10zM247.04 282h1.10v11h-1.10zM248.59 282h1.10v11h-1.10zM250.14 282h1.10v11h-1.10zM251.69 282h1.10v11h-1.10zM253.24 282h1.10v11h-1.10zM254.79 282h1.10v11h-1.10zM256.34 282h1.10v11h-1.10zM257.89 282h1.10v11h-1.10zM259.44 282h1.10v11h-1.10zM260.99 282h1.10v11h-1.10zM262.54 282h1.10v11h-1.10zM264.09 282h1.10v11h-1.10zM265.64 282h1.10v11h-1.10zM267.19 282h1.10v11h-1.10zM268.74 282h1.10v11h-1.10zM270.29 282h1.10v11h-1.10zM271.84 282h1.10v11h-1.10zM273.40 282h1.10v11h-1.10zM274.95 282h1.10v11h-1.10zM276.50 282h1.10v11h-1.10zM278.05 282h1.10v11h-1.10zM279.60 282h1.10v11h-1.10zM281.15 282h1.10v11h-1.10zM282.70 282h1.10v11h-1.10zM284.25 282h1.10v11h-1.10zM285.80 282h1.10v11h-1.10zM287.35 282h1.10v11h-1.10zM288.90 282h1.10v11h-1.10zM290.45 282h1.10v11h-1.10z" fill="#c34f4b"/>
+<text x="297.0" y="292.0" text-anchor="start" fill="#c34f4b" font-weight="600" font-size="11">129</text>
+<text x="6.0" y="310.0" text-anchor="start" fill="#554b74" font-weight="600" font-size="11">LayerFS</text>
+<rect x="92.0" y="300.0" width="3.4" height="11.0" rx="0" fill="#cf7b26" stroke="none" stroke-width="1"/>
+<rect x="97.0" y="300.0" width="3.4" height="11.0" rx="0" fill="#5d6b60" stroke="none" stroke-width="1"/>
+<text x="106.0" y="310.0" text-anchor="start" fill="#554b74" font-weight="600" font-size="11">2: the Notebook and the Base</text>
+<text x="6.0" y="330.0" text-anchor="start" fill="#5d6b60" font-size="11">held in memory: overlayfs, every name; LayerFS, ≤ 1,024 a list</text>
 </svg>

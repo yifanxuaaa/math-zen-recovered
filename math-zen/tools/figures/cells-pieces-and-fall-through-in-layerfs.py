@@ -3,13 +3,16 @@
 #   python3 tools/figures/cells-pieces-and-fall-through-in-layerfs.py \
 #       ../find-peace-in-math/notes/cells-pieces-and-fall-through-in-layerfs/assets [--model]
 #
-# edit.svg       the plain version of edit.js: its last step in "Write the line" mode, the
-#                40-byte line written in place in the 24 MiB file, one masked cell, the
-#                rest falling through to the Base, and the overlayfs copy-up bar.
-# layer.svg      one layer of a file: a masked cell, a dense run inside its 32 KiB slot,
-#                a piece, a hole, and the cutoff above which nothing falls through.
-# staircase.svg  the shrink staircase: three steps, cells stamped with epochs, the stale
-#                ones faded, and the binary search for one cell.
+# calls.svg      the plain version of calls.js ("One line, call after call"), at call 5:
+#                overlayfs copies big.txt up again, LayerFS writes one cell row.
+# edit.svg       the plain version of edit.js ("One call, up close"), the last step of
+#                "Write the line": one masked cell, and a read that falls through.
+# staircase.svg  the plain version of staircase.js, its last step.
+#                These three stills are drawn by their pictures' own draw() at one step:
+#                node runs the .js against a small stand-in for the DOM (RENDER_JS below)
+#                and the colour tokens of math-zen/tokens.css are resolved here.
+# layer.svg      a read looking down through one layer: a masked cell, a dense run,
+#                holes, a piece pointing into the Base, and the cutoff.
 # copied.svg     bytes the one-line change leaves stored, LayerFS against overlayfs, for
 #                four file sizes (log scale).
 # With --model it runs the model and prints every number the page quotes, the step data
@@ -41,7 +44,7 @@
 # edges are illustrative. Kernel writes are 128 KiB, the FUSE max_write
 # (layerfs-fuse/src/mount/profile.rs sets it to READ_WINDOW). Every composed read is
 # checked against a plain reference byte array. The model times nothing in LayerFS.
-import bisect, math, os, random, resource, sys, time
+import bisect, json, math, os, random, re, resource, shutil, subprocess, sys, time
 from collections import Counter
 from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -728,6 +731,13 @@ def model():
                 print(f'  after write {k}: pieces {[(fmt(a), fmt(b)) for a, b in s["pieces"]]} rows {[(fmt(a), fmt(b)) for a, b in s["rows"]]}')
         print(f'  overlayfs copy-up: {fmt(F)} B; LayerFS stored in place {fmt(data + masks)} B '
               f'({F / (data + masks):,.0f}x less), after a rewrite {fmt(rdata)} B ({F / rdata:,.0f}x less)')
+    # call after call (the Overlay story): calls 1 and 5 to 130 edit the line again, each in a
+    # fresh Notebook; what a call's commit stores (54,761 B) is chapter 1's modelled upper bound
+    # (layerfs-overlay-layerfs.py --model), quoted, not computed here
+    row = out[24 * MiB][0]; edits = 1 + (130 - 4); commit = 54_761
+    print(f'\ncall after call: {edits} edits by call 130; overlayfs copies {fmt(24 * MiB)} B each, '
+          f'{fmt(edits * 24 * MiB)} B in all; LayerFS writes {fmt(row)} B each, {fmt(edits * row)} B in all; '
+          f'commits at most {fmt(edits * commit)} B; copy / commit {24 * MiB / commit:.0f}x, copy / row {24 * MiB / row:,.0f}x')
     first, last, most, collapse, height, bound = staircase()
     print(f'\nstaircase: 1,500 shrinks; step reads per shrink {first} (second) to {last} (last), at most {most}; '
           f'collapse {collapse}; final height {height}; log2 bound {bound}')
@@ -739,8 +749,10 @@ def model():
 
 
 # ---------- pictures ----------
-def oklch(L, C, h):
-    a, b = C * math.cos(math.radians(h)), C * math.sin(math.radians(h))
+def oklab(L, C, h):
+    return L, C * math.cos(math.radians(h)), C * math.sin(math.radians(h))
+
+def srgb(L, a, b):
     l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
     m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
     s_ = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
@@ -751,21 +763,74 @@ def oklch(L, C, h):
         x = min(1, max(0, x)); return 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055
     return '#' + ''.join(f'{round(g(x) * 255):02x}' for x in rgb)
 
-ORANGE = oklch(0.66, 0.14, 60)     # --color-plot-orange: the live page
-BLUE = oklch(0.55, 0.12, 250)      # --color-plot-blue: the sealed page
-GREEN = oklch(0.55, 0.11, 155)     # --color-plot-green: shared, no bytes copied
-RED = oklch(0.58, 0.15, 25)        # --color-plot-red: overlayfs
-SURFACE = oklch(0.994, 0.005, 95)  # --color-surface: the Base
-TONE_SOFT = oklch(0.935, 0.024, 295); TONE_INK = oklch(0.44, 0.067, 295)
-def tint(col, a):
-    c = [int(col[i:i + 2], 16) for i in (1, 3, 5)]
-    return '#' + ''.join(f'{round(255 - (255 - x) * a):02x}' for x in c)
+def oklch(L, C, h): return srgb(*oklab(L, C, h))
 
-def defs(o):
-    o.append('<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-             f'<rect width="5" height="5" fill="{PAPER}"/><line x1="2" y1="0" x2="2" y2="5" stroke="{RULE}" stroke-width="2"/></pattern>'
-             f'<pattern id="zero" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="{PAPER}"/>'
-             f'<circle cx="3" cy="3" r="0.9" fill="{MUTED}"/></pattern></defs>')
+# the site's light colour tokens (math-zen/tokens.css), as oklch
+TOKENS = {
+    'color-surface': (0.994, 0.005, 95), 'color-ink': (0.29, 0.037, 156), 'color-muted': (0.48, 0.023, 147),
+    'color-rule': (0.88, 0.021, 125), 'color-figure': (1.0, 0, 0),
+    'color-language-soft': (0.935, 0.024, 295), 'color-language-ink': (0.44, 0.067, 295),
+    'color-plot-red': (0.58, 0.15, 25), 'color-plot-blue': (0.55, 0.12, 250),
+    'color-plot-green': (0.55, 0.11, 155), 'color-plot-orange': (0.66, 0.14, 60),
+}
+ORANGE = oklch(*TOKENS['color-plot-orange'])   # the live page
+GREEN = oklch(*TOKENS['color-plot-green'])     # a piece: shared, no bytes copied
+RED = oklch(*TOKENS['color-plot-red'])         # overlayfs
+SURFACE = oklch(*TOKENS['color-surface'])      # the Base
+INK_T, MUTED_T, RULE_T = (oklch(*TOKENS[k]) for k in ('color-ink', 'color-muted', 'color-rule'))
+
+def mixed(name, p):
+    """color-mix(in oklab, var(--name) p%, var(--color-figure))"""
+    L, a, b = oklab(*TOKENS[name]); q = p / 100
+    return srgb(L * q + 1.0 * (1 - q), a * q, b * q)
+
+def resolve(text):
+    text = re.sub(r'color-mix\(in oklab, var\(--([a-z-]+)\) ([\d.]+)%, var\(--color-figure\)\)',
+                  lambda m: mixed(m.group(1), float(m.group(2))), text)
+    return re.sub(r'var\(--([a-z-]+)\)', lambda m: oklch(*TOKENS[m.group(1)]), text)
+
+
+# The stills of the three movable pictures are drawn by their own scripts: node runs the
+# picture's draw() at one step against a tiny stand-in for the DOM, and the colour tokens
+# are resolved here, so a still always matches its live version.
+RENDER_JS = r'''
+const fs = require('fs'); const vm = require('vm');
+const [file, call] = process.argv.slice(-2);
+class El {
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.kids = []; this.style = {}; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  append(...ns) { for (const n of ns) this.kids.push(typeof n === 'string' ? { str: n } : n); }
+  replaceChildren() { this.kids = []; }
+  set textContent(v) { this.kids = [{ str: String(v) }]; }
+}
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const out = (n) => n.str != null ? esc(n.str)
+  : `<${n.tag}${Object.entries(n.attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${n.kids.map(out).join('')}</${n.tag}>`;
+const ctx = {
+  document: { createElementNS: (ns, t) => new El(t), createElement: (t) => new El(t),
+              createTextNode: (s) => ({ str: s }), querySelectorAll: () => [] },
+  matchMedia: () => ({ matches: true }), performance: { now: () => 0 },
+  requestAnimationFrame() {}, cancelAnimationFrame() {}, setTimeout() {}, clearTimeout() {},
+};
+vm.runInNewContext(fs.readFileSync(file, 'utf8') +
+  `\n;globalThis.__g = svg('g', { style: 'stroke: none' }); draw(__g, ${call}); globalThis.__wh = [W, H];`, ctx);
+process.stdout.write(JSON.stringify({ wh: ctx.__wh, body: out(ctx.__g) }));
+'''
+
+def node():
+    for cand in (shutil.which('node'), os.path.expanduser('~/.nvm/versions/node/v24.21.0/bin/node')):
+        if cand and os.path.exists(cand): return cand
+    sys.exit('node is needed to draw the stills of the movable pictures')
+
+def still(outdir, name, call, title):
+    js = os.path.join(outdir, f'{name}.js')
+    res = json.loads(subprocess.run([node(), '-e', RENDER_JS, js, call], check=True, capture_output=True, text=True).stdout)
+    W, H = res['wh']
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+           f'font-family="\'DM Sans\', system-ui, sans-serif" font-size="12" fill="{MUTED_T}">\n<title>{title}</title>\n'
+           f'{resolve(res["body"])}\n</svg>\n')
+    open(os.path.join(outdir, f'{name}.svg'), 'w').write(svg)
+
 
 def rect(o, x, y, w, h, fill=PAPER, stroke=INK, sw=1, dash=None, rx=2, opacity=1):
     o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(0, w):.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" '
@@ -775,103 +840,71 @@ def line(o, x1, y1, x2, y2, col=MUTED, sw=1, dash=None):
     o.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}"' +
              (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
 
+def arrow(o, x, y1, y2, col, sw=1.1, dash='3 2'):
+    line(o, x, y1, x, y2, col, sw, dash)
+    o.append(f'<path d="M{x - 3:.1f} {y2 - 4:.1f} L{x:.1f} {y2:.1f} L{x + 3:.1f} {y2 - 4:.1f}" fill="none" stroke="{col}" stroke-width="{sw}"/>')
 
 def marker(o, f, x, y, n):
-    o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{PAPER}" stroke="{INK}" stroke-width="1"/>')
-    f.text(x, y + 4, str(n), anchor='middle', fill=INK, weight=600, size=10, halo=False)
+    o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7.5" fill="{PAPER}" stroke="{INK}" stroke-width="1"/>')
+    f.text(x, y + 4, str(n), anchor='middle', fill=INK, weight=600, size=11, halo=False)
 
 
 def layer_svg(fname):
-    """one layer of a file, 64 KiB: a masked cell, a dense run, a hole, a piece, the cutoff"""
-    W, H = 360, 274
-    f = Figure(W, H, 'One layer of a file: a masked cell, a dense run, a hole, a piece and the cutoff, over the Base')
-    o = f.o; defs(o)
-    f.title('One layer of a file over the Base (64 KiB shown)', 12, 18)
+    """a read looking down through one layer of a file, 64 KiB: what decides each byte"""
+    W, H = 360, 314
+    f = Figure(W, H, 'A read looking down through one layer of a file: written bytes stop it, a piece points into the Base, '
+                     'everything else falls through, and past the cutoff nothing does')
+    o = f.o
+    f.title('A read looks down through one layer (64 KiB shown)', 12, 18)
     x0, x1 = 12, W - 12
     X = lambda b: x0 + (x1 - x0) * b / (64 * 1024)
-    cut = 15 * CELL + 1500
-    yl, yb, h = 66, 126, 28
-    for s_ in (0, 1, 2):
-        line(o, X(s_ * RUN), 30, X(s_ * RUN), yb + h, MUTED, 1, '4 3')
-    f.text(X(RUN / 2), 40, 'slot 0: cells 0–7', anchor='middle', size=10.5)
-    f.text(X(RUN * 1.5), 40, 'slot 1: cells 8–15', anchor='middle', size=10.5)
-    rect(o, X(0), yl, X(64 * 1024) - X(0), h, PAPER, RULE, 1, '2 3')
+    cut = 12 * CELL + 1500
+    yl, yb, h = 62, 130, 24
+    f.text(x0, 36, 'this layer (the live page), over the Base', fill=INK, size=11)
+    rect(o, X(0), yl, X(64 * 1024) - X(0), h, PAPER, ORANGE, 1.1, '3 2')
     for c in range(1, 16):
         line(o, X(c * CELL), yl + h - 4, X(c * CELL), yl + h, RULE, 1)
     # 1: masked cell 0, bytes 1,500..2,999 written, stored prefix 0..2,999
     rect(o, X(0), yl, X(3000) - X(0), h, PAPER, MUTED, 0.8, '2 2')
-    rect(o, X(1500), yl, X(3000) - X(1500), h, ORANGE, INK, 0.8, rx=0)
+    rect(o, X(1500), yl, X(3000) - X(1500), h, ORANGE, INK, 0.6, rx=0)
     # 2: dense run, cells 2..5
-    rect(o, X(2 * CELL), yl, X(6 * CELL) - X(2 * CELL), h, ORANGE, INK, 0.8)
-    for c in range(3, 6): line(o, X(c * CELL), yl, X(c * CELL), yl + h, INK, 0.6)
-    # 4: piece, cells 8..13
-    rect(o, X(8 * CELL), yl, X(14 * CELL) - X(8 * CELL), h, tint(GREEN, 0.3), GREEN, 1.2)
-    # the Base, and zeros above the cutoff
-    rect(o, X(0), yb, X(cut) - X(0), h, SURFACE, RULE)
-    rect(o, X(cut), yb, X(64 * 1024) - X(cut), h, 'url(#zero)', RULE)
-    f.text(X(10.5 * CELL), yb + 18, 'the Base', anchor='middle', size=10.5, fill=INK)
-    # fall-through arrows where nothing above decides
-    for b in (700, 6.5 * CELL, 14.4 * CELL):
-        line(o, X(b), yl + h + 4, X(b), yb - 3, MUTED, 1.1, '3 2')
-        o.append(f'<path d="M{X(b) - 3:.1f} {yb - 7:.1f} L{X(b):.1f} {yb - 2:.1f} L{X(b) + 3:.1f} {yb - 7:.1f}" fill="none" stroke="{MUTED}" stroke-width="1.1"/>')
-    line(o, X(cut), yl - 12, X(cut), yb + h + 4, INK, 1.8)
-    f.text(X(cut) - 4, yb + h + 15, 'cutoff', anchor='end', fill=INK, weight=600, size=10.5)
-    for n, b in ((1, 1500), (2, 4 * CELL), (3, 6.5 * CELL), (4, 11 * CELL), (5, 15.7 * CELL)):
-        marker(o, f, X(b), yl - 12 if n != 2 and n != 4 else yl + h / 2, n)
+    rect(o, X(2 * CELL), yl, X(6 * CELL) - X(2 * CELL), h, ORANGE, INK, 0.6)
+    for c in range(3, 6): line(o, X(c * CELL), yl, X(c * CELL), yl + h, INK, 0.5)
+    # 4: piece, cells 7..10
+    rect(o, X(7 * CELL), yl, X(11 * CELL) - X(7 * CELL), h, mixed('color-plot-green', 28), GREEN, 1.2)
+    # the Base, hidden past the cutoff
+    rect(o, X(0), yb, X(64 * 1024) - X(0), h, SURFACE, RULE)
+    rect(o, X(cut), yl + h + 2, X(64 * 1024) - X(cut), yb + h - yl - h - 2, mixed('color-muted', 11), 'none', 0, rx=0)
+    f.text(X(5.5 * CELL), yb + 16, 'the Base', anchor='middle', size=11, fill=MUTED)
+    f.text((X(cut) + X(64 * 1024)) / 2, yb + 16, 'zeros', anchor='middle', size=11, fill=INK, weight=600)
+    # what decides each byte
+    for b in (500, 1100, 1.5 * CELL, 6.5 * CELL, 11.5 * CELL):            # falls through
+        arrow(o, X(b), yl + h + 3, yb - 3, MUTED)
+    for b in (7.5 * CELL, 8.5 * CELL, 9.5 * CELL, 10.5 * CELL):            # a piece points into the Base
+        arrow(o, X(b), yl + h + 3, yb - 3, GREEN, 1.5, None)
+    for b in (2250, 3 * CELL, 4.5 * CELL):                                  # decided here
+        line(o, X(b) - 4, yl + h + 5, X(b) + 4, yl + h + 5, INK, 2)
+    line(o, X(cut), yl - 8, X(cut), yb + h + 4, INK, 2)
+    f.text(X(cut) - 4, yb + h + 16, 'cutoff', anchor='end', fill=INK, weight=600, size=11)
+    for n, b in ((1, 1500), (2, 4 * CELL), (3, 6.5 * CELL), (4, 9 * CELL), (5, 14.2 * CELL)):
+        marker(o, f, X(b), yl - 12, n)
     notes = [
-        ('Top row: this layer (the live page). Bottom: the Base.', MUTED),
-        ('1  cell 0: 3,000 B stored + 375 B mask, bytes 1,500–2,999', INK),
-        ('    written; bytes 0–1,499 have clear bits and fall through', MUTED),
-        ('2  cells 2–5: one dense run of 16 KiB, no mask', INK),
-        ('3  cells 1, 6, 7, 14: holes, no row; the Base shows', INK),
-        ('4  cells 8–13: a piece, 24 KiB named, 0 B stored', INK),
-        ('5  past the cutoff an undecided byte is a zero', INK),
+        (0, '1  a masked cell: 3,000 B and a 375 B mask; 1,500 bytes', INK),
+        (1, 'written (they stop the read), 1,500 fall through', MUTED),
+        (0, '2  a dense run of 4 cells, 16 KiB: decided here, no mask', INK),
+        (0, '3  holes, no row: the Base shows through', INK),
+        (0, '4  a piece over 4 cells: green arrows to the committed', INK),
+        (1, 'bytes it names; 16 KiB read, 0 B stored', MUTED),
+        (0, '5  past the cutoff the Base is hidden: an undecided byte', INK),
+        (1, 'reads as zero, even where the Base has bytes', MUTED),
     ]
-    for k, (t, col) in enumerate(notes):
-        f.text(x0, 184 + 13 * k, t, size=10.5, fill=col)
-    f.save(fname)
-
-
-def staircase_svg(fname):
-    """epoch of the newest step at each cell, against the stamps of the cells"""
-    W, H = 360, 250
-    f = Figure(W, H, 'The shrink staircase: a cell is stale when its stamp is below the step over it')
-    o = f.o; defs(o)
-    f.title('Three shrinks of one layer: the staircase', 12, 18)
-    x0, x1 = 44, W - 10
-    cells = 16
-    X = lambda c: x0 + (x1 - x0) * c / cells
-    Y = lambda e: 186 - 38 * e
-    steps = [(3, 1), (7, 2), (11, 3)]           # depth 1..3: (boundary cell, epoch)
-    for e in range(4):
-        line(o, x0, Y(e), x1, Y(e), RULE, 1)
-        f.text(x0 - 6, Y(e) + 4, str(e), anchor='end', size=10.5, halo=False)
-    f.text(10, Y(3.6), 'epoch', size=10.5)
-    # the staircase: epoch of the newest step whose boundary <= cell
-    pts = [(X(0), Y(0))]
-    for b, e in steps:
-        pts += [(X(b), pts[-1][1]), (X(b), Y(e))]
-    pts.append((X(cells), pts[-1][1]))
-    o.append('<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + f'" fill="none" stroke="{INK}" stroke-width="1.8"/>')
-    for d, (b, e) in enumerate(steps, 1):
-        f.text(X(b) + 3, Y(e) - 13, f'step {d} · epoch {e}', size=10, fill=INK)
-    # cells, each at the height of its stamp
-    stamps = [0, 0, 0, 1, 1, 1, 1, 2, 0, 2, 2, 3, 3, 1, 3, 3]
-    for c, s in enumerate(stamps):
-        newest = max([e for b, e in steps if b <= c], default=0)
-        stale = s < newest
-        rect(o, X(c) + 2, Y(s) - 8, X(c + 1) - X(c) - 4, 16, 'url(#hatch)' if stale else tint(ORANGE, 0.6),
-             MUTED if stale else INK, 0.8, '2 2' if stale else None)
-    for c in range(0, cells + 1, 4):
-        f.text(X(c), 204, str(c), anchor='middle', size=10, halo=False)
-    f.text((x0 + x1) / 2, 218, 'cell', anchor='middle', size=10.5)
-    f.text(10, 236, 'Each square is a row at the epoch it was written. Hatched: stale,', size=10.5, fill=INK)
-    f.text(10, 248, 'its stamp is below the newest step at or before its cell.', size=10.5, fill=INK)
+    for k, (ind, t, col) in enumerate(notes):
+        f.text(x0 + 14 * ind, 196 + 14 * k, t, size=11, fill=col)
     f.save(fname)
 
 
 def copied_svg(fname, out):
-    W, H = 360, 276
+    W, H = 360, 284
     f = Figure(W, H, 'Bytes a one-line change leaves stored: LayerFS against overlayfs, by file size')
     o = f.o
     f.title('Bytes stored for one changed 40-byte line (log scale)', 12, 18)
@@ -879,105 +912,48 @@ def copied_svg(fname, out):
                                   (RED, 'overlayfs, copy-up')]):
         x, y = (12, 28) if k == 0 else (200, 28) if k == 1 else (12, 44)
         rect(o, x, y, 10, 10, col, 'none', 0, rx=1)
-        f.text(x + 14, y + 9, t, size=10.5)
-    x0, x1 = 58, W - 72
+        f.text(x + 14, y + 9, t, size=11)
+    x0, x1 = 58, W - 76
     lo, hi = 1, 10
     X = lambda v: x0 + (x1 - x0) * (math.log10(v) - lo) / (hi - lo)
     sup = '⁰¹²³⁴⁵⁶⁷⁸⁹'
     for e in range(lo, hi + 1, 3):
         line(o, X(10 ** e), 62, X(10 ** e), H - 24, RULE, 1)
-        f.text(X(10 ** e), H - 10, '10' + ''.join(sup[int(d)] for d in str(e)), anchor='middle', size=10.5, halo=False)
+        f.text(X(10 ** e), H - 10, '10' + ''.join(sup[int(d)] for d in str(e)), anchor='middle', size=11, halo=False)
     y = 66
     for F, (inplace, rewrite) in out.items():
         name = f'{F // MiB} MiB' if F < 1024 * MiB else '1 GiB'
-        f.text(10, y + 20, name, fill=INK, weight=600, size=11)
+        f.text(10, y + 21, name, fill=INK, weight=600, size=11)
         for k, (v, col) in enumerate([(inplace, ORANGE), (rewrite, GREEN), (F, RED)]):
-            yy = y + k * 13
+            yy = y + k * 14
             rect(o, x0, yy, X(v) - x0, 10, col, 'none', 0, rx=1)
-            f.text(X(v) + 4, yy + 9, fmt(v), size=10)
-        y += 47
+            f.text(X(v) + 4, yy + 9, fmt(v), size=11)
+        y += 49
     f.save(fname)
-
-
-def edit_svg(fname, ip):
-    """the last step of edit.js, "Write the line" mode, drawn the same way"""
-    W, H = 340, 410
-    f = Figure(W, H, 'A 40-byte line written in place in a 24 MiB file: one cell row, the rest read from the Base')
-    o = f.o; defs(o)
-    F = 24 * MiB; at = ip['at']; cell = at - at % CELL; s0 = slot(at)
-    parts = ['Kernel', 'Writer', 'Notebook', 'Lookup', 'Base']
-    pw = (W - 8 - 16) / 5
-    for j, p in enumerate(parts):
-        x = 4 + j * (pw + 4)
-        on, asked = p == 'Lookup', p == 'Base'
-        rect(o, x, 6, pw, 24, TONE_SOFT if on else PAPER, TONE_INK if on else (INK if asked else RULE),
-             1.6 if on or asked else 1, '4 3' if asked else None, rx=12)
-        f.text(x + pw / 2, 22, p, anchor='middle', fill=TONE_INK if on else INK, weight=600, size=11.5, halo=False)
-    xl, xr = 4 + 3 * (pw + 4) + pw / 2, 4 + 4 * (pw + 4) + pw / 2
-    line(o, xl + 6, 38, xr - 8, 38, TONE_INK, 1.5)
-    line(o, xr - 6, 45, xl + 8, 45, TONE_INK, 1.5, '4 3')
-    f.text(4, 58, 'Lookup → Base: bytes 8,912,896–9,043,968, one range', size=11, fill=INK, halo=False)
-    f.text(4, 72, 'Base → Lookup: 131,072 B', size=11, fill=INK, halo=False)
-    x0, xw = 4, W - 8
-    X = lambda b: x0 + xw * b / F
-    y = 132
-    f.text(x0, y - 6, f'the file: {fmt(F)} B', size=11, fill=INK)
-    f.text(W - 4, y - 6, 'line at 9,000,000', anchor='end', size=11)
-    rect(o, x0, y, xw, 18, SURFACE, RULE)
-    rect(o, X(cell), y + 1, 2.5, 16, ORANGE, INK, 0.6, rx=1)
-    o.append(f'<path d="M {X(at):.1f} {y + 21} l -3.5 5 h 7 z" fill="{INK}"/>')
-    rect(o, X(8912896) - 1.5, y - 2, 3 + X(9043968) - X(8912896), 22, 'none', INK, 2, rx=1)
-    y = 182
-    f.text(x0, y - 6, 'slot 274 (32 KiB): cells 2,192–2,199', size=11, fill=INK)
-    cw = xw / 8
-    for c in range(8):
-        x = x0 + c * cw
-        rect(o, x + 1, y, cw - 2, 22, SURFACE, RULE, rx=1)
-        if s0 + c * CELL == cell:
-            k = (cw - 2) / CELL
-            rect(o, x + 1, y, k * 1128, 22, PAPER, MUTED, 0.8, '2 2', rx=1)
-            rect(o, x + 1 + k * 1088, y, max(2.5, k * 40), 22, ORANGE, INK, 0.6, rx=0)
-        f.text(x + cw / 2, y + 34, fmt(2192 + c), anchor='middle', size=10, fill=INK if s0 + c * CELL == cell else MUTED, halo=False)
-    rect(o, x0, y - 2, xw, 26, 'none', INK, 2, rx=1)
-    y = 240
-    f.text(x0, y - 6, 'cell 2,197: bytes 8,998,912–9,003,008', size=11, fill=INK)
-    K = lambda b: x0 + xw * b / CELL
-    rect(o, x0, y, xw, 20, SURFACE, RULE)
-    rect(o, x0, y, K(1128) - x0, 20, PAPER, MUTED, 0.8, '2 2')
-    rect(o, K(1088), y, K(1128) - K(1088), 20, ORANGE, INK, 0.6, rx=0)
-    f.text(x0, y + 33, 'stored 0–1,128 (mask bit clear: falls through) · written 1,088–1,128', size=10.5)
-    y = 302
-    f.text(x0, y - 6, 'the Notebook’s rows for this file', size=11, fill=INK)
-    for j, (t, col) in enumerate([(f'fs_inode: size {fmt(F)} · cutoff {fmt(F)} · epoch 0 · height 0', MUTED),
-                                  ('fs_data cell 2,197: 1,128 B + mask 141 B (bits 1,088–1,127)', ORANGE)]):
-        rect(o, x0, y + j * 13 + 1, 3, 10, col, 'none', 0, rx=0)
-        f.text(x0 + 7, y + 9 + j * 13, t, size=10, fill=INK, halo=False)
-    y = 380
-    f.text(x0, y - 6, 'bytes stored to keep the change (log scale)', size=11, fill=INK)
-    L = lambda v: x0 + (W - 150) * math.log10(v) / math.log10(F)
-    rect(o, x0, y, L(1269) - x0, 9, ORANGE, 'none', 0, rx=1)
-    f.text(L(1269) + 4, y + 8.5, 'LayerFS 1,269', size=10.5, fill=INK)
-    rect(o, x0, y + 14, L(F) - x0, 9, RED, 'none', 0, rx=1)
-    f.text(L(F) + 4, y + 22.5, f'overlayfs {fmt(F)}', size=10.5, fill=INK)
-    f.save(fname)
-
 
 
 if __name__ == '__main__':
-    outdir = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '.'
+    outdir = next((a for a in sys.argv[1:] if not a.startswith('--')), '.')
     os.makedirs(outdir, exist_ok=True)
     if '--model' in sys.argv:
         out = model()
     else:
-        out = {F: None for F in EDIT_AT}
+        out = {}
         for F in EDIT_AT:
             ip = story_in_place(F)
             r, d, m, _ = payload(ip['layer'])
             rw = story_rewrite(F)
             _, rd, rm, _ = payload(rw['layer'])
             out[F] = (d + m, rd + rm)
-    ip = story_in_place(24 * MiB)
-    edit_svg(os.path.join(outdir, 'edit.svg'), ip)
     layer_svg(os.path.join(outdir, 'layer.svg'))
-    staircase_svg(os.path.join(outdir, 'staircase.svg'))
     copied_svg(os.path.join(outdir, 'copied.svg'), out)
+    still(outdir, 'calls', 'stateAt(7, 1)',
+          'Call 5 edits big.txt again: overlayfs copies all 25,165,824 bytes up once more, while LayerFS writes one '
+          '1,269-byte cell row and every other byte falls through to the Base; after two edits overlayfs has copied '
+          '50,331,648 bytes and LayerFS has written 2,538')
+    still(outdir, 'edit', "stateAt('line', 4, 1)",
+          'The 40-byte line written in place: one cell row in the Notebook, and a read of the 128 KiB around it '
+          'that takes 40 bytes from the row and the rest from the Base in one range of 131,072 bytes')
+    still(outdir, 'staircase', 'stateAt(7, 1)',
+          'The shrink staircase after three shrinks: steps at cell 6 (epoch 2) and cell 8 (epoch 3); rows under the '
+          'staircase are stale, and the row at cell 13, stamped 1, is stale under the step at 8')

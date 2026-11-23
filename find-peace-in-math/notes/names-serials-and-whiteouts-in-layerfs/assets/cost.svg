@@ -1,44 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 356" width="340" height="356" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
-<title>Bars on a log scale: renaming a directory copies no file in LayerFS and every file in overlayfs by default; proving a directory empty reads one count in LayerFS and the merged list in overlayfs; a listing holds at most a window of names in LayerFS and the whole directory in overlayfs</title>
-<text x="6.0" y="14.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">log scale, m or n = 500 and 25,000</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 460" width="340" height="460" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>Bars on a log scale: renaming a directory copies no file in LayerFS and every file in overlayfs by default; proving a directory empty reads one count in LayerFS and the merged list in overlayfs; a listing holds at most a window of names in LayerFS and the whole directory in overlayfs; a lookup of a name removed in call 3 asks 2 layers in LayerFS at any call and 128 in overlayfs at call 130</title>
+<text x="6.0" y="14.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="12">log scale</text>
 <rect x="6" y="22" width="14" height="9" rx="2" fill="#318454"/>
 <text x="24.0" y="31.0" text-anchor="start" fill="#5d6b60" font-size="11.5">LayerFS</text>
 <rect x="84" y="22" width="14" height="9" rx="2" fill="#c34f4b"/>
 <text x="102.0" y="31.0" text-anchor="start" fill="#5d6b60" font-size="11.5">overlayfs, default options</text>
 <text x="6.0" y="56.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11.5">Rename a directory of m files: files copied</text>
 <text x="6.0" y="71.0" text-anchor="start" fill="#5d6b60" font-size="11">overlayfs with redirect_dir copies none either</text>
-<text x="6.0" y="93.0" text-anchor="start" fill="#5d6b60" font-size="11.5">500</text>
-<line x1="58" y1="80.0" x2="58" y2="91.0" stroke="#318454" stroke-width="2"/>
-<text x="63.0" y="90.0" text-anchor="start" fill="#318454" font-size="11">0</text>
-<rect x="58" y="93.0" width="125.2" height="11" rx="1.5" fill="#c34f4b"/>
-<text x="187.2" y="103.0" text-anchor="start" fill="#c34f4b" font-size="11">500</text>
-<text x="6.0" y="123.0" text-anchor="start" fill="#5d6b60" font-size="11.5">25,000</text>
-<line x1="58" y1="110.0" x2="58" y2="121.0" stroke="#318454" stroke-width="2"/>
-<text x="63.0" y="120.0" text-anchor="start" fill="#318454" font-size="11">0</text>
-<rect x="58" y="123.0" width="204.1" height="11" rx="1.5" fill="#c34f4b"/>
-<text x="266.1" y="133.0" text-anchor="start" fill="#c34f4b" font-size="11">25,000</text>
+<text x="6.0" y="93.0" text-anchor="start" fill="#5d6b60" font-size="11">m = 500</text>
+<line x1="76" y1="80.0" x2="76" y2="91.0" stroke="#318454" stroke-width="2"/>
+<text x="81.0" y="90.0" text-anchor="start" fill="#318454" font-size="11">0</text>
+<rect x="76" y="93.0" width="115.5" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="195.5" y="103.0" text-anchor="start" fill="#c34f4b" font-size="11">500</text>
+<text x="6.0" y="123.0" text-anchor="start" fill="#5d6b60" font-size="11">m = 25,000</text>
+<line x1="76" y1="110.0" x2="76" y2="121.0" stroke="#318454" stroke-width="2"/>
+<text x="81.0" y="120.0" text-anchor="start" fill="#318454" font-size="11">0</text>
+<rect x="76" y="123.0" width="188.2" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="268.2" y="133.0" text-anchor="start" fill="#c34f4b" font-size="11">25,000</text>
 <text x="6.0" y="160.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11.5">Prove m removed names gone, at rmdir: names read</text>
 <text x="6.0" y="175.0" text-anchor="start" fill="#5d6b60" font-size="11">LayerFS reads one count instead</text>
-<text x="6.0" y="197.0" text-anchor="start" fill="#5d6b60" font-size="11.5">500</text>
-<line x1="58" y1="184.0" x2="58" y2="195.0" stroke="#318454" stroke-width="2"/>
-<text x="63.0" y="194.0" text-anchor="start" fill="#318454" font-size="11">0</text>
-<rect x="58" y="197.0" width="139.2" height="11" rx="1.5" fill="#c34f4b"/>
-<text x="201.2" y="207.0" text-anchor="start" fill="#c34f4b" font-size="11">1,000</text>
-<text x="6.0" y="227.0" text-anchor="start" fill="#5d6b60" font-size="11.5">25,000</text>
-<line x1="58" y1="214.0" x2="58" y2="225.0" stroke="#318454" stroke-width="2"/>
-<text x="63.0" y="224.0" text-anchor="start" fill="#318454" font-size="11">0</text>
-<rect x="58" y="227.0" width="218.0" height="11" rx="1.5" fill="#c34f4b"/>
-<text x="280.0" y="237.0" text-anchor="start" fill="#c34f4b" font-size="11">50,000</text>
+<text x="6.0" y="197.0" text-anchor="start" fill="#5d6b60" font-size="11">m = 500</text>
+<line x1="76" y1="184.0" x2="76" y2="195.0" stroke="#318454" stroke-width="2"/>
+<text x="81.0" y="194.0" text-anchor="start" fill="#318454" font-size="11">0</text>
+<rect x="76" y="197.0" width="128.4" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="208.4" y="207.0" text-anchor="start" fill="#c34f4b" font-size="11">1,000</text>
+<text x="6.0" y="227.0" text-anchor="start" fill="#5d6b60" font-size="11">m = 25,000</text>
+<line x1="76" y1="214.0" x2="76" y2="225.0" stroke="#318454" stroke-width="2"/>
+<text x="81.0" y="224.0" text-anchor="start" fill="#318454" font-size="11">0</text>
+<rect x="76" y="227.0" width="201.1" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="281.1" y="237.0" text-anchor="start" fill="#c34f4b" font-size="11">50,000</text>
 <text x="6.0" y="264.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11.5">List a directory of n names: most held at once</text>
 <text x="6.0" y="279.0" text-anchor="start" fill="#5d6b60" font-size="11">LayerFS: one window, at most 1,024 per list</text>
-<text x="6.0" y="301.0" text-anchor="start" fill="#5d6b60" font-size="11.5">500</text>
-<rect x="58" y="288.0" width="125.2" height="11" rx="1.5" fill="#318454"/>
-<text x="187.2" y="298.0" text-anchor="start" fill="#318454" font-size="11">500</text>
-<rect x="58" y="301.0" width="125.2" height="11" rx="1.5" fill="#c34f4b"/>
-<text x="187.2" y="311.0" text-anchor="start" fill="#c34f4b" font-size="11">500</text>
-<text x="6.0" y="331.0" text-anchor="start" fill="#5d6b60" font-size="11.5">25,000</text>
-<rect x="58" y="318.0" width="139.7" height="11" rx="1.5" fill="#318454"/>
-<text x="201.7" y="328.0" text-anchor="start" fill="#318454" font-size="11">1,024</text>
-<rect x="58" y="331.0" width="204.1" height="11" rx="1.5" fill="#c34f4b"/>
-<text x="266.1" y="341.0" text-anchor="start" fill="#c34f4b" font-size="11">25,000</text>
+<text x="6.0" y="301.0" text-anchor="start" fill="#5d6b60" font-size="11">n = 500</text>
+<rect x="76" y="288.0" width="115.5" height="11" rx="1.5" fill="#318454"/>
+<text x="195.5" y="298.0" text-anchor="start" fill="#318454" font-size="11">500</text>
+<rect x="76" y="301.0" width="115.5" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="195.5" y="311.0" text-anchor="start" fill="#c34f4b" font-size="11">500</text>
+<text x="6.0" y="331.0" text-anchor="start" fill="#5d6b60" font-size="11">n = 25,000</text>
+<rect x="76" y="318.0" width="128.8" height="11" rx="1.5" fill="#318454"/>
+<text x="208.8" y="328.0" text-anchor="start" fill="#318454" font-size="11">1,024</text>
+<rect x="76" y="331.0" width="188.2" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="268.2" y="341.0" text-anchor="start" fill="#c34f4b" font-size="11">25,000</text>
+<text x="6.0" y="368.0" text-anchor="start" fill="#26392f" font-weight="600" font-size="11.5">Look up build, removed in call 3: layers asked</text>
+<text x="6.0" y="383.0" text-anchor="start" fill="#5d6b60" font-size="11">the same lookup at a later call</text>
+<text x="6.0" y="405.0" text-anchor="start" fill="#5d6b60" font-size="11">call 4</text>
+<rect x="76" y="392.0" width="12.9" height="11" rx="1.5" fill="#318454"/>
+<text x="92.9" y="402.0" text-anchor="start" fill="#318454" font-size="11">2</text>
+<rect x="76" y="405.0" width="12.9" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="92.9" y="415.0" text-anchor="start" fill="#c34f4b" font-size="11">2</text>
+<text x="6.0" y="435.0" text-anchor="start" fill="#5d6b60" font-size="11">call 130</text>
+<rect x="76" y="422.0" width="12.9" height="11" rx="1.5" fill="#318454"/>
+<text x="92.9" y="432.0" text-anchor="start" fill="#318454" font-size="11">2</text>
+<rect x="76" y="435.0" width="90.2" height="11" rx="1.5" fill="#c34f4b"/>
+<text x="170.2" y="445.0" text-anchor="start" fill="#c34f4b" font-size="11">128</text>
 </svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 472" width="340" height="472" font-family="'DM Sans', system-ui, sans-serif" font-size="12" fill="#5d6b60">
+<title>One call commits while its build still writes. LayerFS has flipped page 1’s tab from live to sealed and laid an empty live page 2 on top, copying no row; the build’s d.o and b.o land on page 2. Under it, overlayfs with Docker: the container is paused, a red tar sweeps the upper directory (15,728,640 of at least 25,165,824 B), and the same two writes are held. Copied at commit so far: LayerFS 0 B, Docker 15,728,640 B.</title>
+<text x="10.0" y="18.0" text-anchor="start" fill="#26392f" font-size="13" font-weight="700">Writes go on</text>
+<text x="330.0" y="18.0" text-anchor="end" fill="#5d6b60" font-size="11">floor 0 · sealed 1 · live 2</text>
+<rect x="10.0" y="28.0" width="75.0" height="18.0" rx="9" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="47.5" y="41.0" text-anchor="middle" fill="#5d6b60" font-size="11">1 mount</text>
+<rect x="91.0" y="28.0" width="75.0" height="18.0" rx="9" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="128.5" y="41.0" text-anchor="middle" fill="#5d6b60" font-size="11">2 run</text>
+<rect x="172.0" y="28.0" width="75.0" height="18.0" rx="9" fill="#eae7f8" stroke="#554b74" stroke-width="1.5"/>
+<text x="209.5" y="41.0" text-anchor="middle" fill="#554b74" font-size="11" font-weight="700">3 commit</text>
+<rect x="253.0" y="28.0" width="75.0" height="18.0" rx="9" fill="#ffffff" stroke="#d3d9c6" stroke-width="1"/>
+<text x="290.5" y="41.0" text-anchor="middle" fill="#5d6b60" font-size="11">4 unmount</text>
+<text x="10.0" y="66.0" text-anchor="start" fill="#26392f" font-size="12" font-weight="700">LayerFS</text>
+<text x="62.0" y="66.0" text-anchor="start" fill="#5d6b60" font-size="11">· the Notebook’s pages</text>
+<rect x="262.0" y="74.0" width="68.0" height="32.0" rx="4" fill="#fefdf9" stroke="#5d6b60" stroke-width="1.1" stroke-dasharray="3 2"/>
+<text x="296.0" y="88.0" text-anchor="middle" fill="#26392f" font-size="11" font-weight="700">build &amp;</text>
+<text x="296.0" y="101.0" text-anchor="middle" fill="#5d6b60" font-size="11">still writing</text>
+<rect x="10.0" y="88.0" width="240.0" height="54.0" rx="4" fill="#f9efe5" stroke="#cf7b26" stroke-width="1.6"/>
+<path d="M 10 88 L 10 77 Q 10 73 14 73 L 82 73 Q 86 73 86 77 L 86 88 Z" fill="#cf7b26"/>
+<text x="48.0" y="84.0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">live · 2</text>
+<rect x="16.0" y="96.0" width="54.0" height="17.0" rx="3" fill="#f3dfcb" stroke="#cf7b26" stroke-width="1.2"/>
+<text x="43.0" y="108.5" text-anchor="middle" fill="#26392f" font-size="11">d.o</text>
+<rect x="74.0" y="96.0" width="54.0" height="17.0" rx="3" fill="#f3dfcb" stroke="#cf7b26" stroke-width="1.2"/>
+<text x="101.0" y="108.5" text-anchor="middle" fill="#26392f" font-size="11">b.o</text>
+<rect x="10.0" y="166.0" width="240.0" height="54.0" rx="4" fill="#e6eef6" stroke="#3275b4" stroke-width="1.6"/>
+<path d="M 10 166 L 10 155 Q 10 151 14 151 L 82 151 Q 86 151 86 155 L 86 166 Z" fill="#3275b4"/>
+<text x="48.0" y="162.0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">sealed · 1</text>
+<rect x="16.0" y="174.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="43.0" y="186.5" text-anchor="middle" fill="#26392f" font-size="11">big.txt</text>
+<rect x="74.0" y="174.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="101.0" y="186.5" text-anchor="middle" fill="#26392f" font-size="11" textLength="48" lengthAdjust="spacingAndGlyphs">src → lib</text>
+<rect x="132.0" y="174.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="159.0" y="186.5" text-anchor="middle" fill="#26392f" font-size="11">build ×</text>
+<rect x="190.0" y="174.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="217.0" y="186.5" text-anchor="middle" fill="#26392f" font-size="11">notes.md</text>
+<rect x="16.0" y="196.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="43.0" y="208.5" text-anchor="middle" fill="#26392f" font-size="11">build/</text>
+<rect x="74.0" y="196.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="101.0" y="208.5" text-anchor="middle" fill="#26392f" font-size="11">a.o</text>
+<rect x="132.0" y="196.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="159.0" y="208.5" text-anchor="middle" fill="#26392f" font-size="11">b.o</text>
+<rect x="190.0" y="196.0" width="54.0" height="17.0" rx="3" fill="#cedeed" stroke="#3275b4" stroke-width="1.2"/>
+<text x="217.0" y="208.5" text-anchor="middle" fill="#26392f" font-size="11">c.o</text>
+<text x="296.0" y="172.0" text-anchor="middle" fill="#5d6b60" font-size="11">the seal copied</text>
+<text x="296.0" y="194.0" text-anchor="middle" fill="#318454" font-size="18" font-weight="700">0 rows</text>
+<text x="296.0" y="210.0" text-anchor="middle" fill="#5d6b60" font-size="11">writes go on</text>
+<line x1="14.0" y1="262.0" x2="236.0" y2="262.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="34.0" y="275.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">Base</text>
+<line x1="92.0" y1="258.0" x2="92.0" y2="266.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="92.0" y="275.0" text-anchor="middle" fill="#26392f" font-size="11">1</text>
+<line x1="150.0" y1="258.0" x2="150.0" y2="266.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="150.0" y="275.0" text-anchor="middle" fill="#26392f" font-size="11">2</text>
+<line x1="208.0" y1="258.0" x2="208.0" y2="266.0" stroke="#5d6b60" stroke-width="1.2"/>
+<text x="208.0" y="275.0" text-anchor="middle" fill="#26392f" font-size="11">3</text>
+<path d="M 28 248 L 40 248 L 34 259 Z" fill="#5d6b60"/>
+<text x="34.0" y="244.0" text-anchor="middle" fill="#5d6b60" font-size="11" font-weight="700">floor</text>
+<path d="M 86 248 L 98 248 L 92 259 Z" fill="#3275b4"/>
+<text x="92.0" y="244.0" text-anchor="middle" fill="#3275b4" font-size="11" font-weight="700">sealed</text>
+<path d="M 144 248 L 156 248 L 150 259 Z" fill="#cf7b26"/>
+<text x="150.0" y="244.0" text-anchor="middle" fill="#cf7b26" font-size="11" font-weight="700">live</text>
+<line x1="10.0" y1="290.0" x2="330.0" y2="290.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="10.0" y="308.0" text-anchor="start" fill="#c34f4b" font-size="12" font-weight="700">overlayfs + Docker</text>
+<circle cx="214" cy="304" r="10" fill="#c34f4b"/>
+<rect x="209.5" y="298.0" width="3.0" height="12.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="215.5" y="298.0" width="3.0" height="12.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="330.0" y="308.0" text-anchor="end" fill="#c34f4b" font-size="11" font-weight="700">container paused</text>
+<rect x="10.0" y="318.0" width="240.0" height="60.0" rx="4" fill="#fefdf9" stroke="#c34f4b" stroke-width="1.4"/>
+<text x="16.0" y="331.0" text-anchor="start" fill="#5d6b60" font-size="11">upper directory: whole files</text>
+<rect x="16.0" y="336.0" width="170.0" height="17.0" rx="3" fill="#f2d8d7" stroke="#c34f4b" stroke-width="1.2"/>
+<text x="101.0" y="348.5" text-anchor="middle" fill="#26392f" font-size="11">big.txt · whole 24 MiB copy</text>
+<rect x="190.0" y="336.0" width="54.0" height="17.0" rx="3" fill="#f9eded" stroke="#c34f4b" stroke-width="1.2"/>
+<text x="217.0" y="348.5" text-anchor="middle" fill="#26392f" font-size="11">notes.md</text>
+<rect x="16.0" y="356.0" width="36.0" height="17.0" rx="3" fill="#f9eded" stroke="#c34f4b" stroke-width="1.2"/>
+<text x="34.0" y="368.5" text-anchor="middle" fill="#26392f" font-size="11">a.o</text>
+<rect x="55.0" y="356.0" width="36.0" height="17.0" rx="3" fill="#f9eded" stroke="#c34f4b" stroke-width="1.2"/>
+<text x="73.0" y="368.5" text-anchor="middle" fill="#26392f" font-size="11">b.o</text>
+<rect x="94.0" y="356.0" width="36.0" height="17.0" rx="3" fill="#f9eded" stroke="#c34f4b" stroke-width="1.2"/>
+<text x="112.0" y="368.5" text-anchor="middle" fill="#26392f" font-size="11">c.o</text>
+<text x="296.0" y="330.0" text-anchor="middle" fill="#c34f4b" font-size="11" font-weight="700">held</text>
+<rect x="262.0" y="338.0" width="68.0" height="17.0" rx="3" fill="#ffffff" stroke="#c34f4b" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="296.0" y="350.5" text-anchor="middle" fill="#5d6b60" font-size="11">d.o</text>
+<rect x="262.0" y="358.0" width="68.0" height="17.0" rx="3" fill="#ffffff" stroke="#c34f4b" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="296.0" y="370.5" text-anchor="middle" fill="#5d6b60" font-size="11">b.o</text>
+<rect x="10.0" y="318.0" width="150.0" height="60.0" rx="4" fill="#c34f4b" stroke="none" stroke-width="1" opacity="0.22"/>
+<line x1="160.0" y1="315.0" x2="160.0" y2="381.0" stroke="#c34f4b" stroke-width="2.5"/>
+<text x="10.0" y="393.0" text-anchor="start" fill="#c34f4b" font-size="11" font-weight="700">tar: 15,728,640 of ≥ 25,165,824 B</text>
+<line x1="10.0" y1="402.0" x2="330.0" y2="402.0" stroke="#d3d9c6" stroke-width="1"/>
+<text x="10.0" y="418.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="700">Copied at commit, this call</text>
+<text x="10.0" y="439.0" text-anchor="start" fill="#26392f" font-size="11" font-weight="600">LayerFS seals</text>
+<rect x="100.0" y="429.0" width="120.0" height="13.0" rx="2" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="100.0" y="429.0" width="2.0" height="13.0" rx="0" fill="#318454" stroke="none" stroke-width="1"/>
+<text x="330.0" y="439.0" text-anchor="end" fill="#318454" font-size="11" font-weight="700">0 B</text>
+<text x="10.0" y="460.0" text-anchor="start" fill="#c34f4b" font-size="11" font-weight="600">Docker’s tars</text>
+<rect x="100.0" y="450.0" width="120.0" height="13.0" rx="2" fill="#fefdf9" stroke="#d3d9c6" stroke-width="1"/>
+<rect x="100.0" y="450.0" width="2.0" height="13.0" rx="2" fill="#c34f4b" stroke="none" stroke-width="1"/>
+<text x="330.0" y="460.0" text-anchor="end" fill="#c34f4b" font-size="11" font-weight="700">15,728,640 B</text>
+</svg>

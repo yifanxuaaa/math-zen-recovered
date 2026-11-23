@@ -1,39 +1,34 @@
-// The movable version of merge.svg.
+// The movable version of merge.svg: "Listing a directory: an ordered merge in windows".
 //
-// Listing a directory in LayerFS: an ordered merge of three sorted lists, the Base page,
-// the sealed rows and the live rows, in windows that each visit a bounded number of names
-// and resume after the last one. This script runs the merge itself, as LayerFS 2.0 does it
-// (layerfs-workspace/src/operations/namespace/list.rs, list_from_window; the Base page is
-// layerfs-content/src/filesystem/directory/read.rs, list_after_bytes), on two directories:
-//   This directory  the repository root of the note's story, after the Sealer sealed the
-//                   rename of src/ and the removal of build/ while the agent went on to
-//                   make notes.md and a new build/ in the live page. Drawn with windows of
-//                   3 keys so the merge can be followed; LayerFS's window is 1,024 keys.
-//   The test        LayerFS's own test (layerfs-workspace/tests/kernel_directory.rs):
-//                   2 x 1,024 + 2 base names all removed in the live page, beside the
-//                   fixture's 7 names and one new local file, with the real window of 1,024.
-//                   Runs of removed names are drawn as one box each.
-// Rules of the merge: names come in byte order; for a name in several lists the sealed row
-// beats the Base and the live row beats both; a row with no serial is a whiteout and hides
-// the name, but still counts as a visited key; a window stops after `window` keys, or when
-// the Base page ran out but said there is more; the next window starts after the last
-// visited name. Nothing is kept between windows.
+// `ls /` inside one call that has made the story's four changes in one script (as in
+// chapter 2): the Base's names of / and the Notebook's rows for /, each sorted by name,
+// zip into one list. The smaller head goes next; where both lists hold the same name the
+// Notebook's row wins, and a whiteout (the sticker) hides the name instead of listing it.
+// Every name taken, listed or hidden, is a visited key. A window holds what one seek and
+// one Base page fetch; it ends after its keys (4 here so it can be followed; LayerFS's
+// window, PAGE_ROWS, is 1,024) and remembers only the last visited name, after which the
+// next window seeks again. This script runs the merge itself, as LayerFS 2.0 does it
+// (layerfs-workspace/src/operations/namespace/list.rs, list_from_window, at 8676948f10),
+// with one local list where a running commit would add the sealed page as a third.
+// The strip compares what `ls /` reads at call 130 of chapter 1's story: overlayfs reads
+// / in all 129 layers and keeps the whole merge while the directory is open
+// (fs/overlayfs/readdir.c); LayerFS reads one Notebook and the Base, a window at a time.
 //
-// Colours, shared by the six Overlay chapters: Base = muted ink on the surface tone; sealed
-// = blue; live = orange; a whiteout = a dashed muted outline with a small x; a thick dark
-// outline = the key being read now; faded = already visited in this window.
+// Colours, shared by the six Overlay chapters: Base = muted on the surface colour; orange
+// = a Notebook row; a dashed muted box with a small x = a whiteout; the window (what is
+// held) in the Overlay tone; red = overlayfs. Serials match chapter 2's (illustrative).
 //
-// Nothing moves until Play or Step is pressed; while playing, each step stays up about
-// 60 ms per character of its text (at least 3 s). With reduced motion each step appears at
-// once. Without JavaScript the plain picture (this directory, last window) stays.
+// Nothing moves until Play or Step is pressed; Play pauses and resumes. While playing,
+// each step stays up about 60 ms per character of its text (at least 4 s). With reduced
+// motion each step appears at once. Without JavaScript the plain picture (the listing
+// finished) stays.
 const NS = 'http://www.w3.org/2000/svg';
 const W = 340;
-const MOVE = 450;
-const ORANGE = 'var(--color-plot-orange)';
-const BLUE = 'var(--color-plot-blue)';
-const GREEN = 'var(--color-plot-green)';
-const dwell = (text) => Math.max(3000, 60 * text.length);
-const fmt = (n) => n.toLocaleString('en-US');
+const H = 344;
+const dwell = (text) => Math.max(4000, 60 * text.length);
+const ease = (q) => 1 - (1 - q) ** 3;
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, t) => a + (b - a) * t;
 
 const svg = (tag, attrs = {}, text) => {
   const node = document.createElementNS(NS, tag);
@@ -47,206 +42,257 @@ const html = (tag, cls, text) => {
   if (text != null) node.textContent = text;
   return node;
 };
+const mix = (c, p) => `color-mix(in oklab, ${c} ${p}%, var(--color-figure))`;
+const ORANGE = 'var(--color-plot-orange)';
+const RED = 'var(--color-plot-red)';
+const INK = 'var(--color-ink)';
+const MUTED = 'var(--color-muted)';
+const RULE = 'var(--color-rule)';
+const TONE = 'var(--color-language-ink)';
+const TONE_SOFT = 'var(--color-language-soft)';
+const SURFACE = 'var(--color-surface)';
+const FIGURE = 'var(--color-figure)';
 
-// Names are ASCII here, so string order is byte order.
-const pad = (k) => String(k).padStart(4, '0');
-const removed = Array.from({ length: 2 * 1024 + 2 }, (_, k) => `!${pad(k)}`);
-const DIRS = {
-  toy: {
-    name: 'This directory',
-    window: 3,
-    boxes: 3,
-    base: [['.gitignore', 2], ['Cargo.toml', 3], ['README.md', 4], ['build', 8], ['docs', 5], ['src', 7], ['tests', 6]],
-    sealed: [['build', null], ['lib', 7], ['src', null]],
-    live: [['build', 101], ['notes.md', 100]],
-    intro: 'ls at the repository root. The Sealer has sealed the page that renamed src/ to lib/ and removed build/ (blue) while a Commit runs; meanwhile the agent made notes.md and a new build/ (orange). Windows here visit 3 keys; LayerFS’s visit 1,024. Press Play or Step.',
-    perKey: true,
-  },
-  test: {
-    name: 'The test: 2,050 removed',
-    window: 1024,
-    boxes: 8,
-    base: [...removed.map((n) => [n, 2]), ['.git', 4], ['alias', 2], ['cache', 6], ['file', 2], ['node_modules', 5], ['output', 7], ['symlink', 3]],
-    sealed: [],
-    live: [...removed.map((n) => [n, null]), ['zz-local', 99]],
-    intro: 'LayerFS’s test: a directory of 2,057 Base names, of which 2,050 were removed in the live page (whiteouts), plus one new file, zz-local. The window is the real one, 1,024 keys. Press Play or Step.',
-    perKey: false,
-  },
-};
-const PAGE_BYTES = 1024 * (2 + 8 + 255); // list.rs: PAGE_ROWS rows of the longest name
+// the two sorted lists (ASCII names, so string order is byte order); null = whiteout
+const BASE = [['.gitignore', '3'], ['Cargo.toml', '4'], ['README.md', '7'], ['build/', '8'], ['docs/', '5'], ['src/', '2'], ['tests/', '6']];
+const NOTE = [['build/', null], ['lib/', '2'], ['notes.md', '70,002'], ['src/', null]];
+const WINDOW = 4;
+const LAYERS_AT_130 = 129;
 
-// list_after_bytes: the Base's names after `after`, at most `rows` of them and PAGE_BYTES.
-function basePage(base, after, rows) {
-  const out = [];
-  let used = 0;
-  for (const [name, serial] of base) {
-    if (after != null && name <= after) continue;
-    const width = 2 + 8 + name.length;
-    if (used + width > PAGE_BYTES || out.length === rows) return { rows: out, more: true };
-    used += width;
-    out.push([name, serial]);
-  }
-  return { rows: out, more: false };
-}
-const rowsAfter = (rows, after, n) => rows.filter(([name]) => after == null || name > after).slice(0, n);
-
-// The frames of one directory: intro, then per window a fetch, its keys and its end.
-function framesOf(d) {
-  const frames = [{ kind: 'intro', say: d.intro, listed: [], window: 0, visitedAll: 0 }];
+// ---------- the merge, as list_from_window does it ----------
+function merge() {
+  const keys = [];    // { name, b (Base index or -1), n (Notebook index or -1), listed, from, win }
+  const windows = []; // { after, b0, n0, first, last }
+  let b = 0;
+  let n = 0;
   let after = null;
-  let listed = [];
-  let visitedAll = 0;
-  for (let win = 1; win < 100; win += 1) {
-    const page = basePage(d.base, after, d.window);
-    const cols = [page.rows, rowsAfter(d.sealed, after, d.window), rowsAfter(d.live, after, d.window)];
-    const held = cols[0].length + cols[1].length + cols[2].length;
-    const common = { window: win, after, cols, more: page.more, held };
-    frames.push({ ...common, kind: 'fetch', pos: [0, 0, 0], visited: 0, listed, visitedAll,
-      say: `Window ${win} starts ${after == null ? 'at the beginning' : `after “${after}”`}. One seek each fetches up to ${fmt(d.window)} names: the Base page${page.more ? ' (it says there are more)' : ''}, ${cols[1].length} sealed row${cols[1].length === 1 ? '' : 's'} and ${cols[2].length} live row${cols[2].length === 1 ? '' : 's'}.` });
-    const pos = [0, 0, 0];
+  while (b < BASE.length || n < NOTE.length) {
+    const w = { after, b0: b, n0: n, first: keys.length };
+    const page = BASE.slice(b, b + WINDOW);
+    const more = b + WINDOW < BASE.length;
+    const rows = NOTE.slice(n, n + WINDOW);
+    let pb = 0;
+    let pn = 0;
     let visited = 0;
-    let last = null;
-    const keys = [];
-    while (visited < d.window) {
-      if (pos[0] === cols[0].length && page.more) break;
-      const heads = cols.map((c, j) => c[pos[j]]).filter(Boolean).map(([name]) => name);
+    while (visited < WINDOW) {
+      if (pb === page.length && more) break;
+      const heads = [page[pb]?.[0], rows[pn]?.[0]].filter((x) => x != null);
       if (!heads.length) break;
-      const key = heads.reduce((a, b) => (a < b ? a : b));
-      let serial = null;
-      const from = [];
-      cols.forEach((c, j) => {
-        if (c[pos[j]] && c[pos[j]][0] === key) { serial = c[pos[j]][1]; from.push([j, c[pos[j]][1]]); pos[j] += 1; }
-      });
+      const name = heads.sort()[0];
+      const k = { name, b: -1, n: -1, win: windows.length };
+      if (page[pb]?.[0] === name) { k.b = b + pb; pb += 1; }
+      if (rows[pn]?.[0] === name) { k.n = n + pn; pn += 1; }
+      const serial = k.n >= 0 ? NOTE[k.n][1] : BASE[k.b][1];
+      k.listed = serial != null;
+      k.from = k.n >= 0 ? 'note' : 'base';
+      k.serial = serial;
+      keys.push(k);
       visited += 1;
-      last = key;
-      if (serial != null) listed = [...listed, [key, from[from.length - 1][0]]];
-      keys.push({ key, serial, from, pos: [...pos] });
-      if (d.perKey) {
-        const layer = ['Base', 'sealed', 'live'];
-        const parts = `Found in ${from.map(([j, s]) => `${layer[j]} (${s == null ? 'whiteout' : s})`).join(', ')}`;
-        const verdict = serial == null ? 'hidden: the newest row is a whiteout' : from.length > 1 ? `listed as ${serial}: the newest layer wins` : `listed as ${serial}`;
-        frames.push({ ...common, kind: 'key', key, pos: [...pos], visited, listed, visitedAll: visitedAll + visited,
-          say: `Key ${visited}: “${key}”, the smallest name at the heads of the three lists. ${parts}. ${verdict[0].toUpperCase()}${verdict.slice(1)}.` });
-      }
+      after = name;
     }
-    visitedAll += visited;
-    const more = pos[0] < cols[0].length || pos[1] < cols[1].length || pos[2] < cols[2].length || page.more
-      || cols[1].length === d.window || cols[2].length === d.window;
-    const shown = keys.filter((k) => k.serial != null).length;
-    const end = more
-      ? `${fmt(visited)} key${visited === 1 ? '' : 's'} visited, ${shown} listed: the window ends. ${shown ? 'The kernel gets these names, and its next READDIR resumes' : 'Nothing goes to the kernel yet: the same request reads on at once,'} after “${last}”. Nothing is kept in between.`
-      : `${fmt(visited)} key${visited === 1 ? '' : 's'} visited, ${shown} listed, and every list is exhausted: no continuation, the directory is listed. ${fmt(listed.length)} names in ${win} window${win === 1 ? '' : 's'}.`;
-    frames.push({ ...common, kind: 'end', pos: [...pos], visited, listed, visitedAll, last, done: !more, say: end });
-    if (!more) break;
-    after = last;
+    b += pb;
+    n += pn;
+    w.last = keys.length;
+    windows.push(w);
   }
-  return frames;
+  return { keys, windows };
 }
+const { keys: KEYS, windows: WINS } = merge();
 
-// Boxes for one column: one per row, except runs of removed test names ("!0000"), which
-// become one box each, split where the visited position falls.
-function boxesOf(rows, upto, current) {
-  const out = [];
-  rows.forEach(([name, serial], k) => {
-    const state = current === name ? 'now' : k < upto ? 'used' : 'wait';
-    const prev = out[out.length - 1];
-    if (name.startsWith('!') && prev && prev.run && prev.state === state && (prev.serial == null) === (serial == null)) {
-      prev.last = name;
-      prev.count += 1;
-    } else {
-      out.push({ name, last: name, serial, state, count: 1, run: name.startsWith('!') });
-    }
-  });
-  return out;
-}
-
-const SOFT = (c, p) => `color-mix(in oklab, ${c} ${p}%, var(--color-figure))`;
-const COLS = [
-  { title: 'Base page', stroke: 'var(--color-rule)', fill: 'var(--color-surface)', ink: 'var(--color-muted)' },
-  { title: 'sealed', stroke: BLUE, fill: SOFT(BLUE, 12), ink: BLUE },
-  { title: 'live', stroke: ORANGE, fill: SOFT(ORANGE, 18), ink: ORANGE },
+// a step: the window it shows, the keys done when it ends, whether it opens with a fetch
+const STATES = [
+  { win: -1, to: 0, stats: ['—', '0', '0', '0'],
+    say: 'ls / zips two sorted lists into one: the Base’s names of / and this call’s Notebook rows for /, two of them stickers. Press Play.' },
+  { win: 0, to: 0, fetch: true, anim: true,
+    say: 'Window 1: one seek fetches up to 4 Notebook rows, and the Base hands over a page of up to 4 names. Only these are held in memory.' },
+  { win: 0, to: 3, anim: true,
+    say: 'Take the smaller head each time. .gitignore, Cargo.toml and README.md are only in the Base, so they go straight through to ls.' },
+  { win: 0, to: 4, anim: true,
+    say: 'Both lists have build/ next. The Notebook’s row wins, and it is a sticker, so build/ is hidden. That is 4 keys: the window ends.' },
+  { win: 1, to: 6, fetch: true, anim: true,
+    say: 'Window 2 seeks again, after build/. docs/ comes from the Base; lib/ only from the Notebook, a row pointing at serial 2: listed.' },
+  { win: 1, to: 8, anim: true,
+    say: 'notes.md is new, a Notebook row. Then src/: its sticker hides the Base’s src/. Four keys again; the window remembers “after src/”.' },
+  { win: 2, to: 9, fetch: true, anim: true,
+    say: 'Window 3: tests/, from the Base, and both lists are used up. 7 names printed, 9 keys visited, 3 windows, nothing kept between them.' },
+  { win: 2, to: 9, end: true,
+    say: 'LayerFS holds at most 1,024 names per list, whatever the directory’s size. overlayfs reads / in all 129 layers at call 130, and keeps the merge.' },
 ];
-function label(x, y, text, { size = 12, color = 'var(--color-ink)', anchor = 'start', weight = 400, opacity = 1 } = {}) {
-  return svg('text', { x, y, 'text-anchor': anchor, style: `font-size: ${size}px; fill: ${color}; font-weight: ${weight}; opacity: ${opacity}` }, text);
+
+// geometry (merge.svg uses the same numbers)
+const COL = { base: 6, out: 120, note: 234, w: 100 };
+const TAG = { h: 18, gap: 22, y0: 70 };
+const slot = (k) => TAG.y0 + k * TAG.gap;
+const STRIP = 270;
+
+// ---------- drawing ----------
+const T = (stage, x, y, text, style, anchor = 'start') => {
+  const node = svg('text', { x, y, 'text-anchor': anchor, style: `font-size: 11px; fill: ${MUTED}; ${style ?? ''}` }, text);
+  stage.append(node);
+  return node;
+};
+const R = (stage, x, y, w, h, style, rx = 3) => stage.append(svg('rect', { x, y, width: w, height: h, rx, style }));
+
+function tag(stage, x, y, item, look, opacity = 1, hot = false) {
+  const g = svg('g', { opacity });
+  const [name, serial] = item;
+  if (look === 'white') {
+    R(g, x, y, COL.w, TAG.h, `fill: ${FIGURE}; stroke: ${hot ? INK : MUTED}; stroke-width: ${hot ? 2.2 : 1.4}; stroke-dasharray: 4 3`, 3);
+    const cx = x + COL.w - 10;
+    const cy = y + TAG.h / 2;
+    g.append(svg('path', { d: `M${cx - 3.5} ${cy - 3.5}L${cx + 3.5} ${cy + 3.5}M${cx + 3.5} ${cy - 3.5}L${cx - 3.5} ${cy + 3.5}`, style: `stroke: ${MUTED}; stroke-width: 1.4; fill: none` }));
+    T(g, x + 6, y + 13, name, `fill: ${MUTED}`);
+  } else {
+    const fill = look === 'note' ? mix(ORANGE, 22) : SURFACE;
+    const stroke = hot ? INK : look === 'note' ? ORANGE : MUTED;
+    R(g, x, y, COL.w, TAG.h, `fill: ${fill}; stroke: ${stroke}; stroke-width: ${hot ? 2.2 : look === 'note' ? 1.4 : 1}`, 3);
+    T(g, x + 5, y + 13, name, `fill: ${INK}`);
+    T(g, x + COL.w - 5, y + 13, serial, '', 'end');
+  }
+  stage.append(g);
 }
 
-const TOP = 34;
-const BOX = 19;
-const GAP = 3;
-const heightOf = (d) => TOP + d.boxes * (BOX + GAP) + 16 + 2 * 22 + 34;
-function drawState(stage, d, f) {
+// where everything is after `done` keys, while key `moving` (if any) is at progress p
+function frame(stage, s, q, prevTo) {
   stage.replaceChildren();
-  const title = f.kind === 'intro' ? `${fmt(d.window)} key${d.window === 1 ? '' : 's'} per window` : `window ${f.window} · ${f.after == null ? 'from the start' : `after “${f.after}”`}`;
-  stage.append(label(6, 14, title, { weight: 600 }));
-  const cw = (W - 12 - 2 * 6) / 3;
-  COLS.forEach((col, j) => {
-    const x = 6 + j * (cw + 6);
-    stage.append(label(x + cw / 2, TOP - 6, j === 0 && f.more ? 'Base page …' : col.title, { anchor: 'middle', weight: 600, size: 11.5, color: j === 0 ? 'var(--color-muted)' : col.ink }));
-    if (f.kind === 'intro') return;
-    const boxes = boxesOf(f.cols[j], f.pos[j], f.kind === 'key' ? f.key : null).slice(0, d.boxes);
-    if (!boxes.length) stage.append(label(x + cw / 2, TOP + 13, 'no rows', { anchor: 'middle', size: 11, color: 'var(--color-muted)' }));
-    boxes.forEach((b, k) => {
-      const y = TOP + k * (BOX + GAP);
-      const white = b.serial == null;
-      const stroke = b.state === 'now' ? 'var(--color-ink)' : white ? 'var(--color-muted)' : col.stroke;
-      const width = b.state === 'now' ? 2.6 : 1.2;
-      const opacity = b.state === 'used' ? 0.42 : 1;
-      stage.append(svg('rect', { x, y, width: cw, height: BOX, rx: 3, style: `fill: ${white ? 'var(--color-figure)' : col.fill}; stroke: ${stroke}; stroke-width: ${width}; opacity: ${opacity}${white ? '; stroke-dasharray: 4 3' : ''}` }));
-      const text = b.count > 1 ? `${b.name}…${b.last.slice(1)}` : b.name;
-      stage.append(label(x + 4, y + 13.5, text, { size: 11, opacity }));
-      const tag = b.count > 1 ? `×${fmt(b.count)}` : white ? '' : String(b.serial);
-      if (white && b.count === 1) {
-        const cx = x + cw - 9;
-        const cy = y + BOX / 2;
-        stage.append(svg('path', { d: `M ${cx - 3} ${cy - 3} L ${cx + 3} ${cy + 3} M ${cx + 3} ${cy - 3} L ${cx - 3} ${cy + 3}`, style: `fill: none; stroke: var(--color-muted); stroke-width: 1.3; opacity: ${opacity}` }));
-      } else {
-        stage.append(label(x + cw - 4, y + 13.5, tag, { size: 10.5, anchor: 'end', color: 'var(--color-muted)', opacity }));
+  T(stage, 6, 16, 'ls / inside one call', `font-size: 12px; font-weight: 700; fill: ${INK}`);
+  T(stage, W - 6, 16, `window: ${WINDOW} keys here, 1,024 in LayerFS`, '', 'end');
+  T(stage, COL.base, 40, 'Base', `font-size: 11.5px; font-weight: 700; fill: ${MUTED}`);
+  T(stage, COL.base, 53, 'names of /');
+  T(stage, COL.out, 40, 'ls prints', `font-size: 11.5px; font-weight: 700; fill: ${INK}`);
+  T(stage, COL.note, 40, 'Notebook', `font-size: 11.5px; font-weight: 700; fill: ${ORANGE}`);
+  T(stage, COL.note, 53, 'rows of /');
+
+  const moving = KEYS.slice(prevTo, s.to);
+  const fetchShare = s.fetch ? 0.3 : 0;
+  const fetchP = s.fetch ? clamp(q / Math.max(fetchShare, 1e-9)) : 1;
+  const span = moving.length ? (1 - fetchShare) / moving.length : 0;
+  const progress = (j) => clamp((q - fetchShare - j * span) / span);   // j-th moving key
+
+  // what each key has done by now: 1 = taken
+  const taken = (i) => (i < prevTo ? 1 : i < s.to ? progress(i - prevTo) : 0);
+  const baseTaken = (i) => { const k = KEYS.find((x) => x.b === i); return k ? taken(KEYS.indexOf(k)) : 0; };
+  const noteTaken = (i) => { const k = KEYS.find((x) => x.n === i); return k ? taken(KEYS.indexOf(k)) : 0; };
+  // smooth slot of item i: items above it that are (partly) taken pull it up
+  const offset = (i, takenOf) => { let o = 0; for (let j = 0; j < i; j += 1) o += ease(clamp((takenOf(j) - 0.5) * 2)); return o; };
+
+  // the window: what is held
+  const w = s.win >= 0 ? WINS[s.win] : null;
+  const held = (list, i) => {
+    if (!w || s.end) return false;
+    const start = list === 'base' ? w.b0 : w.n0;
+    return i >= start && i < start + WINDOW;
+  };
+  const listDone = s.to >= KEYS.length && s.win === WINS.length - 1;
+  for (const [list, items, x, takenOf] of [['base', BASE, COL.base, baseTaken], ['note', NOTE, COL.note, noteTaken]]) {
+    // the bracket around the held part of the list
+    if (w && !s.end && !listDone) {
+      const start = list === 'base' ? w.b0 : w.n0;
+      const count = Math.min(WINDOW, items.length - start);
+      if (count > 0) {
+        const top = slot(start - offset(start, takenOf)) - 5;
+        const a = s.fetch ? fetchP : 1;
+        R(stage, x - 3, top, COL.w + 6, (count * TAG.gap + 6) * a, `fill: ${TONE_SOFT}; stroke: ${TONE}; stroke-width: 1.4; opacity: ${a}`, 5);
       }
+    }
+    items.forEach((item, i) => {
+      const t = takenOf(i);
+      if (t >= 1 && s.end) {
+        // what was merged, faded, for reference
+        tag(stage, x, slot(i), item, item[1] == null ? 'white' : list === 'note' ? 'note' : 'base', 0.28);
+        return;
+      }
+      if (t >= 1) return;
+      const y = slot(i - offset(i, takenOf));
+      const look = item[1] == null ? 'white' : list === 'note' ? 'note' : 'base';
+      const k = KEYS.find((x) => (list === 'base' ? x.b : x.n) === i);
+      const isMoving = t > 0;
+      if (isMoving && k.listed && (list === 'note' || k.n < 0)) {
+        // a listed name flies to the output column
+        const outIndex = KEYS.slice(0, KEYS.indexOf(k)).filter((x) => x.listed).length;
+        const e = ease(t);
+        tag(stage, lerp(x, COL.out, e), lerp(y, slot(outIndex), e), item, look, 1, true);
+        return;
+      }
+      if (isMoving && !k.listed) {
+        // the sticker slides over the Base's name, and both fade
+        const fade = 1 - clamp((t - 0.55) / 0.45);
+        if (list === 'note') {
+          const e = ease(clamp(t / 0.55));
+          tag(stage, lerp(COL.note, COL.base + 6, e), lerp(y, slot(KEYS.find((x) => x === k).b - offset(k.b, baseTaken)) - 3, e), item, look, fade, true);
+        } else {
+          tag(stage, x, y, item, look, fade, true);
+        }
+        return;
+      }
+      const isHeld = held(list, i);
+      tag(stage, x, y, item, look, isHeld || (!w && !listDone) ? 1 : 0.35);
     });
-  });
-  // the listing so far: one chip per listed name, its left edge in the colour of its layer
-  const ly = TOP + d.boxes * (BOX + GAP) + 16;
-  stage.append(label(6, ly, `listed so far: ${fmt(f.listed.length)}`, { size: 11.5, color: 'var(--color-muted)' }));
-  let x = 6;
-  let y = ly + 8;
-  for (const [name, layer] of f.listed) {
-    const w = 12 + 6.9 * name.length;
-    if (x + w > W - 4) { x = 6; y += 22; }
-    const edge = [COLS[0].ink, BLUE, ORANGE][layer];
-    stage.append(svg('rect', { x, y, width: w, height: 18, rx: 3, style: `fill: var(--color-figure); stroke: ${GREEN}; stroke-width: 1.2` }));
-    stage.append(svg('rect', { x, y, width: 4, height: 18, rx: 1.5, style: `fill: ${edge}; stroke: none` }));
-    stage.append(label(x + 7, y + 13, name, { size: 11 }));
-    x += w + 4;
   }
-  if (f.kind === 'end') {
-    stage.append(label(6, heightOf(d) - 6, f.done ? 'no continuation: done' : `resume after “${f.last}”`, { size: 11.5, weight: 600, color: f.done ? GREEN : 'var(--color-ink)' }));
+  // keys hidden earlier leave a small note in the middle while the step is up
+  for (let i = prevTo; i < s.to; i += 1) {
+    const k = KEYS[i];
+    const t = taken(i);
+    if (!k.listed && t > 0.5) {
+      const y = slot(KEYS.slice(0, i).filter((x) => x.listed).length);
+      T(stage, COL.out + COL.w / 2, y + 13, `${k.name}: hidden`, `fill: ${MUTED}; font-style: italic; opacity: ${clamp((t - 0.5) * 3)}`, 'middle');
+    }
   }
+  // the output column
+  const doneKeys = KEYS.filter((_, i) => taken(i) >= 1 && KEYS[i].listed);
+  doneKeys.forEach((k, j) => tag(stage, COL.out, slot(j), [k.name.replace(/\/$/, '/'), k.serial], k.from));
+  // the resume point
+  const winEnds = w && taken(w.last - 1) >= 1;
+  let resume = 'start';
+  if (w) resume = winEnds ? (w.last >= KEYS.length ? 'no more names' : `after ${KEYS[w.last - 1].name}`) : (w.after ? `after ${w.after}` : 'start');
+  if (s.end) resume = 'no more names';
+  T(stage, COL.out, slot(7) + 10, s.end ? '3 windows, 9 keys' : w ? `window ${s.win + 1}` : '', `font-weight: 700; fill: ${TONE}`);
+  T(stage, COL.out, slot(7) + 24, s.end ? 'nothing kept between' : w ? (resume === 'no more names' ? 'done: no more names' : `resume: ${resume}`) : '', `fill: ${TONE}`);
+
+  // the strip: what ls / reads at call 130
+  const g = svg('g', { opacity: s.end ? 1 : 0.4 });
+  g.append(svg('line', { x1: 6, y1: STRIP - 14, x2: W - 6, y2: STRIP - 14, style: `stroke: ${RULE}; stroke-width: 1` }));
+  T(g, 6, STRIP + 2, 'Copies of / that ls / reads, at call 130', `font-size: 11.5px; font-weight: 600; fill: ${INK}`);
+  T(g, 6, STRIP + 22, 'overlayfs', `font-weight: 600; fill: ${RED}`);
+  const bx = 92;
+  const bw = 200;
+  const u = bw / LAYERS_AT_130;
+  let d = '';
+  for (let k = 0; k < LAYERS_AT_130; k += 1) d += `M${(bx + k * u).toFixed(2)} ${STRIP + 12}h${Math.max(0.6, u - 0.45).toFixed(2)}v11h-${Math.max(0.6, u - 0.45).toFixed(2)}z`;
+  g.append(svg('path', { d, style: `fill: ${RED}; stroke: none` }));
+  T(g, bx + bw + 5, STRIP + 22, String(LAYERS_AT_130), `font-weight: 600; fill: ${RED}`);
+  T(g, 6, STRIP + 40, 'LayerFS', `font-weight: 600; fill: ${TONE}`);
+  R(g, bx, STRIP + 30, 3.4, 11, `fill: ${ORANGE}; stroke: none`, 0);
+  R(g, bx + 5, STRIP + 30, 3.4, 11, `fill: ${MUTED}; stroke: none`, 0);
+  T(g, bx + 14, STRIP + 40, '2: the Notebook and the Base', `font-weight: 600; fill: ${TONE}`);
+  T(g, 6, STRIP + 60, 'held in memory: overlayfs, every name; LayerFS, ≤ 1,024 a list', '');
+  stage.append(g);
 }
 
 function mount(img) {
   const figure = html('figure', 'live');
-  const view = svg('svg', { viewBox: `0 0 ${W} ${heightOf(DIRS.toy)}`, role: 'img', 'aria-label': 'A directory listing merged window by window from three sorted lists, the Base page, the sealed rows and the live rows: at each key the newest layer wins and a whiteout hides the name; a window ends after a fixed number of keys and the next resumes after the last name visited.' });
+  const view = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'ls / as two sorted lists zipping together: the Base’s names of / and the Notebook’s rows, in windows of 4 keys here (1,024 in LayerFS); stickers hide build/ and src/, and 7 names are printed after 9 keys and 3 windows.' });
   const stage = svg('g');
   view.append(stage);
+
   const key = html('ul', 'live-key');
-  for (const [color, text, extra] of [['var(--color-muted)', 'Base', ''], [BLUE, 'sealed', ''], [ORANGE, 'live', ''], ['var(--color-muted)', 'whiteout', 'border-top-style: dashed'], ['var(--color-ink)', 'read now', 'border-top-width: 3px'], [GREEN, 'listed', '']]) {
+  for (const [look, text] of [['base', 'Base name'], ['row', 'Notebook row'], ['white', 'whiteout ×, a sticker'], ['held', 'held: one window']]) {
     const item = html('li');
     const swatch = html('i');
-    swatch.style.cssText = `border-color: ${color}; ${extra}`;
+    swatch.style.cssText = {
+      base: `height: 9px; border: 1.2px solid ${MUTED}; background: ${SURFACE}`,
+      row: `height: 9px; border: 1.4px solid ${ORANGE}; background: ${mix(ORANGE, 22)}`,
+      white: `height: 9px; border: 1.4px dashed ${MUTED}; background: ${FIGURE}`,
+      held: `height: 9px; border: 1.4px solid ${TONE}; background: ${TONE_SOFT}`,
+    }[look];
     item.append(swatch, text);
     key.append(item);
   }
   const controls = html('div', 'live-controls');
-  const button = (text, parent = controls) => { const b = html('button', null, text); b.type = 'button'; parent.append(b); return b; };
+  const button = (text) => { const b = html('button', null, text); b.type = 'button'; controls.append(b); return b; };
   const play = button('Play');
   const step = button('Step');
   const reset = button('Reset');
-  const options = html('div', 'live-options');
-  const choice = html('div', 'live-choice');
-  choice.append(html('span', null, 'Directory:'));
-  const pick = {};
-  for (const k of Object.keys(DIRS)) pick[k] = button(DIRS[k].name, choice);
-  options.append(choice);
   const stats = html('dl', 'live-stats live-stats-four');
   const stat = (name) => {
     const row = html('div');
@@ -255,75 +301,80 @@ function mount(img) {
     stats.append(row);
     return value;
   };
-  const sWindow = stat('window');
-  const sVisited = stat('keys visited');
-  const sListed = stat('names listed');
-  const sHeld = stat('rows held now');
+  const sWin = stat('Window');
+  const sKeys = stat('Keys visited');
+  const sListed = stat('Names printed');
+  const sHeld = stat('Names held now');
   const say = html('p', 'live-say');
   say.setAttribute('aria-live', 'polite');
-  figure.append(view, key, controls, options, stats, say);
+  figure.append(view, key, controls, stats, say);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const cache = {};
-  let dir = 'toy';
-  const frames = () => (cache[dir] ??= framesOf(DIRS[dir]));
   let at = 0;
   let playing = false;
   let timer = 0;
-  let frame = 0;
+  let raf = 0;
+  const length = (s, prevTo) => 700 * (s.to - prevTo) + (s.fetch ? 900 : 0) + 300;
+  const prevOf = (i) => (i > 0 ? STATES[i - 1].to : 0);
 
-  function draw() {
-    const f = frames()[at];
-    drawState(stage, DIRS[dir], f);
-    view.setAttribute('viewBox', `0 0 ${W} ${heightOf(DIRS[dir])}`);
-    sWindow.textContent = f.window ? String(f.window) : '—';
-    sVisited.textContent = fmt(f.visitedAll ?? 0);
-    sListed.textContent = fmt(f.listed.length);
-    sHeld.textContent = fmt(f.held ?? 0);
-    if (say.textContent !== f.say) say.textContent = f.say;
-    step.disabled = at >= frames().length - 1;
-    for (const k of Object.keys(pick)) pick[k].setAttribute('aria-pressed', String(k === dir));
+  function paint(q) {
+    const s = STATES[at];
+    const prevTo = prevOf(at);
+    frame(stage, s, q, prevTo);
+    const done = q >= 1 ? s.to : prevTo;
+    const w = s.win >= 0 ? WINS[s.win] : null;
+    sWin.textContent = w ? `${s.win + 1} of ${WINS.length}` : '—';
+    sKeys.textContent = String(done);
+    sListed.textContent = String(KEYS.slice(0, done).filter((k) => k.listed).length);
+    sHeld.textContent = w && !s.end ? String(Math.min(WINDOW, BASE.length - w.b0) + Math.min(WINDOW, NOTE.length - w.n0)) : '0';
   }
-  function fadeIn() {
-    cancelAnimationFrame(frame);
-    if (still.matches) { stage.style.opacity = '1'; return; }
+  function show() {
+    const s = STATES[at];
+    if (say.textContent !== s.say) say.textContent = s.say;
+    step.disabled = at >= STATES.length - 1;
+  }
+  function animate() {
+    cancelAnimationFrame(raf);
+    const s = STATES[at];
+    if (still.matches || !s.anim) { paint(1); return; }
     const start = performance.now();
+    const total = length(s, prevOf(at));
     const tick = (now) => {
       if (!figure.isConnected) return;
-      const q = Math.min(1, (now - start) / MOVE);
-      stage.style.opacity = String(0.35 + 0.65 * (1 - (1 - q) ** 3));
-      if (q < 1) frame = requestAnimationFrame(tick);
+      const q = Math.min(1, (now - start) / total);
+      paint(q);
+      if (q < 1) raf = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    paint(0);
+    raf = requestAnimationFrame(tick);
   }
   function advance() {
-    if (at >= frames().length - 1) return false;
+    if (at >= STATES.length - 1) return false;
     at += 1;
-    draw();
-    fadeIn();
+    show();
+    animate();
     return true;
   }
   function stop() { playing = false; clearTimeout(timer); play.textContent = 'Play'; }
   function next() {
     if (!playing || !figure.isConnected) return;
-    if (!advance() || at >= frames().length - 1) { stop(); draw(); return; }
-    timer = setTimeout(next, dwell(frames()[at].say));
+    if (!advance() || at >= STATES.length - 1) { stop(); show(); return; }
+    timer = setTimeout(next, dwell(STATES[at].say));
   }
-  function restart() { stop(); cancelAnimationFrame(frame); stage.style.opacity = '1'; at = 0; draw(); }
+  function restart() { stop(); cancelAnimationFrame(raf); at = 0; show(); paint(1); }
 
   step.addEventListener('click', () => { stop(); advance(); });
   play.addEventListener('click', () => {
     if (playing) { stop(); return; }
-    if (at >= frames().length - 1) at = 0;
+    if (at >= STATES.length - 1) { cancelAnimationFrame(raf); at = 0; show(); paint(1); }
     playing = true;
     play.textContent = 'Pause';
-    draw();
-    timer = setTimeout(next, at === 0 ? 300 : dwell(frames()[at].say));
+    timer = setTimeout(next, at === 0 ? 300 : dwell(STATES[at].say));
   });
   reset.addEventListener('click', restart);
-  for (const k of Object.keys(pick)) pick[k].addEventListener('click', () => { dir = k; restart(); });
 
-  draw();
+  show();
+  paint(1);
   (img.closest('p') ?? img).replaceWith(figure);
 }
 

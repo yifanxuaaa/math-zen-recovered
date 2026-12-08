@@ -1,0 +1,42 @@
+# Publishes the built Math Zen site (math-zen/) to GitHub Pages.
+# The site is built locally (node tools/build.mjs) and committed, so this
+# workflow only copies the served files: no build step runs here.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+    paths: ["math-zen/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the served files
+        run: |
+          rsync -a math-zen/ _site/ \
+            --exclude tools/ --exclude lab/ --exclude src/ --exclude node_modules/ \
+            --exclude archive/ --exclude .claude/ --exclude .hallmark \
+            --exclude AGENTS.md --exclude README.md --exclude dev.py \
+            --exclude build.mjs --exclude site.config.mjs
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
